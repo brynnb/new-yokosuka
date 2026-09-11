@@ -227,24 +227,6 @@
   z-index: var(--ny-layer-floating-control);
 }
 
-/* Settings uses the same Radix dialog behavior as the other game dialogs,
-   with its established account-menu and in-game backdrop treatments. */
-.rt-DialogOverlay:has(.settings-dialog-frame-light)::before {
-  background: linear-gradient(
-    rgb(6 9 13 / 0.06),
-    rgb(6 9 13 / 0.2)
-  );
-}
-
-.rt-DialogOverlay:has(.settings-dialog-frame-dark)::before {
-  background: rgb(4 8 11 / 0.42);
-}
-
-.rt-DialogOverlay:has(.settings-dialog-frame-dark) {
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-}
-
 .rt-DialogOverlay:has(.settings-dialog-frame)
   .rt-DialogScrollPadding {
   padding: 22px;
@@ -262,8 +244,7 @@
   }
 }
 
-.account-shell-radix.rt-Card,
-.settings-dialog-card-light.rt-Card {
+.account-shell-radix.rt-Card {
   /* Keep account menus equally legible in Firefox and Chromium. Browser
      backdrop-filter compositing differs noticeably over the animated scene,
      so opacity comes from the panel itself instead of the blur effect. */
@@ -277,17 +258,6 @@
   border: 0;
   border-radius: var(--radius-2, 6px);
   box-shadow: 0 28px 90px rgb(17 55 75 / 0.28);
-}
-
-.settings-dialog-card.rt-Card,
-.settings-reset-dialog.rt-AlertDialogContent {
-  border-radius: var(--radius-2, 6px);
-}
-
-.settings-reset-dialog-light.rt-AlertDialogContent {
-  background-color: rgb(238 246 247 / 0.6);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .account-shell-radix.rt-Card::after {

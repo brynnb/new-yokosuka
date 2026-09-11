@@ -1,11 +1,11 @@
 import {
   Box,
-  Checkbox,
   Grid,
   Slider,
   Text,
 } from "@radix-ui/themes";
 import { useEffect, useRef, useState } from "react";
+import { SettingsRow, SettingsToggle } from './SettingsControls.jsx';
 
 import {
   settingsCheckboxChanged,
@@ -19,6 +19,7 @@ function dispatchLegacyEvent(element, type) {
 export function LegacyCheckbox({
   id,
   label,
+  description,
   defaultChecked = false,
   wrapperId,
 }) {
@@ -45,9 +46,9 @@ export function LegacyCheckbox({
         aria-hidden="true"
         tabIndex={-1}
       />
-      <Text as="label" size="2" className="settings-checkbox-label">
-        <Grid columns="auto 1fr" align="center" gap="2">
-          <Checkbox
+          <SettingsToggle
+            label={label}
+            description={description}
             checked={checked}
             disabled={disabled}
             onCheckedChange={(nextChecked) => {
@@ -58,9 +59,6 @@ export function LegacyCheckbox({
               settingsCheckboxChanged();
             }}
           />
-          {label}
-        </Grid>
-      </Text>
     </Box>
   );
 }
@@ -87,7 +85,7 @@ export function LegacySlider({
   }, [open, syncRevision]);
 
   return (
-    <Grid id={wrapperId} gap="2" className="settings-slider-row">
+    <SettingsRow id={wrapperId} label={label} className="settings-slider-row">
       <Text size="2" weight="medium">{label}</Text>
       <Grid columns="minmax(0, 1fr) auto" gap="4" align="center">
         <input
@@ -120,10 +118,11 @@ export function LegacySlider({
           <LegacyCheckbox
             id={muteId}
             label="Mute"
+            description={`Silences ${label === 'Overall Volume' ? 'all game audio' : label.replace(/ Volume$/, '').toLowerCase()} without changing its volume setting.`}
             wrapperId={muteWrapperId}
           />
         ) : null}
       </Grid>
-    </Grid>
+    </SettingsRow>
   );
 }

@@ -1,7 +1,5 @@
 import {
   Button,
-  Card,
-  Checkbox,
   Flex,
   Grid,
   Heading,
@@ -11,6 +9,7 @@ import {
   Text,
 } from "@radix-ui/themes";
 import { useEffect, useState } from "react";
+import { SettingsRow, SettingsToggle } from './SettingsControls.jsx';
 
 import {
   CONTROL_BINDING_GROUPS,
@@ -42,18 +41,14 @@ const LOCAL_DEBUG = Boolean(
 
 function PreferenceCheckbox({ checked, label, onCheckedChange }) {
   return (
-    <Text as="label" size="2" className="settings-checkbox-label">
-      <Grid columns="auto 1fr" align="center" gap="2">
-        <Checkbox
+        <SettingsToggle
+          label={label}
           checked={checked}
           onCheckedChange={(nextChecked) => {
             onCheckedChange(nextChecked === true);
             settingsCheckboxChanged();
           }}
         />
-        {label}
-      </Grid>
-    </Text>
   );
 }
 
@@ -100,7 +95,7 @@ export function ControlsSettings({
 }) {
   return (
     <Grid gap="5">
-      <Grid gap="2" className="settings-slider-row">
+      <SettingsRow label="Mouse Sensitivity" className="settings-slider-row">
         <Flex justify="between" gap="4">
           <Text size="2" weight="medium">Mouse Sensitivity</Text>
           <Text size="2" color="teal">
@@ -118,7 +113,7 @@ export function ControlsSettings({
             generalPreferences.setMouseSensitivity(value);
           }}
         />
-      </Grid>
+      </SettingsRow>
       <Separator size="4" />
       <Grid gap="4">
         <Heading as="h3" size="2">Key Bindings</Heading>
@@ -136,13 +131,14 @@ export function ControlsSettings({
               {group.controls
                 .filter(([action]) => action !== "noClip" || LOCAL_DEBUG)
                 .map(([action, label]) => (
-                <Card key={action} size="1" variant="surface">
+                <SettingsRow key={action} label={label}
+                  description={`Choose the keyboard key for ${label.toLowerCase()} (${group.label}). Select the current binding, then press a new key. Escape cancels.`}>
                   <Flex align="center" justify="between" gap="3">
                     <Text size="1">{label}</Text>
                     <Button
-                      className="ny-button-light"
+                      className="settings-menu-binding"
                       size="1"
-                      variant="classic"
+                      variant="soft"
                       aria-label={`Rebind ${label}`}
                       onClick={() => setCapturingBinding(action)}
                       onKeyDown={(event) => captureKey(event, action)}
@@ -158,7 +154,7 @@ export function ControlsSettings({
                         : formatControlBinding(generalState.bindings[action])}
                     </Button>
                   </Flex>
-                </Card>
+                </SettingsRow>
                 ))}
             </Grid>
           </Grid>
@@ -170,7 +166,7 @@ export function ControlsSettings({
 
 function GamepadSlider({ label, value, min, max, step, format, onChange }) {
   return (
-    <Grid gap="2" className="settings-slider-row">
+    <SettingsRow label={label} className="settings-slider-row">
       <Flex justify="between" gap="4">
         <Text size="2" weight="medium">{label}</Text>
         <Text size="2" color="teal">{format(value)}</Text>
@@ -184,7 +180,7 @@ function GamepadSlider({ label, value, min, max, step, format, onChange }) {
         aria-label={label}
         onValueChange={([next]) => onChange(next)}
       />
-    </Grid>
+    </SettingsRow>
   );
 }
 
@@ -225,6 +221,7 @@ export function GamepadSettings() {
               gamepadPreferences.setEnabled(checked);
             }}
           />
+          <SettingsRow label="Active controller">
           <Select.Root
             value={gamepad?.id}
             disabled={gamepads.length === 0}
@@ -237,7 +234,7 @@ export function GamepadSettings() {
               placeholder="Connect a controller"
               style={{ minWidth: "16rem", maxWidth: "24rem" }}
             />
-            <Select.Content position="popper">
+            <Select.Content className="settings-menu-select-content" position="popper">
               {gamepads.map((option) => (
                 <Select.Item value={option.id} key={option.id}>
                   {option.id} ({option.mapping || "raw"})
@@ -245,11 +242,8 @@ export function GamepadSettings() {
               ))}
             </Select.Content>
           </Select.Root>
+          </SettingsRow>
         </Flex>
-        <Text size="1" color="gray">
-          Standard Gamepad API layout is supported. Xbox, PlayStation, and
-          compatible controllers use their browser-standard button mapping.
-        </Text>
       </Grid>
       <Separator size="4" />
       <Grid columns={{ initial: "1", sm: "2" }} gap="4">
@@ -296,12 +290,13 @@ export function GamepadSettings() {
           </Heading>
           <Grid columns={{ initial: "1", sm: "2" }} gap="2">
             {controls.map(([control, action]) => (
-              <Card key={control} size="1" variant="surface">
+              <SettingsRow key={control} label={control}
+                description={`${action} using ${control} in ${{ onFoot: 'on-foot', forklift: 'forklift', pool: 'pool' }[mode]} mode. These are the standard controller bindings.`}>
                 <Flex justify="between" gap="3">
                   <Text size="1" weight="bold">{control}</Text>
                   <Text size="1" color="gray" align="right">{action}</Text>
                 </Flex>
-              </Card>
+              </SettingsRow>
             ))}
           </Grid>
         </Grid>
@@ -310,129 +305,40 @@ export function GamepadSettings() {
   );
 }
 
+const GRAPHICS_SELECTS = [
+  { key: 'antiAliasing', label: 'Anti-aliasing', set: value => graphicsPreferences.setAntiAliasing(value),
+    options: [['off', 'Off'], ['fxaa', 'FXAA'], ['msaa2', '2× MSAA'], ['msaa4', '4× MSAA']] },
+  { key: 'textureFiltering', label: 'Texture filtering', set: value => graphicsPreferences.setTextureFiltering(value),
+    options: [['performance', 'Performance (1×)'], ['balanced', 'Balanced (4×)'], ['high', 'High (8×)']] },
+  { key: 'renderResolution', label: 'Render resolution', set: value => graphicsPreferences.setRenderResolution(value),
+    options: [['highDpi', 'High DPI (up to 2×)'], ['standard', 'Standard (1×)'], ['low', 'Low (0.8×)']] },
+];
+
 export function GraphicsSettings() {
   const [state, setState] = useState(() => graphicsPreferences.getState());
-
   useEffect(() => graphicsPreferences.subscribe(setState), []);
-
   return (
-    <Grid gap="5">
-      <Grid gap="2">
-        <Flex justify="between" align="center" gap="4" wrap="wrap">
-          <Grid gap="1">
-            <Text size="2" weight="medium">Anti-aliasing</Text>
-            <Text size="1" color="gray">
-              Smooths object and transparent texture edges.
-            </Text>
-          </Grid>
-          <Select.Root
-            value={state.antiAliasing}
-            onValueChange={(value) => {
-              graphicsPreferences.setAntiAliasing(value);
+    <Grid gap="4">
+      {GRAPHICS_SELECTS.map(setting => (
+        <SettingsRow key={setting.key} label={setting.label}>
+          <Flex justify="between" align="center" gap="4" wrap="wrap">
+            <Text size="2" weight="bold">{setting.label}</Text>
+            <Select.Root value={state[setting.key]} onValueChange={value => {
+              setting.set(value);
               settingsCheckboxChanged();
-            }}
-          >
-            <Select.Trigger aria-label="Anti-aliasing" style={{ minWidth: 170 }} />
-            <Select.Content position="popper">
-              <Select.Item value="off">Off</Select.Item>
-              <Select.Item value="fxaa">FXAA</Select.Item>
-              <Select.Item value="msaa2">2× MSAA</Select.Item>
-              <Select.Item value="msaa4">4× MSAA</Select.Item>
-            </Select.Content>
-          </Select.Root>
-        </Flex>
-        <Text size="1" color="gray">
-          FXAA is fastest. MSAA preserves more detail; 4× gives the cleanest
-          edges at the highest GPU cost.
-        </Text>
-      </Grid>
-      <Separator size="4" />
-      <Grid gap="2">
-        <Flex justify="between" align="center" gap="4" wrap="wrap">
-          <Grid gap="1">
-            <Text size="2" weight="medium">Texture filtering</Text>
-            <Text size="1" color="gray">
-              Controls texture clarity at steep angles and long distances.
-            </Text>
-          </Grid>
-          <Select.Root
-            value={state.textureFiltering}
-            onValueChange={(value) => {
-              graphicsPreferences.setTextureFiltering(value);
-              settingsCheckboxChanged();
-            }}
-          >
-            <Select.Trigger aria-label="Texture filtering" style={{ minWidth: 170 }} />
-            <Select.Content position="popper">
-              <Select.Item value="performance">Performance (1×)</Select.Item>
-              <Select.Item value="balanced">Balanced (4×)</Select.Item>
-              <Select.Item value="high">High (8×)</Select.Item>
-            </Select.Content>
-          </Select.Root>
-        </Flex>
-        <Text size="1" color="gray">
-          Higher filtering improves angled textures while mipmaps are enabled.
-        </Text>
-      </Grid>
-      <Separator size="4" />
-      <Grid gap="2">
-        <Flex justify="between" align="center" gap="4" wrap="wrap">
-          <Grid gap="1">
-            <Text size="2" weight="medium">Render resolution</Text>
-            <Text size="1" color="gray">
-              Caps the number of pixels rendered on high-DPI displays.
-            </Text>
-          </Grid>
-          <Select.Root
-            value={state.renderResolution}
-            onValueChange={(value) => {
-              graphicsPreferences.setRenderResolution(value);
-              settingsCheckboxChanged();
-            }}
-          >
-            <Select.Trigger
-              aria-label="Render resolution"
-              style={{ minWidth: 190 }}
-            />
-            <Select.Content position="popper">
-              <Select.Item value="highDpi">High DPI (up to 2×)</Select.Item>
-              <Select.Item value="standard">Standard (1×)</Select.Item>
-              <Select.Item value="low">Low (0.8×)</Select.Item>
-            </Select.Content>
-          </Select.Root>
-        </Flex>
-        <Text size="1" color="gray">
-          Standard avoids extra high-DPI rendering. Low prioritizes performance.
-        </Text>
-      </Grid>
-      <Separator size="4" />
-      <Grid gap="4">
-        <Grid gap="1">
-          <PreferenceCheckbox
-            label="Enable Mipmaps"
-            checked={state.mipmaps}
-            onCheckedChange={(checked) => {
-              graphicsPreferences.setMipmaps(checked);
-            }}
-          />
-          <Text size="1" color="gray">
-            Reduces distant texture shimmer. Texture memory is rebuilt when
-            the next world loads.
-          </Text>
-        </Grid>
-        <Grid gap="1">
-          <PreferenceCheckbox
-            label="Dynamically Adjust Render Resolution"
-            checked={state.dynamicResolution}
-            onCheckedChange={(checked) => {
-              graphicsPreferences.setDynamicResolution(checked);
-            }}
-          />
-          <Text size="1" color="gray">
-            Temporarily lowers resolution below the selected cap when needed.
-          </Text>
-        </Grid>
-      </Grid>
+            }}>
+              <Select.Trigger aria-label={setting.label} />
+              <Select.Content className="settings-menu-select-content" position="popper">
+                {setting.options.map(([value, label]) => <Select.Item key={value} value={value}>{label}</Select.Item>)}
+              </Select.Content>
+            </Select.Root>
+          </Flex>
+        </SettingsRow>
+      ))}
+      <PreferenceCheckbox label="Enable Mipmaps" checked={state.mipmaps}
+        onCheckedChange={checked => graphicsPreferences.setMipmaps(checked)} />
+      <PreferenceCheckbox label="Dynamically Adjust Render Resolution" checked={state.dynamicResolution}
+        onCheckedChange={checked => graphicsPreferences.setDynamicResolution(checked)} />
     </Grid>
   );
 }

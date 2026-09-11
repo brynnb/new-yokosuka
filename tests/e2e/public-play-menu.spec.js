@@ -88,6 +88,48 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
     const settings = menu.locator("button").filter({ hasText: /^Settings$/ });
     await settings.click();
     await expect(page.locator("#settings-done")).toBeVisible();
+    const captions = page.getByRole('checkbox', { name: 'Dialogue Captions', exact: true });
+    await captions.focus();
+    await expect(page.locator('.settings-menu-description')).toContainText('Shows text captions for spoken dialogue.');
+    const captionsBefore = await captions.isChecked();
+    await captions.click();
+    expect(await captions.isChecked()).toBe(!captionsBefore);
+    await captions.click();
+    await page.screenshot({ path: testInfo.outputPath('settings-general.png') });
+    for (const section of ['controls', 'gamepad', 'graphics', 'audio']) {
+      if (viewport.width < 640) {
+        await page.locator('#settings-section-select').click();
+        await page.getByRole('option', { name: section[0].toUpperCase() + section.slice(1), exact: true }).click();
+      } else {
+        await page.locator(`#settings-${section}-tab`).click();
+      }
+      await expect(page.locator('.settings-menu-options')).toHaveAttribute('aria-label', `${section[0].toUpperCase() + section.slice(1)} settings`);
+      const helpRows = page.locator('.settings-menu-options .settings-menu-row:visible, .settings-menu-options .settings-menu-toggle:visible');
+      const missingHelp = await helpRows.evaluateAll(rows => rows.filter(row => !row.querySelector(':scope > .settings-menu-accessible-help')?.textContent.trim()).map(row => row.textContent));
+      expect(missingHelp).toEqual([]);
+      if (section === 'graphics') {
+        const aa = page.getByRole('group', { name: 'Anti-aliasing', exact: true });
+        await aa.hover();
+        await expect(page.locator('.settings-menu-description')).toContainText('Smooths object and transparent texture edges. FXAA is fastest. MSAA preserves more detail; 4× gives the cleanest edges at the highest GPU cost.');
+        await page.getByRole('combobox', { name: 'Texture filtering', exact: true }).focus();
+        await expect(page.locator('.settings-menu-description')).toContainText('Controls texture clarity at steep angles');
+      }
+      if (section === 'controls') {
+        const binding = page.getByRole('button', { name: /^Rebind / }).first();
+        await binding.focus();
+        await expect(page.locator('.settings-menu-description')).toContainText('Select the current binding, then press a new key.');
+        await binding.hover();
+        await expect(binding).toHaveCSS('background-color', 'rgb(231, 199, 151)');
+        await page.mouse.move(0, 0);
+        await page.locator('#settings-done').focus();
+        await expect(binding).toHaveCSS('background-color', 'rgb(48, 41, 31)');
+      }
+      expect(await page.locator('.settings-menu').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`settings-${section}.png`) });
+    }
+    await page.locator('#settings-reset').click();
+    await expect(page.getByRole('alertdialog')).toContainText('Reset Audio settings?');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.locator("#settings-done").click();
     await expect(settings).toBeFocused();
     await page.keyboard.press("Escape");

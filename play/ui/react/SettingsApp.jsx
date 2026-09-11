@@ -2,15 +2,18 @@ import {
   AlertDialog,
   Box,
   Button,
-  Card,
   Dialog,
   Flex,
   ScrollArea,
   Select,
-  Separator,
   Tabs,
 } from "@radix-ui/themes";
 import { useEffect, useRef, useState } from "react";
+import menuPreviewUrl from '../../assets/account/menu-yokosuka-harbor-sunset.png?url';
+import logoUrl from '../../assets/account/new-yokosuka-logo.png?url';
+import { SettingsCategoryIcon, SettingsHelpContext } from './SettingsControls.jsx';
+import '../../styles/settings-menu.css';
+import '../../styles/menu-panel-button.css';
 
 import { useAccountStore } from "../../account/react/accountStore.js";
 import { generalPreferences } from "../../settings/GeneralPreferences.js";
@@ -30,6 +33,13 @@ import {
 } from "./settingsStore.js";
 
 const TABS = ["general", "controls", "gamepad", "graphics", "audio"];
+const SECTION_HELP = {
+  general: 'Adjust dialogue captions, spoken dialogue, and the information shown on screen.',
+  controls: 'Tune mouse sensitivity and choose your keyboard bindings. Select a binding, then press its new key.',
+  gamepad: 'Choose a connected controller and adjust movement, camera sensitivity, and deadzones.',
+  graphics: 'Balance visual detail and performance using the rendering options below.',
+  audio: 'Balance music, ambience, dialogue, and sound effects. Each channel can be adjusted separately.',
+};
 
 function tabLabel(tab) {
   return tab[0].toUpperCase() + tab.slice(1);
@@ -47,6 +57,7 @@ export function SettingsApp() {
   );
   const [capturingBinding, setCapturingBinding] = useState(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [settingHelp, setSettingHelp] = useState(null);
 
   useEffect(
     () => generalPreferences.subscribe(setGeneralState),
@@ -81,6 +92,7 @@ export function SettingsApp() {
     if (!open) {
       setCapturingBinding(null);
       setConfirmingReset(false);
+      setSettingHelp(null);
       return;
     }
     requestAnimationFrame(() => {
@@ -95,6 +107,7 @@ export function SettingsApp() {
   }, [open]);
 
   const changeTab = (tab) => {
+    setSettingHelp(null);
     if (tab !== activeTab) settingsValueChanged();
     useSettingsStore.setState({ activeTab: tab });
   };
@@ -145,21 +158,10 @@ export function SettingsApp() {
           id="settings-overlay"
           forceMount
           className={[
-            "settings-dialog-frame",
-            inGame
-              ? "settings-dialog-frame-dark"
-              : "settings-dialog-frame-light",
+            "settings-dialog-frame settings-menu",
           ].join(" ")}
-          maxWidth="620px"
+          maxWidth="none"
           aria-describedby="settings-description"
-          style={{
-            width: "min(620px, calc(100vw - 44px))",
-            height: "min(920px, calc(100dvh - 44px))",
-            padding: 0,
-            overflow: "visible",
-            background: "transparent",
-            boxShadow: "none",
-          }}
           onEscapeKeyDown={closeFromEscape}
           onPointerDownOutside={(event) => {
             const target = event.detail.originalEvent.target;
@@ -168,29 +170,10 @@ export function SettingsApp() {
             }
           }}
         >
-          <Card
-            size="4"
-            variant="surface"
-        className={[
-          "settings-dialog-card",
-          inGame ? "" : "settings-dialog-card-light",
-          inGame ? "" : "account-shell-radix",
-        ].filter(Boolean).join(" ")}
-        style={{
-          width: "100%",
-          height: "100%",
-          overflow: "hidden",
-          boxShadow: inGame
-            ? "0 24px 80px rgb(0 0 0 / 0.42)"
-            : "0 28px 90px rgb(17 55 75 / 0.28)",
-        }}
-      >
-        <Flex
-          direction="column"
-          gap="4"
-          style={{ height: "100%", minHeight: 0 }}
-        >
-          <Box>
+          <header className="settings-menu-header">
+            <div className="settings-menu-logo" role="img" aria-label="New Yokosuka"
+              style={{ maskImage: `url("${logoUrl}")` }} />
+            <button className="settings-menu-back" onClick={closeSettings}>← Go Back</button>
             <Dialog.Title
               id="settings-title"
               as="h2"
@@ -208,15 +191,10 @@ export function SettingsApp() {
             >
               Adjust controls, graphics, audio, and display options.
             </Dialog.Description>
-          </Box>
+          </header>
           <Tabs.Root
             value={activeTab}
-            style={{
-              display: "flex",
-              flex: 1,
-              flexDirection: "column",
-              minHeight: 0,
-            }}
+            className="settings-menu-tabs"
             onValueChange={changeTab}
           >
             <Box display={{ initial: "block", sm: "none" }}>
@@ -226,7 +204,7 @@ export function SettingsApp() {
                   aria-label="Settings section"
                   style={{ width: "100%" }}
                 />
-                <Select.Content position="popper">
+                <Select.Content className="settings-menu-select-content" position="popper">
                   {TABS.map((tab) => (
                     <Select.Item value={tab} key={tab}>
                       {tabLabel(tab)}
@@ -243,17 +221,21 @@ export function SettingsApp() {
                     value={tab}
                     key={tab}
                   >
-                    {tabLabel(tab)}
+                    <SettingsCategoryIcon category={tab} />{tabLabel(tab)}
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
             </Box>
+            <div className="settings-menu-layout">
+            <SettingsHelpContext.Provider value={setSettingHelp}>
+            <section className="settings-menu-options menu-framed-surface" aria-label={`${tabLabel(activeTab)} settings`}>
             <ScrollArea
               type="auto"
               scrollbars="vertical"
               style={{ flex: 1, minHeight: 0 }}
             >
-              <Box pt="4" pr="3">
+              <Box className="settings-menu-fields">
+                <h3 className="settings-menu-section-title">{tabLabel(activeTab)}</h3>
                 <Tabs.Content value="general" forceMount>
                   <Box
                     style={{
@@ -306,30 +288,38 @@ export function SettingsApp() {
                 </Tabs.Content>
               </Box>
             </ScrollArea>
-          </Tabs.Root>
-          <Separator size="4" />
-          <Flex gap="3" align="center" justify="end" wrap="wrap">
+          <Flex className="settings-menu-actions" gap="3" align="center" justify="end" wrap="wrap">
+            <p>Changes are saved automatically.</p>
             <Button
               id="settings-reset"
-              className="ny-button-light"
+              className="menu-panel-button"
               type="button"
-              variant="classic"
+              variant="soft"
               onClick={() => setConfirmingReset(true)}
             >
               Reset {tabLabel(activeTab)} Defaults
             </Button>
             <Button
               id="settings-done"
-              className="ny-button-primary"
+              className="menu-panel-button"
+              data-tone="olive"
               type="button"
-              variant="classic"
+              variant="soft"
               onClick={closeSettings}
             >
               Done
             </Button>
           </Flex>
-        </Flex>
-          </Card>
+            </section>
+            </SettingsHelpContext.Provider>
+            <aside className="settings-menu-description menu-framed-surface">
+              <img src={menuPreviewUrl} alt="Yokosuka harbor at sunset" />
+              <h3>{settingHelp?.title ?? tabLabel(activeTab)}</h3>
+              <p>{settingHelp?.description ?? SECTION_HELP[activeTab]}</p>
+              <p className="settings-menu-help">Point to a setting or focus its control to learn more.</p>
+            </aside>
+            </div>
+          </Tabs.Root>
         </Dialog.Content>
       </Dialog.Root>
 
@@ -339,8 +329,7 @@ export function SettingsApp() {
       >
         <AlertDialog.Content
           className={[
-            "settings-reset-dialog",
-            inGame ? "" : "settings-reset-dialog-light",
+            "settings-reset-dialog account-menu-card-parchment settings-menu-reset",
           ].filter(Boolean).join(" ")}
           maxWidth="420px"
         >
@@ -355,9 +344,9 @@ export function SettingsApp() {
             <AlertDialog.Cancel>
               <Button
                 ref={resetCancelRef}
-                className="ny-button-light"
+                className="menu-panel-button"
                 type="button"
-                variant="classic"
+                variant="soft"
               >
                 Cancel
               </Button>
@@ -365,8 +354,9 @@ export function SettingsApp() {
             <AlertDialog.Action>
               <Button
                 type="button"
-                color="teal"
-                variant="classic"
+                className="menu-panel-button"
+                data-tone="olive"
+                variant="soft"
                 onClick={() => {
                   resetSettings(activeTab);
                   setConfirmingReset(false);

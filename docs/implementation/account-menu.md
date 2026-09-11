@@ -92,6 +92,27 @@ presentation. Cutscene previews are still excluded from the public menu.
 `tests/e2e/public-play-menu.spec.js` checks desktop/mobile presentation,
 keyboard sign-in, dialog dismissal, Settings return focus, and splash return.
 
+## Settings presentation
+
+Settings adapts TerraSunder's `reach-settings.css` and settings-screen composition:
+a category strip, independently scrolling options, and an adjacent contextual-help
+panel. `play/styles/settings-menu.css` owns the charcoal, cream, and gold variant.
+It uses New Yokosuka's own logo, harbor image, paper, brush, and nine-slice frame;
+no Reach artwork or fonts are imported. Narrow screens move help above the options
+and use the existing category select. Short screens omit the extra header logo.
+
+`SettingsControls.jsx` shares dark framed rows and an On/Off toggle between
+preference controls and the legacy input bridge, preserving Radix checkbox
+semantics. Hovering a row or focusing its control updates the help panel;
+`settingsHelp.js` supplies descriptions for ordinary settings, while binding
+descriptions come from their control records. Descriptions are also associated
+with rows and toggles for assistive technology. Settings remain
+in their existing stores and runtime bridges. Key capture, reset confirmation,
+modal focus trapping, Escape dismissal, and return focus retain their owners.
+The browser menu checks exercise all five categories, changing and restoring a
+checkbox, pointer and keyboard help, description coverage, canceling a reset,
+and closing back to the focused menu action.
+
 ## Framed panel buttons
 
 `MenuPanelButton` preserves Radix button/link and dialog-trigger semantics.

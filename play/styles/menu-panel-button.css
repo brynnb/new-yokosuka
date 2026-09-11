@@ -39,7 +39,7 @@
   z-index: -1;
   background: #e5d2ae;
   mask: url('../assets/account/button-distress.png') center / 100% 100% no-repeat;
-  opacity: .5;
+  opacity: var(--menu-distress-opacity, .5);
 }
 :is(.menu-panel-button.rt-Button, .menu-framed-surface, .account-menu-card-parchment)::after {
   inset: 0;
