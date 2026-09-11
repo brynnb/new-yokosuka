@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("the intro prompt precedes the welcome card", async () => {
-  const [component, styles] = await Promise.all([
+test("the intro prompt precedes the landing menu", async () => {
+  const [component, menu, styles] = await Promise.all([
     readFile(
       new URL(
         "../play/account/react/AccountApp.jsx",
@@ -11,6 +11,7 @@ test("the intro prompt precedes the welcome card", async () => {
       ),
       "utf8",
     ),
+    readFile(new URL("../play/account/react/AccountMainMenu.jsx", import.meta.url), "utf8"),
     readFile(
       new URL("../play/styles/account.css", import.meta.url),
       "utf8",
@@ -23,12 +24,11 @@ test("the intro prompt precedes the welcome card", async () => {
   assert.match(component, /screen === "entry" && !introAccepted/);
   assert.match(component, /setAccountMenuVisible\(true\)/);
   assert.match(component, /setAccountMenuVisible\(false\)/);
-  assert.match(component, /if \(event\.key !== "Escape"\) return/);
+  assert.match(menu, /event\.key !== "Escape" \|\| settingsOpen \|\| infoOpen/);
   assert.match(
-    component,
+    menu,
     /window\.addEventListener\("keydown", closeOnEscape, true\)/,
   );
-  assert.match(component, /if \(settingsOpen\) return/);
   assert.match(component, /setIntroAccepted\(false\)/);
   assert.match(styles, /account-intro-appear 2s ease-out both/);
   assert.match(styles, /account-intro-pulse 1\.8s ease-in-out 2s infinite/);

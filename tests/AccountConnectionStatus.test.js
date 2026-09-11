@@ -3,8 +3,16 @@ import test from "node:test";
 
 import {
   AccountConnectionStatus,
+  accountWorldStatus,
   accountConnectionStatusText,
 } from "../play/account/AccountConnectionStatus.js";
+
+test('menu world status uses game UTC calendar and scheduled weather', () => {
+  assert.deepEqual(accountWorldStatus({gameTimeMs: Date.UTC(1986,5,18,19,5), weather: 'clear'}),
+    { time: '7:05 pm - Clear skies', date: 'Jun. 18, 1986 (Wed.)' });
+  assert.equal(accountWorldStatus(null), null);
+  assert.equal(accountWorldStatus({gameTimeMs: NaN}), null);
+});
 
 test("account connection status only reports server availability", () => {
   assert.equal(accountConnectionStatusText("connected"), "Server Online");

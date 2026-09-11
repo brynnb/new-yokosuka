@@ -199,7 +199,7 @@ export class PlayPresentationRuntime {
       || !player.simulation.stuckHintVisible
     );
     dom.noClipState.textContent = movement.noClip
-      ? "No-clip on"
+      ? "No-clip on · E up / C down"
       : "No-clip off";
     dom.noClipState.classList.toggle("active", movement.noClip);
     dom.mobileStuckButton.classList.toggle("active", movement.noClip);

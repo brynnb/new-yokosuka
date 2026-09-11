@@ -11,7 +11,7 @@ import {
   useSettingsStore,
 } from "../play/ui/react/settingsStore.js";
 
-test("settings store owns modal lifecycle, reset, and return focus", () => {
+test("settings store owns modal lifecycle and leaves DOM focus to presentation", () => {
   const events = [];
   const returnFocus = { focus: () => events.push("focus") };
   configureSettingsUi({
@@ -27,6 +27,7 @@ test("settings store owns modal lifecycle, reset, and return focus", () => {
   });
 
   openSettings(returnFocus);
+  assert.equal(useSettingsStore.getState().returnFocus, returnFocus);
   resetSettings();
   settingsCheckboxChanged();
   settingsValueChanged();
@@ -38,7 +39,6 @@ test("settings store owns modal lifecycle, reset, and return focus", () => {
     "checkbox",
     "checkbox",
     "close",
-    "focus",
   ]);
   assert.equal(useSettingsStore.getState().open, false);
 });

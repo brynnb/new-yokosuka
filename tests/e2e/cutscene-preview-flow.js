@@ -115,7 +115,7 @@ export async function runCutscenePreview({
     const introPrompt = page.getByLabel("Open the New Yokosuka menu");
     // Headed runs can receive a real key while the splash is mounting. Either
     // valid entry state is fine; do not wait for a prompt already dismissed.
-    await expect(introPrompt.or(page.locator(".account-shell-welcome"))).toBeVisible({ timeout: 120_000 });
+    await expect(introPrompt.or(page.locator(".account-main-menu"))).toBeVisible({ timeout: 120_000 });
     // The production prompt listens at window capture level and removes itself
     // immediately. Keyboard input exercises that path without retrying a click
     // against the intentionally disappearing element.

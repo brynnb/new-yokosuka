@@ -1,0 +1,216 @@
+@import "@fontsource/shippori-mincho/latin-400.css";
+@import "@fontsource/shippori-mincho/latin-500.css";
+@import "@fontsource/shippori-mincho/latin-600.css";
+@import "@fontsource/shippori-mincho/latin-700.css";
+
+/* TerraSunder's open-center landing composition, scoped to this screen.
+   Use our palette and CSS/SVG decoration rather than its licensed UI images. */
+.account-gate.account-main-menu {
+  --menu-accent: var(--ny-accent, #67d9e8);
+  --menu-surface: rgb(12 32 38 / .88);
+  --menu-text: #eef6f7;
+  --menu-muted: #c2d4d8;
+  --menu-gold: #ceae86;
+  --menu-label-color: #e7c797;
+  display: flex;
+  isolation: isolate;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 32px;
+  padding: clamp(24px, 4vh, 48px) 3.6% 16px;
+  overflow-y: auto;
+  color: var(--menu-text);
+  background: transparent;
+}
+.account-menu-background {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  pointer-events: none;
+  opacity: 0;
+}
+.account-menu-background[data-ready="true"] {
+  animation: account-menu-background-fade 900ms ease-out both;
+}
+/* Above the background image, below the live menu. Cover the widest left-side
+   content (the logo), then disappear without shading the information cards. */
+.account-main-menu::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(100vw, calc(clamp(320px, 38vw, 600px) + 7.2vw));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(20 17 13 / .8), rgb(20 17 13 / .32) 80%, transparent);
+}
+@keyframes account-menu-background-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.account-menu-logo {
+  display: block;
+  width: clamp(420px, 38vw, 800px);
+  max-width: 100%;
+  aspect-ratio: 926 / 350;
+  position: relative;
+  /* Zero-blur shadows expand the masked lettering in all directions. */
+  filter: drop-shadow(2px 0 0 black) drop-shadow(-2px 0 0 black)
+    drop-shadow(0 2px 0 black) drop-shadow(0 -2px 0 black);
+  flex: 0 0 auto;
+}
+.account-menu-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--menu-gold);
+  mask: var(--menu-logo-mask) center / contain no-repeat;
+}
+.account-menu-content {
+  display: grid;
+  grid-template-columns: 1fr clamp(310px, 28vw, 450px);
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  margin-top: auto;
+}
+.account-menu-navigation { display: grid; gap: 7px; width: max-content; max-width: 100%; }
+/* All rows inherit the widest label; the brush never changes the hit area. */
+.account-main-menu .account-menu-action {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 calc(32px + 1.3em) 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--menu-label-color);
+  font-size: clamp(23px, 2.5vw, 43px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  text-align: left;
+  /* Switch text treatment immediately; only the label's position animates. */
+  transition: none;
+}
+.account-menu-label { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 48px; transition: transform 250ms ease-out; }
+.account-menu-action:is(:hover, :focus-visible):not(:disabled) .account-menu-label { transform: translateX(1.3em); text-shadow: none; }
+.account-menu-action:not(:hover):not(:focus-visible) .account-menu-label {
+  text-shadow: -2px -2px 0 black, 0 -2px 0 black, 2px -2px 0 black,
+    -2px 0 0 black, 2px 0 0 black,
+    -2px 2px 0 black, 0 2px 0 black, 2px 2px 0 black;
+}
+/* The source PNG retains transparent vertical margins. Scale only its framing
+   here so the painted band fills the row without changing the asset's alpha. */
+.account-menu-highlight { position: absolute; z-index: -1; inset: -10px -48px -10px calc(-40px - 1.3em); transform: translateX(15px); background: var(--menu-gold); mask: url('../assets/account/menu-brush-white.png') center / 104% 340% no-repeat; opacity: 0; pointer-events: none; transition: opacity 125ms linear; }
+.account-main-menu .account-menu-action:is(:hover, :focus-visible):not(:disabled) { color: #201b19; background: transparent; outline: none; }
+.account-menu-action:is(:hover, :focus-visible):not(:disabled) .account-menu-highlight { opacity: 1; }
+.account-menu-panels { display: grid; gap: 18px; }
+.account-menu-card { padding: 20px 24px; background: var(--menu-surface); border: 1px solid color-mix(in srgb, var(--menu-accent) 45%, transparent); box-shadow: inset 0 0 0 3px rgb(103 217 232 / .08); }
+.account-menu-card :is(h1, h2) { margin: 4px 0 10px; font-size: clamp(21px, 1.6vw, 28px); line-height: 1.15; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: inherit; }
+.account-menu-card p { margin: 8px 0; font-size: 16px; line-height: 1.45; }
+.account-menu-card-parchment {
+  --menu-frame-filter: brightness(.22) sepia(.5);
+  position: relative;
+  isolation: isolate;
+  color: #302b21;
+  background: #dbc39a url('../assets/account/menu-parchment-paper.png') center / 420px 420px repeat;
+  border: 0;
+  box-shadow: none;
+}
+.account-menu-card-parchment::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  pointer-events: none;
+  /* Keep botanical proportions fixed; the panel clips unused vertical detail. */
+  background: #514735;
+  mask: url('../assets/account/menu-parchment-foliage.png') right top / 100px 400px repeat-y;
+  opacity: .65;
+}
+.account-menu-server { --menu-frame-width: 24px; }
+.account-menu-server { display: flex; align-items: center; justify-content: center; min-height: 104px; aspect-ratio: 3 / 1; padding: 24px 28px; text-align: center; }
+.account-menu-card-welcome {
+  position: relative;
+  isolation: isolate;
+  color: #dfc59d;
+  /* Tint the scene, not the live content. Shared distress and frame layers
+     are supplied by menu-framed-surface, just like the panel buttons. */
+  background: radial-gradient(ellipse at center, transparent 25%, rgb(15 13 10 / .7) 100%),
+    linear-gradient(rgb(36 33 26 / .88), rgb(36 33 26 / .42) 60%, rgb(36 33 26 / .7)),
+    url('../assets/account/menu-welcome-street.png') center top / cover no-repeat,
+    #514735;
+  /* Retain the image's light and detail, but use the muted panel palette.
+     Top anchoring preserves the skyline when the card crops vertically. */
+  background-blend-mode: normal, normal, luminosity;
+  border: 0;
+  box-shadow: none;
+}
+.account-menu-server h2 { margin: 0; }
+.account-menu-server { flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; }
+.account-menu-server h2 { font-size: clamp(21px, 1.6vw, 28px); letter-spacing: .06em; }
+.account-menu-server .account-menu-world-time,
+.account-menu-server .account-menu-world-date { margin: 0; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.4; }
+.account-menu-server [data-state="offline"] { color: #8b2924; }
+.account-menu-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.account-menu-card-actions .rt-Button { font-family: var(--menu-font-family); font-weight: 500; }
+.account-menu-notice { margin-top: 8px; color: #ffd199; font-size: 15px; line-height: 1.4; text-align: center; width: 100%; font-weight: bold; }
+@media (max-width: 760px), (max-height: 560px) {
+  .account-gate.account-main-menu { gap: 24px; padding: 24px; }
+  .account-menu-content { grid-template-columns: 1fr; margin-top: 0; }
+  .account-menu-logo { width: min(100%, 480px); }
+  .account-menu-navigation { margin: 8px 0; }
+  .account-menu-panels { width: 100%; max-width: 480px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-menu-background[data-ready="true"] { animation: none; opacity: 1; }
+  .account-main-menu .account-menu-action, .account-menu-label, .account-menu-highlight { transition: none; }
+}
+@media (max-width: 480px) {
+  .account-main-menu .account-menu-action { font-size: clamp(17px, 5vw, 23px); }
+}
+.account-menu-about.rt-DialogContent {
+  padding: clamp(24px, 5vw, 36px);
+  border-radius: 0;
+  color: #302b21;
+  box-shadow: 0 18px 70px rgb(0 0 0 / .4);
+}
+.account-menu-about .account-menu-dialog-title {
+  position: relative;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: inherit;
+}
+.account-menu-about .account-menu-dialog-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 190px;
+  height: 4px;
+  background: currentColor;
+  mask: url('../assets/account/menu-brush-white.png') center / 100% 240% no-repeat;
+}
+.account-menu-about .rt-DialogDescription,
+.account-menu-about p { color: inherit; line-height: 1.6; }
+.account-menu-about .rt-Flex { margin-top: 24px; }
+.rt-DialogOverlay:has(.account-menu-about)::before {
+  background: rgb(15 12 8 / .55);
+  backdrop-filter: blur(3px);
+}
+.account-main-menu,
+.account-menu-about {
+  --menu-font-family: "Shippori Mincho", Georgia, serif;
+  --default-font-family: var(--menu-font-family);
+  --heading-font-family: var(--menu-font-family);
+  font-family: var(--menu-font-family);
+}

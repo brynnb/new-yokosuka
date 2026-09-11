@@ -7,6 +7,7 @@ Reverse-engineering evidence and original-game findings belong under
 
 ## Runtime domains
 
+- [Account landing menu](account-menu.md)
 - [Audio](audio.md)
 - [Audio archive browser](audio-archive.md)
 - [Asset browser and shared scene rendering](asset-browser.md)

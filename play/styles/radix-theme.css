@@ -91,16 +91,16 @@
 /* Accent buttons retain dark, readable text through every interaction state. */
 .new-yokosuka-theme .rt-Button:not(.ny-button-light):not(
   .character-slot-button
-):not(.danger):not([data-accent-color="gray"]),
+):not(.danger):not(.menu-panel-button):not([data-accent-color="gray"]),
 .new-yokosuka-theme .rt-Button:not(.ny-button-light):not(
   .character-slot-button
-):not(.danger):not([data-accent-color="gray"]):hover:not(:disabled),
+):not(.danger):not(.menu-panel-button):not([data-accent-color="gray"]):hover:not(:disabled),
 .new-yokosuka-theme .rt-Button:not(.ny-button-light):not(
   .character-slot-button
-):not(.danger):not([data-accent-color="gray"]):focus-visible,
+):not(.danger):not(.menu-panel-button):not([data-accent-color="gray"]):focus-visible,
 .new-yokosuka-theme .rt-Button:not(.ny-button-light):not(
   .character-slot-button
-):not(.danger):not([data-accent-color="gray"]):active:not(:disabled) {
+):not(.danger):not(.menu-panel-button):not([data-accent-color="gray"]):active:not(:disabled) {
   color: #071114;
 }
 

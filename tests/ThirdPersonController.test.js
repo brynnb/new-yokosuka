@@ -201,6 +201,50 @@ test("preserves travel options across a destination reset", () => {
     assert.equal(controller.collider.checkCollisions, false);
 });
 
+test("no-clip E/C flight preserves altitude and respects movement locks", () => {
+    const controller = Object.assign(Object.create(ThirdPersonController.prototype), {
+        options: { ...DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS },
+        keys: new Set(), noClip: true, airborne: false,
+        touchInput: { x: 0, y: 0, magnitude: 0 },
+        cameraYaw: 0, lastActorYaw: 0, stationaryTurnRemainingSeconds: 0,
+        actorRoot: { position: BABYLON.Vector3.Zero(), rotation: { y: 0 } },
+        collider: { position: new BABYLON.Vector3(0, 10, 0) },
+        sampleTerrain: () => ({ height: 0 }),
+        recordSafePosition() {},
+    });
+    const tick = (lockMovement = false) => controller.update(.05, { updateCamera: false, lockMovement });
+    controller.keys.add('KeyE');
+    tick();
+    const raised = controller.collider.position.y;
+    assert.ok(raised > 10);
+    assert.equal(controller.actorRoot.position.y, raised);
+    controller.options.runSpeedMultiplier = 3;
+    tick();
+    assert.ok(Math.abs(controller.collider.position.y - raised - 3 * (raised - 10)) < 1e-10);
+    controller.collider.position.y = raised;
+    controller.options.runSpeedMultiplier = 1;
+    controller.keys.clear();
+    tick();
+    assert.equal(controller.collider.position.y, raised);
+    controller.keys.add('KeyW');
+    tick();
+    assert.equal(controller.collider.position.y, raised);
+    controller.keys.clear();
+    controller.keys.add('KeyC');
+    tick(true);
+    assert.equal(controller.collider.position.y, raised);
+    tick();
+    assert.equal(controller.collider.position.y, 10);
+    controller.keys.add('KeyE');
+    tick();
+    assert.equal(controller.collider.position.y, 10);
+    controller.noClip = false;
+    controller.keys.delete('KeyC');
+    tick();
+    // Back in normal movement, E cannot fly and gravity resumes above the floor.
+    assert.ok(controller.collider.position.y < 10);
+});
+
 test("no-clip cannot be enabled when the runtime disables it", () => {
     const controller = Object.assign(
         Object.create(ThirdPersonController.prototype),

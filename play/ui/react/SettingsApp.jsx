@@ -38,6 +38,8 @@ function tabLabel(tab) {
 export function SettingsApp() {
   const open = useSettingsStore((state) => state.open);
   const activeTab = useSettingsStore((state) => state.activeTab);
+  const returnFocus = useSettingsStore((state) => state.returnFocus);
+  const returnFocusRef = useRef(null);
   const inGame = useAccountStore((state) => state.screen === "closed");
   const resetCancelRef = useRef(null);
   const [generalState, setGeneralState] = useState(
@@ -57,10 +59,23 @@ export function SettingsApp() {
       "account-settings-open",
       hideAccountMenu,
     );
+    // Restore only after the account menu is visible and the dialog has released
+    // its focus trap. Focusing synchronously in the store targets hidden DOM.
+    let focusFrame;
+    if (open) {
+      returnFocusRef.current = returnFocus;
+    } else if (returnFocusRef.current) {
+      const target = returnFocusRef.current;
+      returnFocusRef.current = null;
+      focusFrame = requestAnimationFrame(() => {
+        if (target.isConnected) target.focus({ preventScroll: true });
+      });
+    }
     return () => {
+      if (focusFrame !== undefined) cancelAnimationFrame(focusFrame);
       document.body.classList.remove("account-settings-open");
     };
-  }, [inGame, open]);
+  }, [inGame, open, returnFocus]);
 
   useEffect(() => {
     if (!open) {

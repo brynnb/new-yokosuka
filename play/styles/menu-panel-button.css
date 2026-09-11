@@ -1,0 +1,65 @@
+/* A shared Radix button skin: color, distress, and nine-slice frame remain
+   independent. The center is not filled by border-image, preserving the tint. */
+.new-yokosuka-theme .menu-panel-button.rt-Button,
+.menu-panel-button.rt-Button {
+  --button-paint: #622f27;
+  --menu-frame-filter: grayscale(1) sepia(.35);
+  --button-hover: #793d32;
+  --button-pressed: #49231e;
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  height: auto;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 0;
+  color: #f5e7ce;
+  background: var(--button-paint);
+  box-shadow: none;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.menu-panel-button.rt-Button[data-tone="olive"] {
+  --button-paint: #424936;
+  --button-hover: #565e44;
+  --button-pressed: #303627;
+}
+:is(.menu-panel-button.rt-Button, .menu-framed-surface)::before,
+:is(.menu-panel-button.rt-Button, .menu-framed-surface, .account-menu-card-parchment)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+:is(.menu-panel-button.rt-Button, .menu-framed-surface)::before {
+  inset: 5px;
+  z-index: -1;
+  background: #e5d2ae;
+  mask: url('../assets/account/button-distress.png') center / 100% 100% no-repeat;
+  opacity: .5;
+}
+:is(.menu-panel-button.rt-Button, .menu-framed-surface, .account-menu-card-parchment)::after {
+  inset: 0;
+  /* 15% includes each entire ornamental corner. Render corners at a fixed
+     12px; only the straight middle edges stretch as the label gets wider. */
+  border: var(--menu-frame-width, 12px) solid transparent;
+  border-image: url('../assets/account/button-frame.png') 15% / var(--menu-frame-width, 12px) / 0 stretch;
+  filter: var(--menu-frame-filter, grayscale(1) sepia(.35));
+}
+.new-yokosuka-theme .menu-panel-button.rt-Button:hover:not(:disabled),
+.new-yokosuka-theme .menu-panel-button.rt-Button:focus-visible,
+.menu-panel-button.rt-Button:hover:not(:disabled),
+.menu-panel-button.rt-Button:focus-visible {
+  color: #fff1d8;
+  background: var(--button-hover);
+}
+.menu-panel-button.rt-Button:focus-visible { outline: 2px solid #e5d2ae; outline-offset: 3px; }
+.new-yokosuka-theme .menu-panel-button.rt-Button:active:not(:disabled),
+.menu-panel-button.rt-Button:active:not(:disabled) { background: var(--button-pressed); }
+.menu-panel-button.rt-Button:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel-button.rt-Button { transition: none; }
+}

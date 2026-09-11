@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-sunset.png?url";
 import {
   Button,
   Callout,
@@ -10,10 +11,6 @@ import {
 } from "../AccountRules.js";
 import { AccountMenuKeyboard } from "../AccountMenuKeyboard.js";
 import { setAccountMenuVisible } from "../AccountMenuPresentation.js";
-import {
-  openSettings,
-  useSettingsStore,
-} from "../../ui/react/settingsStore.js";
 import { worldLabelForId } from "../../config/worlds.js";
 import { CUTSCENES } from "../../config/cutscenes.js";
 import {
@@ -21,6 +18,7 @@ import {
   CharacterPreview,
 } from "./AvatarBrowserDialog.jsx";
 import { useAccountStore } from "./accountStore.js";
+import { AccountMainMenu } from "./AccountMainMenu.jsx";
 
 function useMobileAccountLayout() {
   const query = "(max-width: 760px)";
@@ -243,73 +241,14 @@ function IntroPrompt({ onContinue }) {
   );
 }
 
-function EntryScreen({ onClose, revealAnimation = false }) {
+function EntryScreen({ onClose }) {
   const controller = useAccountStore((state) => state.controller);
   const status = useAccountStore((state) => state.connectionStatus);
   const error = useAccountStore((state) => state.error);
-  const settingsOpen = useSettingsStore((state) => state.open);
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key !== "Escape") return;
-      if (settingsOpen) return;
-      event.preventDefault();
-      event.stopPropagation();
-      controller?.sounds?.confirm();
-      onClose?.();
-    };
-    window.addEventListener("keydown", closeOnEscape, true);
-    return () => window.removeEventListener(
-      "keydown",
-      closeOnEscape,
-      true,
-    );
-  }, [controller, onClose, settingsOpen]);
-
   return (
-    <AccountShell
-      title="Welcome to New Yokosuka"
-      copy="Sign in, create an account, or continue with a guest account"
-      kicker={status.text}
-      kickerClassName={status.state === "offline" ? "offline" : ""}
-      className={[
-        "account-shell-entry",
-        "account-shell-welcome",
-        revealAnimation ? "account-shell-reveal" : "",
-      ].filter(Boolean).join(" ")}
-    >
-      <div className="account-entry-actions">
-        <AccountButton
-          className="ny-button-primary account-button-big"
-          disabled={!controller}
-          onClick={() => controller.quickPlay()}
-        >
-          Quick Play
-        </AccountButton>
-        <AccountButton
-          className="ny-button-light account-button-big"
-          disabled={!controller}
-          onClick={() => controller.showCredentials("login")}
-        >
-          Sign In
-        </AccountButton>
-        <AccountButton
-          className="ny-button-light account-button-big"
-          disabled={!controller}
-          onClick={() => controller.showCredentials("register")}
-        >
-          Create Account
-        </AccountButton>
-        {/* Cutscene previews remain internal until ready for public use. */}
-        <AccountButton
-          className="ny-button-light account-button-big"
-          data-settings-trigger
-          onClick={(event) => openSettings(event.currentTarget)}
-        >
-          Settings
-        </AccountButton>
-      </div>
+    <AccountMainMenu controller={controller} status={status} onClose={onClose}>
       <ErrorMessage error={error} />
-    </AccountShell>
+    </AccountMainMenu>
   );
 }
 
@@ -822,6 +761,7 @@ function SessionEndedScreen() {
 export function AccountApp() {
   const screen = useAccountStore((state) => state.screen);
   const [introAccepted, setIntroAccepted] = useState(false);
+  const [backgroundReady, setBackgroundReady] = useState(false);
   useEffect(() => {
     // Closing character selection must release the same menu-visibility
     // state used by the gameplay input router, not just remove its DOM.
@@ -843,7 +783,8 @@ export function AccountApp() {
       />
     );
   }
-  switch (screen) {
+  function renderScreen() {
+    switch (screen) {
     case "cutscenes":
       return <CutsceneSelectionScreen />;
     case "guestWarning":
@@ -865,12 +806,19 @@ export function AccountApp() {
     default:
       return (
         <EntryScreen
-          revealAnimation
           onClose={() => {
             setAccountMenuVisible(false);
             setIntroAccepted(false);
           }}
         />
       );
+    }
   }
+  if (screen === 'closed') return null;
+  return <>
+    <img className="account-menu-background" src={menuBackgroundUrl} alt=""
+      aria-hidden="true" data-ready={backgroundReady}
+      onLoad={() => setBackgroundReady(true)} />
+    {renderScreen()}
+  </>;
 }

@@ -29,9 +29,7 @@ export function closeSettings() {
   if (!state.open) return;
   useSettingsStore.setState({ open: false, returnFocus: null });
   callbacks.onClose();
-  if (state.returnFocus?.isConnected !== false) {
-    state.returnFocus?.focus?.();
-  }
+  // SettingsApp restores focus after React reveals the owning screen.
 }
 
 export function resetSettings(tab = useSettingsStore.getState().activeTab) {

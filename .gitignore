@@ -56,6 +56,10 @@ play/assets/**
 !play/assets/configureMt5TexturePack.js
 !play/assets/account/new-yokosuka-logo.png
 !play/assets/account/phoenix-logo.png
+!play/assets/account/menu-yokosuka-harbor-sunset.png
+!play/assets/account/menu-parchment-paper.png
+!play/assets/account/menu-parchment-foliage.png
+!play/assets/account/button-frame.png
 public/audio/**
 !public/audio/**/
 !public/audio/**/*.json

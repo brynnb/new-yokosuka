@@ -30,7 +30,7 @@ for (const width of [1280, 390]) {
     await page.goto("/play/", { waitUntil: "domcontentloaded" });
     await expect(page.getByLabel("Open the New Yokosuka menu")).toBeVisible();
     await page.keyboard.press("Enter");
-    await expect(page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" })).toBeEnabled({ timeout: 30_000 });
+    await expect(page.locator(".account-menu-navigation button").filter({ hasText: "Quick Play" })).toBeEnabled({ timeout: 30_000 });
     await page.evaluate(async () => {
       // Reuse Vite's already-loaded module URL: importing a second Babylon
       // bundle registers engine extensions twice, which is not a game failure.

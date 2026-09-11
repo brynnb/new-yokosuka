@@ -42,7 +42,7 @@ test("application starts once after prior user input and disposes its runtime", 
     first.catch(error => errors.push(error.message));
     return first === application.start();
   })).toBe(true);
-  await expect(page.locator(".account-entry-actions button").filter({
+  await expect(page.locator(".account-menu-navigation button").filter({
     hasText: "Quick Play",
   })).toBeEnabled({ timeout: 30_000 });
   expect(await page.evaluate(() => window.lifecycleTest.errors)).toEqual([]);

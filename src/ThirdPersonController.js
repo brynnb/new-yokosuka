@@ -860,7 +860,7 @@ export class ThirdPersonController {
                 this.collider.position.x,
                 this.collider.position.z,
             );
-            if (terrain) this.collider.position.y = terrain.height;
+            // Free flight must preserve altitude instead of following terrain.
             this.airborne = false;
             this.verticalVelocity = 0;
             return terrain;
@@ -1224,8 +1224,15 @@ export class ThirdPersonController {
                     targetYaw,
                 ) * exponentialResponse(this.options.turnResponse, dt);
             }
-        } else {
+        } else if (!this.noClip) {
             terrain = this.snapToTerrain();
+        }
+        if (this.noClip && !movementLocked) {
+            const verticalInput = Number(this.keys.has("KeyE"))
+                - Number(this.keys.has("KeyC"));
+            const multiplier = Number.isFinite(this.options.runSpeedMultiplier)
+                ? Math.max(0, this.options.runSpeedMultiplier) : 1;
+            this.collider.position.y += verticalInput * this.options.walkSpeed * multiplier * dt;
         }
         const landing = this.advanceVertical(dt);
         if (landing) terrain = landing;
