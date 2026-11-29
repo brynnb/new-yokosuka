@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { readReviewComments } from "../../ui/react/cutsceneReviewComments.js";
 import { isAudioActivationGesture } from "../../audio/UserActivation.js";
 import {
   Button,
   Callout,
   Card,
+  TextField,
 } from "@radix-ui/themes";
 
 import {
@@ -315,14 +317,49 @@ function EntryScreen({ onClose, revealAnimation = false }) {
 function CutsceneSelectionScreen() {
   const controller = useAccountStore((state) => state.controller);
   const error = useAccountStore((state) => state.error);
-  const [selectedId, setSelectedId] = useState(CUTSCENES[0]?.id || null);
-  const selected = CUTSCENES.find(({ id }) => id === selectedId) || null;
+  const reviewOptions = useAccountStore((state) => state.cutsceneOptions);
+  // This screen remounts on return from a preview, so the counts include any
+  // notes just submitted without re-reading local storage on each keystroke.
+  const commentCounts = useMemo(() => reviewOptions
+    ? new Map(reviewOptions.map(({ id }) => [id, readReviewComments(id).length]))
+    : null, [reviewOptions]);
+  const query = useAccountStore((state) => state.cutsceneQuery);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const numberQuery = /^#?(\d+)$/.exec(query.trim());
+  const options = reviewOptions
+    ? reviewOptions.filter(({ label, areaLabel, id, reviewNumber }) => {
+      if (numberQuery) return reviewNumber === Number(numberQuery[1]);
+      const searchText = `${label} ${areaLabel} ${id}`.toLowerCase();
+      return words.every(word => searchText.includes(word));
+    })
+    : CUTSCENES;
+  const selectedId = useAccountStore((state) => state.selectedCutsceneId);
+  const selected = options.find(({ id }) => id === selectedId) ?? options[0] ?? null;
+  const selectedOption = useRef(null);
+  const setSelectedId = selectedCutsceneId => useAccountStore.setState({ selectedCutsceneId });
+  useEffect(() => {
+    selectedOption.current?.scrollIntoView({ block: "nearest" });
+  }, [selected?.id]);
   return (
     <AccountShell
       title="Cutscenes"
-      copy="Select an available cutscene to play. You will return here when it ends."
+      copy={reviewOptions
+        ? "Preview a Story scene without signing in or changing your save."
+        : "Select an available cutscene to play. You will return here when it ends."}
       className="account-shell-characters account-shell-cutscenes"
     >
+      {reviewOptions ? (
+        <div className="cutscene-search">
+          <label htmlFor="cutscene-search">Search cutscenes</label>
+          <TextField.Root
+            id="cutscene-search"
+            placeholder="Name, number, location, or scene ID"
+            type="search"
+            value={query}
+            onChange={event => useAccountStore.setState({ cutsceneQuery: event.target.value })}
+          />
+        </div>
+      ) : null}
       <div className="character-select-layout cutscene-select-layout">
         <div
           className="cutscene-list"
@@ -330,27 +367,37 @@ function CutsceneSelectionScreen() {
           aria-label="Available cutscenes"
           onWheel={(event) => event.stopPropagation()}
         >
-          {CUTSCENES.map((cutscene) => (
-            <div
-              className={[
-                "cutscene-list-item",
-                cutscene.id === selected?.id ? "selected" : "",
-              ].filter(Boolean).join(" ")}
-              key={cutscene.id}
-              data-cutscene-id={cutscene.id}
-              role="option"
-              tabIndex={0}
-              aria-selected={cutscene.id === selected?.id}
-              onClick={() => setSelectedId(cutscene.id)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                setSelectedId(cutscene.id);
-              }}
-            >
-              <strong>{cutscene.label}</strong>
-              <small>{cutscene.areaLabel}</small>
-            </div>
+          {options.map((cutscene, index) => (
+            <Fragment key={cutscene.id}>
+              {cutscene.sectionLabel && cutscene.sectionLabel !== options[index - 1]?.sectionLabel ? (
+                <div className="cutscene-list-section" role="presentation">{cutscene.sectionLabel}</div>
+              ) : null}
+              <div
+                className={[
+                  "cutscene-list-item",
+                  cutscene.id === selected?.id ? "selected" : "",
+                ].filter(Boolean).join(" ")}
+                data-cutscene-id={cutscene.id}
+                role="option"
+                ref={cutscene.id === selected?.id ? selectedOption : null}
+                tabIndex={0}
+                aria-selected={cutscene.id === selected?.id}
+                onClick={() => setSelectedId(cutscene.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  setSelectedId(cutscene.id);
+                }}
+              >
+                <strong>
+                  {cutscene.reviewNumber ? <span className="cutscene-reference-number">#{cutscene.reviewNumber}</span> : null}
+                  <span>{cutscene.label}</span>
+                </strong>
+                <small>{commentCounts
+                  ? commentCounts.get(cutscene.id) === 1 ? "1 comment" : `${commentCounts.get(cutscene.id)} comments`
+                  : cutscene.areaLabel}</small>
+              </div>
+            </Fragment>
           ))}
         </div>
         <section className="character-detail cutscene-detail">
@@ -358,10 +405,13 @@ function CutsceneSelectionScreen() {
             className="cutscene-detail-art cutscene-art-surface"
             aria-hidden="true"
           >
-            <span>{selected?.id || "—"}</span>
+            <span>{selected?.review ? "Story" : selected?.id || "—"}</span>
           </div>
           <div className="character-detail-copy">
-            <h2>{selected?.label || "No cutscene selected"}</h2>
+            <h2>
+              {selected?.reviewNumber ? <span className="cutscene-reference-number">#{selected.reviewNumber}</span> : null}
+              <span>{selected?.label || (words.length ? "No matching cutscenes" : "No cutscene selected")}</span>
+            </h2>
             <p>{selected?.areaLabel || "Select a cutscene from the list."}</p>
             {selected?.description ? (
               <p className="cutscene-description">{selected.description}</p>
@@ -370,12 +420,14 @@ function CutsceneSelectionScreen() {
         </section>
       </div>
       <div className="account-footer-actions">
-        <AccountButton
-          className="selection-change ny-button-light"
-          onClick={() => controller.showEntry()}
-        >
-          Back
-        </AccountButton>
+        {reviewOptions ? null : (
+          <AccountButton
+            className="selection-change ny-button-light"
+            onClick={() => controller.showEntry()}
+          >
+            Back
+          </AccountButton>
+        )}
         <AccountButton
           className="ny-button-primary account-button-big"
           disabled={!selected}

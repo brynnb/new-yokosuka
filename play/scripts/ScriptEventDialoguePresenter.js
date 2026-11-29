@@ -142,6 +142,7 @@ export class ScriptEventDialoguePresenter {
     this.onDrivingControl=onDrivingControl;
     this.onActiveChanged = onActiveChanged;
     this.audio = null;
+    this.playbackPaused = false;
     this.active = false;
     this.requestId = 0;
     this.hide();
@@ -171,7 +172,7 @@ export class ScriptEventDialoguePresenter {
     // before a voice lookup or play() promise settles. requestId still guards
     // late audio against line changes, cancellation and world teardown.
     if (detail.voiceId) {
-      void this.playVoice(detail, requestId).catch(error => {
+      void this.playVoice(detail, requestId, event.onAdvance, event.voiceStartSeconds).catch(error => {
         if (this.active && requestId === this.requestId) {
           console.warn(`Could not play script voice ${detail.voiceId}:`, error);
         }
@@ -180,7 +181,7 @@ export class ScriptEventDialoguePresenter {
     return true;
   }
 
-  async playVoice(detail, requestId) {
+  async playVoice(detail, requestId, advance = this.onAdvance, voiceStartSeconds = 0) {
     let url;
     try {
       url = await this.voiceManifest.urlFor(detail.voiceId);
@@ -194,10 +195,11 @@ export class ScriptEventDialoguePresenter {
     const audio = this.audioFactory(url);
     this.audio = audio;
     this.audioSettings?.attach?.(audio);
+    if (Number.isFinite(voiceStartSeconds) && voiceStartSeconds > 0) audio.currentTime = voiceStartSeconds;
     audio.addEventListener?.("ended", () => {
       if (this.active && this.audio === audio) {
         this.facialPresentation?.stop();
-        this.onAdvance();
+        advance();
       }
     }, { once: true });
     // Preparing a detailed face must not delay audio or the ordered script
@@ -206,12 +208,25 @@ export class ScriptEventDialoguePresenter {
       if (this.active && this.audio === audio) console.warn(`Could not present script face ${detail.voiceId}:`, error);
     });
     try {
-      await audio.play?.();
+      if (!this.playbackPaused) await audio.play?.();
     } catch (error) {
       if (this.audio === audio && !isAudioPermissionError(error) && error.name !== "AbortError") {
         console.warn(`Could not play script voice ${detail.voiceId}:`, error);
       }
     }
+    return true;
+  }
+
+  setPaused(paused) {
+    this.playbackPaused = Boolean(paused);
+    const audio = this.audio;
+    if (!audio) return true;
+    if (this.playbackPaused) audio.pause?.();
+    else Promise.resolve(audio.play?.()).catch(error => {
+      if (this.audio === audio && !isAudioPermissionError(error) && error.name !== "AbortError") {
+        console.warn("Could not resume Story review voice:", error);
+      }
+    });
     return true;
   }
   showCombat(view) {

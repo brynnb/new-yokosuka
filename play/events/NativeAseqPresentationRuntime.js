@@ -141,8 +141,7 @@ export class NativeAseqPresentationRuntime {
   }
 
   setPaused(owner, paused) {
-    const active = this.active;
-    if (!active || active.owner !== owner) return false;
+    if (!this.audioOwner || (this.active?.owner !== owner && this.programOwner !== owner)) return false;
     if (typeof this.audio.setPaused !== "function") return true;
     return this.audio.setPaused(this.audioOwner, paused) === true;
   }

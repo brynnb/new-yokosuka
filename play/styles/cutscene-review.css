@@ -1,0 +1,128 @@
+.cutscene-reference-number {
+  display: inline-block;
+  min-width: 3ch;
+  margin-inline-end: 0.5em;
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-11);
+}
+
+.cutscene-review-hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 135;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.cutscene-review-controls,
+.cutscene-review-comments {
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  background: var(--gray-2);
+  pointer-events: auto;
+}
+
+.cutscene-review-controls {
+  width: min(520px, 100%);
+}
+
+.cutscene-review-comments {
+  width: min(320px, 100%);
+}
+
+.cutscene-review-comments summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cutscene-review-comments p {
+  margin: 8px 0;
+}
+
+.cutscene-review-comments ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cutscene-review-comments li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cutscene-review-comment-jump {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+  color: var(--gray-12);
+  background: var(--gray-4);
+  border: 1px solid var(--gray-7);
+  border-radius: var(--radius-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.cutscene-review-comment-jump:hover:not(:disabled) {
+  background: var(--gray-6);
+}
+
+.cutscene-review-comment-jump:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+@media (max-width: 800px) {
+  .cutscene-review-hud {
+    flex-direction: column;
+    justify-content: flex-start;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  .cutscene-review-hud > * {
+    flex: 0 0 auto;
+  }
+}
+
+.cutscene-review-title,
+.cutscene-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cutscene-review-title {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cutscene-review-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.cutscene-review-actions .rt-variant-outline:not(:disabled) {
+  color: var(--gray-12);
+}
+
+.cutscene-review-note {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cutscene-review-controls p {
+  margin: 8px 0 0;
+}

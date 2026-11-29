@@ -87,10 +87,11 @@ export class AccountSession {
     this.characterSelectionPending = false;
   }
 
-  async start({ previewCutscene = null } = {}) {
+  async start({ previewCutscene = null, reviewCutscenes = null } = {}) {
     const flow = await this.#accountFlow();
+    if (reviewCutscenes) flow.setCutsceneOptions(reviewCutscenes);
     try {
-      const resumed = await consumeModeResume(this.request);
+      const resumed = reviewCutscenes ? null : await consumeModeResume(this.request);
       if (resumed) {
         this.#apply(resumed);
         this.character = resumed.character;
@@ -100,8 +101,8 @@ export class AccountSession {
       // Authentication expiry/deletion returns to the existing account flow.
       console.warn("[Play mode] Could not resume character:", error.message);
     }
-    this.connectionStatus.start((status) => flow.setConnectionStatus(status));
-    let authenticationScreen = "entry";
+    if (!reviewCutscenes) this.connectionStatus.start((status) => flow.setConnectionStatus(status));
+    let authenticationScreen = reviewCutscenes ? "cutscenes" : "entry";
     while (!this.character) {
       const authenticated = await flow.authenticate({
         screen: authenticationScreen,

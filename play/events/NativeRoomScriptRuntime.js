@@ -983,6 +983,12 @@ export class NativeRoomScriptRuntime {
           ownership: active.programOwnership, seeking,
         }) ?? true);
       },
+      setPaused: paused => {
+        const active = this.requireTransaction(token);
+        return active.programOwnershipOpen && (this.operation0050Adapters.setProgramPaused?.({
+          ownership: active.programOwnership, paused,
+        }) ?? false);
+      },
     };
   }
 

@@ -292,6 +292,26 @@ body.account-settings-open #account-ui-root .account-gate {
   gap: 14px;
 }
 
+.cutscene-list-section {
+  flex: 0 0 auto;
+  padding: 8px 12px 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gray-12, currentColor);
+}
+
+.cutscene-search {
+  margin-bottom: 10px;
+  color: var(--gray-12, currentColor);
+}
+
+.cutscene-search label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .cutscene-art-surface {
   background:
     linear-gradient(135deg, transparent 30%, rgb(103 217 232 / 0.08)),

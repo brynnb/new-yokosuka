@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 
 import { AccountApp } from "../../account/react/AccountApp.jsx";
+import { CutsceneReviewControls } from "./CutsceneReviewControls.jsx";
 import { ChatPanel } from "./ChatPanel.jsx";
 import { ArcadeResultsDialog } from "./ArcadeResultsDialog.jsx";
 import { JournalApp } from "./JournalApp.jsx";
@@ -14,6 +15,7 @@ import { AudioRecoveryButton } from "./AudioRecoveryButton.jsx";
 
 const PORTALS = Object.freeze([
   ["account-ui-root", AccountApp, true],
+  ["cutscene-review-ui-root", CutsceneReviewControls, true, true],
   ["settings-ui-root", SettingsApp, true],
   ["arcade-results-ui-root", ArcadeResultsDialog, true],
   ["player-status-ui-root", PlayerStatus, true, true],
