@@ -135,7 +135,7 @@ jobs:
 
           # Capture the exact content-hashed play entry before changing the live
           # release. Vite intentionally does not preserve source entry names.
-          ASSET_PATH=$(grep -oE '/assets/[A-Za-z0-9_-]+\.js' dist/play/index.html | head -n 1)
+          ASSET_PATH=$(sed -nE 's@^[[:space:]]*<script[[:space:]]+type="module"[^>]*[[:space:]]src="(/assets/[A-Za-z0-9_-]+\.js)"[^>]*>.*$@\1@p; T; q' dist/play/index.html)
           if [[ -z "$ASSET_PATH" ]]; then
             echo "::error::The built play page has no JavaScript entry asset"
             exit 1

@@ -24,10 +24,24 @@ const deployWorkflow = readFileSync(join(
 ), "utf8");
 
 test("deployment verifies Vite's exact content-hashed play entry", () => {
-  assert.match(
-    deployWorkflow,
-    /grep -oE '\/assets\/\[A-Za-z0-9_-\]\+\\\.js' dist\/play\/index\.html/,
-  );
+  const command = deployWorkflow.match(/ASSET_PATH=\$\((.*)\)/)?.[1];
+  assert.ok(command);
+  const testRoot = mkdtempSync(join(tmpdir(), "new-yokosuka-entry-"));
+  try {
+    const play = join(testRoot, "dist", "play");
+    mkdirSync(play, { recursive: true });
+    writeFileSync(join(play, "index.html"), [
+      '    <link rel="modulepreload" crossorigin href="/assets/prior-module.js">',
+      '    <script type="module" crossorigin src="/assets/RealEntry_7.js"></script>',
+      ...Array(2000).fill('    <link rel="modulepreload" crossorigin href="/assets/other-module.js">'),
+    ].join("\n"));
+    const result = execFileSync("bash", ["-e", "-o", "pipefail", "-c", command], {
+      cwd: testRoot, encoding: "utf8",
+    });
+    assert.equal(result.trim(), "/assets/RealEntry_7.js");
+  } finally {
+    rmSync(testRoot, { recursive: true, force: true });
+  }
   assert.match(
     deployWorkflow,
     /grep -qF "\$ASSET_PATH" \/tmp\/new-yokosuka-play-document/,
