@@ -87,6 +87,25 @@ test("standalone AUTH activity delegates explicit cleanup", async () => {
   assert.deepEqual(stopped, [["user-cancelled", "scene-2"]]);
 });
 
+test("standalone pause suspends the clock and forwards audio ownership", async () => {
+  const { activityRuntime } = harness();
+  const audio = [];
+  activityRuntime.setPaused = value => (audio.push(value), true);
+  const runtime = new NativeAseqStandaloneActivityRuntime({ activityRuntime });
+  await runtime.start({ id: "pause", activity: { slot: 0 } });
+  runtime.update(1 / 30);
+  assert.equal(runtime.transportState().elapsedSeconds, 1 / 30);
+  assert.equal(runtime.transportState().durationSeconds, 2 / 30);
+  assert.equal(runtime.setPaused(true), true);
+  runtime.update(1);
+  assert.equal(runtime.transportState().elapsedSeconds, 1 / 30);
+  assert.equal(runtime.transportState().paused, true);
+  assert.equal(runtime.setPaused(false), true);
+  runtime.update(1 / 30);
+  assert.equal(runtime.transportState().elapsedSeconds, 2 / 30);
+  assert.deepEqual(audio, [true, false]);
+});
+
 test("standalone forward seek crosses every frame without the render-delta clamp", async () => {
   const { calls, activityRuntime } = harness();
   activityRuntime.startActivity = async () => ({ activityId: "AUTH/SEQ", durationFrames: 500 });

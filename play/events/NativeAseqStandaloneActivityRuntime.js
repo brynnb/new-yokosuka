@@ -58,14 +58,32 @@ export class NativeAseqStandaloneActivityRuntime {
 
   update(deltaSeconds) {
     const active = this.active;
-    if (!active || active.completing || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+    if (!active || active.paused || active.completing || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
       return false;
     }
     return this.#advanceFrames(this.clock.consume(deltaSeconds));
   }
 
   transportState() {
-    return Object.freeze({ active: Boolean(this.active), paused: false, seeking: this.seeking });
+    const active = this.active;
+    if (!active) return Object.freeze({ active: false, paused: false, seeking: false });
+    const enabled = !active.completing && !this.seeking;
+    return Object.freeze({
+      active: true, paused: Boolean(active.paused), seeking: this.seeking,
+      elapsedSeconds: active.frame / this.clock.frameRate,
+      durationSeconds: active.activity.durationFrames / this.clock.frameRate,
+      canPause: enabled, canSeekForward: enabled, canSeekBackward: false,
+    });
+  }
+
+  setPaused(paused) {
+    const active = this.active;
+    if (!active || active.completing) return false;
+    const next = Boolean(paused);
+    if (active.paused === next) return true;
+    if (this.activityRuntime.setPaused?.(next) === false) return false;
+    active.paused = next;
+    return true;
   }
 
   seekBySeconds(seconds) {

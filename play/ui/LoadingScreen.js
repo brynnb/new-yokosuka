@@ -213,12 +213,17 @@ export class LoadingScreen {
     return this.finish(signal);
   }
 
+  prepareReveal() {
+    // Allow a staged presentation to advance under the opaque loading cover.
+    this.setPhase("preparing-reveal");
+  }
+
   async finish(signal = null) {
     if (signal?.aborted || this.disposed) return false;
     const operation = this.replaceOperation(signal);
     // Start rendering/simulation behind the cover. The reveal runs alongside
     // the new scene, never as a delay before its timeline is allowed to start.
-    this.setPhase("preparing-reveal");
+    this.prepareReveal();
     if (!await this.waitUntilPainted(operation)) return false;
     this.setPhase("revealing");
     if (!await this.wait(REVEAL_MS, operation)) return false;

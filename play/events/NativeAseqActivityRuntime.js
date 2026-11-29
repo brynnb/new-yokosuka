@@ -458,10 +458,11 @@ export class NativeAseqActivityRuntime {
 
     const playbackSequence = applyAuthMotionSubstitutions(sequence, record.authoredMotionSubstitutions);
     const motionPackages = new Map();
-    for (const bank of new Set(playbackSequence.motions.map(command => command.motionBank))) {
+    const requiredMotions = [...playbackSequence.motions, ...Object.values(record.authoredLeadIn?.actorMotions || {})];
+    for (const bank of new Set(requiredMotions.map(command => command.motionBank))) {
       const output = this.catalog.motionBanks.get(bank);
       if (!output) throw new Error(`AUTH activity motion bank ${bank} is not catalogued`);
-      const indices = playbackSequence.motions
+      const indices = requiredMotions
         .filter(command => command.motionBank === bank)
         .map(command => command.sequenceIndex);
       motionPackages.set(bank, MotnLoader.parse(await this.loadExact(output, { signal }), {
@@ -625,6 +626,10 @@ export class NativeAseqActivityRuntime {
 
   embeddedBindings() {
     return this.catalog.embeddedBindings();
+  }
+
+  setPaused(paused) {
+    return Boolean(this.active) && (this.presentation.setPaused?.(this.active.owner, paused) ?? true);
   }
 
   updateActivity(update) {

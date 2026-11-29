@@ -474,6 +474,7 @@ export class AuthoredSceneStagingRuntime {
     const sounds = owner.scene.soundCues || [];
     while (owner.nextSoundCue < sounds.length && sounds[owner.nextSoundCue].atSeconds <= owner.elapsed) {
       const sound = sounds[owner.nextSoundCue++];
+      if (transaction.context?.reviewTransport?.replay) continue;
       if (sound.kind === "effect") {
         this.worldSounds.playAsset(sound.asset, { signal: owner.controller.signal });
       } else if (owner.elapsed < owner.durationSeconds) {
@@ -484,7 +485,9 @@ export class AuthoredSceneStagingRuntime {
     const cue = owner.scene.voiceCue;
     if (cue && !owner.voiceCuePlayed && owner.elapsed >= cue.atSeconds) {
       owner.voiceCuePlayed = true;
-      if (owner.elapsed < cue.dialogueAtSeconds) owner.voiceAudio = this.dialogueAudio.playOneShot(cue.asset);
+      if (owner.elapsed < cue.dialogueAtSeconds && !transaction.context?.reviewTransport?.replay) {
+        owner.voiceAudio = this.dialogueAudio.playOneShot(cue.asset);
+      }
     }
     if(owner.resolve&&owner.elapsed+1e-8>=owner.resolveAt){owner.resolve(true);owner.resolve=null;}
     return true;

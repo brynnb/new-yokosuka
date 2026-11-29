@@ -34,6 +34,9 @@ jobs:
       - name: Test multiplayer client
         run: node --test tests/MultiplayerClient.test.js tests/RemotePlayerManager.test.js
 
+      - name: Test cutscene review comments and playback
+        run: node --test tests/CutsceneReviewComments.test.js tests/StoryCutsceneReviewRuntime.test.js
+
       - name: Verify versioned runtime metadata
         run: node --test tests/RuntimeAssets.test.js
 
@@ -120,6 +123,15 @@ jobs:
           # The backend is deployed from its own repository. Refuse to expose a
           # new client release while that separately managed service is unhealthy.
           ssh "${SSH_OPTS[@]}" "$REMOTE" "curl --fail --silent --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8084/healthz"
+          # A GET proves the write-only feedback endpoint is installed without
+          # creating a public test submission during release verification.
+          REVIEW_API_HEADERS=$(ssh "${SSH_OPTS[@]}" "$REMOTE" "curl --silent --show-error --output /dev/null --dump-header - http://127.0.0.1:8084/api/cutscene-review/feedback")
+          if ! grep -qE '^HTTP/[^ ]+ 405' <<< "$REVIEW_API_HEADERS" ||
+             ! grep -qiE '^allow: POST, DELETE[[:space:]]*$' <<< "$REVIEW_API_HEADERS"; then
+            echo "::error::Deploy the cutscene-review feedback server and migration before the client"
+            exit 1
+          fi
+          grep -qF '<title>Cutscene Review — New Yokosuka</title>' dist/cutscene-review/index.html
 
           # Capture the exact content-hashed play entry before changing the live
           # release. Vite intentionally does not preserve source entry names.
@@ -140,6 +152,12 @@ jobs:
               https://www.newyokosuka.com/play/ &&
             grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-play-headers &&
             grep -qF "$ASSET_PATH" /tmp/new-yokosuka-play-document &&
+            curl --fail --silent --show-error --retry 8 --retry-delay 1 \
+              -D /tmp/new-yokosuka-review-headers \
+              -o /tmp/new-yokosuka-review-document \
+              https://www.newyokosuka.com/cutscene-review/ &&
+            grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-review-headers &&
+            grep -qF '<title>Cutscene Review — New Yokosuka</title>' /tmp/new-yokosuka-review-document &&
             curl --fail --silent --show-error \
               -D /tmp/new-yokosuka-asset-headers -o /dev/null \
               "https://www.newyokosuka.com$ASSET_PATH" &&

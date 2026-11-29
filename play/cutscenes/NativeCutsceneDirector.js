@@ -325,21 +325,85 @@ export class NativeCutsceneDirector {
   }
 
   transportState() {
-    return this.activeCutscene?.runtime.transportState()
-      || Object.freeze({ active: false });
+    const active = this.activeCutscene;
+    if (!active) return Object.freeze({ active: false });
+    if (active.transportSeek) return { ...active.transportSeek.state, seeking: true,
+      canPause: false, canSeekForward: false, canSeekBackward: false };
+    const state = active.runtime.transportState();
+    const available = state.active && !active.ending && !state.seeking;
+    return { ...state, canPause: available && state.canPause === true,
+      canSeekForward: available && state.canSeekForward === true,
+      canSeekBackward: available && state.canSeekForward === true
+        && active.cutscene.reviewTransport === true && state.elapsedSeconds > 1 / 30 };
   }
 
   togglePaused() {
-    if (this.activeCutscene?.ending) return false;
     const state = this.transportState();
-    return state.active
-      ? this.activeCutscene.runtime.setPaused(!state.paused)
+    return this.setPaused(!state.paused);
+  }
+
+  setPaused(paused) {
+    const active = this.activeCutscene;
+    return active && !active.ending && !active.transportSeek
+      ? active.runtime.setPaused(paused) === true
       : false;
   }
 
   seekBySeconds(seconds) {
-    if (this.activeCutscene?.ending) return false;
-    return this.activeCutscene?.runtime.seekBySeconds(seconds) || false;
+    const active = this.activeCutscene;
+    if (!active || active.ending || active.transportSeek || !Number.isFinite(seconds) || !seconds) return false;
+    if (seconds < 0) {
+      const state = this.transportState();
+      if (!state.canSeekBackward) return false;
+      return this.#seekForReview(active, Math.max(1 / 30, state.elapsedSeconds + seconds), state, true);
+    }
+    if (active.kind === "program" && active.cutscene.reviewTransport === true) {
+      const state = this.transportState();
+      if (!state.canSeekForward) return false;
+      return this.#seekForReview(active, state.elapsedSeconds + seconds, state, false);
+    }
+    return active.runtime.seekBySeconds(seconds) || false;
+  }
+
+  async #seekForReview(active, seconds, state, restart) {
+    active.transportSeek = { state };
+    const { signal } = active.controller;
+    let starting = null;
+    try {
+      if (restart) {
+        // Native scene callbacks are not invertible. Reconstruct from the
+        // same loaded assets, keeping the director and menu preview alive.
+        active.runtime.stop("review-rewind");
+        if (this.activeCutscene !== active) return false;
+        signal.throwIfAborted();
+        starting = Promise.resolve(active.runtime.start(active.cutscene, { signal }));
+        this.startingRuntimes.set(active.packageRuntime.id, starting);
+        if (await waitForPreparation(starting, signal) !== true || this.activeCutscene !== active) {
+          throw new Error("Review scene rejected rewind playback");
+        }
+        if (!active.runtime.setPaused(true)) throw new Error("Review scene could not pause for rewind");
+      }
+      const accepted = active.kind === "program"
+        ? await active.runtime.replayToSeconds(seconds, { signal })
+        : active.runtime.seekBySeconds(seconds);
+      if (!accepted && this.activeCutscene === active) throw new Error("Review scene could not reach the requested timestamp");
+      if (restart && this.activeCutscene === active) active.runtime.setPaused(state.paused);
+      return accepted;
+    } catch (error) {
+      if (!signal.aborted && this.activeCutscene === active) this.stop(error);
+      return false;
+    } finally {
+      if (starting && this.startingRuntimes.get(active.packageRuntime.id) === starting) {
+        // An aborted restart may still unwind adapters in the background.
+        const clear = () => {
+          if (this.startingRuntimes.get(active.packageRuntime.id) === starting) {
+            this.startingRuntimes.delete(active.packageRuntime.id);
+          }
+        };
+        void starting.then(clear, clear);
+      }
+      active.transportSeek = null;
+    }
   }
 
   async loadWorld(worldId, meshes) {
@@ -490,6 +554,10 @@ export class NativeCutsceneDirector {
       setProgramSeeking: ({ ownership, seeking }) => {
         const runtime = this.runtimes.get(ownership.packageId);
         return runtime?.setProgramSeeking(ownership.lease, seeking) === true;
+      },
+      setProgramPaused: ({ ownership, paused }) => {
+        const runtime = this.runtimes.get(ownership.packageId);
+        return runtime?.setProgramPaused(ownership.lease, paused) === true;
       },
       completeProgram: ({ ownership } = {}) => (
         this.#endProgramOwnership(ownership, "complete")
@@ -685,6 +753,7 @@ export class NativeCutsceneDirector {
   #stopped(reason, cutsceneId) {
     const active = this.activeCutscene;
     if (!active || active.cutscene.id !== cutsceneId) return;
+    if (active.transportSeek && reason === "review-rewind") return;
     this.#releaseActive();
     this.onStopped(active.cutscene, reason);
     this.notifySettlement(active.cutscene, "stopped", reason);

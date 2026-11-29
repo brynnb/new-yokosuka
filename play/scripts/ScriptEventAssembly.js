@@ -347,6 +347,7 @@ export function createScriptEventAssembly({
     telephoneRuntime,
     motionCueRuntime,
     presentation,
+    sceneStagingRuntime,
     dialoguePresenter,
     controller,
     automaticEvents,

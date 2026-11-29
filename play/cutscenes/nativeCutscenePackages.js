@@ -56,6 +56,7 @@ import tattooIntroductionAudio from "../../public/audio/world/tattoo-introductio
 import tattooAftermathManifest from "../assets/dobuita/tattoo-aftermath/manifest.json";
 import tattooAftermathAudio from "../../public/audio/world/tattoo-aftermath/manifest.json";
 import firstDojoAudio from "../../public/audio/world/first-dojo/manifest.json";
+import firstDojoStaging from "../data/first-dojo-staging.generated.json";
 import op00ActivityActorManifest from "../data/events/op00ActivityActors.json";
 import op00AssetInventory from "../assets/introduction/op00/asset-inventory.generated.json";
 import op00ActivityManifest from "../assets/introduction/op00/manifest.json";
@@ -1392,7 +1393,7 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
 ]);
 
 // Keep the original MSKA preview untouched. Story mode adds the preceding
-// SA1116 conversation using declared held-pose staging, not a native controller.
+// SA1116 conversation uses the room director's camera sequence in Story.
 const firstDojoBase = SOURCE_CUTSCENE_PACKAGES.find(definition => definition.id === "mska");
 export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAGES, Object.freeze({
   // YQ14 uses Dobuita's original global coordinates. Story encounters reuse
@@ -1404,7 +1405,7 @@ export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAG
   id: "first-dojo",
   playback: Object.freeze({
     manifest: { ...mskaActivityManifest, activities: mskaActivityManifest.activities.map(activity => ({
-      ...activity, authoredLeadIn: firstDojoAudio.authoredLeadIn,
+      ...activity, authoredLeadIn: { lines: firstDojoAudio.authoredLeadIn.lines, ...firstDojoStaging },
     })) },
     audioManifest: { ...mskaAudioManifest, voices: [...firstDojoAudio.voices, ...mskaAudioManifest.voices] },
   }),

@@ -135,6 +135,7 @@ function serveFile(request, response, sourcePath) {
 const canonicalDirectoryPages = new Set([
   "/asset-viewer",
   "/play",
+  "/cutscene-review",
   "/story-review",
 ]);
 
@@ -153,6 +154,40 @@ function redirectCanonicalDirectoryPages(server) {
     response.setHeader("Location", `${url.pathname}/${url.search}`);
     response.end();
   });
+}
+
+// The reviewer uses the actual game's renderer and DOM. Share its HTML shell
+// instead of maintaining two copies of every gameplay/presentation element.
+function cutsceneReviewPage() {
+  const reviewHtmlPath = "cutscene-review/index.html";
+  const decorate = html => html
+    .replace(/<title>.*?<\/title>/, "<title>Cutscene Review — New Yokosuka</title>")
+    .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
+  return {
+    name: "cutscene-review-page",
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        if (!["GET", "HEAD"].includes(request.method)
+          || !["/cutscene-review/", "/" + reviewHtmlPath].includes(pathname)) return next();
+        try {
+          const source = readFileSync(resolve(projectRoot, "play/index.html"), "utf8")
+            .replace(/\b(href|src)="\.\//g, '$1="/play/');
+          const html = await server.transformIndexHtml("/" + reviewHtmlPath, decorate(source), request.url);
+          response.setHeader("Content-Type", "text/html; charset=utf-8");
+          response.end(request.method === "HEAD" ? undefined : html);
+        } catch (error) { next(error); }
+      });
+    },
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const playHtml = bundle["play/index.html"];
+        if (playHtml?.type !== "asset") throw Error("Missing playback HTML for the cutscene reviewer.");
+        this.emitFile({ type: "asset", fileName: reviewHtmlPath, source: decorate(playHtml.source) });
+      },
+    },
+  };
 }
 
 function serveMotionAssets(server) {
@@ -310,6 +345,7 @@ export default defineConfig({
   plugins: [
     react(),
     productionPublicAssets(),
+    cutsceneReviewPage(),
     {
       name: "canonical-directory-pages",
       configureServer: redirectCanonicalDirectoryPages,

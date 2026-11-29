@@ -1,4 +1,5 @@
 import * as BABYLON from "@babylonjs/core";
+import { setCutsceneReviewSession, updateCutsceneReviewTransport } from "./ui/react/cutsceneReviewStore.js";
 import { fetchAssetBuffer as fetchArrayBuffer } from "../src/AssetCache.js";
 import {
   applyGlobalWaterTimeOfDay,
@@ -309,7 +310,7 @@ function createPlayRuntime() {
     getArcadeGames: () => arcadeGames,
     exitForklift: () => forkliftModeRuntime.exit(),
     exitCinemaSeat: () => cinemaSeatInteractions.exit(),
-    advanceCutscene: () => nativeCutsceneDirector?.seekBySeconds(5),
+    advanceCutscene: () => storyCutsceneReview?.advance() || nativeCutsceneDirector?.seekBySeconds(5),
     skipCutscene: () => skipCutscene(),
   });
   mobileControls.initialize();
@@ -465,6 +466,10 @@ function createPlayRuntime() {
   let nativeCutsceneDirector = null;
   let nativeScriptedEventRuntime = null;
   let cutscenePreviewRuntime = null;
+  let storyCutsceneReview = null;
+  let reviewCutscenes = null;
+  let reviewControls = null;
+  let lastReviewClockUpdate = -Infinity;
   let openingSequenceActive = false;
 
   async function ensureCutscenePreviewCharacter({ signal } = {}) {
@@ -1010,7 +1015,9 @@ function createPlayRuntime() {
       publishPresence: () => { multiplayerRuntime.markPresenceDirty(); return multiplayerRuntime.publishPresence(true); },
       onError: error => { console.warn("Story region did not start:", error); transientNotice.show("This story scene could not start. Leave the area and approach again to retry."); },
     }),
-    isStartupPresentationActive: () => openingSequenceActive || Boolean(cutscenePreviewRuntime?.gameplayPreview),
+    isStartupPresentationActive: () => openingSequenceActive
+      || Boolean(cutscenePreviewRuntime?.gameplayPreview || (reviewCutscenes && !accountSession.character)),
+    updateReview: deltaSeconds => storyCutsceneReview?.update(deltaSeconds),
     dialoguePersistence: nativeDialoguePersistence,
     dialogueOverlay: nativeDialogueOverlay,
     dialogueFaces: nativeDialogueFaces,
@@ -1070,6 +1077,7 @@ function createPlayRuntime() {
         && !scriptEventDialoguePresenter.active
         && !nativeCutsceneDirector?.active
         && !cutscenePreviewRuntime?.starting
+        && !storyCutsceneReview?.active
       )
     ) {
       return;
@@ -1100,6 +1108,7 @@ function createPlayRuntime() {
       }
       return;
     }
+    if (storyCutsceneReview?.advance()) return;
     if (nativeCutsceneDirector?.active) {
       nativeCutsceneDirector.seekBySeconds(5);
       return;
@@ -1958,6 +1967,10 @@ function createPlayRuntime() {
 
   function updateRenderFrame(timing) {
     presentationRuntime.update(timing);
+    if (reviewControls && performance.now() - lastReviewClockUpdate >= 100) {
+      lastReviewClockUpdate = performance.now();
+      updateCutsceneReviewTransport(reviewControls.readTransport());
+    }
   }
 
   const playLoop = new PlayLoopRuntime({
@@ -2001,7 +2014,7 @@ function createPlayRuntime() {
   }
 
   cutscenePreviewRuntime = new CutscenePreviewRuntime({
-    getCutscene: availableCutscene,
+    getCutscene: id => reviewCutscenes?.find(cutscene => cutscene.id === id) ?? availableCutscene(id),
     getWorld: worldId => WORLDS[worldId],
     getActiveWorld: () => worldRuntime.activeWorld,
     getController: () => controller,
@@ -2013,6 +2026,12 @@ function createPlayRuntime() {
     restoreGameplay: (snapshot, options) => worldLifecycle.restorePlayerReturnState(snapshot, options),
     showRecoveryError: setLoadingError,
     startDirector: (cutscene, options) => nativeCutsceneDirector.start(cutscene, options),
+    startAuthored: (cutscene, options) => {
+      // Some staging commands wait for a motion to finish. The frame loop
+      // must already be running before we can reveal their first posed frame.
+      loadingScreen.prepareReveal();
+      return storyCutsceneReview.start(cutscene, options);
+    },
     stopDirector: reason => nativeCutsceneDirector.stop(reason),
     endDirector: reason => nativeCutsceneDirector.end(reason),
     dialoguePersistence: nativeDialoguePersistence,
@@ -2042,11 +2061,74 @@ function createPlayRuntime() {
   return {
     async start() {
       try {
+        const reviewPage = ["/cutscene-review", "/cutscene-review/", "/cutscene-review/index.html"].includes(window.location.pathname)
+          || (import.meta.env.DEV && new URLSearchParams(window.location.search).get("cutscenes") === "1");
+        if (reviewPage) {
+          const [{ createStoryCutsceneReviewCatalog }, { StoryCutsceneReviewRuntime }, { default: voiceLines }] = await Promise.all([
+            import("./cutscenes/StoryCutsceneReviewCatalog.js"),
+            import("./cutscenes/StoryCutsceneReviewRuntime.js"),
+            import("./cutscenes/story-cutscene-review-lines.generated.json"),
+          ]);
+          reviewCutscenes = createStoryCutsceneReviewCatalog();
+          storyCutsceneReview = new StoryCutsceneReviewRuntime({
+            presentation: scriptEvents.presentation,
+            dialogue: scriptEvents.dialoguePresenter,
+            getStage: () => scriptEvents.sceneStagingRuntime.active,
+            voiceLines,
+            setActive: setCutscenePresentationActive,
+            setMusicPaused: paused => musicControls.setPlaybackPaused(paused),
+            cover: signal => loadingScreen.cover(signal),
+          });
+        }
         await Promise.all([
           accountSession.start({
-            previewCutscene: cutsceneId => (
-              cutscenePreviewRuntime.playFromMenu(cutsceneId)
-            ),
+            reviewCutscenes,
+            previewCutscene: async cutsceneId => {
+              const entry = reviewCutscenes?.find(cutscene => cutscene.id === cutsceneId);
+              const hour = entry?.review?.gameHour;
+              const previous = worldClock.worldState;
+              if (Number.isFinite(hour)) {
+                worldEnvironment.setServerState({ gameTimeMs: Date.UTC(1986, 11, 3) + hour * 3_600_000, paused: true });
+                synchronizeWorldTime();
+              }
+              if (entry) {
+                const player = entry.review?.kind === "authored" ? storyCutsceneReview : nativeCutsceneDirector;
+                reviewControls = {
+                  id: entry.id,
+                  label: entry.label,
+                  reviewNumber: entry.reviewNumber,
+                  readTransport: () => player.transportState(),
+                  setPaused: paused => player.setPaused(paused),
+                  captureCue: () => player.captureReviewCue?.(),
+                  jumpTo: async (positionMs, cue) => {
+                    const state = player.transportState();
+                    if (!state.active || state.seeking || !state.canPause) return false;
+                    if (!state.paused && !player.setPaused(true)) return false;
+                    const seconds = positionMs / 1000;
+                    if (player.seekToReviewTime) return player.seekToReviewTime(seconds, cue);
+                    const delta = seconds - player.transportState().elapsedSeconds;
+                    return Math.abs(delta) < 1 / 30 || await player.seekBySeconds(delta);
+                  },
+                  seek: seconds => void Promise.resolve()
+                    .then(() => player.seekBySeconds(seconds))
+                    .catch(error => transientNotice.show(error.message || "That frame could not be reached.")),
+                  exit: () => skipCutscene(),
+                };
+                lastReviewClockUpdate = -Infinity;
+                setCutsceneReviewSession(reviewControls);
+              }
+              try { await cutscenePreviewRuntime.playFromMenu(cutsceneId, { reviewTransport: Boolean(entry) }); }
+              finally {
+                if (entry) {
+                  reviewControls = null;
+                  setCutsceneReviewSession(null);
+                }
+                if (Number.isFinite(hour)) {
+                  worldEnvironment.setServerState(previous);
+                  synchronizeWorldTime();
+                }
+              }
+            },
           }),
           forkliftPhysicsReady,
         ]);

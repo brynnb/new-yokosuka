@@ -1,11 +1,34 @@
 # Native cutscenes
 
-The general cutscene preview selector is not ready for public use. The `/play`
-welcome menu omits its launch controls. The game sidebar's **Play cutscene...**
-dropdown exposes only the four new-character opening scenes described below,
-using the same preview runtime. Run the cutscene Playwright suites against the Vite
-development server: their helper opens the internal selector through its source
-module, not a public menu button.
+The standalone feedback tool lives at `/cutscene-review/` in development and
+production. It uses the same renderer as the game and does not sign into an
+account. The `/play` welcome menu still omits the full catalog; the game's
+sidebar offers the four new-character opening scenes described below. The
+old `/play/?cutscenes=1` URL remains a development alias. The catalog follows approximate Story
+order (alternate outcomes are grouped near their event), followed by other
+standalone previews. The catalog numbers are also shown during playback.
+Search by number (for example, `#6`), scene name, area or ID, then click
+**Enter Cutscene**; X returns to the same selection. The review toolbar shows the
+playback position, pause/resume, and five-second stepping where available.
+Voiced authored scenes advance by line, and rewinding in them lands on an
+earlier dialogue cue so the voice and subtitle play together.
+**Add comment** pins a note to the current timestamp. Notes go privately to the
+server (not to other viewers), and submission errors keep the draft available
+for retry. Successful submissions also appear in the collapsible **My
+comments** panel for that scene, saved in the reviewer’s browser. Select a
+comment to jump to its timestamp and pause, or use **Delete** to confirm its
+removal. The server retains deleted records with a timestamp. Feedback needs no
+account; a random browser ID and the server-resolved IP help moderators group
+spam. Deploy the server feedback endpoint and its migrations before publishing
+the page, and keep the Caddy HTML cache include
+in sync with the copy in `deploy/`.
+
+The menu can review native Story films and standalone authored scenes
+without signing in, granting rewards, or changing Story progress. It uses the
+same camera, actor, prop and audio adapters as Story mode. It can preview a
+recorded QTE outcome, but it does not run the fight, prompt, or server Story
+script that unlocks it. Gameplay-dependent staging, unbound original events,
+and ordinary conversations may still require Story mode.
 
 Sidebar playback is a temporary preview, not story travel. Before loading it,
 `CutscenePreviewRuntime` captures the live world, avatar, position, facing and

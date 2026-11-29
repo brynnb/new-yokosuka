@@ -152,6 +152,7 @@ export class NativeCutscenePackageRuntime {
     this.onStopped = onStopped;
     this.activeCutsceneId = null;
     this.programLease = null;
+    this.programPaused = false;
     this.standaloneProgramLease = null;
     this.pendingStandaloneStop = null;
     this.completedActivity = null;
@@ -482,6 +483,10 @@ export class NativeCutscenePackageRuntime {
     try {
       this.presentation.setSeeking(true);
       const accepted = this.playback.seekBySeconds(seconds);
+      const next = this.transportState();
+      if (accepted && Number.isFinite(next.elapsedSeconds)) {
+        this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
+      }
       const frame = this.activityRuntime.active?.currentFrame;
       if (frame != null && this.telephone?.setFrame(this, frame) === false) {
         this.stop("telephone-seek-failed");
@@ -859,17 +864,24 @@ export class NativeCutscenePackageRuntime {
   setProgramSeeking(owner, seeking) {
     if (this.programLease !== owner) return false;
     if (seeking) {
-      this.seekStartFrame = this.audio.active.frame;
+      this.seekStartFrame = this.audio.active?.frame ?? 0;
       this.music.setPaused(true);
     }
     const result = this.presentation.setSeeking(seeking);
     if (!seeking) {
-      const seconds = (this.audio.active.frame - this.seekStartFrame) / 30;
+      const seconds = ((this.audio.active?.frame ?? this.seekStartFrame) - this.seekStartFrame) / 30;
       // Both script-dispatched and package music use these shared controls.
       this.music.controls.seekTemporaryBySeconds?.(seconds);
-      this.music.setPaused(false);
+      this.music.setPaused(this.programPaused === true);
     }
     return result;
+  }
+
+  setProgramPaused(owner, paused) {
+    if (this.programLease !== owner || !this.presentation.setPaused(owner, paused)) return false;
+    this.programPaused = Boolean(paused);
+    this.music.setPaused(paused);
+    return true;
   }
 
   ownsProgramActor(actorTag) {
@@ -1146,6 +1158,7 @@ export class NativeCutscenePackageRuntime {
     }
     this.programLease = null;
     this.programSceneState = null;
+    this.programPaused = false;
     this.programFaceTable.clear();
     try {
       this.#cleanupPresentation();

@@ -369,8 +369,15 @@ export class NativeProgramCutsceneRuntime {
     return true;
   }
 
-  setPaused() {
-    return false;
+  setPaused(paused) {
+    const owner = this.owner;
+    return owner?.started && owner.nativeRuntime.setProgramPaused?.(owner.programId, owner.entryFunction, paused) === true;
+  }
+
+  replayToSeconds(seconds, options) {
+    const owner = this.owner;
+    if (!owner?.started) return false;
+    return owner.nativeRuntime.replayProgramToSeconds?.(owner.programId, owner.entryFunction, seconds, options) ?? false;
   }
 
   seekBySeconds(seconds) {
@@ -383,11 +390,13 @@ export class NativeProgramCutsceneRuntime {
   }
 
   transportState() {
-    if (!this.owner) return Object.freeze({ active: false });
+    const owner = this.owner;
+    if (!owner) return Object.freeze({ active: false });
     return Object.freeze({
       active: true,
       paused: false,
       seeking: false,
+      ...owner.nativeRuntime.programTransportState?.(owner.programId, owner.entryFunction),
     });
   }
 

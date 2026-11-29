@@ -621,6 +621,11 @@ export class ScriptEventPresentationCatalog {
   activity(id) {
     return clone(ACTIVITIES.get(id));
   }
+
+  nativeActivityEntries() {
+    return [...ACTIVITIES.entries()].filter(([, activity]) => activity.kind === "native-cutscene")
+      .map(([id, activity]) => [id, clone(activity)]);
+  }
 }
 
 export function createScriptEventPresentationCatalog() {

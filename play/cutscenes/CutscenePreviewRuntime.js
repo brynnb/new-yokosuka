@@ -41,6 +41,7 @@ export class CutscenePreviewRuntime {
     restoreGameplay,
     showRecoveryError = () => {},
     startDirector,
+    startAuthored,
     stopDirector,
     endDirector,
     dialoguePersistence,
@@ -64,6 +65,7 @@ export class CutscenePreviewRuntime {
     this.restoreGameplay = restoreGameplay;
     this.showRecoveryError = showRecoveryError;
     this.startDirector = startDirector;
+    this.startAuthored = startAuthored;
     this.stopDirector = stopDirector;
     this.endDirector = endDirector;
     this.dialoguePersistence = dialoguePersistence;
@@ -84,7 +86,7 @@ export class CutscenePreviewRuntime {
     return this.startingPreview !== null || this.endingPreview !== null || this.gameplayPreview?.restoring === true;
   }
 
-  async startLoaded(cutsceneId, { signal = null } = {}) {
+  async startLoaded(cutsceneId, { signal = null, reviewTransport = false } = {}) {
     const cutscene = this.getCutscene(cutsceneId);
     const world = cutscene ? this.getWorld(cutscene.worldId) : null;
     if (!cutscene || !world || this.getActiveWorld() !== world) {
@@ -92,7 +94,17 @@ export class CutscenePreviewRuntime {
     }
     // False is the director's normal cancelled-start result. Actual load or
     // runtime failures reject and keep their original diagnostic evidence.
-    return await this.startDirector(cutscene, { signal });
+    if (cutscene.review?.kind === "authored") {
+      return await this.startAuthored(cutscene, {
+        signal,
+        onComplete: () => this.complete(),
+        onError: error => this.fail(cutscene, error),
+      });
+    }
+    const definition = cutscene.review?.kind === "native"
+      ? { ...cutscene.review.cutscene, id: cutscene.id, storyPresentation: false, handoffSequence: undefined }
+      : cutscene;
+    return await this.startDirector(reviewTransport ? { ...definition, reviewTransport: true } : definition, { signal });
   }
 
   cancel(reason = "user-cancelled") {
@@ -104,7 +116,7 @@ export class CutscenePreviewRuntime {
     }
     const preview = this.active || this.startingPreview;
     if (!preview) return this.gameplayPreview !== null;
-    if (reason === "user-cancelled" && preview.started) {
+    if (reason === "user-cancelled" && preview.started && !preview.authored) {
       if (!this.endingPreview) {
         this.beginEnding(preview.cutsceneId);
         void this.endDirector(reason).catch(error => {
@@ -213,7 +225,7 @@ export class CutscenePreviewRuntime {
     return false;
   }
 
-  async playFromMenu(cutsceneId) {
+  async playFromMenu(cutsceneId, { reviewTransport = false } = {}) {
     if (this.active) {
       throw new Error("Finish the current cutscene preview first.");
     }
@@ -223,6 +235,7 @@ export class CutscenePreviewRuntime {
 
     const preview = {
       cutsceneId,
+      authored: cutscene.review?.kind === "authored",
       controller: new AbortController(),
       dialogueSandbox: false,
       loadingWorld: false,
@@ -276,7 +289,7 @@ export class CutscenePreviewRuntime {
       }
       this.dialoguePersistence.beginSandbox();
       preview.dialogueSandbox = true;
-      if (await prepare(this.startLoaded(cutsceneId, { signal })) !== true) {
+      if (await prepare(this.startLoaded(cutsceneId, { signal, reviewTransport })) !== true) {
         if (this.active === preview) this.complete();
       } else if (this.active === preview) {
         preview.started = true;
@@ -284,6 +297,7 @@ export class CutscenePreviewRuntime {
       }
     } catch (error) {
       if (signal.aborted) return completion;
+      if (preview.authored) preview.controller.abort(error);
       if (this.active === preview) {
         this.active = null;
         if (preview.dialogueSandbox) this.dialoguePersistence.endSandbox();

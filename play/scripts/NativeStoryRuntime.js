@@ -20,6 +20,7 @@ export class NativeStoryRuntime {
     getActivityRunner,
     sendDiagnostic,
     isStartupPresentationActive = () => false,
+    updateReview = () => {},
     storyRegions = null,
     storyObjects = null,
   }) {
@@ -43,6 +44,7 @@ export class NativeStoryRuntime {
     this.getActivityRunner = getActivityRunner;
     this.sendDiagnostic = sendDiagnostic;
     this.isStartupPresentationActive = isStartupPresentationActive;
+    this.updateReview = updateReview;
     this.storyRegions = storyRegions;
     this.storyObjects = storyObjects;
     this.diagnosticElapsed = 0;
@@ -98,6 +100,7 @@ export class NativeStoryRuntime {
 
   updateEventController(deltaSeconds) {
     this.eventController.update(deltaSeconds);
+    this.updateReview(deltaSeconds);
   }
 
   updateFaces(deltaSeconds) {

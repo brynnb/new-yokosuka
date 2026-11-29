@@ -100,8 +100,13 @@ export class ReactAccountFlow {
     useAccountStore.setState({ screen: "cutscenes", error: "" });
   }
 
+  setCutsceneOptions(cutsceneOptions) {
+    useAccountStore.setState({ cutsceneOptions, cutsceneQuery: "", selectedCutsceneId: null });
+  }
+
   playCutscene(cutsceneId) {
-    const cutscene = availableCutscene(cutsceneId);
+    const options = useAccountStore.getState().cutsceneOptions;
+    const cutscene = options ? options.find(({ id }) => id === cutsceneId) : availableCutscene(cutsceneId);
     if (!cutscene || !this.authenticationResolve) {
       useAccountStore.setState({
         screen: "cutscenes",
@@ -113,6 +118,7 @@ export class ReactAccountFlow {
     }
     const resolve = this.authenticationResolve;
     this.authenticationResolve = null;
+    useAccountStore.setState({ selectedCutsceneId: cutscene.id });
     this.showClosed();
     resolve({ kind: "cutscene-preview", cutsceneId: cutscene.id });
     return true;
