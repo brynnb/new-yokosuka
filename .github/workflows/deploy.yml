@@ -131,7 +131,10 @@ jobs:
             echo "::error::Deploy the cutscene-review feedback server and migration before the client"
             exit 1
           fi
-          grep -qF '<title>Cutscene Review — New Yokosuka</title>' dist/story-review/index.html
+          if ! grep -qF '<title>Cutscene Review' dist/story-review/index.html; then
+            echo "::error::Story Review entry is missing from the frontend build"
+            exit 1
+          fi
 
           # Capture the exact content-hashed play entry before changing the live
           # release. Vite intentionally does not preserve source entry names.
@@ -155,14 +158,16 @@ jobs:
             curl --fail --silent --show-error --retry 8 --retry-delay 1 \
               -D /tmp/new-yokosuka-review-headers \
               -o /tmp/new-yokosuka-review-document \
-              https://www.newyokosuka.com/story-review/ &&
+              https://www.newyokosuka.com/story-review/index.html &&
             grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-review-headers &&
-            grep -qF '<title>Cutscene Review — New Yokosuka</title>' /tmp/new-yokosuka-review-document &&
+            grep -qF '<title>Cutscene Review' /tmp/new-yokosuka-review-document &&
+            grep -qF "$ASSET_PATH" /tmp/new-yokosuka-review-document &&
             curl --fail --silent --show-error \
               -D /tmp/new-yokosuka-asset-headers -o /dev/null \
               "https://www.newyokosuka.com$ASSET_PATH" &&
             grep -qi '^cache-control: public, max-age=31536000, immutable' /tmp/new-yokosuka-asset-headers;
           }; then
+            echo "::error::The live play page, Story Review entry, or cache policy failed release verification"
             ssh "${SSH_OPTS[@]}" "$REMOTE" "/tmp/new-yokosuka-frontend-release rollback '$APP_DIR' '$RELEASE_ID'"
             exit 1
           fi

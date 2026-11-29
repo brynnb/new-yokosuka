@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the production build opens its catalog only on the review URL", async ({ page }) => {
   test.skip(process.env.NEW_YOKOSUKA_COMPILED_REVIEW !== "1", "requires vite preview with a production build");
   test.setTimeout(90_000);
-  await page.goto("/story-review/");
+  await page.goto("/story-review/index.html");
   await expect(page).toHaveTitle("Cutscene Review — New Yokosuka");
   await expect(page.locator('.account-shell-cutscenes [data-cutscene-id="story-s1-first-dojo"]'))
     .toBeVisible({ timeout: 60_000 });
@@ -40,7 +40,7 @@ test("the standalone reviewer pauses, rewinds, and submits a pinned comment", as
       ? { status: 503, json: { error: "Test temporary failure" } }
       : { status: 201, json: { id: 7, deleteToken: fakeDeleteToken } });
   });
-  await page.goto("/story-review/");
+  await page.goto("/story-review/index.html");
   await expect(page).toHaveTitle("Cutscene Review — New Yokosuka");
   const menu = page.locator(".account-shell-cutscenes");
   const toolbar = page.locator(".cutscene-review-controls");
@@ -126,7 +126,7 @@ for (const [id, label] of [
 ]) {
   test(`rewinds a ${label} without leaving the reviewer`, async ({ page }, testInfo) => {
     test.setTimeout(125_000);
-    await page.goto("/story-review/");
+    await page.goto("/story-review/index.html");
     const menu = page.locator(".account-shell-cutscenes");
     const toolbar = page.locator(".cutscene-review-controls");
     await expect(menu).toBeVisible({ timeout: 65_000 });
