@@ -135,7 +135,6 @@ function serveFile(request, response, sourcePath) {
 const canonicalDirectoryPages = new Set([
   "/asset-viewer",
   "/play",
-  "/cutscene-review",
   "/story-review",
 ]);
 
@@ -159,7 +158,7 @@ function redirectCanonicalDirectoryPages(server) {
 // The reviewer uses the actual game's renderer and DOM. Share its HTML shell
 // instead of maintaining two copies of every gameplay/presentation element.
 function cutsceneReviewPage() {
-  const reviewHtmlPath = "cutscene-review/index.html";
+  const reviewHtmlPath = "story-review/index.html";
   const decorate = html => html
     .replace(/<title>.*?<\/title>/, "<title>Cutscene Review — New Yokosuka</title>")
     .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
@@ -169,7 +168,7 @@ function cutsceneReviewPage() {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url, "http://localhost").pathname;
         if (!["GET", "HEAD"].includes(request.method)
-          || !["/cutscene-review/", "/" + reviewHtmlPath].includes(pathname)) return next();
+          || !["/story-review/", "/" + reviewHtmlPath].includes(pathname)) return next();
         try {
           const source = readFileSync(resolve(projectRoot, "play/index.html"), "utf8")
             .replace(/\b(href|src)="\.\//g, '$1="/play/');

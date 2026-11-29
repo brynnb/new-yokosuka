@@ -131,7 +131,7 @@ jobs:
             echo "::error::Deploy the cutscene-review feedback server and migration before the client"
             exit 1
           fi
-          grep -qF '<title>Cutscene Review — New Yokosuka</title>' dist/cutscene-review/index.html
+          grep -qF '<title>Cutscene Review — New Yokosuka</title>' dist/story-review/index.html
 
           # Capture the exact content-hashed play entry before changing the live
           # release. Vite intentionally does not preserve source entry names.
@@ -155,7 +155,7 @@ jobs:
             curl --fail --silent --show-error --retry 8 --retry-delay 1 \
               -D /tmp/new-yokosuka-review-headers \
               -o /tmp/new-yokosuka-review-document \
-              https://www.newyokosuka.com/cutscene-review/ &&
+              https://www.newyokosuka.com/story-review/ &&
             grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-review-headers &&
             grep -qF '<title>Cutscene Review — New Yokosuka</title>' /tmp/new-yokosuka-review-document &&
             curl --fail --silent --show-error \
