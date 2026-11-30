@@ -32,7 +32,8 @@ function objExportName() {
   const view = prefix && ASSET_VIEWER_MAIN_VIEWS.find(view => view.prefix === prefix);
   const sceneName = view?.label || (prefix && (state.mapNames[prefix.split("_")[1]] || prefix));
   const file = state.currentMeshes[0]?._filename?.split("/").pop()?.replace(/\.(?:mt[57]|mapm|chrm)$/i, "");
-  const name = sceneName || (!state.singleModelMode && state.currentZone) || file || "model";
+  const name = state.currentMeshes[0]?.metadata?.viewerCharacterName
+    || sceneName || (!state.singleModelMode && state.currentZone) || file || "model";
   // OBJ importers disagree on quoting filenames. Use a portable single token for mtllib.
   const base = name.normalize("NFC").replace(/[^\p{L}\p{N}_.-]+/gu, "_").replace(/^[._-]+|[._-]+$/g, "") || "model";
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base) ? "_" + base : base;
@@ -245,7 +246,7 @@ export function initExportHandlers() {
     }
 
     const filename = state.currentMeshes[0]._filename || "model.stl";
-    const exportBase = filename
+    const exportBase = state.currentMeshes[0].metadata?.viewerCharacterName ? objExportName() : filename
       .split("/")
       .pop()
       .replace(".MT5", "")

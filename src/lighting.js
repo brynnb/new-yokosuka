@@ -303,7 +303,7 @@ export function applyTimeOfDayLighting({
 
 // Apply sky/time-of-day preset
 // NOTE: Caller is responsible for calling updateModelVisibility() after this
-export function applyTimeOfDay(presetIndex) {
+export function applyTimeOfDay(presetIndex, { showSky = true } = {}) {
   const preset = timeOfDayPresets[presetIndex];
 
   // Apply lighting preset (or restore defaults for Day)
@@ -311,7 +311,8 @@ export function applyTimeOfDay(presetIndex) {
 
   const clearColor = clearColorForPreset(presetIndex);
 
-  applySkyBlend(presetIndex, presetIndex, 0);
+  if (showSky) applySkyBlend(presetIndex, presetIndex, 0);
+  else disposeSkyDome();
 
   // Set clear color
   const [r, g, b, a] = clearColor;

@@ -1,3 +1,18 @@
+// JKA's original hierarchy labels both feet 18. The sibling JKB outfit
+// confirms that the foot below leg 22 belongs to route 23.
+export function repairYoungRyoFootRoute(nodes, modelIdentity) {
+  if (!/(?:^|[/_])JKA_M(?:\.(?:CHRM|MT5))?$/i.test(modelIdentity)) return;
+  const key = node => node.flag & 0xffff;
+  if (nodes.some(node => key(node) === 23)) return;
+  const byAddr = new Map(nodes.map(node => [node.addr, node]));
+  const feet = nodes.filter(node => node.model && key(node) === 18);
+  if (feet.length !== 2) return;
+  const parentKey = node => key(byAddr.get(node.parentAddr) ?? { flag: 0 });
+  if (!feet.some(node => parentKey(node) === 17)) return;
+  const otherFoot = feet.find(node => parentKey(node) === 22);
+  if (otherFoot) otherFoot.flag = ((otherFoot.flag & 0xffff0000) | 23) >>> 0;
+}
+
 export function isCharacterRig(nodes, readFourCC) {
   if (nodes.length < 20) return false;
   const rootTag = readFourCC(nodes[0]?.unk1 || 0);

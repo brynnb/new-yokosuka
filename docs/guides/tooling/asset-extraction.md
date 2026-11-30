@@ -44,6 +44,21 @@ Runs the full extraction pipeline: GDI extraction → model processing → sky t
 The core bridge between extracted files and the web viewer. Processes raw extracted folders, identifies models and textures, and packs them into the compressed `.bin` files and `models.json` catalog used by the renderer.
 - **Usage**: `python3 -m tools.assets.sync_models [extracted_base_dir]`
 
+The Asset Viewer hides models verified to lack both textures and UV coordinates.
+The underlying model catalogs and files remain available to the game and
+research tools. Regenerate the browse exclusions after refreshing either model
+library:
+
+```sh
+node tools/assets/audit_viewer_untextured_models.mjs . .disc-work/shenmue2-models \
+  src/data/viewer-untextured-models.generated.json \
+  https://pub-c3aa1dfd53424ee9af1b87ad19954589.r2.dev/shenmue/
+```
+
+The optional hosted base URL verifies candidate exclusions and supplies model
+files not present locally. Texture references and generated UVs count as
+texture evidence; no embedded texture is required.
+
 ### export_viewer_textures.mjs
 
 Exports the Shenmue I textures consumed by the viewer to ordinary image files.

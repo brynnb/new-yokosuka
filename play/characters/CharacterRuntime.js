@@ -741,7 +741,7 @@ export class CharacterRuntime {
     signal?.throwIfAborted();
   }
 
-  async createModel(character) {
+  async createModel(character, { staticPose = false } = {}) {
     const [modelBuffer, texturePack] = await Promise.all([
       character.modelUrl
         ? this.fetchArrayBuffer(character.modelUrl)
@@ -766,14 +766,15 @@ export class CharacterRuntime {
       textureAddressMode: "clamp",
       // Keep authored node identities (footwear, faces and attachments), but
       // upload bone matrices instead of rebuilding every vertex buffer per pose.
-      characterRigMode: "gpu",
+      characterRigMode: staticPose ? "baked" : "gpu",
       characterRigSeamMode: "weld",
       materialSideOrientation: character.clockwiseCulling
         ? BABYLON.Material.ClockWiseSideOrientation
         : null,
     });
     if (texturePack) configureMt5TexturePack(loader, texturePack);
-    const [root] = await loader.load(modelBuffer, texturePack);
+    const modelCode = nativeCharacterModelCode(character);
+    const [root] = await loader.load(modelBuffer, texturePack, { characterRig: true, modelCode });
     if (!root) {
       throw new Error(
         `${character.label} did not produce a renderable character model.`,
@@ -782,7 +783,9 @@ export class CharacterRuntime {
     prepareNativeClothModelSurfaces(root);
     prepareNativeSecondaryMotionSurfaces(root);
     try {
-      this.validateRenderRoutes(root, character);
+      // Static poses use the model's native routes instead of requiring the
+      // complete set of Ryo gameplay render keys.
+      if (!staticPose) this.validateRenderRoutes(root, character);
       this.suppressDetachedVariants(root, character);
       if (character.outdoorFootwear) {
         const outdoorCharacter = {
@@ -790,7 +793,7 @@ export class CharacterRuntime {
           ...character.outdoorFootwear,
           outdoorFootwear: null,
         };
-        const outdoor = await this.createModel(outdoorCharacter);
+        const outdoor = await this.createModel(outdoorCharacter, { staticPose });
         this.isolateRenderKeys(
           outdoor.root,
           character.outdoorFootwear.renderKeys,
@@ -811,7 +814,7 @@ export class CharacterRuntime {
       root,
       loader,
       renderRoot: root,
-      modelCode: nativeCharacterModelCode(character),
+      modelCode,
       characterAssetFormat: "MT5",
     };
     this.presentationModels.set(root, presentationModel);

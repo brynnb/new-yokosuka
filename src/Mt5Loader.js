@@ -1944,6 +1944,8 @@ export class Mt5Loader {
         const nodes = [];
         reader.seek(modelOffset);
         this.readNode(reader, nodes);
+        const sourceFilename = loadOptions?.sourceFilename || "";
+        Mt5CharacterRig.repairYoungRyoFootRoute(nodes, loadOptions?.modelCode || sourceFilename);
 
         const modelRoot = new BABYLON.TransformNode(`mt5_file_root_${Math.random().toString(36).substr(2, 9)}`, this.scene);
         modelRoot._mt5Nodes = nodes;
@@ -1951,11 +1953,11 @@ export class Mt5Loader {
 
         const detectedCharacterRig = Mt5Loader.isCharacterRig(nodes);
         // Processed HUMANS .CHRM files do not all retain the original root-tag
-        // signature used by the legacy detector. Callers select `gpu` only for
-        // known character assets, so that mode is also an explicit declaration
-        // that this hierarchy is a character rig.
+        // signature used by the legacy detector. Character callers declare
+        // the hierarchy explicitly when they need a baked static pose.
         const isCharacterRig = (
             detectedCharacterRig
+            || loadOptions.characterRig === true
             || this.characterRigMode === "gpu"
         );
         modelRoot._mt5CharacterRig = isCharacterRig;
@@ -1985,7 +1987,6 @@ export class Mt5Loader {
             this.applyNodeHierarchyTransforms(modelRoot, nodes, isCharacterRig);
         }
 
-        const sourceFilename = loadOptions?.sourceFilename || "";
         if (sourceFilename) {
             modelRoot._filename = sourceFilename;
             modelRoot.metadata = {

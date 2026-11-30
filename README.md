@@ -86,7 +86,11 @@ npm run dev
 
 Vite will print the local development URL, normally
 `http://localhost:5173`. Open `/asset-viewer/` to browse assets or `/play/`
-to enter the game. Multiplayer accounts and shared-world play require the
+to enter the game. In the viewer's **Shenmue → Characters → Playable characters**
+folder, select an avatar by name and use **Export** to download it in the
+displayed idle pose. GLB includes textures; the full OBJ ZIP includes materials
+and texture images.
+Multiplayer accounts and shared-world play require the
 separate server below.
 
 To start the browser and the separate Go multiplayer server together, clone

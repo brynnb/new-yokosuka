@@ -46,10 +46,14 @@ import { resolveSceneComposition } from "./SceneCompositions.js";
 import { viewerMt5ScenePlan, viewerMt7AreaRecords } from "./ViewerWorldPlan.js";
 import { appendViewerWorldPlacements } from "./rendering/ViewerWorldPlacements.js";
 import { ASSET_VIEWER_MAIN_VIEWS, shenmueInteriorViews } from "./AssetViewerMainViews.js";
+import { appendViewerPlayableCharacters, loadViewerPlayableCharacter } from "./ViewerPlayableCharacters.js";
+import untexturedModels from "./data/viewer-untextured-models.generated.json" with { type: "json" };
 const DEFAULT_MAIN_VIEW_PREFIX = "S1_JHD0";
 const mapRegions = {};
+const untexturedMt5 = new Set(untexturedModels.shenmue);
+const untexturedMt7 = new Set(untexturedModels.shenmue2);
 function applyTimeOfDay(presetIndex) {
-  applySceneTimeOfDay(presetIndex);
+  applySceneTimeOfDay(presetIndex, { showSky: !state.currentMeshes[0]?.metadata?.viewerCharacterName });
   const button = document.getElementById("sky-btn");
   if (button) button.textContent = `Time: ${timeOfDayPresets[presetIndex].name}${state.isInteriorScene ? " (interior)" : ""}`;
 }
@@ -91,7 +95,14 @@ function applyInteriorCamera(record) {
   state.isInteriorScene = true;
 }
 
+const UMBRELLA_MODEL_LABELS = Object.freeze({
+  "G_CHARA_KASM400G.MT5": "Umbrella · Variant 1",
+  "G_CHARA_KASM401G.MT5": "Umbrella · Variant 2",
+  "G_CHARA_KASM402G.MT5": "Umbrella · Variant 3",
+  "G_CHARA_UMBH500G.MT5": "Umbrella · Variant 4",
+});
 const GLOBAL_MODEL_LABELS = Object.freeze({
+  ...UMBRELLA_MODEL_LABELS,
   "G_VENDING_JIHS5KNG.MT5": "Vending Machine",
 });
 
@@ -204,7 +215,7 @@ async function loadMetadata() {
 async function finishViewerScene(record = null) {
   const size = fitCameraToMeshes(state.currentMeshes.filter(root => root.isEnabled()));
   updateViewerCameraControls();
-  state.isInteriorScene = detectInteriorScene(size);
+  state.isInteriorScene = !state.currentMeshes[0]?.metadata?.viewerCharacterName && detectInteriorScene(size);
   updateCameraSpeed(size);
   if (record && !state.singleModelMode) applyInteriorCamera(record);
   applyTimeOfDay(state.currentTimeOfDay);
@@ -258,6 +269,29 @@ export async function loadModelFromUrl(filename, element) {
   } catch (error) {
     if (id !== state.currentLoadId) return;
     setStatus(`Error: ${error.message}`);
+    console.error(error);
+  }
+}
+
+async function inspectPlayableCharacter(character, item) {
+  document.querySelectorAll(".model-item.active, .main-view-button.active")
+    .forEach(element => element.classList.remove("active"));
+  item.classList.add("active");
+  currentInteriorViewpoint = null;
+  resetAssetViewerTimeToDay();
+  collapseAssetViewerSidebarOnMobile();
+  setStatus(`Loading ${character.label}...`, true);
+  const task = loadViewerPlayableCharacter(state, character);
+  const id = state.currentLoadId;
+  try {
+    if (!await task || id !== state.currentLoadId) return;
+    await finishViewerScene();
+    if (id === state.currentLoadId) setStatus(`[Viewer] Loaded ${character.label}`);
+  } catch (error) {
+    if (id !== state.currentLoadId) return;
+    clearWorldSceneAssets(state);
+    updateViewerCameraControls();
+    setStatus(`Could not load ${character.label}: ${error.message}`);
     console.error(error);
   }
 }
@@ -316,7 +350,7 @@ export async function loadShenmue2Catalog() {
     interiorEntryPoints = catalog.entryPoints || {};
     state.mt7Models = records;
 
-    const zones = groupShenmue2Catalog(records);
+    const zones = groupShenmue2Catalog(records.filter(record => !untexturedMt7.has(record.filename)));
     const quickViews = mainViewList("Shenmue II");
     const interiors = browserSection("Interiors");
     const sceneVariants = browserSection("Scene variants");
@@ -552,7 +586,7 @@ export async function loadCatalog() {
     state.allFiles = await response.json();
     if (requestId !== catalogGeneration || state.currentGame !== "shenmue") return;
     const files = state.allFiles
-      .filter((f) => f.toLowerCase().endsWith(".mt5"))
+      .filter((f) => f.toLowerCase().endsWith(".mt5") && !untexturedMt5.has(f))
       .sort();
     state.mt5Files = files;
 
@@ -587,8 +621,8 @@ export async function loadCatalog() {
       } else if (file.startsWith("G_")) {
         category = "global";
         const parts = file.split("_");
-        folderKey = parts[1]; // e.g. CHARA
-        folderLabel = ({CHARA: "Character models", ITEM: "Collectibles", OBJ: "Shared objects", VENDING: "Vending machines"})[folderKey] || folderKey;
+        folderKey = Object.hasOwn(UMBRELLA_MODEL_LABELS, file) ? "UMBRELLAS" : parts[1];
+        folderLabel = ({CHARA: "Character models", ITEM: "Collectibles", OBJ: "Shared objects", UMBRELLAS: "Umbrellas", VENDING: "Vending machines"})[folderKey] || folderKey;
       }
 
       const target = hierarchy[category].groups;
@@ -703,6 +737,7 @@ export async function loadCatalog() {
     }
     mainViews.append(interiors.section, sceneVariants.section);
     modelList.appendChild(mainViews);
+    appendViewerPlayableCharacters(modelList, inspectPlayableCharacter);
 
     const collectionModelFiles = [
       ...(hierarchy.global.groups.ITEM?.files || []),
@@ -802,7 +837,7 @@ export async function loadCatalog() {
         header.className = "group-header";
 
         const folderLabel = document.createElement("span");
-        assetLabel(folderLabel, `${group.label} (${groupFiles.length})`, gKey);
+        assetLabel(folderLabel, `${group.label} (${groupFiles.length})`, gKey === "UMBRELLAS" ? "" : gKey);
         header.append(folderLabel);
 
         const btn = document.createElement("button");
@@ -817,7 +852,7 @@ export async function loadCatalog() {
           const firstFile = groupFiles[0];
           const parts = firstFile.split("_");
           const groupPrefix = `${parts[0]}_${parts[1]}`;
-          loadScene(groupPrefix);
+          loadScene(groupPrefix, gKey === "UMBRELLAS" ? { filenames: new Set(groupFiles) } : {});
           collapseAssetViewerSidebarOnMobile();
         };
         header.appendChild(btn);
@@ -857,7 +892,7 @@ export async function loadCatalog() {
     if (files.some(file => file.startsWith(DEFAULT_MAIN_VIEW_PREFIX + "_"))) await loadScene(DEFAULT_MAIN_VIEW_PREFIX);
 
     // Override camera to a closer default view for the initial load
-    if (state.scene && state.scene.activeCamera && state.currentMeshes.length > 0) {
+    if (state.currentScenePrefix === DEFAULT_MAIN_VIEW_PREFIX && state.scene?.activeCamera && state.currentMeshes.length > 0) {
       let min = new BABYLON.Vector3(Infinity, Infinity, Infinity);
       let max = new BABYLON.Vector3(-Infinity, -Infinity, -Infinity);
       state.currentMeshes.forEach((m) => {
