@@ -605,6 +605,7 @@ export class NativeAseqPresentationRuntime {
         this.camera.apply(
           active.owner,
           evaluateAuthCamera(active.cameraTrack, time),
+          { frame: active.currentFrame },
         ),
         "camera frame",
       );

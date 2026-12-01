@@ -908,8 +908,17 @@ export class NativeAseqBabylonActors {
   }
 }
 
+function float32FromWord(word) {
+  if (!Number.isInteger(word)) return 0;
+  const buffer = new ArrayBuffer(4);
+  const view = new DataView(buffer);
+  view.setUint32(0, word >>> 0, true);
+  const value = view.getFloat32(0, true);
+  return Number.isFinite(value) ? value : 0;
+}
+
 export class NativeAseqBabylonCamera {
-  constructor(camera, { minZ = 0.02, maxMinZ = 0.1 } = {}) {
+  constructor(camera, { minZ = 0.02, maxMinZ = 0.1, readCameraShake = null } = {}) {
     if (!camera?.position || typeof camera.setTarget !== "function") {
       throw new TypeError("AUTH Babylon camera is unavailable");
     }
@@ -922,6 +931,7 @@ export class NativeAseqBabylonCamera {
     this.camera = camera;
     this.minZ = minZ;
     this.maxMinZ = maxMinZ;
+    this.readCameraShake = typeof readCameraShake === "function" ? readCameraShake : null;
     this.active = null;
     this.program = null;
   }
@@ -979,7 +989,7 @@ export class NativeAseqBabylonCamera {
       roll:0,perspective:this.camera.fov*180/Math.PI};
   }
 
-  apply(owner, pose) {
+  apply(owner, pose, { frame: authFrame = 0 } = {}) {
     if (this.active?.owner !== owner) return false;
     const frame = nativeEventCameraBrowserFrame({
       position: [pose.positionX, pose.positionY, pose.positionZ],
@@ -996,6 +1006,31 @@ export class NativeAseqBabylonCamera {
       frame.rollRadians,
     );
     if (!upVector) return false;
+    // Apply Dreamcast 0x00d8 camera-shake envelope when active. Deterministic
+    // frame-indexed oscillation preserves scrubbing/replay reproducibility.
+    const shake = this.readCameraShake?.();
+    if (shake) {
+      const retention = float32FromWord(shake.retentionWord);
+      const hAmp = float32FromWord(shake.horizontalAmplitudeWord);
+      const vAmp = float32FromWord(shake.verticalAmplitudeWord);
+      if (retention > 0 && (Math.abs(hAmp) > 1e-6 || Math.abs(vAmp) > 1e-6)) {
+        const forward = target.subtract(position);
+        if (forward.lengthSquared() > 1e-12) {
+          forward.normalize();
+          const right = BABYLON.Vector3.Cross(upVector, forward);
+          if (right.lengthSquared() > 1e-12) {
+            right.normalize();
+            const phase = Number.isFinite(authFrame) ? authFrame : 0;
+            const scale = 0.01;
+            const dx = Math.sin(phase * 2.3561945) * hAmp * scale;
+            const dy = Math.cos(phase * 3.14159265 + 0.7) * vAmp * scale;
+            const offset = right.scale(dx).addInPlace(upVector.scale(dy));
+            position.addInPlace(offset);
+            target.addInPlace(offset);
+          }
+        }
+      }
+    }
     this.camera.position.copyFrom(position);
     this.camera.setTarget(target);
     // Babylon mutates upVector when TargetCamera.rotation.z changes and keeps

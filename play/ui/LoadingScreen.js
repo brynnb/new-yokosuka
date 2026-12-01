@@ -111,11 +111,16 @@ export class LoadingScreen {
     }
     this.storyFadeOwner = owner;
     this.storyFadeAlpha = alpha;
+    const hasRgb = Array.isArray(rgb) && (rgb[0] || rgb[1] || rgb[2]);
     this.dom.storyScreenFade.style.backgroundColor = (
-      Array.isArray(rgb) && (rgb[0] || rgb[1] || rgb[2])
-        ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`
-        : ""
+      hasRgb ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})` : ""
     );
+    // Partial white flashes (e.g. dream/lightning 0x002e pulses) brighten the
+    // scene via screen blend; full cover (alpha 255) and dark fades stay normal.
+    const isPartialBrightFlash = hasRgb
+      && alpha > 0 && alpha < 255
+      && rgb[0] >= 220 && rgb[1] >= 220 && rgb[2] >= 220;
+    this.dom.storyScreenFade.style.mixBlendMode = isPartialBrightFlash ? "screen" : "";
     this.dom.storyScreenFade.style.opacity = String(alpha / 255);
     this.dom.storyScreenFade.hidden = alpha === 0;
   }
@@ -135,6 +140,7 @@ export class LoadingScreen {
     this.storyFadeOwner = null;
     this.storyFadeAlpha = 0;
     this.dom.storyScreenFade.style.backgroundColor = "";
+    this.dom.storyScreenFade.style.mixBlendMode = "";
     this.dom.storyScreenFade.hidden = true;
   }
 

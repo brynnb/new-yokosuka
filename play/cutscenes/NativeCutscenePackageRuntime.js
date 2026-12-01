@@ -4,6 +4,10 @@ import {
 import { createNativeSceneGameplayState } from "../events/NativeSceneGameplayState.js";
 import { WorldWeatherRuntime } from "../world/WorldWeatherRuntime.js";
 import {
+  createNativeCutsceneEnvironmentPresentation,
+  defaultCutscenePostProcessPreset,
+} from "./NativeCutsceneEnvironmentPresentation.js";
+import {
   createNativeAseqActorLookPointPresentation,
 } from "../events/NativeAseqActorLookPointPresentation.js";
 import {
@@ -306,7 +310,9 @@ export class NativeCutscenePackageRuntime {
     });
     this.presentation = createNativeAseqPresentationRuntime({
       actors: this.actors,
-      camera: createNativeAseqBabylonCamera(camera),
+      camera: createNativeAseqBabylonCamera(camera, {
+        readCameraShake: () => this.programSceneState?.nativeCameraShakeState?.read?.() || null,
+      }),
       audio: this.audio,
       faces,
       hands,
@@ -335,6 +341,13 @@ export class NativeCutscenePackageRuntime {
       screenFade: this.programScreenFade,
       mapLayers: this.worldMapLayerState,
     });
+    this.environmentPresentation = scene
+      ? createNativeCutsceneEnvironmentPresentation({
+          scene,
+          camera,
+          packageId: definition.id,
+        })
+      : null;
     this.music = createNativeCutsceneMusicRuntime(
       definition.music,
       musicControls,
@@ -360,6 +373,9 @@ export class NativeCutscenePackageRuntime {
       onActivityStarted: activity => {
         this.mapLayers?.applyActivity(activity);
         this.stageWeather?.apply(activity.browserStagePrecipitation ?? "clear");
+        this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        const postProcessSpec = activity.browserPostProcess ?? defaultCutscenePostProcessPreset(this.id);
+        if (postProcessSpec) this.environmentPresentation?.applyPostProcess(postProcessSpec);
         for (const actorTag of activity.nativeInitialHiddenObjects || []) {
           this.sceneObjects?.applyStateCue({ actorTag, presented: false });
         }
@@ -367,15 +383,17 @@ export class NativeCutscenePackageRuntime {
           && this.#applyActivityProgramCues(activity, "frames", 0)
           && (this.attachedObjects?.update(0) ?? true);
       },
-      onActivityAdvanced: (activity, frame) => (
-        (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
-          && this.#applyActivityProgramCues(activity, "frames", frame)
-      ),
-      onActivityStopped: (activity, reason) => (
-        reason === "complete"
+      onActivityAdvanced: (activity, frame) => {
+        this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        return (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
+          && this.#applyActivityProgramCues(activity, "frames", frame);
+      },
+      onActivityStopped: (activity, reason) => {
+        if (!this.programLease) this.environmentPresentation?.restore();
+        return reason === "complete"
           ? this.#applyActivityProgramCues(activity, "after")
-          : true
-      ),
+          : true;
+      },
     });
     this.playback = createNativeAseqStandaloneActivityRuntime({
       activityRuntime: this.activityRuntime,
@@ -896,6 +914,10 @@ export class NativeCutscenePackageRuntime {
         this.worldMapLayerState.setScriptState(layer, value);
       }
     }
+    // Project 0x010f dynamic LGHT presets and 0x0049 FogTable state to Babylon.
+    this.environmentPresentation?.applyProgramState(this.programSceneState, {
+      areaCode: this.definition.areaCode || this.definition.playback?.manifest?.areaCode || this.worldId,
+    });
     return true;
   }
 
@@ -954,6 +976,7 @@ export class NativeCutscenePackageRuntime {
     this.packageActors?.clear();
     this.scrollSprites?.clear();
     this.stageWeather?.clear();
+    this.environmentPresentation?.restore();
     this.mapLayers?.clear();
   }
 
@@ -1198,6 +1221,7 @@ export class NativeCutscenePackageRuntime {
       }
       this.programPresentationBegun = false;
     }
+    this.environmentPresentation?.restore();
     try {
       if (this.actors.endProgram(owner, reason) !== true) {
         throw new Error(
