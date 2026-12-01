@@ -5,7 +5,11 @@ export async function observeOriginalDialogue(page, ids, stagePrefix) {
     window.stopOriginalDialogue?.();
     const probe = window.storyProbe;
     const presenter = probe.regions.controller.dialogue;
-    const urls = new Map(await Promise.all(ids.map(async id => [await presenter.voiceManifest.urlFor(id), id])));
+    const {resolveRuntimeAssetUrl} = await import("/src/RuntimeAssets.js");
+    const urls = new Map(await Promise.all(ids.map(async id => {
+      const rawUrl = await presenter.voiceManifest.urlFor(id);
+      return [rawUrl ? new URL(resolveRuntimeAssetUrl(rawUrl), location.href).href : null, id];
+    })));
     const observations = {lines:[], stages:[], handovers:[], props:[], sounds:[], plaque:[], stool:[], stoolCamera:[], office:[], officePhases:{}};
     const {Vector3,Matrix} = await import("/node_modules/@babylonjs/core/Maths/math.vector.js");
     const playedSounds = new WeakSet();
@@ -117,7 +121,7 @@ export async function observeOriginalDialogue(page, ids, stagePrefix) {
       }
       const audio = presenter.audio;
       if (!audio || audio.paused || audio.currentTime <= 0 || !presenter.active) return;
-      const id = urls.get(audio.src);
+      const id = audio.src ? urls.get(new URL(audio.src, location.href).href) : null;
       if (!id || observations.lines.at(-1)?.id === id) return;
       const source = document.querySelector("#dialogue-source");
       observations.lines.push({id, text:source.textContent.trim().replace(/\s+/g," "),

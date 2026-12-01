@@ -53,7 +53,11 @@ export async function verifyScrollTranslation(page, testInfo, character, enterSt
   // Observe both on-screen lines and actual playing audio without advancing it.
   await page.evaluate(async ids => {
     const manifest=window.storyProbe.regions.controller.dialogue.voiceManifest;
-    const urls=new Map(await Promise.all(ids.map(async id=>[await manifest.urlFor(id),id])));
+    const {resolveRuntimeAssetUrl}=await import("/src/RuntimeAssets.js");
+    const urls=new Map(await Promise.all(ids.map(async id=>{
+      const rawUrl=await manifest.urlFor(id);
+      return [rawUrl ? new URL(resolveRuntimeAssetUrl(rawUrl), location.href).href : null,id];
+    })));
     const trace = window.scrollReadingTrace = {lines:[],voices:[]};
     const source = document.querySelector("#dialogue-source");
     const observer = new MutationObserver(() => {
@@ -64,7 +68,7 @@ export async function verifyScrollTranslation(page, testInfo, character, enterSt
     const timer=setInterval(()=>{
       const audio=window.storyProbe.regions.controller.dialogue.audio;
       if (!audio || audio.paused || audio.currentTime<=0) return;
-      const voice=urls.get(audio.src);
+      const voice=audio.src ? urls.get(new URL(audio.src, location.href).href) : null;
       if (voice && trace.voices.at(-1)!==voice) trace.voices.push(voice);
     },30);
     window.stopScrollReadingTrace=()=>{clearInterval(timer);observer.disconnect();};

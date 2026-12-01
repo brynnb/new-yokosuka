@@ -58,13 +58,16 @@ export async function verifyDobuitaDrunkard(page, testInfo, character, enterStor
   if (mode === "grapple") {
     await page.evaluate(async ids => {
       const presenter = window.storyProbe.regions.controller.dialogue;
-      const urls = new Map(await Promise.all(ids.map(async id =>
-        [await presenter.voiceManifest.urlFor(id), id])));
+      const {resolveRuntimeAssetUrl} = await import("/src/RuntimeAssets.js");
+      const urls = new Map(await Promise.all(ids.map(async id => {
+        const rawUrl = await presenter.voiceManifest.urlFor(id);
+        return [rawUrl ? new URL(resolveRuntimeAssetUrl(rawUrl), location.href).href : null, id];
+      })));
       const samples = [];
       const timer = setInterval(() => {
         const audio = presenter.audio;
         if (!audio || audio.paused || audio.currentTime <= 0) return;
-        const id = urls.get(audio.src);
+        const id = audio.src ? urls.get(new URL(audio.src, location.href).href) : null;
         if (id && samples.at(-1)?.id !== id) samples.push({id, line:document.querySelector("#dialogue-source").textContent.trim()});
       },25);
       window.finishDrunkardGrappleTrace = () => { clearInterval(timer); return samples; };

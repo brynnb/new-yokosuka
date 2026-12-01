@@ -3,7 +3,9 @@ import {expect} from "@playwright/test";
 export async function observeFlashlight(page) {
   await page.evaluate(async () => {
     const p=window.storyProbe, runtime=p.authoredScene.motionRuntime;
-    const url=await p.regions.controller.dialogue.voiceManifest.urlFor("E1008A010");
+    const {resolveRuntimeAssetUrl}=await import("/src/RuntimeAssets.js");
+    const rawUrl=await p.regions.controller.dialogue.voiceManifest.urlFor("E1008A010");
+    const url=rawUrl ? new URL(resolveRuntimeAssetUrl(rawUrl), location.href).href : null;
     const {Vector3,Matrix}=await import("/node_modules/@babylonjs/core/Maths/math.vector.js");
     const originalApply=runtime.applyNamed;
     const report=window.flashlightRun={stages:[],voice:null,effects:[]};
@@ -73,7 +75,7 @@ export async function observeFlashlight(page) {
       sampleEffects();
       const controller=p.regions.controller, presenter=controller.dialogue;
       const audio=presenter.audio;
-      if(!report.voice && audio?.src===url && !audio.paused && audio.currentTime>0)report.voice={
+      if(!report.voice && audio?.src && new URL(audio.src, location.href).href===url && !audio.paused && audio.currentTime>0)report.voice={
         id:"E1008A010",text:document.querySelector("#dialogue-source")?.textContent.trim(),seconds:audio.currentTime
       };
       const owner=p.authoredScene?.active;

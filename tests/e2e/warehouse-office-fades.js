@@ -10,7 +10,9 @@ export async function observeWarehouseFades(page){
     const p=window.storyProbe,element=document.querySelector("#story-screen-fade");
     if(!element)throw Error("Warehouse screen fade element is missing");
     const presenter=p.regions.controller.dialogue;
-    const lastVoice=await presenter.voiceManifest.urlFor("E1009BA017");
+    const {resolveRuntimeAssetUrl}=await import("/src/RuntimeAssets.js");
+    const rawLastVoice=await presenter.voiceManifest.urlFor("E1009BA017");
+    const lastVoice=rawLastVoice ? new URL(resolveRuntimeAssetUrl(rawLastVoice), location.href).href : null;
     const data=window.warehouseFades={segments:[],events:[],covered:true,black:true};
     let current=null,raf=0,previousAlpha=0,lastFade=null;
     const now=()=>Math.round(performance.timeOrigin+performance.now());
@@ -46,7 +48,7 @@ export async function observeWarehouseFades(page){
         const pos=owner.actors.activeActor("AKIR")?.root?.getAbsolutePosition();
         if(pos && pos.z>146)data.newPose={alpha,at:now(),position:pos.asArray()};
       }
-      if(!data.finalVoice && presenter.active && presenter.audio?.src===lastVoice && !presenter.audio.paused && presenter.audio.currentTime>0)
+      if(!data.finalVoice && presenter.active && presenter.audio?.src && new URL(presenter.audio.src, location.href).href===lastVoice && !presenter.audio.paused && presenter.audio.currentTime>0)
         data.finalVoice={alpha,at:now(),stage};
       if(current?.duration===60 && previousAlpha>=.9 && alpha<.1 && !data.transfer){
         const loading=document.querySelector("#loading");
