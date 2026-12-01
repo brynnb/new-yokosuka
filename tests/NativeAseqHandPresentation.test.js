@@ -547,3 +547,67 @@ test("a failed hand pair rolls back both sides and can be retried without orphan
     engine.dispose();
   }
 });
+
+test("body-hand MHND pose persists into latestRetargetedRoutes and supports channel -1 reset", async () => {
+  const engine = new BABYLON.NullEngine({ renderWidth: 64, renderHeight: 64 });
+  const scene = new BABYLON.Scene(engine);
+  try {
+    const loader = new Mt5Loader(scene, {
+      characterRigMode: "gpu",
+      characterRigSeamMode: "weld",
+      mirrorCharacterX: true,
+    });
+    const [renderRoot] = await loader.load(arrayBuffer(BODY_FIXTURES.IWAO));
+    loader.mergeCharacterGpuRigMeshes(renderRoot, { preserveRenderKeySubtrees: [-66, -65] });
+    loader.applyCharacterRigWorldMatrices(renderRoot, null);
+    const actorModel = {
+      renderRoot,
+      loader,
+      modelCode: "IWA_M",
+      latestRetargetedRoutes: new Map(),
+    };
+    const hands = createNativeAseqHandPresentation({
+      scene,
+      actors: { activeActor: () => ({ model: actorModel }) },
+      definitions: { IWAO: inventory.handAssets.IWAO },
+      loadAsset: arrayBuffer,
+    });
+    await hands.prepare({ actors: ["IWAO"] });
+    const owner = {};
+    assert.equal(hands.begin(owner, ["IWAO"]), true);
+    assert.equal(hands.play(owner, {
+      name: "body-hand-pose",
+      actorTag: "IWAO",
+      channel: 2,
+      targetIndex: 0,
+      durationNativeTicks: 1,
+    }), true);
+    assert.equal(hands.apply(owner, { frame: 1 }), true);
+    assert.ok(
+      actorModel.latestRetargetedRoutes.has(28) && actorModel.latestRetargetedRoutes.has(43),
+      "applyBodyMhndPose must persist body-finger routes so OSAG secondary motion does not overwrite them",
+    );
+    const fingerMatrix = Array.from(actorModel.latestRetargetedRoutes.get(28));
+    // Rebuilding from latestRetargetedRoutes (as NativeSecondaryMotionRuntime does) must preserve the finger pose.
+    loader.applyCharacterRigWorldMatrices(renderRoot, actorModel.latestRetargetedRoutes);
+    const fingerNode = renderRoot._mt5Nodes.find(node => (node.flag & 0xffff) === 28);
+    assertMatrixNear(
+      renderRoot._mt5CharacterWorldMatrices.get(fingerNode.addr),
+      fingerMatrix,
+      "OSAG skeleton rebuild retains MHND finger matrix",
+    );
+    assert.equal(hands.play(owner, {
+      name: "body-hand-pose",
+      actorTag: "IWAO",
+      channel: -1,
+      targetIndex: 0,
+      durationNativeTicks: 0,
+    }), true);
+    assert.equal(hands.active.hands.get("IWAO").sides.right.bodyPose.engaged, false);
+    assert.equal(hands.active.hands.get("IWAO").sides.left.bodyPose.engaged, false);
+    hands.end(owner);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

@@ -239,6 +239,10 @@ function applyBodyMhndPose(hand, { advancePose }) {
   }
 
   if (!engaged) return true;
+  // Persist updated body-hand routes so NativeSecondaryMotionRuntime (which
+  // runs immediately after hands in NativeAseqPresentationRuntime.apply) does
+  // not rebuild the GPU skeleton from stale pre-MHND matrices and erase fingers.
+  actorModel.latestRetargetedRoutes = routes;
   actorModel.loader.applyCharacterRigWorldMatrices(renderRoot, routes);
   return true;
 }
@@ -570,6 +574,18 @@ export class NativeAseqHandPresentation {
     }
     if (!Number.isInteger(command.durationNativeTicks)) return false;
     if (command.name === "body-hand-pose") {
+      if (command.channel === -1) {
+        for (const sideName of ["right", "left"]) {
+          const activeSide = hand.sides[sideName];
+          resetNativeMhndPoseState(activeSide.bodyPose);
+          if (command.releaseDetailed === true) {
+            activeSide.side.componentRotationRaw = [0, 0, 0];
+            activeSide.side.detailedRequested = false;
+            this.#deactivateDetailed(activeSide);
+          }
+        }
+        return true;
+      }
       if (
         !Number.isInteger(command.channel)
         || command.channel < 0

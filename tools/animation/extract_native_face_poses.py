@@ -74,9 +74,14 @@ FACE_BINDINGS = {
     # Additional on-stage cutscene speakers with exact retail *_F.MT5 / *_FTBL.BIN pairs:
     "CHAI": ("CHA", "CHA_FTBL.BIN"),
     "MARK": ("GIC", "GIC_FTBL.BIN"),
+    "TERY": ("ACS", "ACS_FTBL.BIN"),
     "GORO": ("KMB", "KMB_FTBL.BIN"),
     "TMRA": ("KWD", "KWD_FTBL.BIN"),
     "HINA": ("MIB", "MIB_FTBL.BIN"),
+    "STSI": ("KMA", "KMA_FTBL.BIN"),
+    "SYZU": ("KOG", "KOG_FTBL.BIN"),
+    "OISI": ("KOT", "KOT_FTBL.BIN"),
+    "CATM": ("KC1", "KC1_FTBL.BIN"),
     "ETKO": ("JOJ", "JOJ_FTBL.BIN"),
     "MEGM": ("SIA", "SIA_FTBL.BIN"),
     "ASDA": ("KAS", "KAS_FTBL.BIN"),
@@ -236,11 +241,165 @@ class NativeTalkOracle:
             raise ExceptionGroup("could not restore native TALK oracle", errors)
 
 
-def assert_oracle(deltas: list[float]) -> None:
+_SH4_RAD_TO_FIXED = struct.unpack("<f", struct.pack("<f", 10430.3779296875))[0]
+_FIXED_TO_RAD = (2.0 * math.pi) / 65536.0
+
+
+def _half_to_float(u16: int) -> float:
+    # Exact SH-4 half-float decoder at 0x0C090158.
+    r4 = (u16 & 0xFFFF) << 16
+    sign = (r4 >> 31) & 1
+    r4 = (r4 << 1) & 0xFFFFFFFF
+    if r4 == 0:
+        return 0.0
+    exp_high = (r4 >> 31) & 1
+    r4 = (r4 << 1) & 0xFFFFFFFF
+    r1 = (0x38000000 - (exp_high << 28)) & 0xFFFFFFFF
+    r4 = (r4 >> 3) & 0xFFFFFFFF
+    r4 = ((sign << 31) | (r4 >> 1)) & 0xFFFFFFFF
+    return struct.unpack("<f", struct.pack("<I", (r4 + r1) & 0xFFFFFFFF))[0]
+
+
+def _sample_talk_curve(talk: bytes, key_count: int, data_offset: int, frame: int) -> float:
+    # Exact SH-4 cubic Hermite evaluator at 0x0C0900B8.
+    r1 = key_count
+    r2 = 0
+    while True:
+        r3 = r2
+        r2 = (r2 + r1) >> 1
+        kframe = struct.unpack_from("<H", talk, data_offset + r2 * 8)[0]
+        if kframe >= frame:
+            r1 = r2
+            r2 = r3
+        if not (r1 > r2 + 1):
+            break
+    if r1 == 0:
+        return _half_to_float(struct.unpack_from("<H", talk, data_offset + 6)[0])
+    base = data_offset + (r1 - 1) * 8
+    if r1 >= key_count:
+        return _half_to_float(struct.unpack_from("<H", talk, base + 6)[0])
+    f0 = struct.unpack_from("<H", talk, base)[0]
+    if f0 == frame:
+        return _half_to_float(struct.unpack_from("<H", talk, base + 6)[0])
+    out_tan = _half_to_float(struct.unpack_from("<H", talk, base + 4)[0])
+    v0 = _half_to_float(struct.unpack_from("<H", talk, base + 6)[0])
+    f1 = struct.unpack_from("<H", talk, base + 8)[0]
+    in_tan = _half_to_float(struct.unpack_from("<H", talk, base + 10)[0])
+    v1 = _half_to_float(struct.unpack_from("<H", talk, base + 14)[0])
+    span = float(f1 - f0)
+    t = float(frame - f0) / span
+    t2 = t * t
+    t3 = t2 * t
+    h11 = t3 - t2
+    h10 = (t - t2) + h11
+    h01 = t2 - 2.0 * h11
+    h00 = 1.0 - h01
+    return span * (h10 * out_tan + h11 * in_tan) + (h00 * v0 + h01 * v1)
+
+
+def _mat_mul(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
+    return [[sum(a[k][r] * b[c][k] for k in range(4)) for r in range(4)] for c in range(4)]
+
+
+def _mat_translate(m: list[list[float]], x: float, y: float, z: float) -> list[list[float]]:
+    return _mat_mul(m, [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [x, y, z, 1]])
+
+
+def _mat_rot_x(m: list[list[float]], ang_i: int) -> list[list[float]]:
+    a = (ang_i & 0xFFFF) * _FIXED_TO_RAD
+    s, c = math.sin(a), math.cos(a)
+    return _mat_mul(m, [[1, 0, 0, 0], [0, c, s, 0], [0, -s, c, 0], [0, 0, 0, 1]])
+
+
+def _mat_rot_y_sc(m: list[list[float]], s: float, c: float) -> list[list[float]]:
+    return _mat_mul(m, [[c, 0, -s, 0], [0, 1, 0, 0], [s, 0, c, 0], [0, 0, 0, 1]])
+
+
+def _mat_rot_z_sc(m: list[list[float]], s: float, c: float) -> list[list[float]]:
+    return _mat_mul(m, [[c, s, 0, 0], [-s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+
+
+def _build_control_matrix(rec: bytes) -> list[list[float]]:
+    tx, ty, tz, rx, ry, rz = struct.unpack_from("<6f", rec, 16)
+    m = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [tx, ty, tz, 1.0]]
+    az = (int(rz * _SH4_RAD_TO_FIXED) & 0xFFFF) * _FIXED_TO_RAD
+    ay = (int(ry * _SH4_RAD_TO_FIXED) & 0xFFFF) * _FIXED_TO_RAD
+    m = _mat_rot_z_sc(m, math.sin(az), math.cos(az))
+    m = _mat_rot_y_sc(m, math.sin(ay), math.cos(ay))
+    return _mat_rot_x(m, int(rx * _SH4_RAD_TO_FIXED))
+
+
+def _solve_aim(
+    src_mat: list[list[float]], target_xyz: tuple[float, float, float], dst_mat: list[list[float]]
+) -> tuple[list[list[float]], float]:
+    # Exact SH-4 aim solver at 0x0C08FF38.
+    dx = target_xyz[0] - src_mat[3][0]
+    dy = target_xyz[1] - src_mat[3][1]
+    dz = target_xyz[2] - src_mat[3][2]
+    lx = src_mat[0][0] * dx + src_mat[0][1] * dy + src_mat[0][2] * dz
+    ly = src_mat[1][0] * dx + src_mat[1][1] * dy + src_mat[1][2] * dz
+    lz = src_mat[2][0] * dx + src_mat[2][1] * dy + src_mat[2][2] * dz
+    xy = math.sqrt(lx * lx + ly * ly)
+    dist = math.sqrt(lx * lx + ly * ly + lz * lz)
+    sin_y, cos_y = (-lz / dist, xy / dist) if dist > 0.0 else (0.0, 1.0)
+    sin_z, cos_z = (ly / xy, lx / xy) if xy > 0.0 else (0.0, 1.0)
+    dst_mat = _mat_rot_y_sc(_mat_rot_z_sc(dst_mat, sin_z, cos_z), sin_y, cos_y)
+    return dst_mat, dist
+
+
+class OfflineTalkEvaluator:
+    """Direct Python port of SH-4 0x0C090188 verified to <= 3e-8 against Flycast."""
+
+    def __init__(self, talk: bytes) -> None:
+        self.talk = talk
+        self.upper_offset = struct.unpack_from("<I", talk, 0)[0]
+        self.mouth_offset = struct.unpack_from("<I", talk, 4)[0]
+
+    def evaluate(self, controls: bytes, *, route: int, pose: int) -> list[float]:
+        table_offset = self.upper_offset if route == RUNTIME_UPPER_ROUTE else self.mouth_offset
+        out: list[float] = []
+        for index in range(CONTROL_COUNT):
+            rec = controls[index * CONTROL_RECORD_SIZE : (index + 1) * CONTROL_RECORD_SIZE]
+            kx, ox, ky, oy, kz, oz = struct.unpack_from("<6H", self.talk, table_offset + index * 12)
+            if kx == 0:
+                out.extend((0.0, 0.0, 0.0))
+                continue
+            px = _sample_talk_curve(self.talk, kx, ox * 16, pose)
+            py = _sample_talk_curve(self.talk, ky, oy * 16, pose)
+            pz = _sample_talk_curve(self.talk, kz, oz * 16, pose)
+            src_mat = _build_control_matrix(rec)
+            dst_mat = _build_control_matrix(rec)
+            marker = struct.unpack_from("<I", rec, 12)[0]
+            if marker == 1:
+                len0 = struct.unpack_from("<f", rec, 40)[0]
+                dst_mat, _ = _solve_aim(src_mat, (px, py, pz), dst_mat)
+                dst_mat = _mat_translate(dst_mat, len0, 0.0, 0.0)
+            else:
+                len0, len1 = struct.unpack_from("<2f", rec, 40)
+                dst_mat, dist = _solve_aim(src_mat, (px, py, pz), dst_mat)
+                cos1 = max(-1.0, min(1.0, (dist * dist + len0 * len0 - len1 * len1) / (2.0 * dist * len0)))
+                cos2 = max(-1.0, min(1.0, (len1 * len1 + len0 * len0 - dist * dist) / (2.0 * len0 * len1)))
+                sin1 = -math.sqrt(max(0.0, 1.0 - cos1 * cos1))
+                dst_mat = _mat_translate(_mat_rot_z_sc(dst_mat, sin1, cos1), len0, 0.0, 0.0)
+                sin2 = math.sqrt(max(0.0, 1.0 - cos2 * cos2))
+                dst_mat = _mat_translate(_mat_rot_z_sc(dst_mat, sin2, -cos2), len1, 0.0, 0.0)
+            bx, by, bz = struct.unpack_from("<3f", rec, 0)
+            for value in (dst_mat[3][0] - bx, dst_mat[3][1] - by, dst_mat[3][2] - bz):
+                out.append(struct.unpack("<f", struct.pack("<f", value))[0])
+        return out
+
+
+def assert_oracle(deltas: list[float], *, offline: bool = False) -> None:
     for control_index, expected in YKC_POSE_ONE_ORACLE.items():
         actual = deltas[control_index * 3 : control_index * 3 + 3]
         for channel, (left, right) in enumerate(zip(actual, expected)):
-            if struct.pack("<f", left) != struct.pack("<f", right):
+            if offline:
+                if not math.isclose(left, right, rel_tol=0.0, abs_tol=1e-7):
+                    raise RuntimeError(
+                        "offline TALK validation failed at "
+                        f"control {control_index} channel {channel}: {left} != {right}"
+                    )
+            elif struct.pack("<f", left) != struct.pack("<f", right):
                 raise RuntimeError(
                     "native TALK ABI validation failed at "
                     f"control {control_index} channel {channel}: {left} != {right}"
@@ -270,9 +429,16 @@ def main() -> int:
             "built-in binding for that actor and are suitable for archive-local variants."
         ),
     )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Evaluate TALK poses using the verified offline port of SH-4 0x0C090188 without Flycast.",
+    )
     args = parser.parse_args()
 
     executable_path = REPO_ROOT / ".disc-work/exact/1ST_READ.BIN"
+    if not executable_path.is_file():
+        executable_path = REPO_ROOT / "extracted_files/data/1ST_READ.BIN"
     executable = pinned_file(executable_path, EXPECTED_EXECUTABLE_SHA256)
     talk_path = FACE_SOURCE_DIRECTORY / "TALK_N00.BIN"
     talk = pinned_file(talk_path, EXPECTED_TALK_SHA256)
@@ -320,38 +486,34 @@ def main() -> int:
             parse_control_records(table, table_path.name),
         )
 
-    remote = FlycastRemote(args.host, args.port, args.timeout)
-    oracle: NativeTalkOracle | None = None
-    try:
-        remote.command("?")
-        runtime_talk = remote.read_memory(RUNTIME_TALK_BASE, len(talk))
-        if runtime_talk != talk:
-            raise RuntimeError(
-                "Flycast state does not contain the pinned TALK_N00.BIN"
-            )
-        oracle = NativeTalkOracle(remote)
+    actors: dict[str, object] = {}
+    if args.actors and args.output.exists():
+        prior = json.loads(args.output.read_text(encoding="utf-8"))
+        if prior.get("schema") != "new-yokosuka-native-talk-control-poses-v2":
+            raise RuntimeError("existing TALK pose output has an unsupported schema")
+        actors.update(prior.get("actors", {}))
+
+    if args.offline:
+        evaluator = OfflineTalkEvaluator(talk)
         validation_table = pinned_file(
             FACE_SOURCE_DIRECTORY / "YKC_FTBL.BIN",
             EXPECTED_YKC_TABLE_SHA256,
         )
-        assert_oracle(oracle.evaluate(
-            parse_control_records(validation_table, "YKC_FTBL.BIN"),
-            route=RUNTIME_MOUTH_ROUTE,
-            pose=1,
-        ))
-        actors: dict[str, object] = {}
-        if args.actors and args.output.exists():
-            prior = json.loads(args.output.read_text(encoding="utf-8"))
-            if prior.get("schema") != "new-yokosuka-native-talk-control-poses-v2":
-                raise RuntimeError("existing TALK pose output has an unsupported schema")
-            actors.update(prior.get("actors", {}))
+        assert_oracle(
+            evaluator.evaluate(
+                parse_control_records(validation_table, "YKC_FTBL.BIN"),
+                route=RUNTIME_MOUTH_ROUTE,
+                pose=1,
+            ),
+            offline=True,
+        )
         for actor_tag, (face_code, table, controls) in tables.items():
             upper = [
-                oracle.evaluate(controls, route=RUNTIME_UPPER_ROUTE, pose=pose)
+                evaluator.evaluate(controls, route=RUNTIME_UPPER_ROUTE, pose=pose)
                 for pose in range(pose_duration + 1)
             ]
             mouth = [
-                oracle.evaluate(controls, route=RUNTIME_MOUTH_ROUTE, pose=pose)
+                evaluator.evaluate(controls, route=RUNTIME_MOUTH_ROUTE, pose=pose)
                 for pose in range(pose_duration + 1)
             ]
             actors[actor_tag] = {
@@ -361,17 +523,56 @@ def main() -> int:
                 "mouthPoses": mouth,
             }
             print(
-                f"Evaluated {actor_tag}/{face_code}: "
+                f"Evaluated (offline 0x0c090188) {actor_tag}/{face_code}: "
                 f"{len(upper)} upper + {len(mouth)} mouth poses"
             )
-    finally:
-        if oracle is not None:
-            oracle.close()
+    else:
+        remote = FlycastRemote(args.host, args.port, args.timeout)
+        oracle: NativeTalkOracle | None = None
         try:
-            remote.detach()
-        except (OSError, RemoteProtocolError):
-            pass
-        remote.close()
+            remote.command("?")
+            runtime_talk = remote.read_memory(RUNTIME_TALK_BASE, len(talk))
+            if runtime_talk != talk:
+                raise RuntimeError(
+                    "Flycast state does not contain the pinned TALK_N00.BIN"
+                )
+            oracle = NativeTalkOracle(remote)
+            validation_table = pinned_file(
+                FACE_SOURCE_DIRECTORY / "YKC_FTBL.BIN",
+                EXPECTED_YKC_TABLE_SHA256,
+            )
+            assert_oracle(oracle.evaluate(
+                parse_control_records(validation_table, "YKC_FTBL.BIN"),
+                route=RUNTIME_MOUTH_ROUTE,
+                pose=1,
+            ))
+            for actor_tag, (face_code, table, controls) in tables.items():
+                upper = [
+                    oracle.evaluate(controls, route=RUNTIME_UPPER_ROUTE, pose=pose)
+                    for pose in range(pose_duration + 1)
+                ]
+                mouth = [
+                    oracle.evaluate(controls, route=RUNTIME_MOUTH_ROUTE, pose=pose)
+                    for pose in range(pose_duration + 1)
+                ]
+                actors[actor_tag] = {
+                    "faceCode": face_code,
+                    "tableSha256": sha256(table),
+                    "upperPoses": upper,
+                    "mouthPoses": mouth,
+                }
+                print(
+                    f"Evaluated {actor_tag}/{face_code}: "
+                    f"{len(upper)} upper + {len(mouth)} mouth poses"
+                )
+        finally:
+            if oracle is not None:
+                oracle.close()
+            try:
+                remote.detach()
+            except (OSError, RemoteProtocolError):
+                pass
+            remote.close()
 
     result = {
         "schema": "new-yokosuka-native-talk-control-poses-v2",

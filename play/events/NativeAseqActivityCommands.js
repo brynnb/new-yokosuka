@@ -110,23 +110,25 @@ export function enrichNativeAseqActivityFrames({
   }
 
   for (const cue of record.nativeBodyHandPoseCues || []) {
+    const isReset = cue.channel === -1;
     if (
       !validFrame(cue, record.durationFrames)
       || !sequence.actors.includes(cue.actorTag)
       || !Number.isInteger(cue.channel)
-      || cue.channel < 0
-      || cue.channel > 2
-      || !Number.isInteger(cue.targetIndex)
-      || cue.targetIndex < 0
-      || cue.targetIndex >= 15
+      || (cue.channel !== -1 && (cue.channel < 0 || cue.channel > 2))
+      || (!isReset && (
+        !Number.isInteger(cue.targetIndex)
+        || cue.targetIndex < -1
+        || cue.targetIndex >= 15
+      ))
       || !Number.isInteger(cue.durationNativeTicks)
-      || cue.durationNativeTicks <= 1
+      || cue.durationNativeTicks < 0
     ) throw new Error(`AUTH activity ${activityLabel} has an invalid MHND cue`);
     pushCommand(frameCommands, cue.frame, {
       name: "body-hand-pose",
       actorTag: cue.actorTag,
       channel: cue.channel,
-      targetIndex: cue.targetIndex,
+      targetIndex: isReset ? (Number.isInteger(cue.targetIndex) ? cue.targetIndex : 0) : cue.targetIndex,
       ...(cue.releaseDetailed === true ? { releaseDetailed: true } : {}),
       durationNativeTicks: cue.durationNativeTicks,
       callFileOffset: cue.callFileOffset,

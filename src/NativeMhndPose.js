@@ -123,10 +123,21 @@ export function startNativeMhndPoseTransition(state, target, duration) {
     || !target
     || target.length !== NATIVE_MHND_WORD_COUNT
     || !Number.isInteger(duration)
-    || duration <= 1
+    || duration < 0
   ) return false;
-  state.remainingNativeTicks = duration;
   state.engaged = true;
+  if (duration <= 1) {
+    state.remainingNativeTicks = 0;
+    state.active = false;
+    state.delta.fill(0);
+    for (let index = 0; index < NATIVE_MHND_WORD_COUNT; index += 1) {
+      const value = signedNativeMhndWord(target[index]);
+      state.current[index] = value;
+      state.target[index] = value;
+    }
+    return true;
+  }
+  state.remainingNativeTicks = duration;
   state.active = true;
   for (let index = 0; index < NATIVE_MHND_WORD_COUNT; index += 1) {
     state.target[index] = signedNativeMhndWord(target[index]);

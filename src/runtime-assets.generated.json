@@ -2154,8 +2154,8 @@
       "size": 5172
     },
     "play/assets/cutscenes/native-faces/manifest.generated.json": {
-      "sha256": "b808b264b42c6396b15287606eeb0ab3aec7e249ea1881c4bb497863a122c245",
-      "size": 20571
+      "sha256": "aa5d787659342046ee3f3fcd0428f6118995ccde48ffee4cb4fcbc7a4a622de2",
+      "size": 37315
     },
     "play/assets/cutscenes/native-faces/native-talk-poses.generated.json": {
       "sha256": "60091887074feb56e1b22d9a482a62936270018c2899b16fe2661e7a25a840bb",
@@ -2182,8 +2182,8 @@
       "size": 296082
     },
     "play/assets/cutscenes/native-faces/story-talk-poses.generated.json": {
-      "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
-      "size": 1475771
+      "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+      "size": 5605687
     },
     "play/assets/cutscenes/native-faces/SYU_F.MT5": {
       "sha256": "2452a00d85865f4393fc6eec0c284b3204588ec6c300345a5d8609878a4f9f63",
@@ -2346,8 +2346,8 @@
       "size": 79568
     },
     "play/assets/dobuita/buss/manifest.json": {
-      "sha256": "7decbd43fc50611ce513c3a75a88576527669f0dd5e8c08a774514818e53ace1",
-      "size": 29952
+      "sha256": "775ce24f0bdf2a232345a71625e64ed3a3a528f24bfdae170afbb24c04ae69d3",
+      "size": 30051
     },
     "play/assets/dobuita/buss/SEQDATA1.AUTH": {
       "sha256": "3d769872346e486df965296861c502402e95e064e2da4c1f051a568c87774ba0",
@@ -7786,8 +7786,8 @@
       "size": 366692
     },
     "play/assets/yamanose/cata1/manifest.json": {
-      "sha256": "cbf7869e9a317236a0f039430675bb13647395c6a852d29d75779f5ee5b26aaa",
-      "size": 46513
+      "sha256": "2fae151631fc034c199ec57e8ec9949b36318d80a661c63ba6f7d075faa826e9",
+      "size": 53292
     },
     "play/assets/yamanose/cata1/NIBM400G.CHRM": {
       "sha256": "0e1b1183dac9fd49175e994aaaf1141a154a3e95d4bf59913ae0c904eb9da40b",

@@ -327,8 +327,8 @@
       },
       "poses": {
         "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
-        "byteLength": 1475771,
-        "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "KISY"
       }
@@ -357,8 +357,8 @@
       },
       "poses": {
         "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
-        "byteLength": 1475771,
-        "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "TAIJ"
       }
@@ -387,8 +387,8 @@
       },
       "poses": {
         "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
-        "byteLength": 1475771,
-        "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "JIMY"
       }
@@ -417,8 +417,8 @@
       },
       "poses": {
         "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
-        "byteLength": 1475771,
-        "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "HORS"
       }
@@ -447,10 +447,430 @@
       },
       "poses": {
         "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
-        "byteLength": 1475771,
-        "sha256": "f5abf553fd9300bc794e15373cddcb53289c1a66050340bbecd4091575f817c0",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "CHRL"
+      }
+    },
+    "CHAI": {
+      "actorTag": "CHAI",
+      "bodyModelCode": "CHA_M",
+      "faceCode": "CHA",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/CHA_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/CHA_F.MT5",
+        "byteLength": 112920,
+        "sha256": "541462eec5ce4ce35ad154ae5dcc8430d296821ec4712431ca5d48144d71d275"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/CHA_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/CHA_FTBL.BIN",
+        "byteLength": 6612,
+        "sha256": "d2a46017ce913e1b3ea2b275b92b6a6d6b6016d5e6dae9e9f162a9d9d3a16da5"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "CHAI"
+      }
+    },
+    "MARK": {
+      "actorTag": "MARK",
+      "bodyModelCode": "GIC_L",
+      "faceCode": "GIC",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/GIC_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/GIC_F.MT5",
+        "byteLength": 81084,
+        "sha256": "27caec3cacea637e910ec92afb3e1cfc1a93a719087506c5e229b353bd61cf42"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/GIC_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/GIC_FTBL.BIN",
+        "byteLength": 8136,
+        "sha256": "42dc3a45270504f41598cedefeb2ace7ca3eb762ea20c31a87e3743f0da56a80"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "MARK"
+      }
+    },
+    "TERY": {
+      "actorTag": "TERY",
+      "bodyModelCode": "ACS_M",
+      "faceCode": "ACS",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/ACS_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/ACS_F.MT5",
+        "byteLength": 96248,
+        "sha256": "a3f1f6671999e0e0f815d95f9027530610090ebadb806748df7e5856ddc3b426"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/ACS_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/ACS_FTBL.BIN",
+        "byteLength": 6032,
+        "sha256": "8cb0ad733df0d093bea52fb5388c1a9d17c50f6c8b6ee0cd049bf95a84e4d0be"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "TERY"
+      }
+    },
+    "GORO": {
+      "actorTag": "GORO",
+      "bodyModelCode": "KMB_L",
+      "faceCode": "KMB",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KMB_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KMB_F.MT5",
+        "byteLength": 81364,
+        "sha256": "f42e297d0dc3ac1b07a9d918f11ae9bf0cf0396cf95d843df440be548b871606"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KMB_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KMB_FTBL.BIN",
+        "byteLength": 6768,
+        "sha256": "3e7ee20e4bc9dda2868de6265176e892682a0561f587625bae1035a0a6084cb8"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "GORO"
+      }
+    },
+    "TMRA": {
+      "actorTag": "TMRA",
+      "bodyModelCode": "KWD_L",
+      "faceCode": "KWD",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KWD_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KWD_F.MT5",
+        "byteLength": 88368,
+        "sha256": "91b25d71ecf08c79189efe0a7ad395a6d8f6ee8376ff012d9a03c399cc1173a1"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KWD_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KWD_FTBL.BIN",
+        "byteLength": 7900,
+        "sha256": "5aa6b6d37ee06dfd8666f5f673c2cbebfe1e6c54c17e01dc760f17a2bec765e8"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "TMRA"
+      }
+    },
+    "HINA": {
+      "actorTag": "HINA",
+      "bodyModelCode": "MIB_L",
+      "faceCode": "MIB",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/MIB_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/MIB_F.MT5",
+        "byteLength": 231620,
+        "sha256": "58584dfa6e450d4370248e965291e1f7609d87e954c3f22cc20d259b71fe1746"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/MIB_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/MIB_FTBL.BIN",
+        "byteLength": 7708,
+        "sha256": "94f41010b0be51e180ccc6f5bb132139376b18ceff3de620b9f269ecf0adb9c2"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "HINA"
+      }
+    },
+    "STSI": {
+      "actorTag": "STSI",
+      "bodyModelCode": "KMA_L",
+      "faceCode": "KMA",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KMA_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KMA_F.MT5",
+        "byteLength": 111240,
+        "sha256": "1189ee1c40633266345bfc647c478ea769edbc588588cce896d1dd9175364bc4"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KMA_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KMA_FTBL.BIN",
+        "byteLength": 8160,
+        "sha256": "11fffd78c47c43c93c60d50705134375e38256e09cf8e937c0a0ebad873128bb"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "STSI"
+      }
+    },
+    "SYZU": {
+      "actorTag": "SYZU",
+      "bodyModelCode": "KOG_L",
+      "faceCode": "KOG",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KOG_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KOG_F.MT5",
+        "byteLength": 88144,
+        "sha256": "10c42f179ce5940a0e8721e633ecdf28efc3b93251133ab9c1caa7a26833c89d"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KOG_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KOG_FTBL.BIN",
+        "byteLength": 8320,
+        "sha256": "8fb2497cf87f2aa3fd914a2bc4f05fafdfe2cb8c2dacb464857a77f02ce61598"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "SYZU"
+      }
+    },
+    "OISI": {
+      "actorTag": "OISI",
+      "bodyModelCode": "KOT_L",
+      "faceCode": "KOT",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KOT_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KOT_F.MT5",
+        "byteLength": 50508,
+        "sha256": "284f109c9595fcd1a585b13647816fd7421c8f17f847dbcc2ca8f98f8e331b52"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KOT_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KOT_FTBL.BIN",
+        "byteLength": 5488,
+        "sha256": "129214bf17cd9bba03a6e79dae64278d7730fe2340128ca1007a1a4aeaaf36d2"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "OISI"
+      }
+    },
+    "ASDA": {
+      "actorTag": "ASDA",
+      "bodyModelCode": "KAS_L",
+      "faceCode": "KAS",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KAS_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KAS_F.MT5",
+        "byteLength": 112568,
+        "sha256": "5bab0e06eb5f03cca6f0b8c09270b0a111f9d6416a48a649f8d1f06d7199c6ea"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KAS_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KAS_FTBL.BIN",
+        "byteLength": 6720,
+        "sha256": "7a93faeaca855f02fbd97a502bed81293a1f993441623679505142ca9aa034d3"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "ASDA"
+      }
+    },
+    "CATM": {
+      "actorTag": "CATM",
+      "bodyModelCode": "KC1_M",
+      "faceCode": "KC1",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/KC1_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KC1_F.MT5",
+        "byteLength": 87192,
+        "sha256": "d50630135c1a818fdee975c216cd861f7e010dae10243f0c2bc8faf9af7da8f9"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/KC1_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/KC1_FTBL.BIN",
+        "byteLength": 8640,
+        "sha256": "947cb29bd29079170cd47acd1dd25dd56425a7e41ea5e73a44fd0fbb50e037a1"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "CATM"
+      }
+    },
+    "ETKO": {
+      "actorTag": "ETKO",
+      "bodyModelCode": "JOJ_L",
+      "faceCode": "JOJ",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/JOJ_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/JOJ_F.MT5",
+        "byteLength": 79028,
+        "sha256": "6e60de0f13546b7dd430529f8317277fb1090a30983003ddefb2e251fabb165d"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/JOJ_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/JOJ_FTBL.BIN",
+        "byteLength": 6816,
+        "sha256": "42e9fc43a449bb5d4c77ab211f4ce4a3e7433c83e423efa8152867b29a26e848"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "ETKO"
+      }
+    },
+    "HISA": {
+      "actorTag": "HISA",
+      "bodyModelCode": "FRO_L",
+      "faceCode": "FRO",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/FRO_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/FRO_F.MT5",
+        "byteLength": 113196,
+        "sha256": "07fe1115df76a2330f2100dea6e8cd6bce541497170bc624647be54313445ed5"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/FRO_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/FRO_FTBL.BIN",
+        "byteLength": 10560,
+        "sha256": "edc760766b24ca838bb5e267d8426874ad48b419843ab475bd334dffc890abaf"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "HISA"
+      }
+    },
+    "MEGM": {
+      "actorTag": "MEGM",
+      "bodyModelCode": "SIA_L",
+      "faceCode": "SIA",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/SIA_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/SIA_F.MT5",
+        "byteLength": 112032,
+        "sha256": "cdf8e86c8081cc367b6f60f516f9c403fccae0a67e1641886992ed1efca9f5e5"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/SIA_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/SIA_FTBL.BIN",
+        "byteLength": 7056,
+        "sha256": "96e80d642a2426f08826669f34619334d82c8ef25d1e6eed42d5f29b6a6f8e3e"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/story-talk-poses.generated.json",
+        "byteLength": 5605687,
+        "sha256": "ace5853c1df24e4c6f1a0345fa8a04dfb9250c1013767a388c6e1a7f2bb46358",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "MEGM"
       }
     }
   },
@@ -513,6 +933,36 @@
         "sha256": "60091887074feb56e1b22d9a482a62936270018c2899b16fe2661e7a25a840bb",
         "generatedBy": "tools/animation/extract_native_face_poses.py",
         "actorTag": "HRSK"
+      }
+    },
+    "BIK": {
+      "actorTag": "CHRL",
+      "bodyModelCode": "BIK_L",
+      "faceCode": "BIK",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/cutscenes/native-faces/BIK_F.MT5",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/BIK_F.MT5",
+        "byteLength": 113464,
+        "sha256": "4223b3fad6a510fca4d8075bd464c832a332096da72e6c5b20c40b6a316f502d"
+      },
+      "table": {
+        "path": "play/assets/cutscenes/native-faces/BIK_FTBL.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/FACE/BIK_FTBL.BIN",
+        "byteLength": 7396,
+        "sha256": "53e1e787a425b8f7187f13d99867ee371b65f420dd51726d6e65cdb116904dfd"
+      },
+      "poses": {
+        "path": "play/assets/cutscenes/native-faces/bik-talk-poses.generated.json",
+        "byteLength": 295965,
+        "sha256": "000d5d9bb8d984e0d54e644559a70b46f6c556b63adbdc71b5ec8627d541c079",
+        "generatedBy": "tools/animation/extract_native_face_poses.py",
+        "actorTag": "CHRL"
       }
     },
     "FUB": {

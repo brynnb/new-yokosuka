@@ -1,4 +1,4 @@
-import { runtimeAssetGroup, runtimeAssetUrl } from "../../src/RuntimeAssets.js";
+import { runtimeAssetGroup, runtimeAssets, runtimeAssetUrl } from "../../src/RuntimeAssets.js";
 import { INTRODUCTION_ENVIRONMENTS } from "./IntroductionEnvironments.js";
 import { bindNativeCutsceneFacialAssets } from "./NativeCutsceneFacialAssets.js";
 import goroJobLeadManifest from "../assets/harbor/goro-job-lead/manifest.json";
@@ -1420,6 +1420,132 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
   }),
 ]);
 
+function normalizeCutscenePackageManifestBindings(definition) {
+  const manifest = definition.playback?.manifest;
+  if (!manifest) return definition;
+
+  const assets = { ...definition.assets };
+  const addAssetPath = (path) => {
+    if (typeof path === "string" && !assets[path] && Object.hasOwn(runtimeAssets, path)) {
+      assets[path] = runtimeAssetUrl(path);
+    }
+  };
+  for (const output of manifest.outputs || []) addAssetPath(output?.path);
+  for (const bank of manifest.motionBanks || []) addAssetPath(bank?.path);
+  for (const actor of Object.values(manifest.packageActors || {})) {
+    addAssetPath(actor?.assetPath);
+    addAssetPath(actor?.textureAssetPath);
+  }
+  for (const face of Object.values(manifest.facialAssets || {})) {
+    addAssetPath(face?.model?.path);
+    addAssetPath(face?.table?.path);
+    addAssetPath(face?.poses?.path);
+    addAssetPath(face?.texturePack?.path);
+  }
+  for (const archive of Object.values(manifest.handMotionArchives || {})) {
+    addAssetPath(archive?.path);
+  }
+  for (const hand of Object.values(manifest.handAssets || {})) {
+    addAssetPath(hand?.left?.model?.path);
+    addAssetPath(hand?.right?.model?.path);
+    addAssetPath(hand?.rig?.path);
+    addAssetPath(hand?.texturePack?.path);
+  }
+
+  const hasAkirHandCue = (manifest.activities || []).some(activity =>
+    [
+      ...(activity.nativeHandPoseCues || []),
+      ...(activity.nativeHandComponentCues || []),
+      ...(activity.nativeHandMotionCues || []),
+    ].some(cue => cue?.actorTag === "AKIR"),
+  );
+  const needsDefaultAkirHand = (
+    Boolean(manifest.handAssets || hasAkirHandCue)
+    && !definition.presentation?.handAssets?.AKIR
+    && !manifest.handAssets?.AKIR
+    && definition.actors?.requirePlayer !== false
+  );
+  if (needsDefaultAkirHand || definition.presentation?.handAssets?.AKIR === op00AssetInventory.handAssets.AKIR) {
+    for (const [path, url] of Object.entries(op00HandAssets)) {
+      if (!assets[path]) assets[path] = url;
+    }
+  }
+
+  const mergedFaces = {
+    ...exactNativeFacialAssetsForManifest(manifest),
+    ...(manifest.facialAssets || {}),
+    ...(definition.presentation?.facialAssets || {}),
+  };
+  const mergedHands = (manifest.handAssets || definition.presentation?.handAssets || needsDefaultAkirHand)
+    ? Object.freeze({
+        ...(needsDefaultAkirHand ? { AKIR: op00AssetInventory.handAssets.AKIR } : {}),
+        ...(manifest.handAssets || {}),
+        ...(definition.presentation?.handAssets || {}),
+      })
+    : undefined;
+
+  const presentation = Object.freeze({
+    ...(definition.presentation || {}),
+    ...(Object.keys(mergedFaces).length > 0 ? { facialAssets: Object.freeze(mergedFaces) } : {}),
+    ...(mergedHands ? { handAssets: mergedHands } : {}),
+    ...(manifest.nodeMotion && !definition.presentation?.nodeMotion ? { nodeMotion: manifest.nodeMotion } : {}),
+    ...(manifest.handMotionArchives && !definition.presentation?.handMotionArchives
+      ? { handMotionArchives: manifest.handMotionArchives }
+      : {}),
+    ...(manifest.clothTracks && !definition.presentation?.clothTracks ? { clothTracks: manifest.clothTracks } : {}),
+  });
+
+  const existingEnvironment = definition.environment || {};
+  const environment = Object.freeze({
+    ...existingEnvironment,
+    ...(manifest.packageActors && !existingEnvironment.packageActors
+      ? { packageActors: manifest.packageActors }
+      : {}),
+    ...(manifest.sceneObjects && !existingEnvironment.sceneObjects
+      ? { sceneObjects: manifest.sceneObjects }
+      : {}),
+    ...(manifest.attachedObjects && !existingEnvironment.attachedObjects
+      ? { attachedObjects: manifest.attachedObjects }
+      : {}),
+    ...(manifest.mapLayers && !existingEnvironment.mapLayers
+      ? { mapLayers: manifest.mapLayers }
+      : {}),
+    ...(manifest.mapGeometryMasks && !existingEnvironment.mapGeometryMasks
+      ? { mapGeometryMasks: manifest.mapGeometryMasks }
+      : {}),
+    ...(manifest.scrollSprites && !existingEnvironment.scrollSprites
+      ? { scrollSprites: manifest.scrollSprites }
+      : {}),
+    ...(existingEnvironment.isolatedStage === undefined
+      && (manifest.activities || []).some(activity => activity.browserIsolatedStage)
+      ? { isolatedStage: true }
+      : {}),
+  });
+
+  const actors = (manifest.playerActorAliases?.length && !definition.actors?.playerActorAliases)
+    ? Object.freeze({
+        ...(definition.actors || {}),
+        playerActorAliases: manifest.playerActorAliases,
+      })
+    : definition.actors;
+
+  const playback = (manifest.ownerAudioCommands && !definition.playback?.ownerAudioCommands)
+    ? Object.freeze({
+        ...definition.playback,
+        ownerAudioCommands: manifest.ownerAudioCommands,
+      })
+    : definition.playback;
+
+  return Object.freeze({
+    ...definition,
+    assets: Object.freeze(assets),
+    ...(actors ? { actors } : {}),
+    ...(Object.keys(presentation).length > 0 ? { presentation } : {}),
+    ...(Object.keys(environment).length > 0 ? { environment } : {}),
+    playback,
+  });
+}
+
 // Keep the original MSKA preview untouched. Story mode adds the preceding
 // SA1116 conversation uses the room director's camera sequence in Story.
 const firstDojoBase = SOURCE_CUTSCENE_PACKAGES.find(definition => definition.id === "mska");
@@ -1437,4 +1563,8 @@ export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAG
     })) },
     audioManifest: { ...mskaAudioManifest, voices: [...firstDojoAudio.voices, ...mskaAudioManifest.voices] },
   }),
-})].map(definition => bindNativeCutsceneFacialAssets(definition, nativeFaceManifest, runtimeAssetUrl)));
+})].map(definition => bindNativeCutsceneFacialAssets(
+  normalizeCutscenePackageManifestBindings(definition),
+  nativeFaceManifest,
+  runtimeAssetUrl,
+)));

@@ -84,6 +84,9 @@ export function bindNativeCutsceneFacialAssets(definition, catalog, assetUrl) {
       if (!record?.path) throw new Error(`${definition.id}: incomplete FACE assets for ${tag}`);
       assets[record.path] = assetUrl(record.path);
     }
+    if (face.texturePack?.path) {
+      assets[face.texturePack.path] = assetUrl(face.texturePack.path);
+    }
   }
   return Object.freeze({
     ...definition,

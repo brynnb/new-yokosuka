@@ -45,3 +45,16 @@ test("native MHND transitions use signed truncating deltas and two ticks per fra
   assert.deepEqual(Array.from(state.current), Array(10).fill(0));
   assert.equal(state.engaged, false);
 });
+
+test("native MHND supports row -1 and immediate duration <= 1 snaps", () => {
+  const state = createNativeMhndPoseState();
+  const target = nativeMhndTargetWords(-1, 0);
+  assert.ok(target && target.length === 10);
+  assert.equal(startNativeMhndPoseTransition(state, target, 1), true);
+  assert.equal(state.engaged, true);
+  assert.equal(state.active, false);
+  assert.equal(state.remainingNativeTicks, 0);
+  assert.equal(state.current[0], (target[0] << 16) >> 16);
+  assert.equal(startNativeMhndPoseTransition(state, target, 0), true);
+  assert.equal(startNativeMhndPoseTransition(state, target, -1), false);
+});
