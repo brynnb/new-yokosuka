@@ -154,9 +154,9 @@ export class PlaySimulationRuntime {
       this.spatialStairTriggers?.update({
         area: this.worldRuntime.activeWorld.nativeArea,
         position: controller.collider.position,
-        yawRadians: this.actorRoot?.rotation?.y,
+        yawRadians: controller.yaw ?? this.playerRuntime?.actorRoot?.rotation?.y ?? 0,
         movingForward: Boolean(movement?.moving && (movement?.forward ?? 1) > 0.1),
-        deltaSeconds: deltaTime,
+        deltaSeconds,
       });
     }
 
