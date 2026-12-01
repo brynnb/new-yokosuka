@@ -104,7 +104,15 @@ export async function verifyAgencyQuotesAndFunds(page,testInfo,character,enterIn
   const noErrors=async()=>expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await noErrors();};
   const scene=async id=>{await page.waitForFunction(id=>window.storyProbe.director?.activeCutscene?.cutscene.id===id||window.storyProbe.sceneErrors.length,id,{timeout:70_000});await noErrors();};
-  const options=async()=>{for(let i=0;i<35&&!await page.evaluate(()=>window.storyProbe.regions.controller.status==="options"||window.storyProbe.sceneErrors.length);i++){await page.keyboard.press("Space");await page.waitForTimeout(150);}await noErrors();await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("options");};
+  const options=async()=>{
+    for(let i=0;i<100;i++){
+      const status=await page.evaluate(()=>window.storyProbe.sceneErrors.length?"error":window.storyProbe.regions.controller.status);
+      if(status==="options"||status==="error")break;
+      if(status==="line")await page.keyboard.press("Space");
+      await page.waitForTimeout(150);
+    }
+    await noErrors();await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("options");
+  };
   const retry=async position=>{
     // The real storefront entry proves the trigger approach. Move out/in to
     // re-arm cancellation checks without repeatedly loading Dobuita.
