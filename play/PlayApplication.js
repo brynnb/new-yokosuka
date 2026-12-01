@@ -68,6 +68,7 @@ import {
 } from "./ui/react/poolStore.js";
 import { TravelTransitions } from "./world/TravelTransitions.js";
 import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
+import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
 import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
 import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
@@ -1345,6 +1346,10 @@ function createPlayRuntime() {
     playEmote,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
   });
+  const worldActionVignettes = new WorldActionVignetteRuntime({
+    playEmote,
+    showHint: message => inspectableInteractions.showHint(message),
+  });
   const travelTransitions = new TravelTransitions({
     worlds: WORLDS,
     doorInteractions,
@@ -1914,6 +1919,7 @@ function createPlayRuntime() {
       poolRuntime,
       scene,
       travelTransitions,
+      worldActionVignettes,
       worldMapLayerState,
       storyObjects: nativeStoryRuntime.storyObjects,
     },

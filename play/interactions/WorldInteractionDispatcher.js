@@ -35,6 +35,7 @@ export class WorldInteractionDispatcher {
     scriptedInteractions,
     storyObjects = null,
     travelTransitions,
+    worldActionVignettes = null,
     worldMapLayerState,
   }) {
     Object.assign(this, {
@@ -53,6 +54,7 @@ export class WorldInteractionDispatcher {
       scriptedInteractions,
       storyObjects,
       travelTransitions,
+      worldActionVignettes,
       worldMapLayerState,
     });
     this.observer = null;
@@ -366,6 +368,12 @@ export class WorldInteractionDispatcher {
       });
       if (transition) this.travelTransitions.beginDoor(door, transition);
       else if (door.lockedMessage) {
+        this.worldActionVignettes?.triggerForTarget(world.nativeArea, {
+          objectTag: door.objectTag,
+          root: door.root,
+          lockedMessage: door.lockedMessage,
+          isLockedDoor: true,
+        });
         this.interactions.inspectable.showHint(door.lockedMessage);
       } else this.interactions.door.toggle(door);
     };
@@ -395,7 +403,17 @@ export class WorldInteractionDispatcher {
         if (!this.scriptedInteractions.startNativeObject(
           inspectable,
           objectTag,
-        )) this.interactions.inspectable.inspect(inspectable);
+        )) {
+          const area = this.getWorld?.()?.nativeArea;
+          const result = this.worldActionVignettes?.triggerForTarget(area, {
+            objectTag,
+            root: inspectable.root,
+            label: inspectable.label || inspectable.hint || "",
+          });
+          if (!result?.played) {
+            this.interactions.inspectable.inspect(inspectable);
+          }
+        }
       },
     });
   }

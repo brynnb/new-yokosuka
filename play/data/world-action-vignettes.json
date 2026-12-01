@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "vignettes": [
+    {
+      "id": "jomo-light-cord",
+      "areas": ["JOMO"],
+      "tagPatterns": ["DENTOU", "LIGHT", "CORD", "HIMO", "LAMP_CEIL"],
+      "labelPatterns": ["light cord", "ceiling light", "pull cord"],
+      "emoteId": "jomoLightCord",
+      "hint": "Toggled the room light."
+    },
+    {
+      "id": "jomo-wall-switch",
+      "areas": ["JOMO", "JHD0"],
+      "tagPatterns": ["SWIT", "KABE", "WALL_SW"],
+      "labelPatterns": ["light switch", "wall switch"],
+      "emoteId": "jomoWallSwitch",
+      "hint": "Flipped the light switch."
+    },
+    {
+      "id": "jomo-desk-lamp",
+      "areas": ["JOMO"],
+      "tagPatterns": ["STAND", "DESKLAMP", "LAMP"],
+      "labelPatterns": ["desk lamp", "lamp"],
+      "emoteId": "jomoDeskLamp",
+      "hint": "Switched the desk lamp."
+    },
+    {
+      "id": "jomo-altar-pray",
+      "areas": ["JOMO"],
+      "tagPatterns": ["BUTU", "ALTAR", "KAMIDANA", "IHAI"],
+      "labelPatterns": ["altar", "family altar", "buddhist altar", "shrine"],
+      "emoteId": "jomoAltarPray",
+      "hint": "Paid respects at the family altar."
+    },
+    {
+      "id": "jomo-dojo-bow",
+      "areas": ["JHD0"],
+      "tagPatterns": ["KAMIDANA", "DOJO", "SYOUMEN", "SCROLL", "KAKJ"],
+      "labelPatterns": ["dojo", "scroll", "shrine", "kamidana"],
+      "emoteId": "jomoDojoBow",
+      "hint": "Bowed respectfully to the dojo."
+    },
+    {
+      "id": "jomo-bed-sleep",
+      "areas": ["JOMO"],
+      "tagPatterns": ["BED", "FUTON"],
+      "labelPatterns": ["bed", "futon"],
+      "emoteId": "jomoBedSleep"
+    },
+    {
+      "id": "jomo-chair-sit",
+      "areas": ["JOMO", "DBYO", "DBAR", "DRME", "DSBA"],
+      "tagPatterns": ["ISU", "CHAIR", "STOOL"],
+      "labelPatterns": ["chair", "stool", "seat"],
+      "emoteId": "jomoChairSit"
+    },
+    {
+      "id": "jomo-phone-book",
+      "areas": ["JOMO"],
+      "tagPatterns": ["TELB", "PHONEBOOK", "DENWACHO"],
+      "labelPatterns": ["phone book", "telephone book", "directory"],
+      "emoteId": "jomoPhoneBook"
+    },
+    {
+      "id": "jomo-look-dougi",
+      "areas": ["JOMO", "JHD0"],
+      "tagPatterns": ["DOUGI", "GI"],
+      "labelPatterns": ["training gi", "dougi", "karate"],
+      "emoteId": "jomoLookDougi"
+    },
+    {
+      "id": "jomo-pickup-low",
+      "areas": ["JOMO"],
+      "tagPatterns": ["BOX", "TANSU", "KAGI", "PHOTO", "LETTER"],
+      "labelPatterns": ["examine", "inspect", "cassette", "photo"],
+      "emoteId": "jomoPickupLow"
+    },
+    {
+      "id": "dobuita-door-knock",
+      "areas": ["D000", "JD00", "JU00", "MFSY"],
+      "tagPatterns": ["DOR", "DOOR", "KNOCK"],
+      "labelPatterns": ["locked", "closed", "knock"],
+      "emoteId": "dobuitaDoorKnock",
+      "onLockedDoor": true
+    },
+    {
+      "id": "check-watch",
+      "areas": ["*"],
+      "tagPatterns": ["WATCH", "TIMEX"],
+      "labelPatterns": ["watch", "check time"],
+      "emoteId": "checkWatch"
+    },
+    {
+      "id": "jukebox-use",
+      "areas": ["D000", "DBAR", "DMJS", "DRME", "DJAZ"],
+      "tagPatterns": ["JUKE", "JBOX"],
+      "labelPatterns": ["jukebox"],
+      "emoteId": "jukeboxUse",
+      "hint": "Selected a track on the jukebox."
+    },
+    {
+      "id": "bunkado-gong",
+      "areas": ["DKOT", "DBNK", "D000"],
+      "tagPatterns": ["DORA", "GONG"],
+      "labelPatterns": ["gong", "dora"],
+      "emoteId": "bunkadoGong",
+      "hint": "Struck the antique gong."
+    },
+    {
+      "id": "shop-raffle-draw",
+      "areas": ["DCBN", "D000", "MFSY"],
+      "tagPatterns": ["KUJI", "RAFFLE", "LOTTERY"],
+      "labelPatterns": ["raffle", "lottery", "draw ticket"],
+      "emoteId": "shopRaffleDraw"
+    },
+    {
+      "id": "street-phone-booth",
+      "areas": ["D000", "JD00", "JU00", "MFSY"],
+      "tagPatterns": ["TELBOX", "DENWABOX", "PAYPHONE", "TEL"],
+      "labelPatterns": ["phone booth", "telephone booth", "payphone"],
+      "emoteId": "streetPhoneBooth"
+    }
+  ]
+}
