@@ -88,6 +88,27 @@ export function enrichNativeAseqActivityFrames({
     });
   }
 
+  for (const cue of record.nativeHandMotionCues || []) {
+    if (
+      !validFrame(cue, record.durationFrames)
+      || !sequence.actors.includes(cue.actorTag)
+      || (cue.side !== "left" && cue.side !== "right")
+      || !Number.isInteger(cue.motionSelector)
+      || cue.motionSelector < 0
+    ) throw new Error(`AUTH activity ${activityLabel} has an invalid HNDM cue`);
+    pushCommand(frameCommands, cue.frame, {
+      name: "hand-motion",
+      actorTag: cue.actorTag,
+      side: cue.side,
+      motionSelector: cue.motionSelector,
+      startFrame: Number.isFinite(cue.startFrame) ? cue.startFrame : 0,
+      endFrame: Number.isFinite(cue.endFrame) ? cue.endFrame : 0,
+      speed: Number.isFinite(cue.speed) && cue.speed > 0 ? cue.speed : 1,
+      callFileOffset: cue.callFileOffset,
+      ...(Number.isInteger(cue.sourceOrder) ? { sourceOrder: cue.sourceOrder } : {}),
+    });
+  }
+
   for (const cue of record.nativeBodyHandPoseCues || []) {
     if (
       !validFrame(cue, record.durationFrames)

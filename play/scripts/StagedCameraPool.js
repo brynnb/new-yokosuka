@@ -23,7 +23,14 @@ export class StagedCameraPool {
       }
       pools.set(pool.id, pool.angles[index].cameraNumber);
     } else if (current == null) {
-      throw Error("Staged camera pool has no active selection: " + pool.id);
+      // Standalone cutscene review can start directly on a follow-up stage
+      // (advance: false) without running the preceding lead-in node.
+      if (transaction?.reviewTransport && pool.angles?.length > 0) {
+        index = 0;
+        pools.set(pool.id, pool.angles[0].cameraNumber);
+      } else {
+        throw Error("Staged camera pool has no active selection: " + pool.id);
+      }
     }
     return pool.angles[index];
   }

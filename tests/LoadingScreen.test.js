@@ -18,6 +18,10 @@ function fixture() {
     }, style: { setProperty() {} } },
     canvas: { width: 1280, height: 720 },
     storyScreenFade: {hidden:true,style:{}},
+    storyCutsceneLoading: {
+      toggleAttribute: (name, on) => on ? classes.add(name) : classes.delete(name),
+      setAttribute() {},
+    },
     transitionFrame: { hidden: true, getContext: () => ({ drawImage: () => events.push("snapshot") }) },
     loadingWord: {}, loadingProgress: {}, loadingError: {}, loadingCount: {},
     loadingPlaceJapanese: {}, loadingPlaceEnglish: {},
@@ -38,6 +42,23 @@ function fixture() {
   };
   return { screen, dom, classes, events, tasks, tick };
 }
+
+test("cutscene preparation keeps the scene rendering and only the latest owner can clear the cover", async () => {
+  const f = fixture();
+  f.screen.setPhase("hidden");
+  const abort = new AbortController();
+  const old = f.screen.beginCutsceneLoading(abort.signal);
+  const current = f.screen.beginCutsceneLoading();
+  abort.abort();
+  assert.equal(await old.ready, false);
+  old.release();
+  assert.ok(f.classes.has("data-active"));
+  assert.equal(f.screen.canRender, true);
+  await f.tick("frame"); await f.tick("frame");
+  assert.equal(await current.ready, true);
+  current.release();
+  assert.equal(f.classes.has("data-active"), false);
+});
 
 test("outgoing frame fades for one second before destination/loading content appears", async () => {
   const f = fixture();

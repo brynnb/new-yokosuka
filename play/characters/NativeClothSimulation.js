@@ -448,7 +448,32 @@ export class NativeClothSimulation {
     const current = base.map(point => [...point]);
     const auxiliary = baseAuxiliary.map(point => [...point]);
     const previous = this.previousPositions;
-    const teleported = current.some((point, index) => (
+    let snappedOrientation = false;
+    if (this.topology.columnCount >= 2) {
+      const currSpan = [
+        current[1][0] - current[0][0],
+        current[1][1] - current[0][1],
+        current[1][2] - current[0][2],
+      ];
+      const prevSpan = [
+        previous[1][0] - previous[0][0],
+        previous[1][1] - previous[0][1],
+        previous[1][2] - previous[0][2],
+      ];
+      const currLen = Math.hypot(...currSpan);
+      const prevLen = Math.hypot(...prevSpan);
+      if (currLen > 1e-5 && prevLen > 1e-5) {
+        const cosAngle = (
+          currSpan[0] * prevSpan[0]
+          + currSpan[1] * prevSpan[1]
+          + currSpan[2] * prevSpan[2]
+        ) / (currLen * prevLen);
+        // An instant >78° in-place yaw snap on a shot cut should settle cloth
+        // like a teleport instead of whipping skirts/jackets through limbs.
+        if (cosAngle < 0.2) snappedOrientation = true;
+      }
+    }
+    const teleported = snappedOrientation || current.some((point, index) => (
       distanceSquared(point, previous[index]) > this.resetDistanceSquared
     ));
     const { rowCount, columnCount, constraints } = this.topology;

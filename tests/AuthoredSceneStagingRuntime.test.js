@@ -888,3 +888,15 @@ test("staged effects ring across a retained cut and release on normal finish or 
     assert.deepEqual(stopped,played);
   });
 });
+
+test("scenes with dialogueCues return from start immediately even when waitForMotionCompletion is omitted", async () => {
+  const { runtime, transaction, scene } = harness();
+  Object.assign(scene, {
+    durationSeconds: 10,
+    playThroughFinish: true,
+    dialogueCues: [{ voiceId: "E1065A001", atSeconds: 1 }],
+  });
+  assert.equal(await runtime.play({ kind: "scene-staging-start", scene }, transaction), true);
+  assert.equal(runtime.active.resolve, undefined);
+  runtime.cancel(transaction);
+});

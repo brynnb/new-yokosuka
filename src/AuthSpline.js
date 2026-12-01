@@ -27,10 +27,21 @@ export function parseAuthSplineCurve(view, offset, endOffset) {
 export function evaluateAuthCurve(curve, time) {
   const { times, values, tangents } = curve;
   if (times.length === 0) return 0;
-  if (time <= times[0]) return values[0];
+  // AM2's SEQCONV.C rewrote key 0's timestamp to 0 even when pre-roll keys
+  // (index 1+) had negative times (e.g. [0, -0.3, -0.3, 2.4667]). Start from
+  // the monotonic tail so frame 0 evaluates smoothly along the pre-roll span
+  // instead of teleporting between frame 0 and frame 1.
+  let firstIndex = 0;
+  if (times.length > 1 && times[1] < times[0]) {
+    firstIndex = 1;
+    while (firstIndex + 1 < times.length && times[firstIndex + 1] < times[firstIndex]) {
+      firstIndex += 1;
+    }
+  }
+  if (time <= times[firstIndex]) return values[firstIndex];
   if (time >= times.at(-1)) return values.at(-1);
 
-  let upper = 1;
+  let upper = firstIndex + 1;
   while (upper < times.length && times[upper] <= time) upper += 1;
   const lower = upper - 1;
   const start = times[lower];

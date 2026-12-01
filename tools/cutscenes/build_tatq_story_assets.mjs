@@ -8,7 +8,7 @@ import { buildNativeAseqAudioPack } from "../lib/NativeAseqAudioPack.mjs";
 import { parseChrtSceneObjectBindings } from "../lib/chrt_scene_object_bindings.js";
 import { extractNativeTexnPack } from "../lib/NativeTexnPack.mjs";
 import { extractNativeAseqCallbackObjectPresentation } from "../lib/NativeAseqCallbackObjectPresentation.mjs";
-import { extractNativeAseqCallbackHandPresentation } from "../lib/NativeAseqCallbackPresentation.mjs";
+import { extractUnifiedNativeAseqCallbackCues } from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
 const sourceRoot=process.env.SHENMUE_DISC1_EXTRACTED_ROOT||path.join(root,"extracted_files");
@@ -51,7 +51,7 @@ const callback=JSON.parse(fs.readFileSync(path.join(root,`tools/evidence/tatq-${
 if(callback.source.mapinfoSha256!==mapHash||Number(callback.source.callbackFunction)!==p.callback)throw Error(`Changed TATQ ${p.id} callback`);
 const callbackInput={bytes:fs.readFileSync(mapPath),callbackFunction:p.callback,nativeFunction:callback.function,activitySlot:0,durationFrames:p.frames};
 const objects=extractNativeAseqCallbackObjectPresentation(callbackInput);
-const hands=extractNativeAseqCallbackHandPresentation(callbackInput);
+const { gazeOmittedReason, ...hands }=extractUnifiedNativeAseqCallbackCues({...callbackInput,actors:p.actors});
 const roomPath=sourcePath("TATQ/MPK00.PKS");
 const room=fs.readFileSync(roomPath),roomTextures=fs.readFileSync(sourcePath("TATQ/MPK00.PKF"));
 if(sha256(room)!=="a70837006eca15f7c6d3e79a5fb4f8ebe53a1b1e4ef6b7f97cc806d55d114e03"

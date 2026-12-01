@@ -105,12 +105,17 @@ export class LoadingScreen {
     });
   }
 
-  presentStoryFade(owner, alpha) {
+  presentStoryFade(owner, alpha, rgb = null) {
     if (!owner || !this.canRender || (this.storyFadeOwner && this.storyFadeOwner !== owner)) {
       throw new Error("Story screen fade lost its viewport");
     }
     this.storyFadeOwner = owner;
     this.storyFadeAlpha = alpha;
+    this.dom.storyScreenFade.style.backgroundColor = (
+      Array.isArray(rgb) && (rgb[0] || rgb[1] || rgb[2])
+        ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`
+        : ""
+    );
     this.dom.storyScreenFade.style.opacity = String(alpha / 255);
     this.dom.storyScreenFade.hidden = alpha === 0;
   }
@@ -129,6 +134,7 @@ export class LoadingScreen {
     if (this.storyFadeOwner !== owner) return;
     this.storyFadeOwner = null;
     this.storyFadeAlpha = 0;
+    this.dom.storyScreenFade.style.backgroundColor = "";
     this.dom.storyScreenFade.hidden = true;
   }
 
@@ -201,6 +207,29 @@ export class LoadingScreen {
     return true;
   }
 
+  beginCutsceneLoading(signal) {
+    const overlay = this.dom.storyCutsceneLoading;
+    const owner = {};
+    this.cutsceneLoadingOwner = owner;
+    overlay.toggleAttribute("data-active", true);
+    overlay.setAttribute("aria-hidden", "false");
+    // Unlike world loading, the current world must keep rendering so the
+    // cutscene can acquire the camera and present its first frame.
+    return {
+      ready: this.waitUntilPainted(signal),
+      release: () => {
+        if (this.cutsceneLoadingOwner === owner) this.clearCutsceneLoading();
+      },
+    };
+  }
+
+  clearCutsceneLoading() {
+    if (!this.cutsceneLoadingOwner) return;
+    this.cutsceneLoadingOwner = null;
+    this.dom.storyCutsceneLoading.toggleAttribute("data-active", false);
+    this.dom.storyCutsceneLoading.setAttribute("aria-hidden", "true");
+  }
+
   async beginDayRollover(world, date, signal = null) {
     if (!await this.begin(world, signal)) return false;
     this.setProgress(1, 1);
@@ -242,6 +271,7 @@ export class LoadingScreen {
   dispose() {
     this.disposed = true;
     this.operation?.abort();
+    this.clearCutsceneLoading();
     if (this.storyFadeOwner) this.clearStoryOverlay(this.storyFadeOwner);
     this.storyCoverOwner = null;
     this.releaseFrame();

@@ -52,12 +52,25 @@ export class NativeAseqAudioPresentation {
     if (kind !== "voice" && kind !== "sound") return false;
     const session = this.active;
     if (command.audio.stop === true) {
+      const targetActor = String(command.actorTag || "").toUpperCase();
       for (const record of [...this.active.elements]) {
         if (record.kind !== kind) continue;
+        // Scope 0xffffffff SFX stops to the emitting actor when known so one
+        // actor's stop command does not silence unrelated actors' effects.
+        if (
+          kind === "sound"
+          && targetActor
+          && String(record.command?.actorTag || "").toUpperCase() !== targetActor
+        ) continue;
         record.release?.();
       }
-      for (const cue of session.cues) {
+      for (const cue of [...session.cues]) {
         if (cue.command.audio.kind !== kind) continue;
+        if (
+          kind === "sound"
+          && targetActor
+          && String(cue.command?.actorTag || "").toUpperCase() !== targetActor
+        ) continue;
         session.cues.delete(cue);
         if (kind === "voice") this.voicePresentation?.endVoice(owner, cue);
       }
@@ -79,10 +92,11 @@ export class NativeAseqAudioPresentation {
       speakerId: String(command.audio.speakerId || command.speakerId || command.actorTag || "").toUpperCase(),
       get positionSeconds() {
         const record = this.records.values().next().value;
-        return session.seeking && record
-          ? record.pendingOffset + (session.frame - record.startFrame) / 30
-          : !record ? (session.frame - this.startFrame) / 30
-          : record.pendingOffset ?? record.audio.currentTime ?? 0;
+        if (!record) return (session.frame - this.startFrame) / 30;
+        if (session.seeking || record.blocked) {
+          return (record.pendingOffset ?? 0) + (session.frame - record.startFrame) / 30;
+        }
+        return record.pendingOffset ?? record.audio.currentTime ?? 0;
       } };
     session.cues.add(cue);
     if (kind === "voice" && !session.seeking) this.voicePresentation?.play(owner, cue);
@@ -134,9 +148,11 @@ export class NativeAseqAudioPresentation {
       const duration = Number.isFinite(record.audio.duration)
         ? record.audio.duration : record.command.durationSeconds;
       // AUTH carries voice durations even when permission prevents metadata
-      // loading. Use that authored bound, never guess how long a clip lasts.
-      if (!record.blocked || !Number.isFinite(duration) || duration <= 0) continue;
-      if (record.pendingOffset + (session.frame - record.startFrame) / 30 >= duration) {
+      // loading. Retire both autoplay-blocked and seek-skipped clips once
+      // their known/authored duration elapses so seeking never leaves expired
+      // clips behind to trigger a fetch storm or stale caption flash.
+      if ((!record.blocked && !session.seeking) || !Number.isFinite(duration) || duration <= 0) continue;
+      if ((record.pendingOffset ?? 0) + (session.frame - record.startFrame) / 30 >= duration) {
         record.release();
       }
     }
@@ -171,7 +187,16 @@ export class NativeAseqAudioPresentation {
       // Advance existing clips and seek newly encountered clips without ever
       // playing the intervening cues in a burst. Metadata bounds the offset.
       for (const record of [...session.elements]) {
-        record.pendingOffset += (session.frame - record.startFrame) / 30;
+        record.pendingOffset = (record.pendingOffset ?? 0) + (session.frame - record.startFrame) / 30;
+        const duration = Number.isFinite(record.audio.duration)
+          ? record.audio.duration : record.command.durationSeconds;
+        if (
+          (Number.isFinite(duration) && duration > 0 && record.pendingOffset >= duration)
+          || (record.kind === "sound" && !Number.isFinite(duration) && record.pendingOffset > 0)
+        ) {
+          record.release();
+          continue;
+        }
         this.#resumeAtOffset(record);
       }
       for (const cue of session.cues) {

@@ -439,6 +439,7 @@ export class NativeAseqFacialPresentation {
         face.speech.seekFrame(Math.max(0, Math.floor((next.positionSeconds || 0) * 30)));
       } else face.speech.advance(targetFrame - this.active.lastFrame);
     }
+    const advancedTicks = Math.max(0, targetFrame - this.active.lastFrame);
     while (this.active.lastFrame < targetFrame) {
       this.active.lastFrame += 1;
       for (const face of this.active.faces.values()) this.#advanceFace(face);
@@ -453,7 +454,7 @@ export class NativeAseqFacialPresentation {
       const routedMatrices = new Map([
         [face.entry.definition.faceRootRenderKey, matrix],
       ]);
-      this.#applyEyeGaze(face, matrix, routedMatrices);
+      this.#applyEyeGaze(face, matrix, routedMatrices, { stepGaze: advancedTicks > 0 });
       face.entry.loader.applyCharacterRigWorldMatrices(
         face.entry.root,
         routedMatrices,
@@ -469,7 +470,9 @@ export class NativeAseqFacialPresentation {
 
   end(owner) {
     if (this.active?.owner !== owner) return false;
-    for (const face of this.active.genericFaces.values()) face.speech.stop();
+    if (!this.program) {
+      for (const face of this.active.genericFaces.values()) face.speech.stop();
+    }
     if (this.program) {
       for (const face of this.active.faces.values()) {
         // Visibility belongs to the shot; the voice cue belongs to the audio
@@ -692,11 +695,21 @@ export class NativeAseqFacialPresentation {
       face.lipSync.stop();
       if (next) face.lipSync.start(next.command.audio.lipSync);
       else if (!previous) return;
-      face.cueIndex = -1;
-      face.prefetched = false;
       const state = face.lipSync.snapshot();
-      face.mouth.transition(face.entry.poses.mouthPoses[face.poseBase + state.pose],
-        next ? state.transitionTicksRemaining : 8);
+      face.cueIndex = next ? state.cueIndex : -1;
+      face.prefetched = next ? state.prefetched : false;
+      // Preserve an active 0x0113 expression when a voice line finishes instead
+      // of clobbering the mouth back to neutral pose 0.
+      const restingPose = !next
+        && Number.isInteger(face.expressionSelector)
+        && face.expressionSelector > 0
+        && face.entry.poses.mouthPoses[face.poseBase + face.expressionSelector]
+        ? face.expressionSelector
+        : state.pose;
+      face.mouth.transition(
+        face.entry.poses.mouthPoses[face.poseBase + (next ? state.pose : restingPose)],
+        next ? state.transitionTicksRemaining : 8,
+      );
     }
     if (!next) return;
     // Use the playing clip's time, not the new shot's frame zero. This also
@@ -787,15 +800,17 @@ export class NativeAseqFacialPresentation {
     return resolveNativeAseqGazeTarget(this.actors, target);
   }
 
-  #applyEyeGaze(face, faceMatrix, routedMatrices) {
+  #applyEyeGaze(face, faceMatrix, routedMatrices, { stepGaze = true } = {}) {
     if (face.gazePendingTarget) {
       // AUTH body motion is applied immediately before FACE presentation.
-      // Resolve actor-component requests here so operation 0x0019 observes
-      // the target controller matrix from the same authored frame.
+      // Re-resolve dynamic actor-component / object-base targets every frame so
+      // detailed eyes keep tracking moving targets alongside the neck controller.
       face.gazeTargetWorld = this.#resolveGazeTargetWorld(
         face.gazePendingTarget,
       );
-      face.gazePendingTarget = null;
+      const isDynamic = face.gazePendingTarget.kind === "actor-component"
+        || face.gazePendingTarget.kind === "object-base";
+      if (!isDynamic) face.gazePendingTarget = null;
     }
     let targetSource = null;
     if (face.gazeTargetWorld) {
@@ -826,11 +841,17 @@ export class NativeAseqFacialPresentation {
             horizontalLimits: limits.eyes[index],
           })
         : { vertical: 0, horizontal: 0 };
-      const next = advanceNativeFaceEyeAngles(
-        face.eyeAngles[index],
-        desired,
-        face.gazeTicksRemaining,
-      );
+      const next = stepGaze
+        ? advanceNativeFaceEyeAngles(
+            face.eyeAngles[index],
+            desired,
+            face.gazeTicksRemaining,
+          )
+        : {
+            vertical: face.eyeAngles[index].vertical,
+            horizontal: face.eyeAngles[index].horizontal,
+            ticksRemaining: face.gazeTicksRemaining,
+          };
       face.eyeAngles[index] = {
         vertical: next.vertical,
         horizontal: next.horizontal,

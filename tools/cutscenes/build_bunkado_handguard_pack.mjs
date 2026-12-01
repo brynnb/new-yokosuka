@@ -7,8 +7,7 @@ import {buildNativeAseqActivityPack,describeNativeAseqHandAssets,parseIpacActivi
 import {buildNativeAseqAudioPack} from "../lib/NativeAseqAudioPack.mjs";
 import {extractNativeTexnPack} from "../lib/NativeTexnPack.mjs";
 import {parseChrtSceneObjectBindings} from "../lib/chrt_scene_object_bindings.js";
-import {extractNativeAseqCallbackHandPresentation} from "../lib/NativeAseqCallbackPresentation.mjs";
-import {extractNativeAseqCallbackObjectPresentation} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
+import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
 import {nativeAseqCallbackFrame} from "../lib/NativeAseqScriptOwnership.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
@@ -30,15 +29,73 @@ const functions=[evidence.function,...evidence.supportingFunctions];
 const presentation=[0x18da8,0x19edc,0x187d4].map((callbackFunction,activitySlot)=>{
   const nativeFunction=functions.find(fn=>Number(fn.id)===callbackFunction);
   const input={bytes:map,callbackFunction,nativeFunction,functions,activitySlot,durationFrames:[2950,590,960][activitySlot]};
-  const hands=extractNativeAseqCallbackHandPresentation(input);
-  const objects=extractNativeAseqCallbackObjectPresentation({...input,objectTags:["HAKO","TUBA","TOKE"]});
+  const extracted=extractUnifiedNativeAseqCallbackCues({...input,actors:[["HAKO","TUBA","TOKE","AKIR","OISI"],["TOKE","TUBA","AKIR","OISI"],["TOKE","TUBA","AKIR","OISI"]][activitySlot],objectTags:["HAKO","TUBA","TOKE"]});
+  const {attachedObjectCues,nodeTransformCues,gazeOmittedReason,...hands}=extracted;
+  const objects={attachedObjectCues:attachedObjectCues||[],nodeTransformCues:nodeTransformCues||[]};
   const visibility=nativeFunction.blocks.flatMap(block=>block.actions)
     .filter(a=>a.semanticId==="resolved-object-runtime-flag"&&["HAKO","TUBA","TOKE"].includes(a.arguments[0].ascii))
     .map(a=>({objectTag:a.arguments[0].ascii,activitySlot,
       frame:nativeAseqCallbackFrame(map,callbackFunction,nativeFunction,a,functions),
       visible:a.arguments[1].value===1,callFileOffset:a.callFileOffset}));
-  return {hands,objects,visibility};
+  const f32=word=>{const b=Buffer.alloc(4);b.writeUInt32LE(word>>>0);return b.readFloatLE(0);};
+  const tmnmActions=nativeFunction.blocks.flatMap(block=>block.actions)
+    .filter(a=>a.semanticId==="resolved-object-tmnm-parameter-write"&&a.arguments[0]?.ascii==="HAKO");
+  const tmnmByFrame=new Map();
+  for(const a of tmnmActions){
+    const frame=nativeAseqCallbackFrame(map,callbackFunction,nativeFunction,a,functions);
+    const entry=tmnmByFrame.get(frame)||{activitySlot,frame,resourceId:0,startFrame:0,endFrame:32767,speed:1,hold:false,callFileOffsets:[]};
+    const resourceId=a.arguments[1]?.value??0;
+    if(resourceId>=4096)entry.resourceId=resourceId;
+    const start=f32(a.arguments[2]?.value??0);
+    const end=f32(a.arguments[3]?.value??0);
+    const cur=f32(a.arguments[4]?.value??0);
+    const speed=f32(a.arguments[5]?.value??0);
+    const mode=a.arguments[6]?.value??0xffffffff;
+    if(start>=0)entry.startFrame=start;
+    if(end>=0&&end<32767)entry.endFrame=end;
+    if(cur>=0)entry.startFrame=cur;
+    if(speed>=0&&speed<32767)entry.speed=speed;
+    if(mode===4)entry.hold=true;
+    else if(mode===0)entry.hold=false;
+    entry.callFileOffsets.push(a.callFileOffset);
+    tmnmByFrame.set(frame,entry);
+  }
+  const tmnmCues=[...tmnmByFrame.values()].filter(c=>c.resourceId>=4096).sort((a,b)=>a.frame-b.frame);
+  const handMotionCues=nativeFunction.blocks.flatMap(block=>block.actions)
+    .filter(a=>a.semanticId==="resolved-object-hndl-hndr-motion-request"&&a.arguments[0]?.ascii)
+    .map(a=>({
+      activitySlot,
+      frame:nativeAseqCallbackFrame(map,callbackFunction,nativeFunction,a,functions),
+      actorTag:a.arguments[0].ascii,
+      side:a.arguments[1]?.value===0?"left":"right",
+      motionSelector:a.arguments[2]?.value??0,
+      startFrame:a.arguments[3]?.value??0,
+      endFrame:a.arguments[4]?.value??0,
+      speed:f32(a.arguments[7]?.value??0x3f800000)||1,
+      callFileOffset:a.callFileOffset,
+    }))
+    .sort((a,b)=>a.frame-b.frame);
+  return {hands:{...hands,...(handMotionCues.length?{nativeHandMotionCues:handMotionCues}:{})},objects,visibility,tmnmCues};
 });
+const hakoTmnmCues=presentation.flatMap(p=>p.tmnmCues);
+const hakoTmnmResourceIds=[...new Set(hakoTmnmCues.map(c=>c.resourceId))];
+const hakoNodeMotion=hakoTmnmResourceIds.length?{
+  actorTag:"HAKO",
+  path:`${prefix}/M_01321.MOTN`,
+  sequenceIndices:hakoTmnmResourceIds.map(id=>(id&0xff)-1),
+  resourceIds:hakoTmnmResourceIds,
+  initialSequenceIndex:0,
+  cues:hakoTmnmCues.map(c=>({
+    activitySlot:c.activitySlot,
+    frame:c.frame,
+    sequenceIndex:hakoTmnmResourceIds.indexOf(c.resourceId),
+    resourceId:c.resourceId,
+    startFrame:c.startFrame,
+    ...(c.endFrame<32767?{endFrame:c.endFrame}:{}),
+    speed:c.speed,
+    hold:c.hold,
+  })),
+}:null;
 const roomTextures=fs.readFileSync(source("DKTY/MPK00.PKF"));
 if(sha256(roomTextures)!=="90ff4ccaae56b4c7435ec34cdb87cc6dff39fb8ce8150c4efc8de79b9a907e65")throw Error("Changed Bunkado room prop bindings");
 const bindings=[textureArchive,roomTextures].flatMap(bytes=>parseChrtSceneObjectBindings(
@@ -58,6 +115,8 @@ const attachedObjects=Object.fromEntries(Object.entries(sceneObjects).map(([tag,
     presentation:presentation.flatMap(p=>p.visibility).filter(c=>c.objectTag===tag)}];
 }));
 const hand=filename=>{const member=members.find(m=>m.name===filename);if(!member)throw Error(`Missing original ${filename}`);return {path:`${prefix}/${filename}`,bytes:member.bytes};};
+const hmotSyg=hand("HMOT_SYG.BIN");
+const handMotionArchives=[{path:hmotSyg.path,byteLength:hmotSyg.bytes.length,sha256:sha256(hmotSyg.bytes)}];
 const characterTextures=extractNativeTexnPack(textureArchive,"DKTY/TUBA.PKF").bytes;
 const handAssets={OISI:describeNativeAseqHandAssets({actorTag:"OISI",bodyModelCode:"KOT_L",handCode:"KOT",
   left:hand("KOT_TL.CHRM"),right:hand("KOT_TR.CHRM"),rig:hand("KOT_HM.BIN"),
@@ -75,14 +134,15 @@ const manifest=buildNativeAseqActivityPack({
     {slot:1,primaryPointer:0,secondaryPointer:0,file:"SEQDATA2.AUTH",durationFrames:590,frameCount:5,actors:["TOKE","TUBA","AKIR","OISI"]},
     {slot:2,primaryPointer:0,secondaryPointer:0,file:"SEQDATA4.AUTH",durationFrames:960,frameCount:13,actors:["TOKE","TUBA","AKIR","OISI"]},
   ].map((activity,slot)=>({...activity,...presentation[slot].hands})),
-  handAssets,nativeHandPoseTables:Object.assign({},...presentation.map(p=>p.hands.nativeHandPoseTables)),
-  outputMembers:["KOT_L.CHRM","KOT_TL.CHRM","KOT_TR.CHRM","KOT_HM.BIN","HOHS502G.CHRM","TUB0210G.CHRM"],
+  handAssets,handMotionArchives,nativeHandPoseTables:Object.assign({},...presentation.map(p=>p.hands.nativeHandPoseTables)),
+  outputMembers:["HMOT_SYG.BIN","KOT_L.CHRM","KOT_TL.CHRM","KOT_TR.CHRM","KOT_HM.BIN","HOHS502G.CHRM","TUB0210G.CHRM"],
   externalAssets:[{sourcePath:source("DKTY/MPK00.PKS"),sourceSha256:"3cc42be7fba11dddff57fa246145d8130e8154107337fd02f36c9b47e855e0ea",
     archiveMember:"TOKT203G.CHRM",assetPath:`${prefix}/TOKT203G.CHRM`,byteLength:5388,sha256:"efc7e5fd7b912d929644ff58b79b03c4af5579eff22a7b1afa70dace56d22d21"}],
   generatedAssets:[{assetPath:`${prefix}/textures.bin`,bytes:characterTextures,source:{path:"disc2/SCENE/02/DKTY/TUBA.PKF",sha256:sha256(textureArchive)}},
     {assetPath:`${prefix}/room-textures.bin`,bytes:extractNativeTexnPack(roomTextures,"DKTY/MPK00.PKF").bytes,source:{path:"disc2/SCENE/02/DKTY/MPK00.PKF",sha256:sha256(roomTextures)}}],
   packageActors:{OISI:{label:"Keizo Oishi",modelCode:"KOT_L",browserFilename:"KOT_L.CHRM",assetFormat:"MT5",characterScale:1,assetPath:`${prefix}/KOT_L.CHRM`,textureAssetPath:`${prefix}/textures.bin`}},
   sceneObjects,attachedObjects,
+  ...(hakoNodeMotion?{nodeMotion:hakoNodeMotion}:{}),
 });
 console.log("Built original Bunkado handguard presentation");
 if(process.argv.includes("--audio")){

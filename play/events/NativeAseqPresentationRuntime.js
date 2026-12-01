@@ -289,7 +289,7 @@ export class NativeAseqPresentationRuntime {
         active.clothBegun = true;
       }
       if (this.nodeMotion) {
-        accepted(this.nodeMotion.begin(owner, detail.actors), "node-motion ownership");
+        accepted(this.nodeMotion.begin(owner, detail.actors, detail), "node-motion ownership");
         active.nodeMotionBegun = true;
       }
       if (this.hands) {
@@ -366,13 +366,33 @@ export class NativeAseqPresentationRuntime {
           continue;
         }
         if (command.name === "motion") {
+          const sampleFrameOffset = command.motion.sampleFrameOffset || 0;
+          const hold = command.hold === true;
+          const existing = active.motionByActor.get(command.actorTag);
+          // Frame-1 motions are visually primed at synthetic frame 0 so the
+          // first render never flashes a bind pose. When frame 1 arrives with
+          // the same motion command, keep commandFrame at 0 instead of
+          // resetting elapsedFrames and sampling startFrame - 1 twice.
+          if (
+            !command.presentationPrime
+            && existing?.primedFromFrame === frame.frame
+            && existing.sequence === command.motion.sequence
+            && existing.startFrame === command.startFrame
+            && existing.endFrame === command.endFrame
+            && existing.sampleFrameOffset === sampleFrameOffset
+            && existing.hold === hold
+          ) {
+            existing.primedFromFrame = null;
+            continue;
+          }
           active.motionByActor.set(command.actorTag, {
             sequence: command.motion.sequence,
             commandFrame: command.presentationPrime ? 0 : frame.frame,
+            primedFromFrame: command.presentationPrime ? frame.frame : null,
             startFrame: command.startFrame,
             endFrame: command.endFrame,
-            sampleFrameOffset: command.motion.sampleFrameOffset || 0,
-            hold: command.hold === true,
+            sampleFrameOffset,
+            hold,
           });
           continue;
         }
@@ -415,6 +435,7 @@ export class NativeAseqPresentationRuntime {
         if (
           (
             command.name === "hand-pose"
+            || command.name === "hand-motion"
             || command.name === "body-hand-pose"
             || command.name === "hand-component"
             || command.name === "detailed-hand-default"
@@ -439,26 +460,40 @@ export class NativeAseqPresentationRuntime {
   #apply(active) {
     const time = Math.fround(active.currentFrame / AUTH_FRAMES_PER_SECOND);
     for (const [actorTag, movement] of active.movementByActor) {
+      const pose = evaluateAuthActor(movement, time);
       accepted(
         this.actors.applyTransform(
           active.owner,
           actorTag,
-          evaluateAuthActor(movement, time),
+          pose,
         ),
         `${actorTag} transform`,
       );
+      // AMOV faceX/faceY/faceZ (kaoX/kaoY/kaoZ) record the actor's own
+      // model-local head position (matching MOTN control 23, e.g. OISI in
+      // bunkado-handguard SEQDATA1.AUTH), not a world-space gaze target.
+      // Do not route them into the type-4 neck look-point controller.
     }
     for (const [actorTag, motion] of active.motionByActor) {
       const elapsedFrames = motion.hold ? 0 : active.currentFrame - motion.commandFrame;
-      const updateCount = motion.endFrame - motion.startFrame;
-      if (elapsedFrames >= updateCount) {
+      // Native motionCommand (0x0C15400E) installs startFrame - 1 on start,
+      // counts down (endFrame - startFrame) updates, and holds endFrame - 1.
+      // Single-frame holds (startFrame === endFrame) therefore render once,
+      // and multi-frame clips render (endFrame - startFrame + 1) inclusive frames.
+      const frameCount = Math.max(0, motion.endFrame - motion.startFrame + 1);
+      if (elapsedFrames >= frameCount) {
         active.motionByActor.delete(actorTag);
         continue;
       }
+      const rawFrame = motion.startFrame - 1 + elapsedFrames - motion.sampleFrameOffset;
+      const durationFrames = motion.sequence?.durationFrames;
+      const frame = Number.isInteger(durationFrames) && durationFrames > 0
+        ? Math.min(Math.max(0, rawFrame), durationFrames - 1)
+        : rawFrame;
       accepted(
         this.actors.applyMotion(active.owner, actorTag, {
           sequence: motion.sequence,
-          frame: motion.startFrame - 1 + elapsedFrames - motion.sampleFrameOffset,
+          frame,
         }),
         `${actorTag} motion`,
       );

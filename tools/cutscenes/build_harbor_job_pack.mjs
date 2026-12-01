@@ -12,7 +12,8 @@ import {parseAuthSequence} from "../../src/AuthSequence.js";
 import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
 import {parseChrtSceneObjectBindings} from "../lib/chrt_scene_object_bindings.js";
 import {extractNativeAseqCallbackObjectPresentation} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
-import {extractNativeAseqCallbackHandPresentation,extractNativeAseqHandInitialization,extractNativeAseqCallbackStageEffects} from "../lib/NativeAseqCallbackPresentation.mjs";
+import {extractNativeAseqHandInitialization,extractNativeAseqCallbackStageEffects} from "../lib/NativeAseqCallbackPresentation.mjs";
+import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
 const source=path.join(process.env.SHENMUE_DISC3_EXTRACTED_ROOT||path.join(root,"extracted_disc3_v2"),"data/SCENE/03");
@@ -497,7 +498,7 @@ for(const p of selected){
     const cb=JSON.parse(fs.readFileSync(path.join(root,p.callback.evidence))),bytes=fs.readFileSync(path.join(source,p.callback.map));
     if(sha256(bytes)!==cb.source.mapinfoSha256)throw Error(`Changed native callback source for ${p.id}`);
     const input={bytes,nativeFunction:cb.function,callbackFunction:Number.parseInt(cb.function.id,16),activitySlot:0,durationFrames:p.frames};
-    const hands=extractNativeAseqCallbackHandPresentation(input);
+    const {gazeOmittedReason,...hands}=extractUnifiedNativeAseqCallbackCues({...input,actors:activities[0].actors});
     const setup=p.callback.initializer?extractNativeAseqHandInitialization({bytes,activitySlot:0,includeSourceOrder:true,functions:cb.supportingFunctions,
       nativeFunction:cb.supportingFunctions.find(f=>f.id===p.callback.initializer)}):{nativeHandPoseTables:{},nativeHandPoseCues:[],nativeBodyHandPoseCues:[]};
     // Source setup precedes callback overrides, including four frame-zero

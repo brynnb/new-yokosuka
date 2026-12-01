@@ -28,12 +28,27 @@ export class StoryCutsceneReviewRuntime {
           signal.throwIfAborted();
           this.reveal(owner);
           if (owner.replay) await owner.replay.finished;
-          const voiceIds = index === review.sequenceIds.length - 1 ? review.voiceIds ?? [] : [];
-          for (let lineIndex = replay?.lineIndex ?? 0; lineIndex < voiceIds.length; lineIndex++) {
-            const voiceId = voiceIds[lineIndex];
-            const line = this.voiceLines[voiceId];
-            if (!line) throw Error(`No reviewed subtitle for ${voiceId}`);
+          const stageBeforeLines = this.getStage();
+          const isFinalStage = index === review.sequenceIds.length - 1;
+          const voiceIds = isFinalStage ? review.voiceIds ?? [] : [];
+          const embeddedCues = isFinalStage && !voiceIds.length && Array.isArray(stageBeforeLines?.scene?.dialogueCues)
+            ? stageBeforeLines.scene.dialogueCues
+            : [];
+          const entries = voiceIds.length
+            ? voiceIds.map(voiceId => ({ voiceId, atSeconds: null }))
+            : embeddedCues.map(cue => ({ voiceId: cue.voiceId, atSeconds: cue.atSeconds }));
+          for (let lineIndex = replay?.lineIndex ?? 0; lineIndex < entries.length; lineIndex++) {
+            const { voiceId, atSeconds } = entries[lineIndex];
             const cue = replay?.cue?.lineIndex === lineIndex ? replay.cue : null;
+            if (atSeconds != null && !cue) {
+              const waitSeconds = Math.max(0, atSeconds - (this.getStage()?.elapsed ?? 0));
+              if (waitSeconds > 0) await this.wait(owner, waitSeconds);
+            }
+            const line = this.voiceLines?.[voiceId];
+            if (!line) {
+              if (voiceIds.length) throw Error(`No reviewed subtitle for ${voiceId}`);
+              continue;
+            }
             owner.currentLineIndex = lineIndex;
             owner.lineStarts[lineIndex] = cue?.lineStartSeconds ?? owner.elapsedSeconds;
             await this.wait(owner, 45, advance => this.dialogue.show(line, {
@@ -41,7 +56,7 @@ export class StoryCutsceneReviewRuntime {
             }));
           }
           owner.currentLineIndex = undefined;
-          if (voiceIds.length) this.dialogue.hide();
+          if (entries.length) this.dialogue.hide();
           const stage = this.getStage();
           const remaining = Math.max(0, (stage?.durationSeconds ?? 7) - (stage?.elapsed ?? 0));
           if (remaining > 0) await this.wait(owner, remaining);
@@ -100,18 +115,25 @@ export class StoryCutsceneReviewRuntime {
     return true;
   }
 
+  #voiceIdsForOwner(owner) {
+    if (owner.scene.review.voiceIds?.length) return owner.scene.review.voiceIds;
+    const cues = this.getStage()?.scene?.dialogueCues;
+    return Array.isArray(cues) && cues.length ? cues.map(cue => cue.voiceId) : [];
+  }
+
   transportState() {
     const owner = this.active;
     if (!owner) return { active: false };
     const enabled = owner.ready && !owner.replay && !owner.completing;
-    const durationSeconds = (owner.scene.review.voiceIds?.length ?? 0) > 0
+    const voiceIds = this.#voiceIdsForOwner(owner);
+    const durationSeconds = voiceIds.length > 0
       ? undefined : this.getStage()?.durationSeconds;
     return {
       active: true, paused: owner.paused, seeking: Boolean(owner.replay),
       elapsedSeconds: owner.replay?.fromSeconds ?? owner.elapsedSeconds, durationSeconds,
       canPause: enabled, canSeekForward: enabled,
       canSeekBackward: enabled && owner.elapsedSeconds > 0 && owner.scene.review.sequenceIds.length === 1,
-      forwardStep: owner.scene.review.voiceIds?.length && this.dialogue.active ? "line" : undefined,
+      forwardStep: voiceIds.length && this.dialogue.active ? "line" : undefined,
       backwardStep: owner.lineStarts.length ? "cue" : undefined,
     };
   }
@@ -141,7 +163,7 @@ export class StoryCutsceneReviewRuntime {
     if (!state.canPause || !Number.isFinite(seconds) || seconds < 0
       || owner.scene.review.sequenceIds.length !== 1) return false;
     if (Math.abs(owner.elapsedSeconds - seconds) < 1 / 30) return true;
-    const { voiceIds = [] } = owner.scene.review;
+    const voiceIds = this.#voiceIdsForOwner(owner);
     const validCue = Number.isInteger(cue?.lineIndex) && cue.lineIndex >= 0
       && cue.lineIndex < voiceIds.length
       && Number.isFinite(cue.lineStartSeconds) && cue.lineStartSeconds >= 0 && cue.lineStartSeconds <= seconds + 0.05
@@ -169,7 +191,7 @@ export class StoryCutsceneReviewRuntime {
       if (!state.canSeekForward) return false;
       // Spoken sections have media-paced line boundaries, not fixed cue
       // durations. Forward review navigation advances to the next line.
-      if (owner.scene.review.voiceIds?.length && this.dialogue.active) return this.advance();
+      if (this.#voiceIdsForOwner(owner).length && this.dialogue.active) return this.advance();
       let remaining = seconds;
       while (this.active === owner && remaining > 0) {
         const step = Math.min(remaining, 0.25);
@@ -230,6 +252,8 @@ export class StoryCutsceneReviewRuntime {
         return true;
       }
       if (!this.presentation.update(deltaSeconds)) throw Error("Story preview stopped updating.");
+      // Advance dialogue lip-sync and voice presentation alongside the stage.
+      this.dialogue.update?.(deltaSeconds);
       stage = this.getStage();
       if (stage?.lastCameraPose || (stage?.scene.useGameplayCamera && stage.actorsBegun)) {
         this.reveal(owner);

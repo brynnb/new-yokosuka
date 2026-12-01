@@ -124,8 +124,8 @@ buildNativeAseqActivityPack({
     assetPath: "/motion/MOTION.BIN",
     byteLength: 1826804,
     sha256: "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23",
-    parseOptions: { sequenceIndices: [222] },
-    expectedSequences: [{ index: 222, name: "ARPD_072" }],
+    parseOptions: { sourceSequenceBase: 2 * 256, sequenceIndices: [222] },
+    expectedSequences: [{ index: 222, name: "AKI_AKI_WALK_SP1_LP" }],
   }],
   activities: [{
     slot: 16,

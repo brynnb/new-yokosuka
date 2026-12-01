@@ -182,12 +182,35 @@ function motionSource(config, definition, memberByName) {
   return Object.freeze({ bytes, path: definition.assetPath, outputFilename: null });
 }
 
+const GLOBAL_MOTION_BIN_SHA256 = "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23";
+
+function effectiveMotionParseOptions(definition, source) {
+  const options = { ...(definition.parseOptions || {}) };
+  // Retail global MOTION.BIN partitions banks 0..15 in 256-sequence strides
+  // (bank * 256). Derive sourceSequenceBase automatically so callers cannot
+  // silently resolve bank 2+ indices against bank 0.
+  const isGlobalMotionBin = sha256(source.bytes) === GLOBAL_MOTION_BIN_SHA256
+    || path.basename(definition.sourcePath || "") === "MOTION.BIN";
+  if (
+    isGlobalMotionBin
+    && Number.isInteger(definition.bank)
+    && definition.bank > 0
+    && definition.bank < 16
+    && options.sourceSequenceBase === undefined
+  ) {
+    options.sourceSequenceBase = definition.bank * 256;
+  }
+  return options;
+}
+
 function motionPackages(config, memberByName) {
   const packages = new Map();
   const sources = new Map();
+  const parseOptionsByBank = new Map();
   for (const definition of config.motionBanks) {
     const source = motionSource(config, definition, memberByName);
-    const parsed = MotnLoader.parse(source.bytes, definition.parseOptions || {});
+    const parseOptions = effectiveMotionParseOptions(definition, source);
+    const parsed = MotnLoader.parse(source.bytes, parseOptions);
     for (const expectation of definition.expectedSequences || []) {
       const sequence = parsed.sequences.find(item => item.index === expectation.index);
       if (
@@ -205,8 +228,9 @@ function motionPackages(config, memberByName) {
     }
     packages.set(definition.bank, parsed);
     sources.set(definition.bank, source);
+    parseOptionsByBank.set(definition.bank, parseOptions);
   }
-  return Object.freeze({ packages, sources });
+  return Object.freeze({ packages, sources, parseOptionsByBank });
 }
 
 function compileActivity(config, expectation, memberByName, packages) {
@@ -272,8 +296,17 @@ function compileActivity(config, expectation, memberByName, packages) {
     ...(expectation.nativeSoundCommandCues
       ? { nativeSoundCommandCues: expectation.nativeSoundCommandCues }
       : {}),
+    ...(expectation.nativeScriptSoundCues?.length
+      ? { nativeScriptSoundCues: expectation.nativeScriptSoundCues }
+      : {}),
+    ...(expectation.nativeInitialHiddenObjects?.length
+      ? { nativeInitialHiddenObjects: expectation.nativeInitialHiddenObjects }
+      : {}),
     ...(expectation.nativeHandPoseCues
       ? { nativeHandPoseCues: expectation.nativeHandPoseCues }
+      : {}),
+    ...(expectation.nativeHandMotionCues
+      ? { nativeHandMotionCues: expectation.nativeHandMotionCues }
       : {}),
     ...(expectation.nativeTelephoneCues?.length
       ? { nativeTelephoneCues: expectation.nativeTelephoneCues } : {}),
@@ -475,11 +508,13 @@ export function buildNativeAseqActivityPack(config) {
     ...(config.mapLayers ? { mapLayers: config.mapLayers } : {}),
     ...(config.mapGeometryMasks ? { mapGeometryMasks: config.mapGeometryMasks } : {}),
     ...(config.clothTracks ? { clothTracks: config.clothTracks } : {}),
+    ...(config.nodeMotion ? { nodeMotion: config.nodeMotion } : {}),
     ...(config.packageActors ? { packageActors: config.packageActors } : {}),
     ...(config.attachedObjects ? {
       attachedObjects: compileNativeAseqAttachedObjects(config.attachedObjects, activities),
     } : {}),
     ...(config.handAssets ? { handAssets: config.handAssets } : {}),
+    ...(config.handMotionArchives ? { handMotionArchives: config.handMotionArchives } : {}),
     ...(config.facialAssets ? { facialAssets: config.facialAssets } : {}),
     ...(config.nativeHandPoseTables
       ? { nativeHandPoseTables: config.nativeHandPoseTables }
@@ -491,14 +526,15 @@ export function buildNativeAseqActivityPack(config) {
     actorTags: [...new Set(activities.flatMap(activity => activity.actors))],
     motionBanks: config.motionBanks.map(definition => {
       const source = motion.sources.get(definition.bank);
+      const parseOptions = motion.parseOptionsByBank.get(definition.bank) || {};
       return {
         bank: definition.bank,
         path: source.path,
         byteLength: source.bytes.length,
         sha256: sha256(source.bytes),
-        ...(definition.parseOptions?.sequenceIndexBase !== undefined
-          ? { sequenceIndexBase: definition.parseOptions.sequenceIndexBase } : {}),
-        ...(definition.parseOptions?.sourceSequenceBase ? {sourceSequenceBase:definition.parseOptions.sourceSequenceBase} : {}),
+        ...(parseOptions.sequenceIndexBase !== undefined
+          ? { sequenceIndexBase: parseOptions.sequenceIndexBase } : {}),
+        ...(parseOptions.sourceSequenceBase ? { sourceSequenceBase: parseOptions.sourceSequenceBase } : {}),
         ...(definition.source ? { source: definition.source } : {}),
       };
     }),

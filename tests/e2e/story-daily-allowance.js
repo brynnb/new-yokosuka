@@ -5,6 +5,23 @@ import {expect} from "@playwright/test";
 export async function verifyDailyAllowance(page, testInfo, character, enterStoryWorld) {
   const saved=()=>page.request.get(`/api/characters/${character.id}/state`).then(r=>r.json());
   const initial=await saved();
+  const allowanceDay=instant=>Math.floor(instant/86_400_000);
+  const envelopeVisible=()=>page.evaluate(()=>{
+    const {scene}=window.storyProbe.lifecycle;
+    const envelope=[...scene.meshes,...scene.transformNodes].find(
+      root=>root._runtimePlacementRecord?.runtime?.objectTag==="KFUT",
+    );
+    return envelope?.isEnabled(false) ?? null;
+  });
+  await page.evaluate(()=>{
+    window.allowancePickupPlayed=0;
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function (...args){
+      if(this.src.includes("/f1omoyaa/a9056900.webm"))
+        this.addEventListener("playing",()=>window.allowancePickupPlayed++,{once:true});
+      return Reflect.apply(play,this,args);
+    };
+  });
   expect(initial.character.worldId).toBe("interior");
   expect(initial.character.storyFlags["story.s1.first-allowance.completed"]).toBe(true);
   const walkIn=async()=>{
@@ -23,28 +40,40 @@ export async function verifyDailyAllowance(page, testInfo, character, enterStory
   };
   const idle=()=>expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status),{timeout:30_000}).toBe("idle");
   const waitTomorrow=async()=>{
-    const old=(await saved()).worldState.gameTimeMs;
+    const old=allowanceDay((await saved()).worldState.gameTimeMs);
     await page.locator("#story-wait-button").click();
     await page.getByRole("option",{name:"Wait until tomorrow morning",exact:true}).click();
     await page.getByRole("button",{name:"Wait until tomorrow morning",exact:true}).click();
-    await expect.poll(async()=>(await saved()).worldState.gameTimeMs).toBeGreaterThan(old);
+    await expect.poll(async()=>allowanceDay((await saved()).worldState.gameTimeMs)).toBe(old+1);
   };
   await walkIn();await page.waitForTimeout(1200);await idle();
   expect((await saved()).character.yen).toBe(initial.character.yen);
+  await expect.poll(envelopeVisible).toBe(false);
   await waitTomorrow();
   await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status),{timeout:20_000}).toBe("line");
+  await expect.poll(envelopeVisible).toBe(true);
   await page.screenshot({path:testInfo.outputPath("daily-allowance-foyer.png")});
   await page.evaluate(()=>window.storyProbe.regions.controller.cancel("daily-allowance-check"));await idle();
   expect((await saved()).character.yen).toBe(initial.character.yen);
+  expect(await envelopeVisible()).toBe(true);
+  expect(await page.evaluate(()=>window.allowancePickupPlayed)).toBe(0);
   await walkIn();await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("line");
   await page.waitForTimeout(250);await page.keyboard.press("Space");await idle();
   await expect.poll(async()=>(await saved()).character.yen).toBe(initial.character.yen+500);
+  const paid=await saved();
+  expect(paid.character.allowanceLastPaidDay).toBe(allowanceDay(paid.worldState.gameTimeMs));
+  await expect.poll(envelopeVisible).toBe(false);
+  await expect.poll(()=>page.evaluate(()=>window.allowancePickupPlayed)).toBe(1);
+  await page.screenshot({path:testInfo.outputPath("daily-allowance-collected.png")});
   await page.reload();await enterStoryWorld(page,character.name);
-  await page.waitForFunction(()=>window.storyProbe?.ready&&window.storyProbe.lifecycle.worldRuntime.ready,null,{timeout:120_000});
+  await page.waitForFunction(()=>window.storyProbe?.ready&&window.storyProbe.lifecycle.worldRuntime.ready
+    && window.storyProbe.regions?.getCharacter()?.id,null,{timeout:120_000});
   await walkIn();await page.waitForTimeout(1200);await idle();
   expect((await saved()).character.yen).toBe(initial.character.yen+500);
+  await expect.poll(envelopeVisible).toBe(false);
   await waitTomorrow();
   await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status),{timeout:20_000}).toBe("line");
+  await expect.poll(envelopeVisible).toBe(true);
   await page.waitForTimeout(250);await page.keyboard.press("Space");await idle();
   await expect.poll(async()=>(await saved()).character.yen).toBe(initial.character.yen+1000);
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);

@@ -99,11 +99,15 @@ export class PlayPresentationRuntime {
 
     const controller = player.getController();
     if (world.runtime.ready && controller) {
-      forklifts.network.updatePresentation(animationDeltaSeconds);
+      if (!story.runtime.ownsPlayerPresentation) {
+        forklifts.network.updatePresentation(animationDeltaSeconds);
+      }
       world.scheduledActors.update(animationDeltaSeconds);
       story.runtime.updateFaces(animationDeltaSeconds);
       world.scheduledSceneObjects.update(animationDeltaSeconds);
-      forklifts.cargo.physics?.updatePresentation(deltaSeconds);
+      if (!story.runtime.ownsPlayerPresentation) {
+        forklifts.cargo.physics?.updatePresentation(deltaSeconds);
+      }
       forklifts.mode.applyPresentation(fixedStepAlpha);
       // ACAM owns the camera during AUTH presentation. The gameplay camera
       // runs at render frequency, so allowing both owners would replace the
@@ -126,7 +130,9 @@ export class PlayPresentationRuntime {
       story.runtime.updateAutomatic({
         world: world.runtime.activeWorld,
         roomRunning,
-        enabled: roomRunning && !story.scriptedEvents.busy,
+        // Door travel already owns the player's departure, even before the
+        // world switches. A region scene must not take over in that interval.
+        enabled: roomRunning && !world.travelTransitions.pending && !story.scriptedEvents.busy,
         playerPosition: player.actorRoot.position,
         playerYaw: player.actorRoot.rotation.y,
         deltaSeconds: gameplayDeltaSeconds,
@@ -142,6 +148,10 @@ export class PlayPresentationRuntime {
           wallDeltaSeconds,
           animationDeltaSeconds,
         });
+      } else if (world.travelTransitions.pending) {
+        // A cinematic owner suppresses the gameplay movement snapshot. An
+        // already accepted door still has to finish its animation and travel.
+        this.updateInteractiveTravel(wallDeltaSeconds);
       }
     }
 
@@ -155,6 +165,11 @@ export class PlayPresentationRuntime {
     );
     arcade.cabinetView.updateScreen(arcade.getGames());
     arcade.updateResults?.();
+  }
+
+  updateInteractiveTravel(deltaSeconds) {
+    this.world.interactions.update(deltaSeconds);
+    this.world.travelTransitions.finishDoor();
   }
 
   updatePlayerPresentation({
@@ -185,8 +200,7 @@ export class PlayPresentationRuntime {
       );
       player.runtime.updateSecondaryMotion(animationDeltaSeconds);
     }
-    world.interactions.update(wallDeltaSeconds);
-    world.travelTransitions.finishDoor();
+    this.updateInteractiveTravel(wallDeltaSeconds);
     arcade.lighting.update(
       animationDeltaSeconds,
       world.runtime.activeWorld.id,

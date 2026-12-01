@@ -2281,6 +2281,10 @@
       "sha256": "d9be08984129dcf4610de1ab09ccd772f6658c6fac2e104ec4bf76f18ae8a6d1",
       "size": 3936
     },
+    "play/assets/dobuita/bunkado-handguard/HMOT_SYG.BIN": {
+      "sha256": "ec2b5e281dc3a153eae98e5c01b927de7a1eeae1f8060c128d9dd3bc928b3a23",
+      "size": 24976
+    },
     "play/assets/dobuita/bunkado-handguard/HOHS502G.CHRM": {
       "sha256": "c79d4f720f988133470ac9ff084cd8b9f622f8017488c90acadb351352f82d69",
       "size": 8748
@@ -2306,8 +2310,8 @@
       "size": 304884
     },
     "play/assets/dobuita/bunkado-handguard/manifest.json": {
-      "sha256": "1379821f214d776a2999e1222b459a5c87b7a894ad459a650a7cf7386c07047a",
-      "size": 38946
+      "sha256": "fb46f156b727daa20b689f5ff721384062380e108b8b302d647becc5a4a13b57",
+      "size": 46333
     },
     "play/assets/dobuita/bunkado-handguard/room-textures.bin": {
       "sha256": "c65b9c2bdef691144dd8939e6b8141e3955810737e2bbbd3d3742bb0ed7d86ee",
@@ -2870,8 +2874,8 @@
       "size": 885156
     },
     "play/assets/dobuita/tattoo-aftermath/manifest.json": {
-      "sha256": "f2f7eb2d5b10ebcddeabd7a682d42d1a554f7814e6d9b7af7ec4052ef228350b",
-      "size": 30701
+      "sha256": "5ccd8c82a294df698dbfd29ac297760540244b686832350bb3459380e27ee691",
+      "size": 32222
     },
     "play/assets/dobuita/tattoo-aftermath/qte-textures.bin": {
       "sha256": "1fa272f7fb22e7ceca9736ec4dcb23a7d01ddfef7b3d18220881da54e68f884c",
@@ -2926,8 +2930,8 @@
       "size": 885156
     },
     "play/assets/dobuita/tattoo-introduction/manifest.json": {
-      "sha256": "b1350f781aa685ccee9b21d233935bbb9827ef9740375ced451c85f98def5311",
-      "size": 21179
+      "sha256": "bb77692371f1243805f095880fb43890610c0f050e62685dcd9c3c21eff9a807",
+      "size": 21321
     },
     "play/assets/dobuita/tattoo-introduction/qte-textures.bin": {
       "sha256": "1fa272f7fb22e7ceca9736ec4dcb23a7d01ddfef7b3d18220881da54e68f884c",
@@ -3090,8 +3094,8 @@
       "size": 79568
     },
     "play/assets/harbor/bus-arrival/manifest.json": {
-      "sha256": "9e246d3f4b2241825a25ad6cda02b45f25dc3321616012798aa1c2b1a37cb8a6",
-      "size": 29633
+      "sha256": "b21e7f56d85506ee157cd774118067756f31b1248c22b61793235200922d7e59",
+      "size": 29709
     },
     "play/assets/harbor/bus-arrival/SEQDATAD.AUTH": {
       "sha256": "3a726fb47a36099e88b712e2713deef05547abd071173dae29ed5b366d521ddc",
@@ -3202,8 +3206,8 @@
       "size": 1032292
     },
     "play/assets/harbor/chen-introduction-letter/manifest.json": {
-      "sha256": "796430951dfc759cad5791144330765ce6446172b5a787bab0dab18149c243ce",
-      "size": 39187
+      "sha256": "9e4c0c116d4110c62d484749e53e63df0172f4ec925aa74befd83781efe50bb9",
+      "size": 41378
     },
     "play/assets/harbor/chen-introduction-letter/RBGS5M2G.CHRM": {
       "sha256": "ec098ba0921d1e189d279cf51b7eaae6a10078a9bbee71561f513410427a63fb",
@@ -3834,8 +3838,8 @@
       "size": 791788
     },
     "play/assets/harbor/mirror-meeting/manifest.json": {
-      "sha256": "eb8e941db0a21664ba2dfffcf05e96c5d90f47fd954e846cc360939ef14f75c4",
-      "size": 78569
+      "sha256": "b7cb802ca03007db86d25f7a5a3e7dfa21f4ac3078c010d4433648d072a07394",
+      "size": 91387
     },
     "play/assets/harbor/mirror-meeting/PNX02H6G.CHRM": {
       "sha256": "d5a1f8ef801384d8558ec1f6ec8b2e96185a131d59027d806daa3e9ccfcc18d4",
@@ -5238,8 +5242,8 @@
       "size": 66132
     },
     "play/assets/hazuki/family-crest/manifest.json": {
-      "sha256": "43b021cce3ba1585331be0c6a3e7e25389267027526efe00979c77b6d4ca9316",
-      "size": 53484
+      "sha256": "908efe41231e5419f7b6ba1b68a97e891ad944218d150c39615cbc0142ab0029",
+      "size": 53626
     },
     "play/assets/hazuki/family-crest/TUB0210G.MT5": {
       "sha256": "65cbbf5d36cea3add3b5184bb9a3027137871ef13c15614df7a58b848fcd09e4",
@@ -15956,6 +15960,10 @@
     "public/audio/world/f1omoyaa/a9056500.wav": {
       "sha256": "117028906c0c57f85c498d1e5f1fcd836479d2a77c9efffcb88cd1fd49259615",
       "size": 52964
+    },
+    "public/audio/world/f1omoyaa/a9056900.webm": {
+      "sha256": "aeb36dea68658cd6dc3fe7958c930c453db5121bf8ff9363a7ee91bbb4a97c18",
+      "size": 7984
     },
     "public/audio/world/f1omoyaa/ab020000.webm": {
       "sha256": "15b5425ceb83cb2154d10006ecc6325de7f2e3c299ad6b13a61a3947f89eb6e8",

@@ -652,6 +652,7 @@ export function extractNativeAseqCallbackPresentation({
   bytes,
   callbackFunction,
   nativeFunction,
+  functions = [],
   durationFrames,
   activitySlot = 0,
 } = {}) {
@@ -664,7 +665,7 @@ export function extractNativeAseqCallbackPresentation({
   ) throw new TypeError("native ASEQ callback presentation inputs are invalid");
 
   const { nativeHandPoseTables, nativeHandPoseCues, nativeBodyHandPoseCues, nativeHandComponentCues, nativeHandComponentLimitations } = extractNativeAseqCallbackHandPresentation({
-    bytes, callbackFunction, nativeFunction, activitySlot,
+    bytes, callbackFunction, nativeFunction, functions, activitySlot,
   });
   const nativeDetailedHandDefaults = [];
   const nativeFaceClipCues = [];
@@ -672,13 +673,21 @@ export function extractNativeAseqCallbackPresentation({
   const unresolved = [];
   const operations = callbackOperations(nativeFunction);
   const nativeFaceGazeCues = [];
+  const resolveFaceFrame = operation => callbackOperationFrame(
+    bytes,
+    callbackFunction,
+    nativeFunction,
+    operation,
+    functions,
+  );
   for (const operation of operations) {
     const call = Number.parseInt(operation.callFileOffset, 16);
     if (operation.semanticId === "resolved-object-hndl-hndr-vector-install") {
       continue;
     }
     if (operation.semanticId === "actor-face-clip-control-write") {
-      const frame = operationFrame(bytes, callbackFunction, operation);
+      if (isNativeAseqTerminalCall(nativeFunction, operation.callFileOffset)) continue;
+      const frame = resolveFaceFrame(operation);
       const cue = Object.freeze({
         activitySlot,
         frame,
@@ -714,9 +723,10 @@ export function extractNativeAseqCallbackPresentation({
       continue;
     }
     if (operation.semanticId === "resolved-face-controller-setup") {
+      if (isNativeAseqTerminalCall(nativeFunction, operation.callFileOffset)) continue;
       const cue = Object.freeze({
         activitySlot,
-        frame: operationFrame(bytes, callbackFunction, operation),
+        frame: resolveFaceFrame(operation),
         actorTag: actorTag(
           operation.arguments[0],
           `${operation.callFileOffset} FACE controller actor`,
@@ -749,10 +759,11 @@ export function extractNativeAseqCallbackPresentation({
       continue;
     }
     if (operation.semanticId === "resolved-object-face-record-request") {
+      if (isNativeAseqTerminalCall(nativeFunction, operation.callFileOffset)) continue;
       const actor = actorTag(operation.arguments[0], `${operation.callFileOffset} gaze actor`);
       const mode = exactConstant(operation.arguments[1], `${operation.callFileOffset} gaze mode`);
       try {
-        const frame = operationFrame(bytes, callbackFunction, operation);
+        const frame = resolveFaceFrame(operation);
         if (mode !== 0) throw new Error("exact-frame FACE gaze is not a reset");
         nativeFaceGazeCues.push(Object.freeze({
           activitySlot,

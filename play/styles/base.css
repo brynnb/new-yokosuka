@@ -235,6 +235,41 @@ h1 {
   pointer-events: none;
 }
 
+.story-cutscene-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #f2f4f5;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+
+.story-cutscene-loading[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.story-cutscene-loading[data-active]::before {
+  content: "";
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid rgb(242 244 245 / 0.25);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: multiplayer-spinner 700ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-cutscene-loading { transition: none; }
+  .story-cutscene-loading[data-active]::before { animation: none; }
+}
+
 .map-loading {
   position: absolute;
   inset: 0;

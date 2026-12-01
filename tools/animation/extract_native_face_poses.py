@@ -71,6 +71,16 @@ FACE_BINDINGS = {
     "JIMY": ("JIM", "JIM_FTBL.BIN"),
     "HORS": ("TAT", "TAT_FTBL.BIN"),
     "CHRL": ("BIS", "BIS_FTBL.BIN"),
+    # Additional on-stage cutscene speakers with exact retail *_F.MT5 / *_FTBL.BIN pairs:
+    "CHAI": ("CHA", "CHA_FTBL.BIN"),
+    "MARK": ("GIC", "GIC_FTBL.BIN"),
+    "GORO": ("KMB", "KMB_FTBL.BIN"),
+    "TMRA": ("KWD", "KWD_FTBL.BIN"),
+    "HINA": ("MIB", "MIB_FTBL.BIN"),
+    "ETKO": ("JOJ", "JOJ_FTBL.BIN"),
+    "MEGM": ("SIA", "SIA_FTBL.BIN"),
+    "ASDA": ("KAS", "KAS_FTBL.BIN"),
+    "HISA": ("FRO", "FRO_FTBL.BIN"),
     # OP02's opening vision carries a scene-local high-detail Shenhua face.
     # The table path is supplied explicitly with --binding when evaluated.
     "SINF": ("MGR", "MGR_FTBL.BIN"),

@@ -182,8 +182,14 @@ export class WorldEnvironmentRuntime {
 
     // An isolated stage owns its backdrop and resident-root visibility. Do not
     // let the periodic world updater recreate precipitation/sky or reveal map
-    // variants. Leave the applied-state cache untouched so release catches up.
-    if (this.isolatedStageOwners.size) return false;
+    // variants, while still letting explicit cutscene lighting changes apply.
+    if (this.isolatedStageOwners.size) {
+      if (applyScene && cutscenePreset !== null && this.getMeshes().length > 0) {
+        this.updateSceneLighting();
+        this.applyTimeOfDayLighting(lightingBlend);
+      }
+      return false;
+    }
 
     const nextTimeOfDay = lightingBlend.presetIndex;
     const presetChanged = this.sceneState.currentTimeOfDay !== nextTimeOfDay;

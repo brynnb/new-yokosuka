@@ -45,6 +45,9 @@ export function nativeFaceEyeTargetAngles({
   );
   const delta = targetValue.map((value, index) => value - origin[index]);
   const horizontalLength = Math.hypot(delta[0], delta[1]);
+  // Guard behind-head targets (delta[0] < 0) against atan2's ±π discontinuity
+  // when delta[1] crosses 0 behind the skull.
+  const forwardX = delta[0] < 0 ? Math.abs(delta[0]) : delta[0];
   return Object.freeze({
     // rowRotationY(+a) turns +X toward -Z.
     vertical: clamp(
@@ -53,7 +56,7 @@ export function nativeFaceEyeTargetAngles({
     ),
     // rowRotationZ(+a) turns +X toward +Y.
     horizontal: clamp(
-      Math.atan2(delta[1], delta[0]),
+      Math.atan2(delta[1], forwardX),
       horizontalRange,
     ),
   });

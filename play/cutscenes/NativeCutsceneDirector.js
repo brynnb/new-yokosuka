@@ -160,7 +160,7 @@ export class NativeCutsceneDirector {
       : [];
   }
 
-  async start(cutscene, { signal: callerSignal = null, onActivityFrame = null } = {}) {
+  async start(cutscene, { signal: callerSignal = null, onActivityFrame = null, beginLoading = null } = {}) {
     if (this.disposed) throw new Error("native cutscene director is disposed");
     if (this.activeCutscene || this.directActivityRuntime) {
       throw new Error("another native cutscene is already active");
@@ -180,8 +180,14 @@ export class NativeCutsceneDirector {
     if (callerSignal?.aborted) abortFromCaller();
     const { signal } = controller;
     let active = null;
+    let loading = null;
     try {
       signal.throwIfAborted();
+      if (beginLoading) {
+        loading = beginLoading(signal);
+        await waitForPreparation(loading.ready, signal);
+        signal.throwIfAborted();
+      }
       let program = null;
       if (cutscene.program && packageRuntime.prepareCutscene) {
         const nativeRuntime = this.programRuntimeOptions?.getNativeRuntime?.();
@@ -250,6 +256,7 @@ export class NativeCutsceneDirector {
       }
       throw error;
     } finally {
+      loading?.release();
       if (this.pendingStart === pending) this.pendingStart = null;
       callerSignal?.removeEventListener("abort", abortFromCaller);
     }

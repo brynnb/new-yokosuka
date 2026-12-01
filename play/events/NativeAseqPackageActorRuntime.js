@@ -1,4 +1,6 @@
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
+import { Quaternion } from "@babylonjs/core";
+
 const MODEL_CODE = /^[A-Z0-9_]{3,8}$/;
 
 function text(value, label) {
@@ -23,7 +25,7 @@ function restoreRoot(root, snapshot) {
   root.rotation.set(...snapshot.rotation);
   root.scaling.set(...snapshot.scaling);
   if (snapshot.quaternion) {
-    root.rotationQuaternion ||= { set() {} };
+    root.rotationQuaternion ||= Quaternion.Identity();
     root.rotationQuaternion.set(...snapshot.quaternion);
   } else {
     root.rotationQuaternion = null;

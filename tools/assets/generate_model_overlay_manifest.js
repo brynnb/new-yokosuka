@@ -11,11 +11,17 @@ import * as BABYLON from "@babylonjs/core";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import { Mt7Loader } from "../../src/Mt7Loader.js";
 import { PACKAGED_VIEWER_ASSETS } from "../../src/PackagedViewerAssets.js";
+import { parseIpacActivityArchive } from "../lib/NativeAseqActivityPack.mjs";
 import { detectModelOverlayFaces } from "./model_overlay_analyzer.js";
 
 const DEFAULT_CATALOG = "public/models.json";
 const DEFAULT_OUTPUT = "play/data/mt5-overlay-manifest.json";
 const DEFAULT_ROOTS = ["public/models", ".disc-work"];
+const DISC_SCENE_DIRS = Object.freeze({
+  1: "extracted_files/data/SCENE/01",
+  2: "extracted_disc2_v2/data/SCENE/02",
+  3: "extracted_disc3/data/SCENE/03",
+});
 
 function parseArguments(argv) {
   const options = {
@@ -92,16 +98,64 @@ function isMapModel(filename) {
   return /_MAP(?:_?[A-Z0-9]+)?\.MT5$/i.test(filename);
 }
 
+function resolveDiscPksMember(filename, archiveCache) {
+  const match = /^S([123])_([A-Z0-9]{4})_([A-Z0-9_]+)\.MT5$/i.exec(filename);
+  if (!match) return null;
+  const discDir = DISC_SCENE_DIRS[Number(match[1])];
+  if (!discDir) return null;
+  const area = match[2].toUpperCase();
+  const memberName = `${match[3].toUpperCase()}.MAPM`;
+  const areaDir = path.join(discDir, area);
+  if (!fs.existsSync(areaDir)) return null;
+  let archives = archiveCache.get(areaDir);
+  if (!archives) {
+    archives = fs.readdirSync(areaDir)
+      .filter(name => /\.PKS$/i.test(name))
+      .sort((a, b) => {
+        // Prefer <AREA>.PKS / MPK00.PKS first for map geometry.
+        const rank = n => (n.toUpperCase() === `${area}.PKS` ? 0 : /^MPK/i.test(n) ? 1 : 2);
+        return rank(a) - rank(b) || a.localeCompare(b);
+      })
+      .map(name => {
+        const archivePath = path.join(areaDir, name);
+        try {
+          const parsed = parseIpacActivityArchive(fs.readFileSync(archivePath), archivePath);
+          return {
+            archivePath,
+            members: new Set(parsed.members.map(m => m.name.toUpperCase())),
+          };
+        } catch {
+          return { archivePath, members: new Set() };
+        }
+      });
+    archiveCache.set(areaDir, archives);
+  }
+  for (const archive of archives) {
+    if (archive.members.has(memberName)) {
+      return { archivePath: archive.archivePath, archiveMember: memberName };
+    }
+  }
+  return null;
+}
+
 export function mapSourcesForCatalog(catalog, localModels, packagedAssets = PACKAGED_VIEWER_ASSETS) {
+  const archiveCache = new Map();
   return [...new Set(catalog.map(filename => filename.toUpperCase()))]
     .filter(filename => isMapModel(filename) || /\.MAPM$/i.test(packagedAssets[filename] || ""))
     .sort()
-    .map(filename => ({
-      filename,
+    .map(filename => {
       // Match browser resolution exactly. A stale flat export must not take
       // precedence over the actual package, nor stand in for a missing one.
-      localFilename: packagedAssets[filename] || localModels.get(filename),
-    }));
+      const localFilename = packagedAssets[filename] || localModels.get(filename);
+      if (localFilename) {
+        return { filename, localFilename };
+      }
+      const archived = resolveDiscPksMember(filename, archiveCache);
+      if (archived) {
+        return { filename, ...archived };
+      }
+      return { filename, localFilename };
+    });
 }
 
 export function mt7MapSourcesForCatalog(catalog, catalogPath) {
@@ -127,8 +181,21 @@ export function writeMt7OverlayShards(manifest, directory = 'public/data/mt7-ove
   return {...manifest, files};
 }
 
-function arrayBufferForFile(filename) {
-  const data = fs.readFileSync(filename);
+function arrayBufferForSource({ localFilename, archivePath, archiveMember }, archiveCache) {
+  if (archivePath && archiveMember) {
+    let parsed = archiveCache.get(archivePath);
+    if (!parsed) {
+      parsed = parseIpacActivityArchive(fs.readFileSync(archivePath), archivePath);
+      archiveCache.set(archivePath, parsed);
+    }
+    const member = parsed.members.find(m => m.name.toUpperCase() === archiveMember);
+    if (!member) throw new Error(`Archive member ${archiveMember} missing in ${archivePath}`);
+    return member.bytes.buffer.slice(
+      member.bytes.byteOffset,
+      member.bytes.byteOffset + member.bytes.byteLength,
+    );
+  }
+  const data = fs.readFileSync(localFilename);
   return data.buffer.slice(
     data.byteOffset,
     data.byteOffset + data.byteLength,
@@ -138,12 +205,14 @@ function arrayBufferForFile(filename) {
 async function analyzeModels(sources) {
   const engine = new BABYLON.NullEngine();
   const files = {};
+  const archiveCache = new Map();
   try {
-    for (const { filename, localFilename, format } of sources) {
+    for (const source of sources) {
+      const { filename, format } = source;
       parentPort?.postMessage({analyzing: filename});
       const scene = new BABYLON.Scene(engine);
       try {
-        const buffer = arrayBufferForFile(localFilename);
+        const buffer = arrayBufferForSource(source, archiveCache);
         const loader = format === 'MT7' ? new Mt7Loader(scene) : new Mt5Loader(scene);
         // Empty map variants are valid: parsing succeeds but leaves no faces
         // to analyze. Parse errors still abort instead of publishing partial data.
@@ -222,7 +291,9 @@ async function main() {
   const sources = (options.game === 's2' ? mt7MapSourcesForCatalog(catalog, options.catalog)
     : mapSourcesForCatalog(catalog, indexLocalModels([...new Set(options.roots)])))
     .filter(({ filename }) => !options.match || options.match.test(filename));
-  const available = sources.filter(({ localFilename }) => localFilename && fs.existsSync(localFilename));
+  const available = sources.filter(
+    ({ localFilename, archivePath }) => (localFilename && fs.existsSync(localFilename)) || Boolean(archivePath),
+  );
   const missing = sources.filter(source => !available.includes(source)).map(source => source.filename);
   console.log(`[model-overlays] analyzing ${available.length} maps using ${options.workers} workers; ${missing.length} missing`);
   if (options.game === 's2' && missing.length) throw new Error(`Missing MT7 maps: ${missing.join(', ')}`);

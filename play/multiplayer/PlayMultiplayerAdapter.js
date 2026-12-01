@@ -1,4 +1,9 @@
 import storyDestinations from "../data/story-destinations.json" with { type:"json" };
+import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
+
+const ALLOWANCE_DAY_KEY = "story.s1.allowance.last-paid-day";
+// Original JOMO allowance pickup: F1OMOYAA.SND, native command at 0x57ace.
+const ALLOWANCE_PICKUP_SOUND = "public/audio/world/f1omoyaa/a9056900.webm";
 
 export class PlayMultiplayerAdapter {
   constructor({
@@ -13,6 +18,7 @@ export class PlayMultiplayerAdapter {
     forkliftChassisPose,
     accountSession,
     nativeStoryRuntime,
+    worldSounds,
     scheduledActorNetworkState,
     remoteForkliftSounds,
     arcadeCoordinator,
@@ -36,6 +42,7 @@ export class PlayMultiplayerAdapter {
       forkliftChassisPose,
       accountSession,
       nativeStoryRuntime,
+      worldSounds,
       scheduledActorNetworkState,
       remoteForkliftSounds,
       arcadeCoordinator,
@@ -141,9 +148,17 @@ export class PlayMultiplayerAdapter {
         if (Number.isSafeInteger(state?.revision) && Number.isSafeInteger(state.yen)
           && state.flags && typeof state.flags === "object"
           && state.revision >= (character.scriptStateRevision ?? -1)) {
+          const paidDay = state.progress?.[ALLOWANCE_DAY_KEY];
+          const allowanceCollected = character.playMode === "story"
+            && character.storyFlags?.["story.s1.first-allowance.completed"] === true
+            && Number.isSafeInteger(paidDay) && paidDay > (character.allowanceLastPaidDay ?? 0)
+            && state.revision > (character.scriptStateRevision ?? -1)
+            && state.yen === character.yen + 500;
           this.accountSession.applyWelcome({ yen: state.yen, storyFlags: state.flags,
             scriptStateRevision: state.revision,
+            ...(state.progress ? {allowanceLastPaidDay: Number.isSafeInteger(paidDay) ? paidDay : 0} : {}),
             ...(Number.isSafeInteger(state.storyTimeMs) ? { storyTimeMs:state.storyTimeMs } : {}) }, this.accountSession.inventory);
+          if (allowanceCollected) this.worldSounds?.playAsset(runtimeAssetUrl(ALLOWANCE_PICKUP_SOUND));
           if (state.destination) {
             void this.applyStoryDestination(message).catch(error => {
               console.error("Committed Story destination could not be loaded:",error);

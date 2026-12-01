@@ -5,6 +5,7 @@ import {
     applyRyoShoulderRoll,
     evaluateHumanoidRuntimeControls,
     evaluateRyoRuntimeControls,
+    rowEulerRaw,
     RYO_RUNTIME_RIG,
     ryoShoulderRollTargets,
 } from "./ShenmueRuntimeRig.js";
@@ -95,6 +96,163 @@ function isGameplayWalk(sequence) {
 function rotationProfileValue(value, profileIndex, axis) {
     const profile = ROTATION_PROFILES[profileIndex];
     return value * profile.scale[axis] - profile.offset[axis];
+}
+
+// Shenmue's Rx*Ry*Rz Euler order (0x0C091868) has a gimbal-lock singularity at
+// ry = +-90 deg (+-0.25 turns), where the pelvis control (bone 1) normally
+// lives. When the original 1999 mocap-to-MOTN compressor decimated ry to sparse
+// keyframes while rx and rz spun rapidly together in the gimbal-lock gauge
+// direction (rx + s*rz), cubic Hermite overshoot on ry (e.g. dipping to 82 deg
+// in AKI_GOMENKUDASAI_0116) leaks that gauge spin into a large physical hip
+// wiggle. Detect confirmed gimbal-lock gauge spins per sequence and smoothly
+// pull ry back toward the nearest odd quarter-turn across the spin cluster.
+const GIMBAL_LOCK_WEIGHTS_CACHE = new WeakMap();
+const GIMBAL_LOCK_PLATEAU_FRAMES = 10;
+const GIMBAL_LOCK_TAPER_RADIUS = 18;
+
+function nearestGimbalLockRy(ry) {
+    return Math.round(ry * 2 - 0.5) * 0.5 + 0.25;
+}
+
+function rotationMatrixDelta(left, right) {
+    let delta = 0;
+    for (const index of [0, 1, 2, 4, 5, 6, 8, 9, 10]) {
+        const diff = Math.abs(right[index] - left[index]);
+        if (diff > delta) delta = diff;
+    }
+    return delta;
+}
+
+function gimbalLockRyWeightsForSequence(sequence) {
+    if (!sequence || typeof sequence !== "object") return null;
+    if (GIMBAL_LOCK_WEIGHTS_CACHE.has(sequence)) {
+        return GIMBAL_LOCK_WEIGHTS_CACHE.get(sequence);
+    }
+    const curves = sequence?.valueData?.curves;
+    const duration = Math.max(0, Math.min(sequence?.durationFrames || 0, 100000));
+    if (!Array.isArray(curves) || duration < 2) {
+        GIMBAL_LOCK_WEIGHTS_CACHE.set(sequence, null);
+        return null;
+    }
+
+    const byBone = new Map();
+    for (const curve of curves) {
+        if (curve.channel !== "rx" && curve.channel !== "ry" && curve.channel !== "rz") {
+            continue;
+        }
+        let triplet = byBone.get(curve.boneId);
+        if (!triplet) {
+            triplet = {};
+            byBone.set(curve.boneId, triplet);
+        }
+        triplet[curve.channel] = curve;
+    }
+
+    let weightsByBone = null;
+    for (const [boneId, triplet] of byBone) {
+        const { rx: rxCurve, ry: ryCurve, rz: rzCurve } = triplet;
+        if (!rxCurve || !ryCurve || !rzCurve) continue;
+
+        const rySamples = ryCurve.samples || [];
+        const nearGimbalKey = rySamples.some(
+            (sample) => Math.abs(Math.cos((sample.value || 0) * Math.PI * 2)) < 0.35,
+        );
+        if (!nearGimbalKey) continue;
+
+        const rxSamples = rxCurve.samples || [];
+        let hasFastRxSpan = false;
+        for (let i = 1; i < rxSamples.length; i++) {
+            const span = Math.max(1, rxSamples[i].frame - rxSamples[i - 1].frame);
+            const rateDeg = Math.abs((rxSamples[i].value || 0) - (rxSamples[i - 1].value || 0)) * 360 / span;
+            if (rateDeg > 8) {
+                hasFastRxSpan = true;
+                break;
+            }
+        }
+        if (!hasFastRxSpan) continue;
+
+        const rawWeights = new Float32Array(duration);
+        let hasLeak = false;
+        let prevRx = MotnLoader.sampleCurveRaw(rxCurve, 0);
+        let prevRy = MotnLoader.sampleCurveRaw(ryCurve, 0);
+        let prevRz = MotnLoader.sampleCurveRaw(rzCurve, 0);
+
+        for (let f = 1; f < duration; f++) {
+            const rx = MotnLoader.sampleCurveRaw(rxCurve, f);
+            const ry = MotnLoader.sampleCurveRaw(ryCurve, f);
+            const rz = MotnLoader.sampleCurveRaw(rzCurve, f);
+            const ryRad = ry * Math.PI * 2;
+            const cosRy = Math.abs(Math.cos(ryRad));
+            const dryDeg = Math.abs(ry - prevRy) * 360;
+            if (cosRy < 0.25 && dryDeg < 5) {
+                const sign = Math.sin(ryRad) >= 0 ? 1 : -1;
+                const drxDeg = (rx - prevRx) * 360;
+                const drzDeg = (rz - prevRz) * 360;
+                const gaugeStepDeg = Math.abs(drxDeg + sign * drzDeg) * 0.5;
+                const twistStepDeg = Math.abs(drxDeg - sign * drzDeg);
+                if (gaugeStepDeg > 12 && gaugeStepDeg > twistStepDeg * 2.5) {
+                    const actualDelta = rotationMatrixDelta(
+                        rowEulerRaw([prevRx * 65536, prevRy * 65536, prevRz * 65536]),
+                        rowEulerRaw([rx * 65536, ry * 65536, rz * 65536]),
+                    );
+                    const gimbalDelta = rotationMatrixDelta(
+                        rowEulerRaw([prevRx * 65536, nearestGimbalLockRy(prevRy) * 65536, prevRz * 65536]),
+                        rowEulerRaw([rx * 65536, nearestGimbalLockRy(ry) * 65536, rz * 65536]),
+                    );
+                    if (actualDelta > 0.06 && gimbalDelta < actualDelta * 0.5) {
+                        const strength = Math.min(1, (gaugeStepDeg - 12) / 18);
+                        if (strength > rawWeights[f - 1]) rawWeights[f - 1] = strength;
+                        if (strength > rawWeights[f]) rawWeights[f] = strength;
+                        hasLeak = true;
+                    }
+                }
+            }
+            prevRx = rx;
+            prevRy = ry;
+            prevRz = rz;
+        }
+
+        if (!hasLeak) continue;
+
+        const smoothed = new Float32Array(duration);
+        const taperSpan = GIMBAL_LOCK_TAPER_RADIUS - GIMBAL_LOCK_PLATEAU_FRAMES + 1;
+        for (let f = 0; f < duration; f++) {
+            const rw = rawWeights[f];
+            if (rw <= 0) continue;
+            const start = Math.max(0, f - GIMBAL_LOCK_TAPER_RADIUS);
+            const end = Math.min(duration - 1, f + GIMBAL_LOCK_TAPER_RADIUS);
+            for (let j = start; j <= end; j++) {
+                const dist = Math.abs(j - f);
+                let envelope;
+                if (dist <= GIMBAL_LOCK_PLATEAU_FRAMES) {
+                    envelope = 1;
+                } else {
+                    const u = 1 - (dist - GIMBAL_LOCK_PLATEAU_FRAMES) / taperSpan;
+                    envelope = u * u * (3 - 2 * u);
+                }
+                const value = rw * envelope;
+                if (value > smoothed[j]) smoothed[j] = value;
+            }
+        }
+        if (!weightsByBone) weightsByBone = new Map();
+        weightsByBone.set(boneId, smoothed);
+    }
+
+    GIMBAL_LOCK_WEIGHTS_CACHE.set(sequence, weightsByBone);
+    return weightsByBone;
+}
+
+function stabilizeGimbalLockRy(sequence, boneId, frame, ry) {
+    const weights = gimbalLockRyWeightsForSequence(sequence)?.get(boneId);
+    if (!weights) return ry;
+    const last = weights.length - 1;
+    const clamped = Math.max(0, Math.min(last, frame));
+    const low = Math.floor(clamped);
+    const high = Math.min(last, Math.ceil(clamped));
+    const frac = clamped - low;
+    const weight = weights[low] + (weights[high] - weights[low]) * frac;
+    if (weight <= 0) return ry;
+    return ry + (nearestGimbalLockRy(ry) - ry) * weight;
 }
 
 export function ryoMotnGameplayTiming(sequence) {
@@ -312,15 +470,18 @@ export function createHumanoidMotnControls(
 
         const rotationAxis = ROTATION_CHANNELS.indexOf(curve.channel);
         if (rotationAxis >= 0) {
+            const sampledValue = rotationAxis === 1 && options.stabilizeGimbalLock !== false
+                ? stabilizeGimbalLockRy(sequence, curve.boneId, frame, value)
+                : value;
             const profile = mirror ? nativeMirroring.controls[targetIndex].rotationProfile : 4;
             control.rotationRaw[rotationAxis] = rawRotation(profile === 4
-                ? value
-                : rotationProfileValue(value, profile, rotationAxis));
+                ? sampledValue
+                : rotationProfileValue(sampledValue, profile, rotationAxis));
             control.rotationCurveAddress = 1;
         }
     }
 
-    if (isGameplayWalk(sequence)) {
+    if (options.gameplayWalk !== false && isGameplayWalk(sequence)) {
         const curvesByControlAndChannel = new Map(curves.map((curve) => (
             [`${curve.boneId}:${curve.channel}`, curve]
         )));

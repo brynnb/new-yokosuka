@@ -19,6 +19,7 @@
     {"area":"YDB1","object":"WALL","models":["S2_YDB1_MAP.MT5"],"min":[-8.05,0.1,1.3],"max":[-7.95,1.65,2.7],"requiredFlags":["story.s1.basement-shelf.completed"],"excludedFlags":["story.s1.basement-wall.completed"],"provenance":"Authored usable patch of actual original west-wall face at x=-8, verified by a rendered geometry pick. Revealed after moving the shelf; server requires the owned axe. No invisible prop at origin or client-side reward."}
   ],
   "rules":[
+    {"area":"JOMO","flag":"story.s1.first-allowance.completed","paidDayField":"allowanceLastPaidDay","transforms":[{"object":"KFUT","visible":false}],"provenance":"Use the existing personal paid-day receipt. Hide the original foyer envelope for the collected day only."},
     {"area":"YDB1","flag":"story.s1.stab-armor-scroll.completed","transforms":[{"object":"BOOK","visible":false}],"provenance":"YDB1 0x6c1e checks ownership bit 969, then 0x6c4a hides the original BOOK."},
     {"area":"JHD0","flag":"story.s1.mysterious-scroll-pickup.completed","transforms":[{"object":"MKCS","visible":false}]},
     {"area":"JU00","flag":"story.s1.kitten-adopted.completed","transforms":[{"object":"CATM","visible":false}],"provenance":"After Megumi adopts the kitten, hide the original shrine kitten only for this Story character; leave the box and Free roam unchanged."},

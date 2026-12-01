@@ -29,6 +29,7 @@ export function queryPlayDom(root = document) {
   loading: root.getElementById("loading"),
   loadingPlaceJapanese: root.getElementById("loading-place-japanese"),
   storyScreenFade: root.getElementById("story-screen-fade"),
+  storyCutsceneLoading: root.getElementById("story-cutscene-loading"),
   transitionFrame: root.getElementById("transition-frame"),
   loadingPlaceEnglish: root.getElementById("loading-place-english"),
   loadingTime: root.getElementById("loading-time"),

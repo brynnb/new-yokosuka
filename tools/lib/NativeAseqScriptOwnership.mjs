@@ -154,6 +154,40 @@ export function nativeAseqGoverningActivityFrame(
   return result.frame;
 }
 
+function matchFrameFieldLoad(bytes, offset, endOffset, register) {
+  if (offset + 2 > endOffset) return null;
+  const first = bytes.readUInt16LE(offset);
+  if ((first & 0xfff0) === (0x50e0 | (register << 8))) {
+    return { size: 2, key: `disp4:${first & 0xf}` };
+  }
+  if (offset + 4 > endOffset) return null;
+  const second = bytes.readUInt16LE(offset + 2);
+  if ((first & 0xfff0) === 0x85e0 && second === (0x6003 | (register << 8))) {
+    return { size: 4, key: `word:${first & 0xf}` };
+  }
+  if (
+    (first & 0xff00) === 0xe000
+    && (
+      second === (0x00ed | (register << 8))
+      || second === (0x00ee | (register << 8))
+    )
+  ) {
+    return { size: 4, key: `idx:${first & 0xff}:${second & 0xf}` };
+  }
+  return null;
+}
+
+function matchConstantLoad(bytes, offset, register) {
+  const instruction = bytes.readUInt16LE(offset);
+  if ((instruction & 0xff00) === (0xe000 | (register << 8))) {
+    return signedByte(instruction & 0xff);
+  }
+  if ((instruction & 0xff00) === (0xd000 | (register << 8))) {
+    return pcRelativeLong(bytes, offset, register).value;
+  }
+  return null;
+}
+
 export function nativeAseqGoverningActivityRange(
   bytesValue,
   functionOffsetValue,
@@ -168,41 +202,54 @@ export function nativeAseqGoverningActivityRange(
   const candidates = [];
   for (
     let offset = functionOffset;
-    offset < callFileOffset && offset + 32 <= functionEndOffset;
+    offset < callFileOffset && offset + 28 <= functionEndOffset;
     offset += 2
   ) {
+    const lowLoad = matchFrameFieldLoad(bytes, offset, functionEndOffset, 4);
+    if (!lowLoad) continue;
+    const lowConstOffset = offset + lowLoad.size;
+    if (lowConstOffset + 6 > functionEndOffset) continue;
+    const lowBound = matchConstantLoad(bytes, lowConstOffset, 5);
+    if (!Number.isInteger(lowBound)) continue;
+    const lowCmp = bytes.readUInt16LE(lowConstOffset + 2);
     if (
-      bytes.readUInt16LE(offset) !== 0xe044
-      || bytes.readUInt16LE(offset + 2) !== 0x04ee
-      || (bytes.readUInt16LE(offset + 4) & 0xff00) !== 0xd500
-      || bytes.readUInt16LE(offset + 6) !== 0x3457
-      || bytes.readUInt16LE(offset + 8) !== 0x344a
-      || bytes.readUInt16LE(offset + 10) !== 0xe044
-      || bytes.readUInt16LE(offset + 12) !== 0x05ee
-      || (bytes.readUInt16LE(offset + 14) & 0xff00) !== 0xd600
-      || bytes.readUInt16LE(offset + 16) !== 0x3657
-      || bytes.readUInt16LE(offset + 18) !== 0x355a
-      || bytes.readUInt16LE(offset + 20) !== 0x2459
-      || bytes.readUInt16LE(offset + 22) !== 0x6043
-      || bytes.readUInt16LE(offset + 24) !== 0x8800
+      (lowCmp !== 0x3457 && lowCmp !== 0x3453)
+      || bytes.readUInt16LE(lowConstOffset + 4) !== 0x344a
     ) continue;
-    const branch = bytes.readUInt16LE(offset + 26);
-    const skipLoad = bytes.readUInt16LE(offset + 28);
+
+    const highLoadOffset = lowConstOffset + 6;
+    const highLoad = matchFrameFieldLoad(bytes, highLoadOffset, functionEndOffset, 5);
+    if (!highLoad || highLoad.key !== lowLoad.key) continue;
+    const highConstOffset = highLoadOffset + highLoad.size;
+    if (highConstOffset + 18 > functionEndOffset) continue;
+    const highBound = matchConstantLoad(bytes, highConstOffset, 6);
+    if (!Number.isInteger(highBound)) continue;
+    const highCmp = bytes.readUInt16LE(highConstOffset + 2);
+    if (
+      (highCmp !== 0x3657 && highCmp !== 0x3653)
+      || bytes.readUInt16LE(highConstOffset + 4) !== 0x355a
+      || bytes.readUInt16LE(highConstOffset + 6) !== 0x2459
+      || bytes.readUInt16LE(highConstOffset + 8) !== 0x6043
+      || bytes.readUInt16LE(highConstOffset + 10) !== 0x8800
+    ) continue;
+    const branchOffset = highConstOffset + 12;
+    const branch = bytes.readUInt16LE(branchOffset);
+    const skipLoad = bytes.readUInt16LE(branchOffset + 2);
     if (
       (branch & 0xff00) !== 0x8b00
       || (skipLoad & 0xff00) !== 0xd100
-      || bytes.readUInt16LE(offset + 30) !== 0x0123
+      || bytes.readUInt16LE(branchOffset + 4) !== 0x0123
     ) continue;
-    const blockStart = offset + 30 + signedByte(branch & 0xff) * 2;
-    const blockEnd = offset + 34 + (pcRelativeLong(bytes, offset + 28, 1).value | 0);
+    const blockStart = branchOffset + 4 + signedByte(branch & 0xff) * 2;
+    const blockEnd = branchOffset + 8 + (pcRelativeLong(bytes, branchOffset + 2, 1).value | 0);
     if (
       blockStart <= callFileOffset
       && callFileOffset < blockEnd
       && blockEnd <= functionEndOffset
     ) candidates.push({
       offset,
-      firstFrame: pcRelativeLong(bytes, offset + 4, 5).value + 1,
-      lastFrame: pcRelativeLong(bytes, offset + 14, 6).value - 1,
+      firstFrame: lowCmp === 0x3457 ? lowBound + 1 : lowBound,
+      lastFrame: highCmp === 0x3657 ? highBound - 1 : highBound,
     });
   }
   const result = candidates.at(-1);

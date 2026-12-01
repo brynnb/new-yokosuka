@@ -446,3 +446,31 @@ test("AUTH audio pauses and resumes owned cutscene elements", () => {
   assert.equal(playCalls, 2);
   runtime.end(owner);
 });
+
+test("SFX stop scopes to actorTag, blocked voices advance lip-sync clock, and seek retires expired clips", async () => {
+  const { audio, session, media, voice } = sessionHarness();
+  audio.play(session, { name: "sound", actorTag: "AKIR", audio: { kind: "sound", assetUrl: "/step.wav" } });
+  audio.play(session, { name: "sound", actorTag: "NPC1", audio: { kind: "sound", assetUrl: "/door.wav" } });
+  audio.play(session, { name: "sound", actorTag: "NPC1", audio: { kind: "sound", stop: true } });
+  assert.equal(media[0].paused, false);
+  assert.equal(media[1].paused, true);
+
+  audio.play(session, { ...voice("blocked"), durationSeconds: 3 });
+  media[2].play = () => Promise.reject(new DOMException("blocked", "NotAllowedError"));
+  audio.setPaused(session, true);
+  audio.setPaused(session, false);
+  await Promise.resolve();
+  for (let i = 0; i < 30; i += 1) audio.advanceFrame(session);
+  assert.equal(audio.voiceCues().get("SINF").positionSeconds, 1);
+
+  audio.setSeeking(session, true);
+  audio.play(session, { ...voice("skipped"), durationSeconds: 1 });
+  let loadCalls = 0;
+  media[3].duration = NaN;
+  media[3].load = () => { loadCalls += 1; };
+  for (let i = 0; i < 45; i += 1) audio.advanceFrame(session);
+  audio.setSeeking(session, false);
+  assert.equal(loadCalls, 0);
+  audio.end(session);
+  audio.dispose();
+});

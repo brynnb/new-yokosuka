@@ -234,6 +234,21 @@ function servePreparedScenery(server) {
   });
 }
 
+function serveLocalRuntimeAssets(server) {
+  server.middlewares.use((request, response, next) => {
+    if (!["GET", "HEAD"].includes(request.method)) return next();
+    const pathname = new URL(request.url, "http://localhost").pathname;
+    const match = /^\/r2-assets\/shenmue\/runtime\/[0-9a-f]{64}\/(.+)$/.exec(pathname);
+    if (!match) return next();
+    const relPath = decodeURIComponent(match[1]);
+    if (!relPath || relPath.includes("..") || relPath.includes("\\")) return next();
+    const source = resolve(projectRoot, relPath);
+    if (!source.startsWith(projectRoot) || !existsSync(source)) return next();
+    response.setHeader("Cache-Control", "no-store");
+    serveFile(request, response, source);
+  });
+}
+
 function serveLocalModelAssets(server) {
   if (localModelRoots.length === 0) return;
   server.middlewares.use((request, response, next) => {
@@ -357,6 +372,7 @@ export default defineConfig({
         redirectCanonicalAppRoutes(server);
         serveMotionAssets(server);
         servePreparedScenery(server);
+        serveLocalRuntimeAssets(server);
         serveLocalModelAssets(server);
         serveLocalShenmue2Assets(server);
         serveArcadeFiles(server);

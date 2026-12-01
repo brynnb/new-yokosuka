@@ -71,6 +71,7 @@ import {placeAtHeartbeatsApproach,reviewHeartbeatsPresentation,inspectHeartbeats
 import { reviewStoryFaces } from "./story-face-presentation.js";
 import { reviewStoryAmbient } from "./story-ambient-review.js";
 import { reviewTattooIntroduction } from "./story-tattoo-presentation.js";
+import { reviewEarlyNativeShots, reviewEarlyStoryStaging } from "./story-early-staging-review.js";
 import { reviewStoryFight } from "./story-combat-review.js";
 import { fightStoryAmbush } from "./story-fight-input.js";
 import {reviewKittenChoice,verifyKittenChoice,verifyKittenHandoffCancellation} from "./story-kitten-choice.js";
@@ -392,6 +393,20 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
   expect(await page.evaluate(() => window.storyProbe.errors)).toEqual([]);
   await page.waitForFunction(() => window.storyProbe.regions?.getCharacter()?.id);
   if (resumeId) {
+    if (process.env.NEW_YOKOSUKA_EARLY_NATIVE_REVIEW_E2E === "true") {
+      test.setTimeout(900_000);
+      await reviewEarlyNativeShots(page, testInfo);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => window.storyProbe.sceneErrors)).toEqual([]);
+      return;
+    }
+    if (process.env.NEW_YOKOSUKA_EARLY_STAGING_REVIEW_E2E === "true") {
+      test.setTimeout(300_000);
+      await reviewEarlyStoryStaging(page, testInfo, character);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => window.storyProbe.sceneErrors)).toEqual([]);
+      return;
+    }
     if (process.env.NEW_YOKOSUKA_EARNED_BUS_E2E === "true") {
       test.setTimeout(720_000);
       await verifyEarnedHarborBus(page, testInfo, character, {
@@ -1355,6 +1370,18 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
       const during=await (await page.request.get(`/api/characters/${character.id}/state`)).json();
       expect(during.character.storyFlags["story.s1.first-dojo.completed"]).not.toBe(true);
       await page.screenshot({path:testInfo.outputPath("natural-dojo-dialogue.png")});
+      const readCamera = () => page.evaluate(() => {
+        const {director, lifecycle} = window.storyProbe;
+        return director.activeCutscene?.cutscene.id === "story-s1-first-dojo"
+          ? lifecycle.scene.activeCamera.position.asArray() : null;
+      });
+      const firstCamera = await readCamera();
+      expect(firstCamera).not.toBeNull();
+      await expect.poll(async () => {
+        const next = await readCamera();
+        return next ? Math.hypot(...next.map((value, index) => value - firstCamera[index])) : 0;
+      }, {timeout:15_000}).toBeGreaterThan(0.1);
+      await page.screenshot({path:testInfo.outputPath("natural-dojo-camera-moved.png")});
       await page.waitForFunction(()=>window.storyProbe.regions.controller.status==="idle"&&!window.storyProbe.director.active,null,{timeout:150_000});
       const after=await (await page.request.get(`/api/characters/${character.id}/state`)).json();
       expect(after.character.storyFlags["story.s1.first-dojo.completed"]).toBe(true);
@@ -1363,6 +1390,19 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
       expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);
       expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().firstPerson)).toBe(true);
       expect(await page.evaluate(()=>window.storyProbe.lifecycle.scheduledActors.activityActorOwners.size)).toBe(0);
+      // Check Babylon's actual world transform before reload can reset it.
+      // A surviving cinematic quaternion can hide changes to gameplay yaw.
+      const facing = await page.evaluate(() => {
+        const root = window.storyProbe.lifecycle.actorRoot;
+        const matrix = root.computeWorldMatrix(true).m;
+        return {
+          visualYaw: Math.atan2(matrix[8], matrix[10]),
+          gameplayYaw: root.rotation.y,
+          cinematicRotation: Boolean(root.rotationQuaternion),
+        };
+      });
+      expect(facing.cinematicRotation).toBe(false);
+      expect(Math.cos(facing.visualYaw - facing.gameplayYaw)).toBeGreaterThan(0.999);
       await page.reload();await enterStoryWorld(page,character.name);
       await page.waitForFunction(()=>window.storyProbe?.ready&&window.storyProbe.regions?.getCharacter()?.id,null,{timeout:120_000});
       expect(await page.evaluate(()=>window.storyProbe.starts)).toEqual([]);
@@ -2090,6 +2130,13 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
     expect(await page.evaluate(() => window.storyProbe.sceneErrors)).toEqual([]);
     return;
   }
+  const checkLoadingCover = process.env.NEW_YOKOSUKA_CUTSCENE_LOADING_E2E === "true";
+  if (checkLoadingCover) {
+    await page.route("**/*SEQDATA35.AUTH*", async route => {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+  }
   if (freshOpening) {
     const arrival = await page.evaluate(() => ({
       position: window.storyProbe.lifecycle.getController().collider.position.asArray(),
@@ -2131,6 +2178,13 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
       const life = window.storyProbe.lifecycle;
       life.resetPlayer(life.vectorFromArray([-16.75, 0, 1]), Math.PI, { persist: false });
     });
+  }
+  if (checkLoadingCover) {
+    const cover = page.locator("#story-cutscene-loading");
+    await expect(cover).toHaveAttribute("data-active", "");
+    await expect(cover).toHaveCSS("opacity", "1");
+    await page.screenshot({ path: testInfo.outputPath("allowance-loading.png") });
+    await expect(cover).toBeHidden({timeout:30_000});
   }
   try {
     await page.waitForFunction(() => window.storyProbe.director?.activeCutscene?.cutscene.id === "story-s1-first-allowance" || window.storyProbe.sceneErrors.length, null, { timeout: 30_000 });
@@ -2277,7 +2331,7 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
     await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
     await page.locator(".character-slot-button:not(.empty)").first().click();
     await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
-    await page.waitForFunction(() => window.storyProbe.ready || window.storyProbe.errors.length, null, { timeout: 120_000 });
+    await page.waitForFunction(() => window.storyProbe?.ready || window.storyProbe?.errors.length, null, { timeout: 120_000 });
     await page.waitForFunction(() => window.storyProbe.regions?.getCharacter()?.storyFlags?.["notebook.s1.allowance"]);
     expect(await page.evaluate(() => window.storyProbe.starts)).toEqual([]);
     expect(await page.evaluate(() => window.storyProbe.regions.getCharacter().yen)).toBe(character.yen + 500);

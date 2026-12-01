@@ -175,3 +175,54 @@ test("native ASEQ ownership rejects duplicate function declarations", () => {
     /function 0x20 has duplicate tracks/,
   );
 });
+
+test("native ASEQ range ownership supports arbitrary stack offsets, disp4 loads, imm8 bounds, and inclusive comparisons", () => {
+  const bytes = Buffer.alloc(0xc0);
+  writeFunctionPrologue(bytes, 0x20);
+  const offset = 0x30;
+  // disp4 mov.l @(8,r14),r4 + imm8 bounds (10 <= frame <= 20)
+  bytes.writeUInt16LE(0x54e2, offset);
+  bytes.writeUInt16LE(0xe50a, offset + 2);
+  bytes.writeUInt16LE(0x3453, offset + 4); // cmp/ge r5,r4
+  bytes.writeUInt16LE(0x344a, offset + 6);
+  bytes.writeUInt16LE(0x55e2, offset + 8);
+  bytes.writeUInt16LE(0xe614, offset + 10);
+  bytes.writeUInt16LE(0x3653, offset + 12); // cmp/ge r5,r6
+  bytes.writeUInt16LE(0x355a, offset + 14);
+  bytes.writeUInt16LE(0x2459, offset + 16);
+  bytes.writeUInt16LE(0x6043, offset + 18);
+  bytes.writeUInt16LE(0x8800, offset + 20);
+  bytes.writeUInt16LE(0x8b02, offset + 22);
+  bytes.writeUInt16LE(0xd10e, offset + 24);
+  bytes.writeUInt16LE(0x0123, offset + 26);
+  bytes.writeUInt32LE(0x70 - (offset + 30), 0x84);
+  assert.deepEqual(nativeAseqGoverningActivityRange(bytes, 0x20, 0x54), {
+    firstFrame: 10,
+    lastFrame: 20,
+  });
+
+  // Indexed stack offset other than 0x44 (e.g. 0x50)
+  const indexed = Buffer.alloc(0xc0);
+  writeFunctionPrologue(indexed, 0x20);
+  indexed.writeUInt16LE(0xe050, offset);
+  indexed.writeUInt16LE(0x04ee, offset + 2);
+  indexed.writeUInt16LE(0xe505, offset + 4);
+  indexed.writeUInt16LE(0x3457, offset + 6);
+  indexed.writeUInt16LE(0x344a, offset + 8);
+  indexed.writeUInt16LE(0xe050, offset + 10);
+  indexed.writeUInt16LE(0x05ee, offset + 12);
+  indexed.writeUInt16LE(0xe60f, offset + 14);
+  indexed.writeUInt16LE(0x3657, offset + 16);
+  indexed.writeUInt16LE(0x355a, offset + 18);
+  indexed.writeUInt16LE(0x2459, offset + 20);
+  indexed.writeUInt16LE(0x6043, offset + 22);
+  indexed.writeUInt16LE(0x8800, offset + 24);
+  indexed.writeUInt16LE(0x8b02, offset + 26);
+  indexed.writeUInt16LE(0xd10d, offset + 28);
+  indexed.writeUInt16LE(0x0123, offset + 30);
+  indexed.writeUInt32LE(0x70 - (offset + 34), 0x84);
+  assert.deepEqual(nativeAseqGoverningActivityRange(indexed, 0x20, 0x54), {
+    firstFrame: 6,
+    lastFrame: 14,
+  });
+});

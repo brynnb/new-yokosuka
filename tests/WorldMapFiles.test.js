@@ -152,16 +152,15 @@ test("loads every Old Warehouse District spatial and weather layer", () => {
   assert.equal(isHarborCollisionFile("S2_MKSG_MAP08.MT5"), true);
 });
 
-test("Warehouse No. 8 loads only its five authored map pieces", () => {
+test("Warehouse No. 8 loads its active authored map pieces without the mutually exclusive MAP03 shell", () => {
   assert.equal(includeOldWarehouseEightMapFile("S2_MS08_MAP.MT5"), true);
-  for (let index = 1; index <= 4; index++) {
+  for (const suffix of ["01", "02", "04"]) {
     assert.equal(
-      includeOldWarehouseEightMapFile(
-        `S2_MS08_MAP${String(index).padStart(2, "0")}.MT5`,
-      ),
+      includeOldWarehouseEightMapFile(`S2_MS08_MAP${suffix}.MT5`),
       true,
     );
   }
+  assert.equal(includeOldWarehouseEightMapFile("S2_MS08_MAP03.MT5"), false);
   assert.equal(includeOldWarehouseEightMapFile("S2_MS08_MAP05.MT5"), false);
   assert.equal(isHarborTerrainFile("S2_MS08_MAP01.MT5"), true);
   assert.equal(isHarborCollisionFile("S2_MS08_MAP04.MT5"), true);

@@ -1577,7 +1577,10 @@ export class ThirdPersonController {
         this.airborne = false;
         this.verticalVelocity = 0;
         this.actorRoot.position.copyFrom(position);
-        this.actorRoot.rotation.y = yaw;
+        // Native cutscenes can leave a quaternion on the shared actor root.
+        // Babylon gives it precedence over Euler yaw, which gameplay updates.
+        this.actorRoot.rotationQuaternion = null;
+        this.actorRoot.rotation.set(0, yaw, 0);
         this.lastActorYaw = yaw;
         this.stationaryTurnRemainingSeconds = 0;
         this.stationaryTurnDirection = 0;

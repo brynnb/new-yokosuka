@@ -179,6 +179,28 @@ test("only newer durable story receipts refresh the balance and earned notebook 
   assert.equal(character.storyTimeMs,Date.UTC(1986,11,3,19));
 });
 
+test("a committed daily allowance updates yen and the paid day and plays its cue once", () => {
+  const sounds = [], flags = {"story.s1.first-allowance.completed":true};
+  const character = {id:12,modeRevision:7,playMode:"story",storyFlags:flags,
+    scriptStateRevision:3,yen:2000,allowanceLastPaidDay:6179};
+  const {adapter} = createAdapter({
+    accountSession:{character,inventory:[],applyWelcome(value){Object.assign(character,value);}},
+    nativeStoryRuntime:{applyScriptSettlement(){}},
+    worldSounds:{playAsset:url=>sounds.push(url)},
+  });
+  const accept = (revision,yen,day) => adapter.callbacks().onScriptEventCommitted({
+    characterId:12,modeRevision:7,state:{revision,yen,flags,
+      progress:{"story.s1.allowance.last-paid-day":day}},
+  });
+  accept(4,2500,6180);
+  accept(4,2500,6180);
+  accept(3,2000,6179);
+  assert.equal(character.yen,2500);
+  assert.equal(character.allowanceLastPaidDay,6180);
+  assert.equal(sounds.length,1);
+  assert.match(sounds[0],/f1omoyaa\/a9056900\.webm$/);
+});
+
 test("multiplayer warp delegates validated coordinates to world lifecycle", () => {
   const { adapter, calls } = createAdapter();
 

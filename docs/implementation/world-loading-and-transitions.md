@@ -137,6 +137,11 @@ material object caches before attaching the next scene. Immutable CPU-side
 asset data can survive that disposal. The higher-level runtime
 clears systems whose state is not owned by those Babylon roots.
 
+An in-world Story cutscene uses a separate black cover with a loading spinner
+while its program and assets prepare. The current world keeps rendering so
+the cutscene can take over the camera behind the cover. The cover fades out
+when playback starts and is also released if preparation fails or is cancelled.
+
 Gameplay batches compatible, nearby opaque MT5 map parts after placement and
 script ownership have settled. Materials, time layers, collision roles and
 render settings remain separate. Animated, transparent, interactive and

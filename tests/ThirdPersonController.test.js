@@ -271,7 +271,7 @@ test("vehicle reset can preserve an already-grounded tilted pivot", () => {
             collider: { position: BABYLON.Vector3.Zero() },
             actorRoot: {
                 position: BABYLON.Vector3.Zero(),
-                rotation: { y: 0 },
+                rotation: BABYLON.Vector3.Zero(),
             },
             snapToTerrain() {
                 terrainSnaps += 1;
@@ -290,6 +290,35 @@ test("vehicle reset can preserve an already-grounded tilted pivot", () => {
     controller.reset(tippedPivot, 0.7);
     assert.equal(terrainSnaps, 1);
     assert.equal(controller.collider.position.y, 0);
+});
+
+test("reset returns visual facing to gameplay after a native cutscene rotation", () => {
+    const engine = new BABYLON.NullEngine();
+    try {
+        const scene = new BABYLON.Scene(engine);
+        const actorRoot = new BABYLON.TransformNode("returning-player", scene);
+        const controller = Object.assign(Object.create(ThirdPersonController.prototype), {
+            actorRoot,
+            collider: { position: BABYLON.Vector3.Zero() },
+            options: DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+            updateCamera() {},
+        });
+        actorRoot.rotationQuaternion = BABYLON.Quaternion.RotationYawPitchRoll(Math.PI / 2, .2, .3);
+        const yaw = -.4;
+        controller.reset(BABYLON.Vector3.Zero(), yaw, { snapToTerrain: false });
+        const assertForward = expectedYaw => {
+            actorRoot.computeWorldMatrix(true);
+            assert.ok(BABYLON.Vector3.Distance(
+                actorRoot.getDirection(BABYLON.Axis.Z),
+                new BABYLON.Vector3(Math.sin(expectedYaw), 0, Math.cos(expectedYaw)),
+            ) < 1e-6);
+        };
+        assertForward(yaw);
+        actorRoot.rotation.y += .7;
+        assertForward(yaw + .7);
+    } finally {
+        engine.dispose();
+    }
 });
 
 test("normalizes camera-relative WASD movement", () => {

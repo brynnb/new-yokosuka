@@ -538,3 +538,46 @@ test("AUTH presentation delegates seek and voice identity to its audio session",
   assert.deepEqual(calls.slice(-2), [["seek", true], ["seek", false]]);
   assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
 });
+
+test("AUTH motion renders single-frame holds, inclusive final frames, and avoids frame-0/1 duplication", () => {
+  const { runtime, calls } = harness();
+  const sequence = Object.freeze({ valid: true, durationFrames: 3 });
+  const primedMotion = {
+    name: "motion", actorTag: "AKIR", startFrame: 1, endFrame: 3,
+    motion: { sequence },
+  };
+  const owner = runtime.beginActivity({
+    activityId: "TEST/INCLUSIVE.AUTH",
+    actors: ["AKIR", "HOLD"],
+    initialFrames: [],
+    primedFrames: [{
+      frame: 1,
+      commands: [
+        { ...primedMotion, presentationPrime: true },
+        {
+          name: "motion", actorTag: "HOLD", startFrame: 2, endFrame: 2,
+          motion: { sequence }, presentationPrime: true,
+        },
+      ],
+    }],
+  });
+  const framesFor = tag => calls.filter(c => c[0] === "motion" && c[1] === tag).map(c => c[2].frame);
+  assert.deepEqual(framesFor("AKIR"), [0]);
+  assert.deepEqual(framesFor("HOLD"), [1]);
+  runtime.advanceActivity({
+    owner, previousFrame: 0, currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [
+        primedMotion,
+        { name: "motion", actorTag: "HOLD", startFrame: 2, endFrame: 2, motion: { sequence } },
+      ],
+    }],
+  });
+  assert.deepEqual(framesFor("AKIR"), [0, 1]);
+  assert.deepEqual(framesFor("HOLD"), [1]);
+  runtime.advanceActivity({ owner, previousFrame: 1, currentFrame: 2, frames: [] });
+  runtime.advanceActivity({ owner, previousFrame: 2, currentFrame: 3, frames: [] });
+  assert.deepEqual(framesFor("AKIR"), [0, 1, 2]);
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+});

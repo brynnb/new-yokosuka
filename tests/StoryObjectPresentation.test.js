@@ -69,6 +69,34 @@ test("kitchen food hides only for the Story character who picked it up", () => {
   } finally {runtime.clear(); engine.dispose();}
 });
 
+test("the foyer envelope uses the saved personal allowance day across reload and rollover", () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  const envelope = new Mesh("envelope", scene);
+  envelope._runtimePlacementRecord = {runtime:{objectTag:"KFUT"}};
+  // The native room initialization can leave the envelope hidden initially.
+  envelope.setEnabled(false);
+  let gameDate = new Date("1986-12-03T09:00:00Z");
+  const firstDay = Math.floor(gameDate.getTime() / 86_400_000);
+  const character = {id:1,playMode:"story",openingCompleted:true,
+    storyFlags:{"story.s1.first-allowance.completed":true},allowanceLastPaidDay:firstDay};
+  const runtime = new StoryObjectPresentation({getCharacter:()=>character,getGameDate:()=>gameDate});
+  try {
+    runtime.load("JOMO", [envelope]);
+    assert.equal(envelope.isEnabled(false), false);
+    gameDate = new Date("1986-12-04T09:00:00Z");
+    runtime.update();
+    assert.equal(envelope.isEnabled(false), true);
+    character.allowanceLastPaidDay = firstDay + 1;
+    runtime.update();
+    assert.equal(envelope.isEnabled(false), false);
+    runtime.load("JOMO", [envelope]);
+    assert.equal(envelope.isEnabled(false), false);
+    character.playMode = "free_roam";
+    runtime.update();
+    assert.equal(envelope.isEnabled(false), false, "restore native room visibility");
+  } finally {runtime.clear(); engine.dispose();}
+});
+
 test("the adopted kitten leaves the shrine only in its owner's Story", () => {
   const engine = new NullEngine(), scene = new Scene(engine);
   const cat = new Mesh("cat", scene);

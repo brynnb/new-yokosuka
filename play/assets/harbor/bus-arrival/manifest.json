@@ -575,7 +575,8 @@
       "bank": 2,
       "path": "play/assets/dobuita/jimmy-escaped/MOTION.BIN",
       "byteLength": 1826804,
-      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23"
+      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23",
+      "sourceSequenceBase": 512
     }
   ],
   "outputs": [
@@ -645,16 +646,6 @@
       "binding": {
         "kind": "map-embedded-slot"
       },
-      "authoredMotionSubstitutions": [
-        {
-          "actorTag": "EXT1",
-          "sourceBank": 2,
-          "sourceIndex": 222,
-          "targetBank": 0,
-          "targetIndex": 101,
-          "reason": "Unresolved original worker bank; reuse the walk authored later in this same film."
-        }
-      ],
       "activityId": "YBUSFLY/SEQDATAD.AUTH",
       "archiveMember": "SEQDATAD.AUTH",
       "byteLength": 24744,
@@ -684,7 +675,7 @@
           "frame": 1,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -693,7 +684,7 @@
           "frame": 37,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -702,7 +693,7 @@
           "frame": 73,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -711,7 +702,7 @@
           "frame": 109,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -720,7 +711,7 @@
           "frame": 145,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -729,7 +720,7 @@
           "frame": 181,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -738,7 +729,7 @@
           "frame": 217,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -747,7 +738,7 @@
           "frame": 253,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -756,7 +747,7 @@
           "frame": 289,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -765,7 +756,7 @@
           "frame": 325,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -774,7 +765,7 @@
           "frame": 331,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -783,7 +774,7 @@
           "frame": 367,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -792,7 +783,7 @@
           "frame": 403,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -801,7 +792,7 @@
           "frame": 439,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -810,7 +801,7 @@
           "frame": 475,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -819,7 +810,7 @@
           "frame": 511,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -828,7 +819,7 @@
           "frame": 547,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -837,7 +828,7 @@
           "frame": 583,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -846,7 +837,7 @@
           "frame": 619,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -855,7 +846,7 @@
           "frame": 655,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -864,7 +855,7 @@
           "frame": 691,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -873,7 +864,7 @@
           "frame": 727,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -882,7 +873,7 @@
           "frame": 763,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -891,7 +882,7 @@
           "frame": 799,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -900,7 +891,7 @@
           "frame": 835,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -909,7 +900,7 @@
           "frame": 871,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -918,7 +909,7 @@
           "frame": 907,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -927,7 +918,7 @@
           "frame": 943,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -936,7 +927,7 @@
           "frame": 979,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -945,7 +936,7 @@
           "frame": 1015,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -954,7 +945,7 @@
           "frame": 1051,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -963,7 +954,7 @@
           "frame": 1087,
           "motionBank": 2,
           "sequenceIndex": 222,
-          "motionName": "ARPD_072",
+          "motionName": "AKI_AKI_WALK_SP1_LP",
           "startFrame": 1,
           "endFrame": 36
         },
@@ -1053,7 +1044,7 @@
           "frame": 1281,
           "motionBank": 2,
           "sequenceIndex": 128,
-          "motionName": "ERROR_24",
+          "motionName": "AKI_AKI_WALK_EN",
           "startFrame": 1,
           "endFrame": 14
         },

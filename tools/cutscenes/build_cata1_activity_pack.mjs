@@ -11,7 +11,8 @@ import {
 } from "../lib/NativeAseqActivityPack.mjs";
 import { parseChrtSceneObjectBindings } from "../lib/chrt_scene_object_bindings.js";
 import { extractNativeAseqCallbackObjectPresentation } from "../lib/NativeAseqCallbackObjectPresentation.mjs";
-import { extractNativeAseqCallbackHandPresentation, extractNativeAseqHandInitialization } from "../lib/NativeAseqCallbackPresentation.mjs";
+import { extractNativeAseqHandInitialization } from "../lib/NativeAseqCallbackPresentation.mjs";
+import { extractUnifiedNativeAseqCallbackCues } from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sourceRoot = [
@@ -109,8 +110,8 @@ for (const [member, callbackFunction, durationFrames, expectedCount] of [
     bytes: mapinfo, nativeFunction: setupEvidence.supportingFunctions.find(fn => fn.id === "0x26c10"),
     functions: setupEvidence.supportingFunctions, activitySlot: 0,
   });
-  const hands = extractNativeAseqCallbackHandPresentation({
-    bytes: mapinfo, callbackFunction, nativeFunction: ir.function, activitySlot: 0,
+  const hands = extractUnifiedNativeAseqCallbackCues({
+    bytes: mapinfo, callbackFunction, nativeFunction: ir.function, activitySlot: 0, durationFrames,
   });
   const initialBody = initial.nativeBodyHandPoseCues.map((cue, sourceOrder) => ({ ...cue, sourceOrder }));
   const timed = [...hands.nativeHandPoseCues, ...hands.nativeBodyHandPoseCues, ...hands.nativeHandComponentCues]
@@ -122,6 +123,9 @@ for (const [member, callbackFunction, durationFrames, expectedCount] of [
     nativeBodyHandPoseCues: [...initialBody, ...timed.filter(cue => Number.isInteger(cue.channel))],
     nativeHandComponentCues: timed.filter(cue => Number.isInteger(cue.componentMask)),
     nativeHandComponentLimitations: hands.nativeHandComponentLimitations,
+    ...(hands.nativeFaceClipCues.length ? { nativeFaceClipCues: hands.nativeFaceClipCues } : {}),
+    ...(hands.nativeFaceControllerCues.length ? { nativeFaceControllerCues: hands.nativeFaceControllerCues } : {}),
+    ...(hands.nativeFaceGazeCues.length ? { nativeFaceGazeCues: hands.nativeFaceGazeCues } : {}),
   });
   Object.assign(nativeHandPoseTables, hands.nativeHandPoseTables);
   if (attachedObjectCues.length !== expectedCount) throw new Error("CATA1 FIXO cue coverage changed");

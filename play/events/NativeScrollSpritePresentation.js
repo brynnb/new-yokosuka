@@ -211,8 +211,13 @@ export class NativeScrollSpritePresentation {
     this.createImageTexture = createImageTexture;
     this.getSkybox = typeof getSkybox === "function" ? getSkybox : null;
     this.getDeltaFrames = typeof getDeltaFrames === "function"
-      ? getDeltaFrames
-      : () => Math.max(0, (this.scene.getEngine().getDeltaTime() * 30) / 1000);
+      ? () => (this.paused ? 0 : getDeltaFrames())
+      : () => (
+          this.paused
+            ? 0
+            : Math.min(0.25, Math.max(0, this.scene.getEngine().getDeltaTime() / 1000)) * 30
+        );
+    this.paused = false;
     this.getCameraView = typeof getCameraView === "function"
       ? getCameraView
       : () => cameraViewOf(this.scene);
@@ -226,6 +231,11 @@ export class NativeScrollSpritePresentation {
     this.activeTransition = null;
     this.lastTransitionRequestId = 0;
     this.cameraAnchor = null;
+  }
+
+  setPaused(paused) {
+    this.paused = Boolean(paused);
+    return true;
   }
 
   async load() {

@@ -957,3 +957,39 @@ test("an individual EVSN Story confrontation owns the original visibility and ha
   assert.equal(runtime.programLease,null);
   assert.equal(calls.filter(([operation])=>operation==="actors:end").length,4);
 });
+
+test("native program presentation renders 0x002e screen fades and 0x0098 map layers and restores them on end", () => {
+  const calls = [];
+  const fadeEvents = [];
+  const layerState = new Map([[3, 1]]);
+  const runtime = programRuntimeWith({ calls });
+  runtime.programScreenFade = {
+    present: (owner, alpha, rgb) => fadeEvents.push(["present", Boolean(owner), alpha, rgb]),
+    clear: owner => fadeEvents.push(["clear", Boolean(owner)]),
+  };
+  runtime.worldMapLayerState = {
+    scriptState: layer => layerState.get(layer),
+    setScriptState: (layer, value) => layerState.set(layer, value),
+    restoreScriptState: (layer, previous) => {
+      if (previous === undefined) layerState.delete(layer);
+      else layerState.set(layer, previous);
+    },
+  };
+  const sceneState = createNativeSceneGameplayState();
+  const lease = runtime.beginProgram({ program: { id: "fade-layer-test" }, sceneState });
+  sceneState.writeSceneEightChannelTransition({
+    duration: 2,
+    endpoints: [[0, 255, 255, 255], [255, 255, 255, 255]],
+  });
+  sceneState.advanceSceneEightChannelTransition();
+  sceneState.nativeNumberedMapLayerState.write(3, 0);
+  sceneState.nativeNumberedMapLayerState.write(7, 1);
+  assert.equal(runtime.updateProgramPresentation(lease), true);
+  assert.deepEqual(fadeEvents, [["present", true, 127, [255, 255, 255]]]);
+  assert.equal(layerState.get(3), 0);
+  assert.equal(layerState.get(7), 1);
+  assert.equal(runtime.rollbackProgram(lease, "cancelled"), true);
+  assert.deepEqual(fadeEvents.at(-1), ["clear", true]);
+  assert.equal(layerState.get(3), 1);
+  assert.equal(layerState.has(7), false);
+});

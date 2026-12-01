@@ -219,6 +219,20 @@ test("render presentation preserves subsystem order and updates player HUD", () 
     animationDeltaSeconds: 0.04, fixedStepAlpha: 0.5 });
   assert.equal(calls.some(([name]) => name === "model-visible"), false,
     "first-person gameplay visibility must not undo a cinematic's actor mask");
+  const movement = simulation.lastMovement;
+  simulation.lastMovement = null;
+  runtime.world.travelTransitions.pending = { phase: "animating" };
+  calls.length = 0;
+  runtime.update({ deltaSeconds: 0.02, wallDeltaSeconds: 0.03,
+    animationDeltaSeconds: 0.04, fixedStepAlpha: 0.5 });
+  assert.equal(calls.find(([name]) => name === "automatic-events")[1].enabled, false,
+    "pending door travel must not start an overlapping region scene");
+  assert.deepEqual(calls.filter(([name]) => ["interactions", "finish-door"].includes(name)),
+    [["interactions", 0.03], ["finish-door"]],
+    "door travel progresses even while the player has no gameplay movement snapshot");
+  assert.equal(calls.some(([name]) => name === "player-animation"), false);
+  runtime.world.travelTransitions.pending = null;
+  simulation.lastMovement = movement;
   for (const [worldSwitching, avatarSwitching] of [[true, false], [false, true], [false, false]]) {
     runtime.world.runtime.switching = worldSwitching;
     runtime.player.runtime.characterSwitching = avatarSwitching;

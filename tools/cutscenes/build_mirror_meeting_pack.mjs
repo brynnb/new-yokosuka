@@ -8,8 +8,7 @@ import {buildNativeAseqAudioPack} from "../lib/NativeAseqAudioPack.mjs";
 import {extractNativeTexnPack} from "../lib/NativeTexnPack.mjs";
 import {parseAuthSequence} from "../../src/AuthSequence.js";
 import {parseChrtSceneObjectBindings} from "../lib/chrt_scene_object_bindings.js";
-import {extractNativeAseqCallbackHandPresentation} from "../lib/NativeAseqCallbackPresentation.mjs";
-import {extractNativeAseqCallbackObjectPresentation} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
+import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
 const sourceRoot=process.env.SHENMUE_DISC2_EXTRACTED_ROOT||path.join(root,"extracted_disc2_v2");
@@ -38,13 +37,10 @@ const activities=Array.from({length:8},(_,slot)=>{
   const sequence=parseAuthSequence(member.bytes.buffer.slice(member.bytes.byteOffset,member.bytes.byteOffset+member.bytes.byteLength));
   const input={bytes:map,callbackFunction:callbacks[slot],nativeFunction:functions.find(f=>Number(f.id)===callbacks[slot]),
     functions,activitySlot:slot,durationFrames:sequence.durationFrames};
-  const hands=extractNativeAseqCallbackHandPresentation(input);
-  // Original room setup also initializes resident actors absent from this
-  // AUTH. Do not acquire an invisible Chai merely to reset his body fingers.
-  hands.nativeBodyHandPoseCues=hands.nativeBodyHandPoseCues.filter(c=>sequence.actors.includes(c.actorTag));
-  if(hands.nativeHandPoseCues.some(c=>!sequence.actors.includes(c.actorTag)))throw Error("Unowned MS8A detailed hand cue");
-  propCues.push(...extractNativeAseqCallbackObjectPresentation({...input,objectTags:["KAGA"]}).attachedObjectCues);
-  return {slot,primaryPointer:0,secondaryPointer:0,file,durationFrames:sequence.durationFrames,frameCount:sequence.frames.length,actors:sequence.actors,...hands};
+  const cues=extractUnifiedNativeAseqCallbackCues({...input,actors:sequence.actors,objectTags:["KAGA"]});
+  propCues.push(...(cues.attachedObjectCues||[]));
+  const {attachedObjectCues,nodeTransformCues,gazeOmittedReason,...activityCues}=cues;
+  return {slot,primaryPointer:0,secondaryPointer:0,file,durationFrames:sequence.durationFrames,frameCount:sequence.frames.length,actors:sequence.actors,...activityCues};
 });
 const prefix="play/assets/harbor/mirror-meeting",audioPrefix="public/audio/world/mirror-meeting";
 const character=(label,modelCode)=>({label,modelCode,browserFilename:`${modelCode}.CHRM`,assetFormat:"MT5",characterScale:1,

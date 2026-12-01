@@ -909,15 +909,19 @@ export class NativeAseqBabylonActors {
 }
 
 export class NativeAseqBabylonCamera {
-  constructor(camera, { minZ = 0.02 } = {}) {
+  constructor(camera, { minZ = 0.02, maxMinZ = 0.1 } = {}) {
     if (!camera?.position || typeof camera.setTarget !== "function") {
       throw new TypeError("AUTH Babylon camera is unavailable");
     }
     if (!Number.isFinite(minZ) || minZ <= 0) {
       throw new TypeError("AUTH Babylon camera minZ must be positive");
     }
+    if (!Number.isFinite(maxMinZ) || maxMinZ < minZ) {
+      throw new TypeError("AUTH Babylon camera maxMinZ must be at least minZ");
+    }
     this.camera = camera;
     this.minZ = minZ;
+    this.maxMinZ = maxMinZ;
     this.active = null;
     this.program = null;
   }
@@ -1002,6 +1006,20 @@ export class NativeAseqBabylonCamera {
     this.camera.rotation.z = 0;
     this.camera.upVector.copyFrom(upVector);
     this.camera.fov = frame.perspectiveRadians;
+    // Adapt minZ to the shot's camera-to-target distance so wide and medium
+    // shots retain 5x better depth precision than 0.02 m (avoiding Z-fighting
+    // in WebGL's 24-bit depth buffer), while capping at 0.10 m and scaling by
+    // 0.08x so over-the-shoulder shots (where a foreground head sits ~0.17 m
+    // from the lens even when the target is 1 m+ away) never clip into heads.
+    const savedMinZ = this.program?.snapshot?.minZ ?? this.active.snapshot.minZ;
+    const baseMinZ = Number.isFinite(savedMinZ) && savedMinZ > 0
+      ? Math.min(savedMinZ, this.maxMinZ)
+      : this.maxMinZ;
+    const targetDistance = BABYLON.Vector3.Distance(position, target);
+    this.camera.minZ = Math.max(
+      this.minZ,
+      Math.min(baseMinZ, targetDistance * 0.08),
+    );
     return true;
   }
 

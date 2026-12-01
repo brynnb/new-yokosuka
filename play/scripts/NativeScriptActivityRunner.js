@@ -37,6 +37,7 @@ export class NativeScriptActivityRunner {
     restorePlayerState = null,
     selectedObjectActionController = null,
     cutsceneDirector = null,
+    beginCutsceneLoading = null,
     createClosingCredits = null,
   } = {}) {
     if (
@@ -66,6 +67,7 @@ export class NativeScriptActivityRunner {
     this.restorePlayerState=restorePlayerState;
     this.selectedObjectActionController = selectedObjectActionController;
     this.cutsceneDirector = cutsceneDirector;
+    this.beginCutsceneLoading = beginCutsceneLoading;
     this.createClosingCredits = createClosingCredits;
     this.active = null;
   }
@@ -251,6 +253,7 @@ export class NativeScriptActivityRunner {
     this.active = owner;
     try {
       const started = await this.cutsceneDirector.start(activity.cutscene, {
+        beginLoading: this.beginCutsceneLoading,
         onActivityFrame: capture ? frame => capture.sample(frame) : null,
       });
       if (!started && this.active === owner) this.finish(owner, false, { status: "cancelled" });

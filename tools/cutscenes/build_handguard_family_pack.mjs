@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {buildNativeAseqActivityPack,describeNativeAseqHandAssets,sha256} from "../lib/NativeAseqActivityPack.mjs";
-import {extractNativeAseqCallbackHandPresentation} from "../lib/NativeAseqCallbackPresentation.mjs";
+import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
 import {extractNativeAseqCallbackObjectPresentation,frameWords} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
 import {nativeAseqCallbackFrame} from "../lib/NativeAseqScriptOwnership.mjs";
 import {buildNativeAseqAudioPack} from "../lib/NativeAseqAudioPack.mjs";
@@ -32,7 +32,7 @@ if(program.source.mapinfoSha256!==mapHash||program.source.callbackFunction!=="0x
   throw Error("Changed original family-crest owner, activity, or handguard association");
 }
 const input={bytes:map,callbackFunction:0x6f234,nativeFunction:callback,functions,activitySlot:0,durationFrames:1600};
-const hands=extractNativeAseqCallbackHandPresentation(input);
+const {gazeOmittedReason,...hands}=extractUnifiedNativeAseqCallbackCues(input);
 const objects=extractNativeAseqCallbackObjectPresentation({...input,objectTags:["TUBA"]});
 const frame=action=>nativeAseqCallbackFrame(map,0x6f234,callback,action,functions);
 const floatWord=word=>{const bytes=Buffer.alloc(4);bytes.writeUInt32LE(word);return bytes.readFloatLE();};

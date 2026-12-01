@@ -4,6 +4,8 @@ import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
 
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
 
+import { Quaternion } from "@babylonjs/core";
+
 function requireText(value, label) {
   if (typeof value !== "string" || !value.trim()) {
     throw new TypeError(`${label} must be non-empty text`);
@@ -60,11 +62,7 @@ function restoreRoot(root, snapshot) {
   root.rotation.set(...snapshot.rotation);
   root.scaling.set(...snapshot.scaling);
   if (snapshot.quaternion) {
-    root.rotationQuaternion ||= {
-      set(x, y, z, w) {
-        Object.assign(this, { x, y, z, w });
-      },
-    };
+    root.rotationQuaternion ||= Quaternion.Identity();
     root.rotationQuaternion.set(...snapshot.quaternion);
   } else {
     root.rotationQuaternion = null;

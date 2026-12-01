@@ -2,6 +2,9 @@ import {
   createNativeActorByteState,
 } from "./NativeActorByteState.js";
 import {
+  createNativeAseqFrameClock,
+} from "./NativeAseqFrameClock.js";
+import {
   createNativeChildCoroutineRuntime,
 } from "./NativeChildCoroutineRuntime.js";
 import {
@@ -824,6 +827,7 @@ export class NativeScriptedEventRuntime {
       execution,
       childCoroutines,
       controllerExecution,
+      nativeTickClock: createNativeAseqFrameClock(),
       transportElapsedSeconds: 0,
       transportPaused: false,
       transportSeeking: false,
@@ -1017,7 +1021,7 @@ export class NativeScriptedEventRuntime {
     };
   }
 
-  update(deltaSeconds = 0) {
+  update(deltaSeconds) {
     if (!this.current || this.current.transportPaused || this.current.transportSeeking) return false;
     return this.#updateCurrent(deltaSeconds);
   }
@@ -1043,11 +1047,25 @@ export class NativeScriptedEventRuntime {
       });
       return false;
     }
-    const children = current.childCoroutines.update().then((result) => {
-      if (result.status === "stopped" && this.current === current) {
-        this.stop("scripted-child-coroutine-stopped", { result });
+    // Pace native script countdowns and child coroutines on the same 30 Hz
+    // Dreamcast tick clock as NativeRoomScriptRuntime instead of monitor refresh.
+    // Omitting deltaSeconds steps one tick for deterministic unit-test stepping.
+    const nativeTicks = Number.isFinite(deltaSeconds)
+      ? current.nativeTickClock.consume(deltaSeconds)
+      : 1;
+    if (nativeTicks <= 0) {
+      if (current.transportSeeking) current.transportChildUpdate = Promise.resolve();
+      return this.status === "continuation" ? true : executionUpdated;
+    }
+    const children = (async () => {
+      for (let tick = 0; tick < nativeTicks && this.current === current; tick += 1) {
+        const result = await current.childCoroutines.update();
+        if (result.status === "stopped" && this.current === current) {
+          this.stop("scripted-child-coroutine-stopped", { result });
+          return;
+        }
       }
-    }).catch((error) => {
+    })().catch((error) => {
       if (this.current === current) {
         this.stop("scripted-child-coroutine-execution-error", {
           message: error instanceof Error ? error.message : String(error),
@@ -1056,7 +1074,7 @@ export class NativeScriptedEventRuntime {
     });
     if (current.transportSeeking) current.transportChildUpdate = children;
     if (this.status !== "continuation") return executionUpdated;
-    this.current.continuationTicks -= 1;
+    this.current.continuationTicks -= nativeTicks;
     if (this.current.continuationTicks > 0) return true;
     this.status = "running";
     void this.run();

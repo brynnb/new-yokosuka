@@ -1268,12 +1268,71 @@
           "sourceOrder": 9
         }
       ],
+      "nativeFaceClipCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "AKIR",
+          "clipGroup": 8,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x1ae02"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 19,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 3,
+          "callFileOffset": "0x1ae4e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 103,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 3,
+          "callFileOffset": "0x1ae9a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 181,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x1aeea"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 334,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 4,
+          "callFileOffset": "0x1af3a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 384,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x1af8a"
+        }
+      ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
       "nativeSceneObjectStates": [
         {
           "actorTag": "KTE3",
           "presented": true
         }
       ],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",

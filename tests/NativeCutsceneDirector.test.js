@@ -254,6 +254,35 @@ function preparingHarness(stage = "world") {
   };
 }
 
+for (const outcome of ["ready", "cancel", "failure"]) {
+  test(`Story loading cover waits for playback and releases on ${outcome}`, async () => {
+    const context = preparingHarness("selected-activity");
+    await context.director.loadWorld("intro", []);
+    const paint = deferred();
+    let releases = 0;
+    const start = context.director.start(context.cutscene, {
+      beginLoading: () => ({ ready: paint.promise, release: () => { releases++; } }),
+    });
+    assert.equal(context.calls.some(([kind]) => kind === "prepare-begin"), false);
+    paint.resolve();
+    await context.began.promise;
+    assert.equal(releases, 0);
+    if (outcome === "cancel") {
+      context.director.stop("user-cancelled");
+      assert.equal(await start, false);
+      context.gate.resolve();
+    } else if (outcome === "failure") {
+      context.gate.reject(new Error("asset unavailable"));
+      await assert.rejects(start, /asset unavailable/);
+    } else {
+      context.gate.resolve();
+      assert.equal(await start, true);
+      assert.ok(context.calls.some(([kind]) => kind === "start"));
+    }
+    assert.equal(releases, 1);
+  });
+}
+
 for (const interrupt of [false, true]) {
   test(`ending waits for black before teardown${interrupt ? " and ignores a replaced owner" : ""}`, async () => {
     const gate = deferred();

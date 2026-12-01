@@ -34,11 +34,16 @@ test("reviewed AUTH motion substitution reaches playback and rejects missing tar
   const arrival=JSON.parse(fs.readFileSync("play/assets/harbor/bus-arrival/manifest.json","utf8"));
   const audio=JSON.parse(fs.readFileSync("public/audio/world/harbor-bus-arrival/manifest.json","utf8"));
   const runtimeFor=manifest=>createNativeAseqActivityRuntime({manifest,audioManifest:audio,loadAsset:path=>fs.readFileSync(path),presentation:{beginActivity:()=>({}),advanceActivity:()=>true,endActivity:()=>true}});
-  const runtime=runtimeFor(arrival),record=runtime.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}}),prepared=await runtime.prepare(record);
+  const nativeRuntime=runtimeFor(arrival),nativeRecord=nativeRuntime.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}}),nativePrepared=await nativeRuntime.prepare(nativeRecord);
+  const bank2Walks=nativePrepared.motions.filter(m=>m.actorTag==="EXT1"&&m.motionBank===2&&m.sequenceIndex===222);
+  assert.ok(bank2Walks.length>10&&bank2Walks.every(m=>m.motionName==="AKI_AKI_WALK_SP1_LP"),"bank 2 resolves natively via sourceSequenceBase 512");
+  const substituted=structuredClone(arrival);
+  substituted.activities[0].authoredMotionSubstitutions=[{actorTag:"EXT1",sourceBank:2,sourceIndex:222,targetBank:0,targetIndex:101,reason:"Test authored motion substitution"}];
+  const runtime=runtimeFor(substituted),record=runtime.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}}),prepared=await runtime.prepare(record);
   const changed=prepared.motions.filter(m=>m.authoredMotionSubstitution);
   assert.ok(changed.length>10);assert.ok(changed.every(m=>m.actorTag==="EXT1"&&m.motionName==="AKI_AKI_WALK_LP"&&m.authoredMotionSubstitution.sourceIndex===222));
   assert.ok(prepared.sequence.motions.some(m=>m.actorTag==="EXT1"&&m.motionBank===2&&m.sequenceIndex===222),"source AUTH remains unchanged");
-  const invalid=structuredClone(arrival);invalid.activities[0].authoredMotionSubstitutions[0].targetIndex=9999;
+  const invalid=structuredClone(substituted);invalid.activities[0].authoredMotionSubstitutions[0].targetIndex=9999;
   const bad=runtimeFor(invalid),badRecord=bad.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}});
   await assert.rejects(bad.prepare(badRecord),/unresolved motion/);
 });

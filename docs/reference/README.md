@@ -13,6 +13,7 @@ Preserved wiki tables and original-source examples are indexed under
 | Reference | Owns |
 | --- | --- |
 | [Shenmue I master event list](shenmue1-story-event-master.generated.md) | Story and optional gameplay interruptions, lessons, discoveries, activities and outcomes; current bindings are separate from completeness and presentation readiness |
+| [Early Story cutscene review](shenmue1-early-cutscene-review.md) | Representative first twenty cinematic beats and baseline presentation notes |
 | [Shenmue I conversation appendix](shenmue1-story-conversations.generated.md) | Native conversation entries by character, representative original dialogue, exact message/body references and unresolved decoder boundaries; entries can overlap named story events |
 | [Actor identities](actor-identities.md), its [complete generated index](actor-identities.generated.md), [reviewed label registry](reviewed-actor-labels.json), and [project descriptor registry](project-actor-descriptors.json) | Actor codes, authored dialogue identities, evidence-backed reviewed labels, explicitly project-generated descriptors, model codes, program instances, and narrative grouping |
 | [Areas and worlds](areas-and-worlds.md) and its [complete generated index](areas-and-worlds.generated.md) | Native areas, browser worlds, display locations, interiors, and transitions |

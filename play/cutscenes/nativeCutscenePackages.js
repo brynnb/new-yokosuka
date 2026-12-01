@@ -428,6 +428,24 @@ const nativeSilentActivityMusic = resource => Object.freeze({
   }),
 });
 
+const NATIVE_FACES_BY_TAG_AND_BODY = new Map([
+  ...Object.entries(nativeFaceManifest.facialAssets || {}).map(
+    ([tag, asset]) => [`${tag}:${asset.bodyModelCode}`, [tag, asset]],
+  ),
+  ...Object.values(nativeFaceManifest.facialVariants || {}).map(
+    asset => [`${asset.actorTag}:${asset.bodyModelCode}`, [asset.actorTag, asset]],
+  ),
+]);
+
+function exactNativeFacialAssetsForManifest(manifest) {
+  const matched = {};
+  for (const [tag, actor] of Object.entries(manifest?.packageActors || {})) {
+    const entry = NATIVE_FACES_BY_TAG_AND_BODY.get(`${tag}:${actor?.modelCode}`);
+    if (entry) matched[entry[0]] = entry[1];
+  }
+  return matched;
+}
+
 const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
   ...[["tattoo-introduction",tattooIntroductionManifest,tattooIntroductionAudio,"tatq"],
     ["tattoo-aftermath",tattooAftermathManifest,tattooAftermathAudio,"tatq"],
@@ -512,15 +530,19 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
       ...Object.fromEntries(Object.values(manifest.facialAssets || {}).flatMap(face =>
         [face.model, face.table, face.poses].map(asset => [asset.path, runtimeAssetUrl(asset.path)]))),
       ...(manifest.handAssets?op00HandAssets:{})}),
-    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR,...extraFaces}),
+    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR,...exactNativeFacialAssetsForManifest(manifest),...(manifest.facialAssets||{}),...extraFaces}),
       ...(manifest.clothTracks?{clothTracks:manifest.clothTracks}:{}),
+      ...(manifest.nodeMotion?{nodeMotion:manifest.nodeMotion}:{}),
+      ...(manifest.handMotionArchives?{handMotionArchives:manifest.handMotionArchives}:{}),
       ...(manifest.handAssets?{handAssets:{AKIR:op00AssetInventory.handAssets.AKIR,...manifest.handAssets}}:{})}),
     environment:Object.freeze({packageActors:manifest.packageActors,...(manifest.sceneObjects?{sceneObjects:sceneObjectOverrides||manifest.sceneObjects}:{}),
+      ...(manifest.mapLayers?{mapLayers:manifest.mapLayers}:{}),
       ...(manifest.mapGeometryMasks?{mapGeometryMasks:manifest.mapGeometryMasks}:{}),
+      ...(manifest.scrollSprites?{scrollSprites:manifest.scrollSprites}:{}),
       ...(manifest.attachedObjects?{attachedObjects:manifest.attachedObjects}:{}),
       ...(manifest.activities.some(activity=>activity.browserIsolatedStage)?{isolatedStage:true}:{}),
       ...(["boat-ticket-collection","jimmy-interrogation"].includes(id)?{suppressScheduledActors:["ETKO"]}:id==="tattoo-aftermath"?{suppressScheduledActors:["HORS","TONY","SMTH"]}:id==="yamagishi-mirror"?{suppressScheduledActors:["YAMA"]}:id==="kitten-nozomi"?{suppressScheduledActors:["MEGM"]}:{})}),
-    playback:Object.freeze({manifest,audioManifest}),
+    playback:Object.freeze({manifest,audioManifest,...(manifest.ownerAudioCommands?{ownerAudioCommands:manifest.ownerAudioCommands}:{})}),
     ...(music?{music}:{}),
   })),
   Object.freeze({id:"family-crest",worldId:"interior",actorDefinitions:[],actorTags:Object.freeze(familyCrestManifest.actorTags),
@@ -552,14 +574,18 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
   }),
   Object.freeze({ id: "first-allowance", worldId: "interior", actorDefinitions: [],
     actorTags: allowanceManifest.actorTags,
-    assets: Object.freeze({ ...runtimeAssetGroup("play/assets/hazuki/first-allowance/*.{AUTH,MOTN,CHRM,bin}"), ...op00HandAssets,
+    assets: Object.freeze({ ...runtimeAssetGroup("play/assets/hazuki/first-allowance/*.{AUTH,MOTN,CHRM,bin}"),
+      ...sourceAssetMap(bundledNativeFacialAssets), ...op00FaceAssets, ...op00HandAssets,
       "play/assets/INE_M.CHRM": runtimeAssetUrl("play/assets/INE_M.CHRM"),
       "play/assets/INE_textures.bin": runtimeAssetUrl("play/assets/INE_textures.bin"),
     }),
     actors: Object.freeze({ requirePlayer: true, preservePlayerOnComplete: false }),
     environment: Object.freeze({ sceneObjects: allowanceManifest.sceneObjects, packageActors: allowanceManifest.packageActors,
       attachedObjects: allowanceManifest.attachedObjects }),
-    presentation: Object.freeze({ handAssets: { AKIR: op00AssetInventory.handAssets.AKIR, INE_: op00AssetInventory.handAssets.INE_ } }),
+    presentation: Object.freeze({
+      facialAssets: Object.freeze({ AKIR: nativeFaceManifest.facialAssets.AKIR, INE_: nativeFaceManifest.facialAssets.INE_ }),
+      handAssets: { AKIR: op00AssetInventory.handAssets.AKIR, INE_: op00AssetInventory.handAssets.INE_ },
+    }),
     playback: Object.freeze({ manifest: allowanceManifest, audioManifest: allowanceAudio }),
   }),
   ...jomoVisionPackages,
@@ -618,14 +644,14 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
   Object.freeze({
     id: "master-chen",worldId:"ms08",actorDefinitions:Object.freeze([]),actorTags:Object.freeze(masterChenManifest.actorTags),
     assets:Object.freeze({...sourceAssetMap(bundledMasterChenAssets),...sourceAssetMap(bundledNativeFacialAssets),...op00FaceAssets}),
-    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR})}),
+    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR,...exactNativeFacialAssetsForManifest(masterChenManifest)})}),
     environment:Object.freeze({packageActors:masterChenManifest.packageActors,sceneObjects:masterChenManifest.sceneObjects,attachedObjects:masterChenManifest.attachedObjects}),
     playback:Object.freeze({manifest:masterChenManifest,audioManifest:masterChenAudio}),
   }),
   Object.freeze({
     id:"mirror-meeting",worldId:"ms08",actorDefinitions:Object.freeze([]),actorTags:Object.freeze(mirrorMeetingManifest.actorTags),
     assets:Object.freeze({...sourceAssetMap(bundledMirrorMeetingAssets),...sourceAssetMap(bundledNativeFacialAssets),...op00FaceAssets,...op00HandAssets}),
-    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR}),
+    presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR,...exactNativeFacialAssetsForManifest(mirrorMeetingManifest)}),
       handAssets:Object.freeze({...mirrorMeetingManifest.handAssets,AKIR:op00AssetInventory.handAssets.AKIR})}),
     environment:Object.freeze({packageActors:mirrorMeetingManifest.packageActors,sceneObjects:mirrorMeetingManifest.sceneObjects,attachedObjects:mirrorMeetingManifest.attachedObjects}),
     playback:Object.freeze({manifest:mirrorMeetingManifest,audioManifest:mirrorMeetingAudio}),
@@ -634,7 +660,9 @@ const SOURCE_CUTSCENE_PACKAGES = Object.freeze([
     id:"bunkado-handguard",worldId:"dkty",actorDefinitions:Object.freeze([]),actorTags:Object.freeze(bunkadoHandguardManifest.actorTags),
     assets:Object.freeze({...sourceAssetMap(bundledBunkadoHandguardAssets),...sourceAssetMap(bundledNativeFacialAssets),...op00FaceAssets,...op00HandAssets}),
     presentation:Object.freeze({facialAssets:Object.freeze({AKIR:nativeFaceManifest.facialAssets.AKIR}),
-      handAssets:Object.freeze({...bunkadoHandguardManifest.handAssets,AKIR:op00AssetInventory.handAssets.AKIR})}),
+      handAssets:Object.freeze({...bunkadoHandguardManifest.handAssets,AKIR:op00AssetInventory.handAssets.AKIR}),
+      ...(bunkadoHandguardManifest.handMotionArchives?{handMotionArchives:bunkadoHandguardManifest.handMotionArchives}:{}),
+      ...(bunkadoHandguardManifest.nodeMotion?{nodeMotion:bunkadoHandguardManifest.nodeMotion}:{})}),
     environment:Object.freeze({packageActors:bunkadoHandguardManifest.packageActors,sceneObjects:bunkadoHandguardManifest.sceneObjects,attachedObjects:bunkadoHandguardManifest.attachedObjects}),
     playback:Object.freeze({manifest:bunkadoHandguardManifest,audioManifest:bunkadoHandguardAudio}),
     music:Object.freeze({cues:Object.freeze([Object.freeze({startActivity:true,trackId:"bgm052",loop:true})]),gain:1}),

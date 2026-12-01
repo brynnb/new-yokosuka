@@ -1,5 +1,6 @@
 import catalog from "../data/authored-story-objects.json" with {type: "json"};
 import {markWorldMeshDynamic} from "../../src/rendering/SceneSpatialIndex.js";
+import {GAME_DAY_MS} from "../../src/WorldTime.js";
 
 function resolveRoot(roots, tag) {
   const matches = roots.filter(root => !root.isDisposed?.()
@@ -43,8 +44,9 @@ export function applyStoryObjectTransforms(roots, transforms) {
 }
 
 export class StoryObjectPresentation {
-  constructor({getCharacter, rules = catalog.rules, surfaces = catalog.surfaces}) {
+  constructor({getCharacter, getGameDate = () => null, rules = catalog.rules, surfaces = catalog.surfaces}) {
     this.getCharacter = getCharacter;
+    this.getGameDate = getGameDate;
     this.rules = rules;
     this.surfaces = surfaces;
     this.activeSurfaces = [];
@@ -73,18 +75,25 @@ export class StoryObjectPresentation {
     const character = this.getCharacter();
     const rules = this.rules.filter(rule => rule.area === this.area);
     const active = character?.playMode === "story" && character.openingCompleted
-      ? rules.filter(rule => character.storyFlags?.[rule.flag] === true
+      ? rules.filter(rule => (!rule.flag || character.storyFlags?.[rule.flag] === true)
         && !(rule.excludedFlags || []).some(flag => character.storyFlags?.[flag] === true)) : [];
     this.activeSurfaces = character?.playMode === "story" && character.openingCompleted
       ? this.surfaces.filter(surface => surface.area === this.area
         && surface.requiredFlags.every(flag => character.storyFlags?.[flag] === true)
         && surface.excludedFlags.every(flag => character.storyFlags?.[flag] !== true)) : [];
-    const key = `${character?.id}:${character?.modeRevision}:${active.map(rule => rule.flag).join(",")}`;
+    const variants = active.map(rule => {
+      if (!rule.paidDayField) return {rule, transforms: rule.transforms, paid: null};
+      const day = Math.floor((this.getGameDate()?.getTime() ?? NaN) / GAME_DAY_MS);
+      const receipt = character[rule.paidDayField];
+      const paid = Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day;
+      return {rule, paid, transforms: rule.transforms.map(transform => ({...transform, visible: !paid}))};
+    });
+    const key = `${character?.id}:${character?.modeRevision}:${variants.map(({rule, paid}) => `${rules.indexOf(rule)}:${paid}`).join(",")}`;
     if (key === this.key) return false;
     this.restore?.();
     this.restore = null;
     this.key = null;
-    if (active.length) this.restore = applyStoryObjectTransforms(this.roots, active.flatMap(rule => rule.transforms));
+    if (variants.length) this.restore = applyStoryObjectTransforms(this.roots, variants.flatMap(({transforms}) => transforms));
     this.key = key;
     return true;
   }

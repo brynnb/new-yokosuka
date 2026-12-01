@@ -86,7 +86,10 @@ export function includeOldWarehouseDistrictMapFile(filename) {
 }
 
 export function includeOldWarehouseEightMapFile(filename) {
-  return /^S2_MS08_MAP(?:0[1-4])?\.MT5$/i.test(filename);
+  // MS08 MAPINFO 0x20914 sets layer 1 (MAP01) ON and layer 3 (MAP03) OFF:
+  // MAP01 and MAP03 are mutually exclusive full copies of the warehouse floor
+  // and walls; loading both simultaneously causes severe coplanar Z-fighting.
+  return /^S2_MS08_MAP(?:0[124])?\.MT5$/i.test(filename);
 }
 
 export function isHarborTerrainFile(filename) {

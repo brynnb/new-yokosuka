@@ -686,8 +686,11 @@ export class NativeClothModelState {
       throw new TypeError("native cloth model state requires a loaded MT5 model");
     }
     this.model = model;
+    // Check only the control mesh's own enabled flag instead of ancestor roots:
+    // AUTH activities disable hiddenActors before cloth.begin(), and checking
+    // ancestors would permanently cache an empty cloth group list in MODEL_STATES.
     const groups = discoverNativeClothGroups(model.renderRoot).filter(
-      group => group.controlNode.mesh?.isEnabled?.() !== false,
+      group => group.controlNode.mesh?.isEnabled?.(false) !== false,
     );
     const profile = nativeClothCharacterProfile(model.modelCode);
     this.runtimeMode = Number.isSafeInteger(model.nativeClothRuntimeMode)

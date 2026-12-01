@@ -875,6 +875,14 @@ function createPlayRuntime() {
     coverLoading: () => loadingScreen.cover(lifetime.signal),
     finishLoading,
     storyFrameHandoff,
+    programScreenFade: {
+      present: (owner, alpha, rgb) => {
+        if (!loadingScreen.canRender) return;
+        loadingScreen.presentStoryFade(owner, alpha, rgb);
+      },
+      clear: owner => loadingScreen.clearStoryOverlay(owner),
+    },
+    worldMapLayerState,
     transientNotice,
     getWorld: worldId => WORLDS[worldId],
     selectWorld,
@@ -921,6 +929,7 @@ function createPlayRuntime() {
   });
   const scriptEvents = createScriptEventAssembly({
     storyFrameHandoff,
+    beginCutsceneLoading: signal => loadingScreen.beginCutsceneLoading(signal),
     screenFadeAdapters: {
       present: (owner,alpha) => loadingScreen.presentStoryFade(owner,alpha),
       clear: owner => loadingScreen.cancelStoryFade(owner),
@@ -986,7 +995,10 @@ function createPlayRuntime() {
   scriptEventDialoguePresenter = assembledScriptEventDialoguePresenter;
   nativeScriptActivityRunner = assembledActivityRunner;
   const nativeStoryRuntime = new NativeStoryRuntime({
-    storyObjects: new StoryObjectPresentation({getCharacter: () => accountSession.character}),
+    storyObjects: new StoryObjectPresentation({
+      getCharacter: () => accountSession.character,
+      getGameDate: currentServerGameDate,
+    }),
     storyRegions: new StoryRegionRuntime({ controller: scriptEventController,
       hasPrimaryControl: () => nativePrimaryStateOneAvailable(nativeRoomScriptRuntime.sceneState.readPrimaryRuntimeState()),
       warehouseControls: () => {
@@ -1772,6 +1784,7 @@ function createPlayRuntime() {
     vectorFromArray: values => BABYLON.Vector3.FromArray(values),
   });
   multiplayerAdapter = new PlayMultiplayerAdapter({
+    worldSounds,
     worlds: WORLDS,
     multiplayerRuntime,
     worldRuntime,

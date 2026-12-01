@@ -73,6 +73,17 @@ exterior/Yamanose variant associated with the bad-ending scene.
 Machine-readable evidence is in
 `tools/evidence/jomo-front-door-map-transition.json`.
 
+The surrounding Disc 1 JOMO controller (`0x436d8`) is retained as research
+data. The live browser route animates the door and applies the verified map
+transition; it does not run this Dreamcast controller or reproduce the
+shoe-changing choreography. The controller's `0x017d` motion argument `0x59`
+at `0x43afe` resolves to `AKI_AKI_STAND_LP` (the preparation pose). A separate
+call at `0x43ce6` invokes the interaction manager for `AKIR` with descriptor
+13; that descriptor's indirect record 14 provides a position but does not
+identify which of the original shoe-changing clips to play or when to swap
+the rendered footwear. Those bindings remain to be verified before adding
+the original presentation to the browser exit.
+
 ## Offline all-disc catalog
 
 `tools/worlds/extract_map_transition_catalog.py` applies the proven operation

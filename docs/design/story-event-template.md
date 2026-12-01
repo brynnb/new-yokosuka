@@ -244,6 +244,17 @@ settle atomically after the unvoiced line is acknowledged; cancellation pays
 nothing. Missed days do not accumulate. Older saves without a day receipt can
 collect once and then receive the same ordinary protection.
 
+The foyer envelope follows that same saved receipt: it disappears on the
+paid day, stays hidden after reload, and returns on the next unpaid personal
+date. After the server confirms the ¥500 deposit, the client plays the
+original JOMO collection cue `a9056900` (native call `0x57ace`, playable
+track 105 in `F1OMOYAA.SND`). A cancellation or repeated receipt plays no
+cue. Rebuild the sound with `node tools/audio/build_jomo_allowance_audio.mjs`
+using the existing DTPKDump tool and Python 3.12.
+The isolated GPU browser regression checks the live envelope enable state,
+audio playback, balances, and saved receipt across cancellation, reload and
+the next day.
+
 An isolated, hardware-rendered run with only the first allowance and its
 same-day receipt seeded walked into the foyer, checked no first-day payment,
 waited for tomorrow, cancelled and retried, reloaded, checked no duplicate and
@@ -291,7 +302,7 @@ or the Chinese-cartel conversation (`01KAK`).
 | Prerequisites | Personal Story mode, completed opening and first allowance, no completed first-dojo milestone. No extra date/weather restriction. |
 | Player / actors | Ryo and Fuku-san, using the existing MSKA actor ownership, personal staging and cleanup. Movement is locked by the shared event presenter. |
 | Sequence | Eleven original `SA1116` dialogue lines: ask about Lan Di, the mirror and the men in black. Then the original `MSKA/SEQDATA2.AUTH` ending: Ryo resolves to avenge his father. |
-| Timing / cameras | Lead-in lines use decoded voice lengths plus a 0.3-second pause. Hold MSKA's initial actor poses, turn them inward, and use an authored two-person camera; then run its original timeline unchanged. The lead-in staging is an approximation, not recovered original conversation animation or camera direction. |
+| Timing / cameras | The lead-in follows six original JHD0 event-camera splines (1102, 1104–1108) at their source dialogue boundaries. Ryo starts at the conversation mark after the threshold crossing, using the stationary first 120 samples from his MSKA motion; Fuku uses his original conversation clip. Lines retain voice-length timing plus a 0.3-second pause. The extracted ending timeline is unchanged. |
 | Audio / weather | Original SA1116 and A0125 voices/subtitles; original MSKA effects and BGM202. Extending that music over the lead-in is an adaptation. Preserve the personal environment; no forced weather or calendar jump. |
 | Props / challenge | None. No QTE or combat; this is not the optional sparring lesson. |
 | Effects | Atomically set `story.s1.first-dojo.completed` and `notebook.s1.men-in-black`. Add the next investigation page; do not grant currency, items or a made-up native flag. |
@@ -309,8 +320,9 @@ order and selects the MSKA ending. Source hashes remain in
 
 `tools/cutscenes/build_first_dojo_assets.mjs` reads the original AFS subtitles
 and speech, decodes the eleven voices, measures their durations and registers
-them for runtime asset recovery/publication. It does not execute or translate
-the room controller. `AuthoredActivityLeadIn` feeds
+them for runtime asset recovery/publication. `node tools/cutscenes/build_first_dojo_staging.mjs`
+extracts camera splines from the hash-verified MAPINFO and matches the original
+owner's camera requests to the exact voice IDs. `AuthoredActivityLeadIn` feeds
 that bounded staging into the same scene presentation/ownership system used
 by the original ending. The original MSKA selector preview remains unchanged.
 
@@ -328,8 +340,13 @@ cleanly, including the entry position. Separate full presentation playback
 records all eleven SA1116 and five A0125 voices actually playing, with YKC/FUK
 mouth vertices changing during speech. Reviewed captures cover the lead-in,
 ending shots and detailed faces; a cancellation also restores state without
-progress changes. Poses in the lead-in are held rather than recreating the
-original conversation gestures. Audio fidelity was not assessed by listening.
+progress changes. Those captures predate the switch from held poses to the
+extracted cameras and motion clips. Audio fidelity was not assessed by listening.
+
+On November 28, a rendered check used the real house exit and walked to the
+dojo without repositioning in the grounds. The lead-in rendered both actors,
+with visible movement and a measured change in the active camera. This does
+not establish exact original actor spacing or framing across all six shots.
 
 On November 8, a fresh connected run skipped the four opening films, earned and
 reloaded the allowance, clicked the actual JOMO front door into JHD0, then
@@ -1163,9 +1180,9 @@ the investigation content catalog into ordinary Yarn, not a new quest system.
 | --- | --- |
 | Location / trigger | Enter Heartbeats (`DBHB`) through its Dobuita door; the existing automatic room-entry dispatcher starts the event. |
 | Prerequisites / time | Personal Story Ryo, opening and sailors clue complete, alley QTE won, Hato present, 19:00–04:00, bar milestone incomplete. Use the personal calendar; no forced date or weather. |
-| Player / cast / props | Lock input and borrow Ryo, Hato and three original actor models: Sera (`TUW_L`), Jones (`GIF_L`) and Harry (`GIE_L`). The authored scene places Ryo near the original arrival and holds standing loops. No separate drink, weapon or thrown-object prop is animated. |
+| Player / cast / props | Lock input and borrow Ryo, Hato and three original actor models: Sera (`TUW_L`), Jones (`GIF_L`) and Harry (`GIE_L`). The authored scene places Ryo near the original arrival, spaces the sailors so they read separately, and uses passive and conversational poses. Hato keeps his scheduled counter position. No separate drink, weapon or thrown-object prop is animated. |
 | Sequence / dialogue | Original `E1030` welcome, sailors question, mockery and confrontation; then a real defensive QTE; only after winning, Hato names Charlie and describes his motorcycle, clothes and tattoo. The 25 selected original voice/subtitle lines are condensed into authored order. |
-| Camera / timing / audio | One authored room shot; original voices advance on their audio ending or supported Space input. The scene remains owned across the challenge. No invented music identity or exact native fight timing. Preserve existing room sound, weather and lighting. |
+| Camera / timing / audio | A short authored camera move establishes Ryo, the sailors, and the counter without letting Ryo obscure the other actors. Original voices advance on their audio ending or supported Space input. The scene remains owned across the challenge. No invented music identity or exact native fight timing. Preserve existing room sound, weather and lighting. |
 | Challenge | Four client-timed inputs, B/A/B/A, through the same prompt system as the alley. Shift/Enter, onscreen buttons or standard gamepad B/A. The server accepts one result for the owned, ready attempt; old tokens, movie completion and Continue cannot win. Two seconds per input and strict restart are adaptations. |
 | Effects | Atomically set `story.s1.heartbeats-bar.completed` and `notebook.s1.charlie` after successful input and completed clue dialogue. The original DHQB E1030 director reads bank 2 bits 70 and 100 at `0x9414/0x942c`. If 70 is set and 100 is clear, settlement also writes 100 and 90 at `0x94ce/0x94e6`, opening STEP 41. Other native states still earn the ordinary Story clue. |
 | Exit / retry / skip | Restore the exact prior room position, avatar visibility, camera mode and controls. Stay inside Heartbeats; the original forced ejection is not implemented. Space may advance voice lines but not prompts. Wrong/late input offers retry or leaving without progress. X/cancellation, failed preparation or disconnect settle no clue. Re-enter a cancelled event to retry; a completed event does not replay. |

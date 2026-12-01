@@ -98,3 +98,47 @@ test("authored review holds its timestamp when paused then rewinds by reconstruc
   assert.equal(calls.filter(call => call === "stage.start").length, 2);
   abort.abort();
 });
+
+test("authored review updates dialogue lip-sync each frame and plays embedded scene dialogueCues", async () => {
+  const calls = [];
+  const abort = new AbortController();
+  const stage = {
+    lastCameraPose: {},
+    actorsBegun: true,
+    elapsed: 0,
+    durationSeconds: 3,
+    scene: { id: "s1.test", dialogueCues: [{ voiceId: "CUE1", atSeconds: 0.5 }] },
+  };
+  const runtime = new StoryCutsceneReviewRuntime({
+    presentation: {
+      begin: () => {},
+      execute: async () => {},
+      update: delta => { stage.elapsed += delta; return true; },
+      rollback: () => {},
+    },
+    dialogue: {
+      show: (line, options) => { calls.push(["show", line.text]); options.onAdvance(); },
+      update: delta => calls.push(["dialogue-update", delta]),
+      hide: () => calls.push(["hide"]),
+    },
+    voiceLines: { CUE1: { text: "Speaker: Embedded cue" } },
+    getStage: () => stage,
+    setActive: () => {},
+    cover: async () => {},
+  });
+  const ready = runtime.start({
+    review: { area: "D000", sequenceIds: ["s1.test.start"], voiceIds: [] },
+  }, {
+    signal: abort.signal,
+    onComplete: () => calls.push(["complete"]),
+    onError: error => { throw error; },
+  });
+  await ready;
+  runtime.update(0.6);
+  await flush();
+  runtime.update(3);
+  await flush();
+  assert.ok(calls.some(([kind, delta]) => kind === "dialogue-update" && delta === 0.6));
+  assert.ok(calls.some(([kind, text]) => kind === "show" && text === "Speaker: Embedded cue"));
+  assert.ok(calls.some(([kind]) => kind === "complete"));
+});

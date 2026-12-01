@@ -49,6 +49,7 @@ import nativeFaceCatalog from "../assets/cutscenes/native-faces/manifest.generat
 export function createScriptEventAssembly({
   storyFrameHandoff,
   screenFadeAdapters,
+  beginCutsceneLoading,
   acquireEnvironmentIsolation,
   nativeRuntime,
   cutsceneDirector,
@@ -96,6 +97,7 @@ export function createScriptEventAssembly({
     createClosingCredits: () => createClosingCreditsPlayback({musicControls}),
     nativeRuntime,
     cutsceneDirector,
+    beginCutsceneLoading,
     getArea,
     captureClientState: () => dialoguePersistence.captureWorkingState(),
     restoreClientState: snapshot => (

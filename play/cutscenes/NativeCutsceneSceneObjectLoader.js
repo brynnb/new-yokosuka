@@ -50,7 +50,10 @@ export function createNativeCutsceneSceneObjectLoader({ scene, loadAsset } = {})
     configureMt5TexturePack(loader, texturePack);
     const roots = await loader.load(modelBuffer, texturePack);
     configureNativeSceneObjectEffect(roots, visualStyle);
-    for (const root of roots) root._filename = browserFilename;
+    for (const root of roots) {
+      root._filename = browserFilename;
+      root._mt5Loader = loader;
+    }
     return roots;
   };
 }

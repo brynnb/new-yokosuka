@@ -9,6 +9,10 @@ import {
   stepNativeHandPoseTransition,
 } from "../../src/NativeHandRig.js";
 import {
+  parseNativeHandMotionArchive,
+  sampleNativeHandMotionPose,
+} from "../../src/NativeHandMotion.js";
+import {
   replaceBoundAttachmentSurface,
   restoreDetailedSurface,
 } from "../../src/NativeSurfaceOwnership.js";
@@ -331,7 +335,7 @@ function deformSide(side, rig) {
 }
 
 export class NativeAseqHandPresentation {
-  constructor({ scene, actors, definitions, loadAsset } = {}) {
+  constructor({ scene, actors, definitions, handMotionArchives = [], loadAsset } = {}) {
     if (
       !scene
       || typeof actors?.activeActor !== "function"
@@ -345,6 +349,9 @@ export class NativeAseqHandPresentation {
     this.definitions = new Map(Object.entries(definitions).map(
       ([actorTag, definition]) => [String(actorTag).toUpperCase(), definition],
     ));
+    this.handMotionArchives = Array.isArray(handMotionArchives) ? handMotionArchives : [];
+    this.motionClipsById = new Map();
+    this.motionArchivesLoaded = false;
     this.loadAsset = loadAsset;
     this.entries = new Map();
     this.pending = new Map();
@@ -355,14 +362,29 @@ export class NativeAseqHandPresentation {
     const requested = [...new Set((actorTags || []).map(
       value => String(value || "").toUpperCase(),
     ))].filter(actorTag => this.definitions.has(actorTag));
+    const tasks = requested.map(actorTag => this.#prepareActor(actorTag));
+    if (!this.motionArchivesLoaded && this.handMotionArchives.length > 0) {
+      tasks.push(this.#prepareMotionArchives());
+    }
     // Successful entries remain owned by the reusable cache. Wait for all
     // actors before exposing failure so none can repopulate it after rollback.
-    const results = await Promise.allSettled(requested.map(
-      actorTag => this.#prepareActor(actorTag),
-    ));
+    const results = await Promise.allSettled(tasks);
     const failed = results.find(result => result.status === "rejected");
     if (failed) throw failed.reason;
     return true;
+  }
+
+  async #prepareMotionArchives() {
+    const loaded = await Promise.all(this.handMotionArchives.map(async (record) => {
+      const buffer = await verifiedAsset(this.loadAsset, record, `HNDM archive ${record.path}`);
+      return parseNativeHandMotionArchive(buffer);
+    }));
+    for (const archive of loaded) {
+      for (const [id, clip] of archive.clipsById) {
+        this.motionClipsById.set(id, clip);
+      }
+    }
+    this.motionArchivesLoaded = true;
   }
 
   begin(owner, actorTags) {
@@ -454,7 +476,19 @@ export class NativeAseqHandPresentation {
       if (!applyBodyMhndPose(hand, { advancePose })) return false;
       for (const activeSide of Object.values(hand.sides)) {
         if (!activeSide.detailedActive) continue;
-        if (
+        if (activeSide.side.motion) {
+          const motion = activeSide.side.motion;
+          if (advancePose) {
+            motion.frame = Math.min(motion.endFrame, motion.frame + motion.speed);
+          }
+          sampleNativeHandMotionPose(
+            motion.clip,
+            hand.entry.rig,
+            motion.frame,
+            activeSide.side.pose.current,
+          );
+          activeSide.side.pose.dirty = true;
+        } else if (
           advancePose
           && stepNativeHandPoseTransition(activeSide.side.pose)
         ) {
@@ -512,6 +546,28 @@ export class NativeAseqHandPresentation {
       }
       return true;
     }
+    if (command.name === "hand-motion") {
+      const activeSide = hand.sides?.[command.side];
+      const clip = this.motionClipsById.get(command.motionSelector);
+      if (!activeSide || !clip || !hand.entry?.rig) return false;
+      if (!activeSide.detailedActive) this.#activateDetailed(hand, activeSide);
+      const side = activeSide.side;
+      side.detailedRequested = true;
+      side.pose.active = false;
+      side.pose.remainingNativeTicks = 0;
+      const maxFrame = Math.max(0, (clip.durationFrames || 1) - 1);
+      const startFrame = Math.max(0, Math.min(maxFrame, command.startFrame ?? 0));
+      const endFrame = command.endFrame > 0 ? Math.min(maxFrame, command.endFrame) : maxFrame;
+      side.motion = {
+        clip,
+        frame: startFrame,
+        endFrame,
+        speed: Number.isFinite(command.speed) && command.speed > 0 ? command.speed : 1,
+      };
+      sampleNativeHandMotionPose(clip, hand.entry.rig, startFrame, side.pose.current);
+      side.pose.dirty = true;
+      return true;
+    }
     if (!Number.isInteger(command.durationNativeTicks)) return false;
     if (command.name === "body-hand-pose") {
       if (
@@ -550,6 +606,7 @@ export class NativeAseqHandPresentation {
       if (!activeSide.detailedActive) this.#activateDetailed(hand, activeSide);
       const side = activeSide.side;
       side.detailedRequested = true;
+      side.motion = null;
       side.pose.target = nativeHandPoseTarget(command.vectors);
       side.pose.remainingNativeTicks = command.durationNativeTicks;
       side.pose.active = true;
@@ -567,6 +624,7 @@ export class NativeAseqHandPresentation {
         side.pose.remainingNativeTicks = 0;
         side.pose.active = false;
         side.pose.dirty = true;
+        side.motion = null;
         side.detailedRequested = false;
         side.componentRotationRaw = [0, 0, 0];
       }

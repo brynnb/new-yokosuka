@@ -42,14 +42,8 @@ const manifest=buildNativeAseqActivityPack({generatedBy:"tools/cutscenes/build_h
   bindingEvidence:"docs/design/story-event-template.md#bus-to-new-yokosuka-harbor",
   selectionRule:"MFSY owner 0x29bcc selects one of original SEQDATA6 or SEQDATAD harbor arrivals. Use the less-populated D alternative; exact branch conditions are unresolved.",
   outputDirectory:path.join(root,prefix),outputAssetPrefix:prefix,manifestPath:path.join(root,prefix,"manifest.json"),audioManifest:`${audioPrefix}/manifest.json`,
-  motionBanks:[{bank:16,member:"M_01BUS.MOTN"},{bank:0,sourcePath:motionPath,assetPath:"play/assets/dobuita/jimmy-escaped/MOTION.BIN",byteLength:1826804,sha256:motionHash,parseOptions:{sequenceIndices:[101]}},{bank:2,sourcePath:motionPath,assetPath:"play/assets/dobuita/jimmy-escaped/MOTION.BIN",byteLength:1826804,sha256:motionHash,parseOptions:{sequenceIndices:[128,222]}}],
-  activities:[{slot:0,file:"SEQDATAD.AUTH",binding:{kind:"map-embedded-slot"},durationFrames:1730,actors:["BLU1","FOK2","SOU3","YEL1","BUS_","AKIR","EXT1","BLU2"],
-    // The original source uses bank 2/index 222 for this moving worker, but
-    // resolving it against the available global bank yields an unrelated
-    // crouched ARPD animation. The same original AUTH later selects bank 0/101
-    // (ordinary walking) for this same actor; use that during the unresolved
-    // section until the real bank binding is recovered.
-    authoredMotionSubstitutions:[{actorTag:"EXT1",sourceBank:2,sourceIndex:222,targetBank:0,targetIndex:101,reason:"Unresolved original worker bank; reuse the walk authored later in this same film."}]}],
+  motionBanks:[{bank:16,member:"M_01BUS.MOTN"},{bank:0,sourcePath:motionPath,assetPath:"play/assets/dobuita/jimmy-escaped/MOTION.BIN",byteLength:1826804,sha256:motionHash,parseOptions:{sequenceIndices:[101]}},{bank:2,sourcePath:motionPath,assetPath:"play/assets/dobuita/jimmy-escaped/MOTION.BIN",byteLength:1826804,sha256:motionHash,parseOptions:{sourceSequenceBase:2*256,sequenceIndices:[128,222]},expectedSequences:[{index:128,name:"AKI_AKI_WALK_EN"},{index:222,name:"AKI_AKI_WALK_SP1_LP"}]}],
+  activities:[{slot:0,file:"SEQDATAD.AUTH",binding:{kind:"map-embedded-slot"},durationFrames:1730,actors:["BLU1","FOK2","SOU3","YEL1","BUS_","AKIR","EXT1","BLU2"]}],
   sceneObjects,packageActors,attachedObjects:{BUS_:{browserFilename:"BUSS530G.CHRM",sceneObject:true,attachments:[],nodeTransforms}},outputMembers:[...new Set(outputMembers)],generatedAssets:[{assetPath:texturePath,bytes:extractNativeTexnPack(textureBytes,"YBUSFLY.PKF").bytes,source:{path:"disc2/SCENE/02/MFSY/YBUSFLY.PKF",sha256:textureHash}}],
   externalAssets:[{sourcePath:path.join(root,"play/assets/dobuita/BUSS530G.CHRM"),assetPath:"play/assets/dobuita/BUSS530G.CHRM",byteLength:100360,sha256:"6d7a04141e652476b120a1bcd07ca3e864ca95526a7cd25427012779b0c932ff"},{sourcePath:path.join(root,"play/assets/dobuita/BUSS530G_textures.bin"),assetPath:"play/assets/dobuita/BUSS530G_textures.bin",byteLength:146804,sha256:"beb93fc87a1e6b639813283d03a932d5fff428979f3ee12e498c2d3520eb3315"}],
 });

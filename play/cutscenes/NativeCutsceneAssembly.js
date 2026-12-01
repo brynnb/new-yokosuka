@@ -32,6 +32,8 @@ export function createNativeCutsceneAssembly({
   coverLoading,
   finishLoading,
   storyFrameHandoff,
+  programScreenFade = null,
+  worldMapLayerState = null,
 }) {
   let activeLightingPresetIndex = null;
   let activeLightingOverride = null;
@@ -75,6 +77,8 @@ export function createNativeCutsceneAssembly({
       controlActorLookPoint,
       getPlayerModel,
       syncPlayerTransform,
+      programScreenFade,
+      worldMapLayerState,
     },
     acquireGameplay: (cutscene) => {
       const controller = getController();

@@ -302,6 +302,13 @@ test("AUTH Babylon camera reflects native X and restores prior ownership", () =>
   );
   assert.ok(Math.abs(appliedRoll - (-10 * Math.PI / 180)) < 1e-8);
   assert.equal(camera.fov, Math.PI / 3);
+  assert.equal(camera.minZ, 0.1);
+  assert.equal(runtime.apply(owner, {
+    positionX: 0, positionY: 1, positionZ: 0,
+    targetX: 0, targetY: 1, targetZ: 0.5,
+    roll: 0, perspective: 60,
+  }), true);
+  assert.ok(Math.abs(camera.minZ - 0.04) < 1e-8);
   assert.equal(runtime.end(owner), true);
   assert.deepEqual(camera.position.asArray(), [1, 2, 3]);
   assert.deepEqual(camera.rotation.asArray(), [0.1, 0.2, 0.3]);

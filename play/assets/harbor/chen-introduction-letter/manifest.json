@@ -1459,6 +1459,93 @@
           "sourceOrder": 37
         }
       ],
+      "nativeFaceClipCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x47e0"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 110,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x48c2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 118,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x4a82"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 118,
+          "actorTag": "KISY",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x4a9e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1228,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x510e"
+        }
+      ],
+      "nativeFaceControllerCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1,
+          "actorTag": "AKIR",
+          "mode": 2,
+          "intervalNativeTicks": 1,
+          "parameter": 0,
+          "callFileOffset": "0x4780"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 30,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "intervalNativeTicks": 6,
+          "parameter": 0,
+          "callFileOffset": "0x4882"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1878,
+          "actorTag": "AKIR",
+          "mode": 1,
+          "intervalNativeTicks": 6,
+          "parameter": 0,
+          "callFileOffset": "0x57b6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1978,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "intervalNativeTicks": 6,
+          "parameter": 0,
+          "callFileOffset": "0x5806"
+        }
+      ],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",

@@ -1,3 +1,4 @@
+import * as BABYLON from "@babylonjs/core";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import { parseTmnmMotion, sampleTmnmSequence } from "../../src/TmnmMotion.js";
 
@@ -34,6 +35,54 @@ function nodeWorldMatrices(nodes, poses) {
   return world;
 }
 
+function applyNodeHierarchyPoses(nodes, poses) {
+  if (nodes.length !== poses.length) {
+    throw new Error("TMNM pose does not match its scene-object node hierarchy");
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    const pose = poses[i];
+    if (!node?.mesh || !pose) continue;
+    const browserMatrix = BABYLON.Matrix.FromArray(
+      Mt5Loader.browserTransformMatrix({
+        ...node,
+        scl: { x: pose.sx, y: pose.sy, z: pose.sz },
+        rot: { x: pose.rx, y: pose.ry, z: pose.rz },
+        pos: { x: pose.tx, y: pose.ty, z: pose.tz },
+      }),
+    );
+    node.mesh.rotationQuaternion ||= new BABYLON.Quaternion();
+    browserMatrix.decompose(
+      node.mesh.scaling,
+      node.mesh.rotationQuaternion,
+      node.mesh.position,
+    );
+  }
+  return true;
+}
+
+function resolveActorRigTarget(actor) {
+  const renderRoot = actor?.model?.renderRoot || actor?.root || null;
+  const loader = actor?.model?.loader || renderRoot?._mt5Loader || null;
+  const nodes = renderRoot?._mt5Nodes;
+  if (!renderRoot || !loader || !Array.isArray(nodes) || nodes.length === 0) {
+    return null;
+  }
+  const usesCharacterRig = Boolean(
+    renderRoot._mt5CharacterGpuRig || renderRoot._mt5CharacterRig,
+  );
+  return { renderRoot, loader, nodes, usesCharacterRig };
+}
+
+function restoreActorRigTarget(target) {
+  if (!target) return;
+  if (target.usesCharacterRig) {
+    target.loader.applyCharacterRigWorldMatrices(target.renderRoot, null);
+  } else {
+    target.loader.applyNodeHierarchyTransforms(target.renderRoot, target.nodes, false);
+  }
+}
+
 /** Applies exact node-oriented TMNM motion without entering the humanoid rig. */
 export class NativeTmnmMotionPresentation {
   constructor({ actors, definition, loadAsset } = {}) {
@@ -52,26 +101,42 @@ export class NativeTmnmMotionPresentation {
   }
 
   async prepare() {
-    if (!this.motion) this.motion = parseTmnmMotion(await this.loadAsset(this.definition.path));
+    if (!this.motion) {
+      const options = Array.isArray(this.definition.sequenceIndices)
+        ? { sequenceIndices: this.definition.sequenceIndices }
+        : undefined;
+      this.motion = parseTmnmMotion(await this.loadAsset(this.definition.path), options);
+    }
     return true;
   }
 
-  begin(owner, actorTags) {
+  begin(owner, actorTags, detail = null) {
     if (this.active) return false;
     if (!actorTags.includes(this.definition.actorTag)) {
-      this.active = { owner, actor: null, nodes: [], snapshots: [], sequence: null, frame: 0 };
+      this.active = {
+        owner,
+        actor: null,
+        target: null,
+        nodes: [],
+        snapshots: [],
+        sequence: null,
+        frame: 0,
+        activitySlot: detail?.activitySlot ?? detail?.slot ?? 0,
+      };
       return true;
     }
     const actor = this.actors.activeActor(this.definition.actorTag);
-    const nodes = actor?.model?.renderRoot?._mt5Nodes;
-    if (!actor || !Array.isArray(nodes) || !this.motion) return false;
+    const target = resolveActorRigTarget(actor);
+    if (!actor || !target || !this.motion) return false;
     this.active = {
       owner,
       actor,
-      nodes,
+      target,
+      nodes: target.nodes,
       sequence: this.motion.sequences[this.selectedSequenceIndex],
       frame: 0,
       sequenceStartFrame: -this.selectedSequenceElapsed,
+      activitySlot: detail?.activitySlot ?? detail?.slot ?? 0,
     };
     return Boolean(this.active.sequence);
   }
@@ -109,7 +174,8 @@ export class NativeTmnmMotionPresentation {
     this.selectedSequenceElapsed = 0;
     if (this.active?.actor) {
       this.active.actor = this.actors.activeActor(this.definition.actorTag);
-      this.active.nodes = this.active.actor?.model?.renderRoot?._mt5Nodes || [];
+      this.active.target = resolveActorRigTarget(this.active.actor);
+      this.active.nodes = this.active.target?.nodes || [];
     }
     return this.active?.actor
       ? this.select(this.active.owner, sequenceIndex, this.active.frame)
@@ -118,11 +184,8 @@ export class NativeTmnmMotionPresentation {
 
   endProgram(owner) {
     if (this.programOwner !== owner || this.active) return false;
-    for (const actor of this.programRigActors) {
-      actor.model?.loader?.applyCharacterRigWorldMatrices(
-        actor.model.renderRoot,
-        null,
-      );
+    for (const target of this.programRigActors) {
+      restoreActorRigTarget(target);
     }
     this.programRigActors.clear();
     this.programOwner = null;
@@ -145,25 +208,53 @@ export class NativeTmnmMotionPresentation {
   apply(owner, frame) {
     const active = this.active;
     if (active?.owner !== owner) return false;
-    if (!active.actor) return true;
-    if (!active.sequence) return false;
+    if (!active.actor || !active.target) return true;
     active.frame = frame;
-    const elapsed = Math.max(0, frame - active.sequenceStartFrame);
-    const sequenceFrame = active.sequence.playbackKind === "loop"
-      && active.sequence.durationFrames > 0
-      ? elapsed % active.sequence.durationFrames
-      : Math.min(active.sequence.durationFrames, elapsed);
-    const poses = sampleTmnmSequence(this.motion, active.sequence, sequenceFrame);
+    let sequence = active.sequence;
+    let sequenceFrame;
+    const cues = this.definition.cues;
+    if (Array.isArray(cues) && cues.length > 0) {
+      let chosen = null;
+      for (const cue of cues) {
+        if (cue.activitySlot !== undefined && cue.activitySlot !== active.activitySlot) {
+          continue;
+        }
+        if (cue.frame <= frame) chosen = cue;
+      }
+      if (!chosen) return true;
+      sequence = this.motion.sequences[chosen.sequenceIndex];
+      if (!sequence || sequence.nodeCount !== active.nodes.length) return false;
+      active.sequence = sequence;
+      const speed = Number.isFinite(chosen.speed) ? chosen.speed : 1;
+      const startFrame = Number.isFinite(chosen.startFrame) ? chosen.startFrame : 0;
+      const endFrame = Number.isFinite(chosen.endFrame)
+        ? Math.min(sequence.durationFrames, chosen.endFrame)
+        : sequence.durationFrames;
+      const elapsed = chosen.hold ? 0 : Math.max(0, (frame - chosen.frame) * speed);
+      const rawFrame = startFrame + elapsed;
+      sequenceFrame = sequence.playbackKind === "loop" && endFrame > 0
+        ? rawFrame % endFrame
+        : Math.min(endFrame, rawFrame);
+    } else {
+      if (!sequence) return false;
+      const elapsed = Math.max(0, frame - active.sequenceStartFrame);
+      sequenceFrame = sequence.playbackKind === "loop"
+        && sequence.durationFrames > 0
+        ? elapsed % sequence.durationFrames
+        : Math.min(sequence.durationFrames, elapsed);
+    }
+    const poses = sampleTmnmSequence(this.motion, sequence, sequenceFrame);
     if (poses.length !== active.nodes.length) return false;
-    // Archive-local actors use the shared GPU character rig. Updating each
-    // source node's Babylon transform has no effect on the already-skinned
-    // merged meshes; install the authored absolute world matrices into the
-    // rig instead.
-    const applied = active.actor.model.loader.applyCharacterRigResolvedWorldMatrices(
-      active.actor.model.renderRoot,
-      nodeWorldMatrices(active.nodes, poses),
-    ) === true;
-    if (applied && this.programOwner) this.programRigActors.add(active.actor);
+    // Archive-local character actors use the shared character rig, whereas
+    // scene objects animate their child MT5 node transforms directly so root
+    // AMOV / wrist-attachment transforms on renderRoot stay intact.
+    const applied = active.target.usesCharacterRig
+      ? active.target.loader.applyCharacterRigResolvedWorldMatrices(
+          active.target.renderRoot,
+          nodeWorldMatrices(active.nodes, poses),
+        ) === true
+      : applyNodeHierarchyPoses(active.nodes, poses);
+    if (applied && this.programOwner) this.programRigActors.add(active.target);
     return applied;
   }
 
@@ -178,11 +269,8 @@ export class NativeTmnmMotionPresentation {
     const preserve = Boolean(
       this.programOwner && (reason === "complete" || reason === "replaced"),
     );
-    if (!preserve) {
-      this.active.actor?.model?.loader?.applyCharacterRigWorldMatrices(
-        this.active.actor.model.renderRoot,
-        null,
-      );
+    if (!preserve && this.active.target) {
+      restoreActorRigTarget(this.active.target);
     }
     this.active = null;
     return true;

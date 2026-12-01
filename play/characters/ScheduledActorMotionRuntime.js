@@ -640,6 +640,7 @@ export class ScheduledActorMotionRuntime {
         humanoidControlRig.rig,
         {
           sourceControllerFamily,
+          gameplayWalk: false,
         },
       );
       const controllerMatrices = splitHumanoidActorTranslation(

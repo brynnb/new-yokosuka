@@ -371,7 +371,11 @@ export class AuthoredSceneStagingRuntime {
         await this.playScreenFade(owner,scene.screenFades.afterReposition);
         signal.throwIfAborted();
       }
-      owner.resolveAt = scene.waitForMotionCompletion !== false ? owner.durationSeconds : scene.voiceCue?.dialogueAtSeconds;
+      // Scenes with timed dialogueCues return from .start immediately so Story
+      // can await each cue-<voiceId> at its authored timestamp instead of
+      // blocking .start for the entire scene duration.
+      const blockOnStart = scene.waitForMotionCompletion !== false && !scene.dialogueCues?.length;
+      owner.resolveAt = blockOnStart ? owner.durationSeconds : scene.voiceCue?.dialogueAtSeconds;
       if(owner.resolveAt)await new Promise((resolve,reject)=>{owner.resolve=resolve;owner.reject=reject;});
       return true;
     } catch (error) {

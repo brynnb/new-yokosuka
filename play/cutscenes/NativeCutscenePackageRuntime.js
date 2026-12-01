@@ -126,6 +126,8 @@ export class NativeCutscenePackageRuntime {
     acquireEnvironmentIsolation = null,
     acquireActivityLighting = null,
     controlActorLookPoint = null,
+    programScreenFade = null,
+    worldMapLayerState = null,
     onComplete,
     onStopped,
     beforeComplete = null,
@@ -158,6 +160,10 @@ export class NativeCutscenePackageRuntime {
     this.completedActivity = null;
     this.programSceneState = null;
     this.programPresentationBegun = false;
+    this.programScreenFade = programScreenFade;
+    this.programScreenFadeActive = false;
+    this.worldMapLayerState = worldMapLayerState;
+    this.programSavedMapLayers = new Map();
     this.compositeProgramPresentation = null;
     this.createCompositeProgramPresentation =
       createCompositeProgramPresentation;
@@ -286,6 +292,7 @@ export class NativeCutscenePackageRuntime {
           scene,
           actors: this.actors,
           definitions: presentation.handAssets,
+          handMotionArchives: presentation.handMotionArchives,
           loadAsset: this.loadAsset,
         })
       : null;
@@ -355,7 +362,8 @@ export class NativeCutscenePackageRuntime {
           this.sceneObjects?.applyStateCue({ actorTag, presented: false });
         }
         return (this.sceneObjects?.applyAuthoredOpacity?.(0) ?? true)
-          && this.#applyActivityProgramCues(activity, "frames", 0);
+          && this.#applyActivityProgramCues(activity, "frames", 0)
+          && (this.attachedObjects?.update(0) ?? true);
       },
       onActivityAdvanced: (activity, frame) => (
         (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
@@ -472,6 +480,7 @@ export class NativeCutscenePackageRuntime {
     if (typeof this.playback.setPaused !== "function") return false;
     if (this.playback.setPaused(paused) !== true) return false;
     this.music.setPaused(paused);
+    this.scrollSprites?.setPaused?.(paused);
     return true;
   }
 
@@ -488,6 +497,10 @@ export class NativeCutscenePackageRuntime {
         this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
       }
       const frame = this.activityRuntime.active?.currentFrame;
+      if (frame != null && this.attachedObjects?.update(frame) === false) {
+        this.stop("attachment-seek-failed");
+        return false;
+      }
       if (frame != null && this.telephone?.setFrame(this, frame) === false) {
         this.stop("telephone-seek-failed");
         return false;
@@ -858,6 +871,29 @@ export class NativeCutscenePackageRuntime {
       );
     }
     this.compositeProgramPresentation.update(owner);
+    // Present 0x002e eight-channel screen fades/tints stored on sceneState.
+    const fade = this.programSceneState?.readSceneEightChannelTransition?.();
+    if (fade && this.programScreenFade?.present) {
+      const words = fade.currentWords || [];
+      const alpha = (words[0] >>> 16) & 0xff;
+      const rgb = [
+        (words[1] >>> 16) & 0xff,
+        (words[2] >>> 16) & 0xff,
+        (words[3] >>> 16) & 0xff,
+      ];
+      this.programScreenFade.present(owner, alpha, rgb);
+      this.programScreenFadeActive = true;
+    }
+    // Present 0x0098 numbered map-layer toggles and snapshot prior values for rollback.
+    const layers = this.programSceneState?.nativeNumberedMapLayerState?.values;
+    if (layers && this.worldMapLayerState?.setScriptState) {
+      for (const [layer, value] of layers) {
+        if (!this.programSavedMapLayers.has(layer)) {
+          this.programSavedMapLayers.set(layer, this.worldMapLayerState.scriptState(layer));
+        }
+        this.worldMapLayerState.setScriptState(layer, value);
+      }
+    }
     return true;
   }
 
@@ -881,6 +917,7 @@ export class NativeCutscenePackageRuntime {
     if (this.programLease !== owner || !this.presentation.setPaused(owner, paused)) return false;
     this.programPaused = Boolean(paused);
     this.music.setPaused(paused);
+    this.scrollSprites?.setPaused?.(paused);
     return true;
   }
 
@@ -932,6 +969,15 @@ export class NativeCutscenePackageRuntime {
       acceptsActivity: detail => this.activityRuntime.acceptsActivity(detail),
       startActivity: async (detail, { signal } = {}) => {
         signal?.throwIfAborted();
+        // Prewarm incoming shot assets while the outgoing completed shot stays
+        // visible so async preparation never flashes actors or bind poses.
+        if (
+          this.completedActivity
+          && typeof this.activityRuntime.prepareActivities === "function"
+        ) {
+          await this.activityRuntime.prepareActivities([detail], { signal });
+          signal?.throwIfAborted();
+        }
         this.#releaseCompletedActivity();
         // A native operation can mutate an actor and launch AUTH in the same
         // interpreter turn. Flush the program state before AUTH captures and
@@ -1059,7 +1105,10 @@ export class NativeCutscenePackageRuntime {
     const owner = this.standaloneProgramLease;
     this.standaloneProgramLease = null;
     if (owner && this.programLease === owner) this.#endProgram(owner, reason);
-    else this.#cleanupPresentation();
+    else {
+      this.#cleanupPresentation();
+      this.presentation.reset();
+    }
   }
 
   #cleanupPresentation({ completedActivity = false } = {}) {
@@ -1160,6 +1209,24 @@ export class NativeCutscenePackageRuntime {
     this.programSceneState = null;
     this.programPaused = false;
     this.programFaceTable.clear();
+    if (this.programScreenFadeActive) {
+      this.programScreenFadeActive = false;
+      try {
+        this.programScreenFade?.clear?.(owner);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (this.programSavedMapLayers.size > 0) {
+      for (const [layer, previous] of this.programSavedMapLayers) {
+        try {
+          this.worldMapLayerState?.restoreScriptState?.(layer, previous);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      this.programSavedMapLayers.clear();
+    }
     try {
       this.#cleanupPresentation();
     } catch (error) {

@@ -1328,13 +1328,102 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x10e2",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "TAIJ",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0xc22"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 34,
+          "actorTag": "TAIJ",
+          "clipGroup": 5,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0xcb2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 87,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 2,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0xda6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 117,
+          "actorTag": "CHAI",
+          "clipGroup": 9,
+          "selector": 0,
+          "durationNativeTicks": 12,
+          "callFileOffset": "0xdee"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 140,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0xe3a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 140,
+          "actorTag": "KISY",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0xe56"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 150,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0xea6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 157,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0xef2"
         }
       ],
+      "nativeFaceControllerCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "TAIJ",
+          "mode": 2,
+          "intervalNativeTicks": 1,
+          "parameter": 0,
+          "callFileOffset": "0xc3e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "CHAI",
+          "mode": 2,
+          "intervalNativeTicks": 1,
+          "parameter": 0,
+          "callFileOffset": "0xc5a"
+        }
+      ],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "TAIJ",
@@ -1491,13 +1580,38 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x15fa",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 1,
+          "frame": 0,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x1206"
+        },
+        {
+          "activitySlot": 1,
+          "frame": 0,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x1222"
+        },
+        {
+          "activitySlot": 1,
+          "frame": 42,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 6,
+          "callFileOffset": "0x13d2"
         }
       ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -1689,13 +1803,110 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x1ffa",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 2,
+          "frame": 70,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 2,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x1ab2"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 117,
+          "actorTag": "CHAI",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x1b9e"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 129,
+          "actorTag": "CHAI",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 12,
+          "callFileOffset": "0x1bea"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 141,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x1c36"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 160,
+          "actorTag": "CHAI",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 13,
+          "callFileOffset": "0x1c82"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 171,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x1cce"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 188,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x1d1a"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 192,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x1dae"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 202,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 14,
+          "callFileOffset": "0x1dfa"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 210,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x1ec2"
+        },
+        {
+          "activitySlot": 2,
+          "frame": 213,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x1f0e"
         }
       ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -1920,13 +2131,74 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x271a",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 3,
+          "frame": 0,
+          "actorTag": "KISY",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x21b2"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 72,
+          "actorTag": "KISY",
+          "clipGroup": 7,
+          "selector": 1,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x233e"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 77,
+          "actorTag": "KISY",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 18,
+          "callFileOffset": "0x2386"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 152,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x2506"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 159,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 1,
+          "durationNativeTicks": 4,
+          "callFileOffset": "0x2552"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 161,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x259e"
+        },
+        {
+          "activitySlot": 3,
+          "frame": 172,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x25ea"
         }
       ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -2111,13 +2383,92 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x2d7a",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 4,
+          "frame": 0,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x27ee"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 55,
+          "actorTag": "CHAI",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x293e"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 68,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x2986"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 87,
+          "actorTag": "CHAI",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 14,
+          "callFileOffset": "0x29ce"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 95,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x2a16"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 108,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x2aaa"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 140,
+          "actorTag": "CHAI",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 12,
+          "callFileOffset": "0x2af6"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 150,
+          "actorTag": "CHAI",
+          "clipGroup": 8,
+          "selector": 0,
+          "durationNativeTicks": 12,
+          "callFileOffset": "0x2b42"
+        },
+        {
+          "activitySlot": 4,
+          "frame": 162,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 6,
+          "callFileOffset": "0x2b8e"
         }
       ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -2288,13 +2639,173 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
+      "nativeFaceClipCues": [
         {
-          "callFileOffset": "0x38a2",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
+          "activitySlot": 5,
+          "frame": 0,
+          "actorTag": "AKIR",
+          "clipGroup": 8,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x2e4e"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 0,
+          "actorTag": "CHAI",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x2e6a"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 1,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x2f36"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 25,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 24,
+          "callFileOffset": "0x2fee"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 43,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 6,
+          "callFileOffset": "0x3036"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 108,
+          "actorTag": "CHAI",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x310a"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 114,
+          "actorTag": "CHAI",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 11,
+          "callFileOffset": "0x3152"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 122,
+          "actorTag": "CHAI",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 11,
+          "callFileOffset": "0x319a"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 165,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x31e6"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 200,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x3282"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 230,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x32ce"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 348,
+          "actorTag": "CHAI",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x353e"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 362,
+          "actorTag": "CHAI",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x358a"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 374,
+          "actorTag": "CHAI",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x35d6"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 395,
+          "actorTag": "CHAI",
+          "clipGroup": 4,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x3622"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 411,
+          "actorTag": "CHAI",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 12,
+          "callFileOffset": "0x366e"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 422,
+          "actorTag": "CHAI",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 6,
+          "callFileOffset": "0x36de"
+        },
+        {
+          "activitySlot": 5,
+          "frame": 437,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x376a"
         }
       ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -2509,13 +3020,10 @@
           "sourceOrder": 9
         }
       ],
-      "nativeHandCleanupHelpers": [
-        {
-          "callFileOffset": "0x3e02",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
-        }
-      ],
+      "nativeFaceClipCues": [],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
@@ -2775,13 +3283,10 @@
         }
       ],
       "nativeHandComponentCues": [],
-      "nativeHandCleanupHelpers": [
-        {
-          "callFileOffset": "0x4452",
-          "helperFunction": "0x4a80",
-          "handledBy": "presentation-end-actor-release"
-        }
-      ],
+      "nativeFaceClipCues": [],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",
