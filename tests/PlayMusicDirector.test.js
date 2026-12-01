@@ -95,6 +95,29 @@ test("cutscene seek advances only temporary music and honors looping and track e
   director.dispose();
 });
 
+test("seekTemporaryToSeconds pins target offset before metadata loads and stops expired non-looping cues", () => {
+  const { director } = harness();
+  director.setManifest(manifest);
+  director.setWorld("interior");
+  director.unlock();
+  director.playTemporaryTrack("town", { loop: false });
+  const score = director.current.audio;
+  const listeners = new Map();
+  score.addEventListener = (name, fn) => listeners.set(name, fn);
+  score.removeEventListener = (name, fn) => { if (listeners.get(name) === fn) listeners.delete(name); };
+  score.duration = NaN;
+  assert.equal(director.seekTemporaryToSeconds(40), true);
+  assert.equal(score.currentTime, 40);
+  score.duration = 80;
+  listeners.get("loadedmetadata")();
+  assert.equal(score.currentTime, 40);
+  assert.equal(director.current?.trackId, "town");
+
+  assert.equal(director.seekTemporaryToSeconds(95), true);
+  assert.equal(director.current?.trackId, "home");
+  director.dispose();
+});
+
 test("waits for a user gesture before starting the selected world", () => {
   const { director, audio, advance } = harness();
   director.setManifest(manifest);

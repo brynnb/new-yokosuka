@@ -115,6 +115,7 @@ export class NativeAseqAudioPresentation {
         audio.removeEventListener?.("error", record.onError);
         audio.removeEventListener?.("interrupted", record.onInterrupted);
         audio.pause?.();
+        audio.removeAttribute?.("src");
         session.elements.delete(record);
         cue.records.delete(record);
         if (kind === "voice") this.dialogueAudio.detach(audio);

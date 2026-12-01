@@ -99,6 +99,10 @@ export class MusicControls {
     return !this.disposed && this.director.seekTemporaryBySeconds(seconds);
   }
 
+  seekTemporaryToSeconds(seconds) {
+    return !this.disposed && this.director.seekTemporaryToSeconds(seconds);
+  }
+
   setMasterMuted(muted) {
     this.director.setMasterMuted(muted);
   }

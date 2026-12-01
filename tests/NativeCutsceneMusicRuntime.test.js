@@ -167,3 +167,31 @@ test("a rejected music start can retry without pretending to own a track", () =>
   assert.equal(calls.filter(([kind]) => kind === "play").length, 2);
   assert.equal(calls.filter(([kind]) => kind === "stop").length, 1);
 });
+
+test("syncSeek computes elapsed track seconds from the active cue start frame across cue transitions", () => {
+  let frame = 0;
+  const seeks = [];
+  const runtime = createNativeCutsceneMusicRuntime({
+    cues: [
+      { nativeName: "OPEN1", trackId: "op00-open1", loop: false },
+      { nativeName: "OPEN2", trackId: "op00-open2", loop: false },
+    ],
+  }, {
+    playTemporaryTrack: () => true,
+    stopTemporaryTrack: () => true,
+    ownsTemporaryTrack: () => true,
+    setPlaybackPaused: () => true,
+    seekTemporaryToSeconds: seconds => (seeks.push(seconds), true),
+  }, { getFrame: () => frame });
+
+  runtime.beginNamedCue("OPEN1");
+  frame = 1200;
+  assert.equal(runtime.syncSeek(0, "op00-open1", 1200), true);
+  assert.deepEqual(seeks, [40]);
+
+  frame = 4110;
+  runtime.beginNamedCue("OPEN2");
+  frame = 5010;
+  assert.equal(runtime.syncSeek(1200, "op00-open1", 5010), true);
+  assert.deepEqual(seeks, [40, 30]);
+});

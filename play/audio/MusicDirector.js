@@ -214,6 +214,49 @@ export class PlayMusicDirector {
     return true;
   }
 
+  seekTemporaryToSeconds(seconds) {
+    const entry = this.current;
+    if (!entry?.temporary || !Number.isFinite(seconds) || seconds < 0) return false;
+    this.#clearPendingSeek(entry);
+    const applyWithDuration = duration => {
+      if (this.current !== entry) return;
+      if (!entry.audio.loop && seconds >= duration) {
+        this.stopTemporaryTrack(entry.trackId, entry.owner);
+        return;
+      }
+      entry.audio.currentTime = entry.audio.loop ? seconds % duration : Math.min(seconds, duration);
+    };
+    const duration = entry.audio.duration;
+    if (Number.isFinite(duration) && duration > 0) {
+      applyWithDuration(duration);
+      return true;
+    }
+    // Track metadata may still be loading (for example when a rewind starts a
+    // cue while paused). Pin the requested offset immediately and reconcile
+    // loop wrap or non-loop expiration once loadedmetadata arrives.
+    entry.audio.currentTime = seconds;
+    if (typeof entry.audio.addEventListener === "function") {
+      const onLoadedMetadata = () => {
+        this.#clearPendingSeek(entry);
+        const loadedDuration = entry.audio.duration;
+        if (Number.isFinite(loadedDuration) && loadedDuration > 0) {
+          applyWithDuration(loadedDuration);
+        }
+      };
+      entry.pendingSeekCleanup = () => {
+        entry.audio.removeEventListener?.("loadedmetadata", onLoadedMetadata);
+      };
+      entry.audio.addEventListener("loadedmetadata", onLoadedMetadata, { once: true });
+    }
+    return true;
+  }
+
+  #clearPendingSeek(entry) {
+    if (!entry?.pendingSeekCleanup) return;
+    entry.pendingSeekCleanup();
+    entry.pendingSeekCleanup = null;
+  }
+
   ownsTemporaryTrack(trackId, owner) {
     return Boolean(this.current?.temporary && this.current.trackId === trackId && this.current.owner === owner);
   }
@@ -256,12 +299,14 @@ export class PlayMusicDirector {
     if (this.fadeHandle !== null) this.cancelFrame(this.fadeHandle);
     this.fadeHandle = null;
     if (this.current) {
+      this.#clearPendingSeek(this.current);
       this.current.audio.onended = null;
       this.current.audio.pause();
       this.current.audio.removeAttribute?.("src");
       this.current = null;
     }
     if (this.outgoing) {
+      this.#clearPendingSeek(this.outgoing);
       this.outgoing.audio.onended = null;
       this.outgoing.audio.pause();
       this.outgoing.audio.removeAttribute?.("src");
@@ -318,6 +363,7 @@ export class PlayMusicDirector {
     this.fadeHandle = null;
     for (const entry of [this.current, this.outgoing]) {
       if (!entry) continue;
+      this.#clearPendingSeek(entry);
       entry.audio.onended = null;
       entry.audio.pause();
       entry.audio.removeAttribute?.("src");
@@ -350,7 +396,10 @@ export class PlayMusicDirector {
       owner,
     };
     const previous = this.current;
-    if (previous) previous.audio.onended = null;
+    if (previous) {
+      this.#clearPendingSeek(previous);
+      previous.audio.onended = null;
+    }
     this.current = next;
     if (!this.playbackPaused) {
       const playResult = audio.play();

@@ -351,6 +351,7 @@ export class NativeCutscenePackageRuntime {
     this.music = createNativeCutsceneMusicRuntime(
       definition.music,
       musicControls,
+      { getFrame: () => this.audio.active?.frame ?? 0 },
     );
 
     this.activityRuntime = createNativeAseqActivityRuntime({
@@ -508,13 +509,17 @@ export class NativeCutscenePackageRuntime {
     if (typeof this.playback.seekBySeconds !== "function") return false;
     const state = this.transportState();
     if (!state.active) return false;
+    const seekStartFrame = this.audio.active?.frame ?? 0;
+    const seekStartTrackId = this.music.trackId;
     this.music.setPaused(true);
     try {
       this.presentation.setSeeking(true);
       const accepted = this.playback.seekBySeconds(seconds);
       const next = this.transportState();
       if (accepted && Number.isFinite(next.elapsedSeconds)) {
-        this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
+        if (!this.music.syncSeek(seekStartFrame, seekStartTrackId, this.audio.active?.frame)) {
+          this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
+        }
       }
       const frame = this.activityRuntime.active?.currentFrame;
       if (frame != null && this.attachedObjects?.update(frame) === false) {
@@ -925,13 +930,17 @@ export class NativeCutscenePackageRuntime {
     if (this.programLease !== owner) return false;
     if (seeking) {
       this.seekStartFrame = this.audio.active?.frame ?? 0;
+      this.seekStartTrackId = this.music.trackId;
       this.music.setPaused(true);
     }
     const result = this.presentation.setSeeking(seeking);
     if (!seeking) {
-      const seconds = ((this.audio.active?.frame ?? this.seekStartFrame) - this.seekStartFrame) / 30;
+      const currentFrame = this.audio.active?.frame ?? this.seekStartFrame;
       // Both script-dispatched and package music use these shared controls.
-      this.music.controls.seekTemporaryBySeconds?.(seconds);
+      if (!this.music.syncSeek(this.seekStartFrame, this.seekStartTrackId, currentFrame)) {
+        const seconds = (currentFrame - this.seekStartFrame) / 30;
+        this.music.controls.seekTemporaryBySeconds?.(seconds);
+      }
       this.music.setPaused(this.programPaused === true);
     }
     return result;

@@ -228,3 +228,51 @@ test("one hung primer cannot delay a ready audio channel", async () => {
   pending.resolve(); await flush();
   h.backend.dispose();
 });
+
+test("pause keeps a loaded slot buffered for instant resume and evicts on demand", async () => {
+  const h = harness(1);
+  h.gesture(); await flush();
+  const music = h.backend.create("/score.ogg", {recovery: "resume"});
+  await music.play();
+  h.media[0].currentTime = 6.5;
+  music.pause();
+  assert.equal(music.paused, true);
+  assert.equal(h.media[0].src, "/score.ogg");
+  assert.equal(h.backend.slots[0].owner, music);
+  await music.play();
+  assert.equal(music.paused, false);
+  assert.equal(h.media[0].currentTime, 6.5);
+  assert.equal(h.media[0].calls.length, 3);
+  music.pause();
+  const other = h.backend.create("/other.wav");
+  await other.play();
+  assert.equal(h.backend.slots[0].owner, other);
+  assert.equal(music.currentTime, 6.5);
+  other.stop();
+  h.backend.dispose();
+});
+
+test("resuming a detached clip at a nonzero offset waits for loadedmetadata before play", async () => {
+  const h = harness(1);
+  h.gesture(); await flush();
+  let autoLoad = false;
+  h.media[0].load = function() {
+    this.currentTime = 0;
+    if (this.src) {
+      this.readyState = autoLoad ? 1 : 0;
+      if (autoLoad) this.dispatchEvent(new Event("loadedmetadata"));
+    }
+  };
+  const clip = h.backend.create("/voice.wav", {recovery: "timeline"});
+  clip.currentTime = 4.25;
+  const playing = clip.play();
+  await flush();
+  assert.equal(h.media[0].calls.filter(src => src === "/voice.wav").length, 0);
+  h.media[0].readyState = 1;
+  h.media[0].dispatchEvent(new Event("loadedmetadata"));
+  await playing;
+  assert.equal(h.media[0].currentTime, 4.25);
+  assert.equal(h.media[0].calls.filter(src => src === "/voice.wav").length, 1);
+  autoLoad = true;
+  h.backend.dispose();
+});

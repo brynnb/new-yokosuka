@@ -1,11 +1,13 @@
 export class NativeCutsceneMusicRuntime {
-  constructor(definition, controls) {
+  constructor(definition, controls, { getFrame = () => 0 } = {}) {
     this.cues = definition?.cues || [];
     this.packageCue = this.cues.find(value => value.startActivity === true && value.activitySlot == null);
     this.gain = definition?.gain ?? 1;
     this.controls = controls;
+    this.getFrame = typeof getFrame === "function" ? getFrame : () => 0;
     this.trackId = null;
     this.activeCue = null;
+    this.trackStartFrame = 0;
     this.owner = {};
     this.retainers = new Set();
   }
@@ -36,11 +38,26 @@ export class NativeCutsceneMusicRuntime {
     return true;
   }
 
+  syncSeek(seekStartFrame, seekStartTrackId, currentFrame) {
+    if (!this.trackId) return false;
+    const frame = Number.isFinite(currentFrame) ? currentFrame : this.getFrame();
+    if (typeof this.controls.seekTemporaryToSeconds === "function") {
+      const targetSeconds = Math.max(0, (frame - this.trackStartFrame) / 30);
+      return this.controls.seekTemporaryToSeconds(targetSeconds);
+    }
+    const deltaSeconds = Math.max(
+      0,
+      (frame - (this.trackId === seekStartTrackId ? seekStartFrame : this.trackStartFrame)) / 30,
+    );
+    return this.controls.seekTemporaryBySeconds?.(deltaSeconds) ?? false;
+  }
+
   stop() {
     if (!this.trackId) return false;
     const stopped = this.controls.stopTemporaryTrack(this.trackId, this.owner);
     this.trackId = null;
     this.activeCue = null;
+    this.trackStartFrame = 0;
     return stopped;
   }
 
@@ -81,11 +98,12 @@ export class NativeCutsceneMusicRuntime {
     if (started) {
       this.trackId = cue.trackId;
       this.activeCue = cue;
+      this.trackStartFrame = this.getFrame();
     }
     return started;
   }
 }
 
-export function createNativeCutsceneMusicRuntime(definition, controls) {
-  return new NativeCutsceneMusicRuntime(definition, controls);
+export function createNativeCutsceneMusicRuntime(definition, controls, options) {
+  return new NativeCutsceneMusicRuntime(definition, controls, options);
 }

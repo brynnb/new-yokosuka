@@ -135,7 +135,20 @@ export class BrowserAudioPlayback {
   }
 
   async acquire(clip, revision) {
-    const available = () => this.slots.find(candidate => !candidate.owner && !candidate.priming && candidate.primed);
+    const available = () => {
+      const free = this.slots.find(candidate => !candidate.owner && !candidate.priming && candidate.primed);
+      if (free) return free;
+      const paused = this.slots.find(
+        candidate => candidate.owner && !candidate.owner.wanted && !candidate.priming && candidate.primed,
+      );
+      if (paused) {
+        // Evict a paused clip on demand while preserving its saved offset so
+        // normal pause/resume stays buffered without shrinking pool capacity.
+        paused.owner.detach();
+        if (!paused.owner) return paused;
+      }
+      return null;
+    };
     let slot = available();
     while (!slot && !this.disposed) {
       const priming = this.slots.filter(candidate => candidate.priming).map(candidate => candidate.priming);
@@ -165,7 +178,7 @@ export class BrowserAudioPlayback {
     this.document?.removeEventListener("visibilitychange", this.onVisibility);
     this.window?.removeEventListener("pageshow", this.onVisibility);
     for (const slot of this.slots) {
-      slot.owner?.pause();
+      slot.owner?.stop();
       slot.audio.pause();
       slot.audio.removeAttribute("src");
     }
@@ -192,6 +205,8 @@ class PlaybackClip extends EventTarget {
     this.preload = "auto";
     this.wanted = false;
     this.revision = 0;
+    this.playing = null;
+    this.cancelMetadataWait = null;
     this.error = null;
     this.forward = event => {
       const media = this.slot?.audio;
@@ -203,7 +218,9 @@ class PlaybackClip extends EventTarget {
       if (event.type === "ended" && media.ended === false) return;
       if (event.type === "loadedmetadata") {
         this.savedDuration = media.duration;
-        media.currentTime = Math.min(this.offset, Number.isFinite(media.duration) ? media.duration : this.offset);
+        if (this.offset > 0) {
+          media.currentTime = Math.min(this.offset, Number.isFinite(media.duration) ? media.duration : this.offset);
+        }
       }
       if (event.type === "pause" && this.wanted && media.paused && !media.ended) {
         this.suspend();
@@ -212,14 +229,14 @@ class PlaybackClip extends EventTarget {
       }
       if (event.type === "ended" || event.type === "error") {
         this.error = media.error;
-        this.pause();
+        this.stop();
       }
       this.dispatchEvent(new Event(event.type));
       this[`on${event.type}`]?.(event);
     };
   }
   get src() { return this.source; }
-  set src(source) { this.pause(); this.source = source; this.offset = 0; this.savedDuration = NaN; }
+  set src(source) { this.stop(); this.source = source; this.offset = 0; this.savedDuration = NaN; }
   get currentTime() { return this.slot?.audio.currentTime ?? this.offset; }
   set currentTime(value) {
     this.offset = value;
@@ -274,15 +291,43 @@ class PlaybackClip extends EventTarget {
     if (this.playing) return this.playing;
     this.wanted = true;
     const revision = this.revision;
+    const waitForMetadataIfSeeking = slot => {
+      const media = slot.audio;
+      if (!(this.offset > 0) || media.readyState > 0) return Promise.resolve(slot);
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          if (this.cancelMetadataWait === abort) this.cancelMetadataWait = null;
+          media.removeEventListener("loadedmetadata", onReady);
+          media.removeEventListener("error", onError);
+        };
+        const abort = () => { cleanup(); reject(failure("AbortError", "Audio clip cancelled")); };
+        const onReady = () => { cleanup(); resolve(slot); };
+        const onError = () => { cleanup(); reject(media.error || failure("AbortError", "Audio metadata load failed")); };
+        this.cancelMetadataWait = abort;
+        media.addEventListener("loadedmetadata", onReady, { once: true });
+        media.addEventListener("error", onError, { once: true });
+      });
+    };
     const start = slot => {
       if (revision !== this.revision || !this.wanted) throw failure("AbortError", "Audio clip cancelled");
       slot.audio.loop = this.loop;
+      if (this.offset > 0 && slot.audio.readyState > 0) {
+        const clamped = Math.min(
+          this.offset,
+          Number.isFinite(slot.audio.duration) ? slot.audio.duration : this.offset,
+        );
+        if (Math.abs((slot.audio.currentTime || 0) - clamped) > 0.01) {
+          slot.audio.currentTime = clamped;
+        }
+      }
       return slot.audio.play();
     };
     let result;
     try {
-      // A blocked leased player can be retried directly in the recovery tap.
-      result = this.slot ? start(this.slot) : this.ensureSlot().then(start);
+      // A blocked or paused leased player can resume in place without reloading.
+      result = this.slot
+        ? waitForMetadataIfSeeking(this.slot).then(start)
+        : this.ensureSlot().then(waitForMetadataIfSeeking).then(start);
     } catch (error) { result = Promise.reject(error); }
     const pending = Promise.resolve(result).then(() => {
       // An old play promise must not pause a player already leased by a newer
@@ -293,7 +338,7 @@ class PlaybackClip extends EventTarget {
       if (revision !== this.revision || !this.wanted) throw error;
       if (isAudioPermissionError(error) && this.recovery !== "drop") {
         this.backend.markBlocked(this);
-      } else this.pause();
+      } else this.stop();
       throw error;
     }).finally(() => { if (this.playing === pending) this.playing = null; });
     this.playing = pending;
@@ -317,12 +362,30 @@ class PlaybackClip extends EventTarget {
       this.dispatchEvent(new Event("interrupted"));
     }
   }
-  pause() {
+  stop() {
     this.wanted = false;
     this.revision++;
+    this.cancelMetadataWait?.();
     this.playing = null;
     this.acquiring = null;
     this.backend.clearBlocked(this);
+    this.detach();
+  }
+  pause() {
+    this.wanted = false;
+    this.revision++;
+    this.cancelMetadataWait?.();
+    this.playing = null;
+    this.acquiring = null;
+    this.backend.clearBlocked(this);
+    if (this.slot && this.source && this.slot.audio.readyState > 0) {
+      this.offset = this.slot.audio.currentTime || 0;
+      if (Number.isFinite(this.slot.audio.duration)) {
+        this.savedDuration = this.slot.audio.duration;
+      }
+      this.slot.audio.pause();
+      return;
+    }
     this.detach();
   }
   detach() {

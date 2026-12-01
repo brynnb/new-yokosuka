@@ -118,13 +118,54 @@ function contentTypeFor(pathname) {
   if (pathname.endsWith(".json")) return "application/json; charset=utf-8";
   if (pathname.endsWith(".wasm")) return "application/wasm";
   if (pathname.endsWith(".zip")) return "application/zip";
+  if (pathname.endsWith(".ogg")) return "audio/ogg";
+  if (pathname.endsWith(".wav")) return "audio/wav";
+  if (pathname.endsWith(".mp3")) return "audio/mpeg";
+  if (pathname.endsWith(".webm")) return "audio/webm";
+  if (pathname.endsWith(".png")) return "image/png";
+  if (pathname.endsWith(".jpg") || pathname.endsWith(".jpeg")) return "image/jpeg";
+  if (pathname.endsWith(".webp")) return "image/webp";
+  if (pathname.endsWith(".svg")) return "image/svg+xml";
   return "application/octet-stream";
 }
 
 function serveFile(request, response, sourcePath) {
-  response.statusCode = 200;
+  const size = statSync(sourcePath).size;
   response.setHeader("Content-Type", contentTypeFor(sourcePath));
-  response.setHeader("Content-Length", String(statSync(sourcePath).size));
+  response.setHeader("Accept-Ranges", "bytes");
+  const rangeHeader = request.headers.range;
+  if (typeof rangeHeader === "string" && rangeHeader.startsWith("bytes=")) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (match && (match[1] !== "" || match[2] !== "")) {
+      let start;
+      let end;
+      if (match[1] === "") {
+        const suffix = Number(match[2]);
+        start = Math.max(0, size - suffix);
+        end = size - 1;
+      } else {
+        start = Number(match[1]);
+        end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
+      }
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= size || start > end) {
+        response.statusCode = 416;
+        response.setHeader("Content-Range", `bytes */${size}`);
+        response.end();
+        return;
+      }
+      response.statusCode = 206;
+      response.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+      response.setHeader("Content-Length", String(end - start + 1));
+      if (request.method === "HEAD") {
+        response.end();
+        return;
+      }
+      createReadStream(sourcePath, { start, end }).pipe(response);
+      return;
+    }
+  }
+  response.statusCode = 200;
+  response.setHeader("Content-Length", String(size));
   if (request.method === "HEAD") {
     response.end();
     return;
@@ -244,7 +285,7 @@ function serveLocalRuntimeAssets(server) {
     if (!relPath || relPath.includes("..") || relPath.includes("\\")) return next();
     const source = resolve(projectRoot, relPath);
     if (!source.startsWith(projectRoot) || !existsSync(source)) return next();
-    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Cache-Control", "no-cache");
     serveFile(request, response, source);
   });
 }
