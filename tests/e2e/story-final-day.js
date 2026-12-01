@@ -153,6 +153,7 @@ export async function verifyFinalNight(page,testInfo,character,{musicResponses})
     await scene("terry-retreat");await scene("final-encirclement");await music("bgm013");await page.waitForTimeout(12000);
     await page.screenshot({path:testInfo.outputPath("original-mad-angels-encirclement.png")});
     await expect.poll(async()=>(await saved()).character.storyFlags[flag("final-pipe")],{timeout:60_000}).toBe(true);
+    await page.waitForFunction(()=>window.storyProbe.lifecycle.worldRuntime.ready&&!window.storyProbe.lifecycle.worldRuntime.switching&&Math.hypot(window.storyProbe.lifecycle.getController().actorRoot.position.x+29.329214096069336,window.storyProbe.lifecycle.getController().actorRoot.position.z-102.2677993774414)<0.5,null,{timeout:90_000});
   }
   await declinePendingSeventy("completion");await idle();const final=await check();expect(final.character.worldId).toBe("mfbt");
   expect(Math.hypot(final.character.x+29.329214096069336,final.character.z-102.2677993774414)).toBeLessThan(.2);
