@@ -33,8 +33,8 @@ function definitionsOf(value) {
     ) {
       throw new Error(`native scroll sprite ${sourcePath} horizontal coverage is invalid`);
     }
-    const horizontalWrap = definition.horizontalWrap ?? "clamp";
-    if (horizontalWrap !== "clamp" && horizontalWrap !== "mirror") {
+    const horizontalWrap = definition.horizontalWrap ?? "repeat";
+    if (horizontalWrap !== "repeat" && horizontalWrap !== "clamp" && horizontalWrap !== "mirror") {
       throw new Error(`native scroll sprite ${sourcePath} horizontal wrap is invalid`);
     }
     slots.add(slotIndex);
@@ -181,10 +181,6 @@ function cameraViewOf(scene) {
   };
 }
 
-function wrappedAngleDelta(value, origin) {
-  return Math.atan2(Math.sin(value - origin), Math.cos(value - origin));
-}
-
 export class NativeScrollSpritePresentation {
   constructor({
     scene,
@@ -230,7 +226,6 @@ export class NativeScrollSpritePresentation {
     this.currentSlotIndex = null;
     this.activeTransition = null;
     this.lastTransitionRequestId = 0;
-    this.cameraAnchor = null;
   }
 
   setPaused(paused) {
@@ -255,7 +250,9 @@ export class NativeScrollSpritePresentation {
           : nativeTextureFor(this.scene, bytes, parsed).texture;
         texture.wrapU = definition.horizontalWrap === "mirror"
           ? BABYLON.Texture.MIRROR_ADDRESSMODE
-          : BABYLON.Texture.CLAMP_ADDRESSMODE;
+          : definition.horizontalWrap === "clamp"
+            ? BABYLON.Texture.CLAMP_ADDRESSMODE
+            : BABYLON.Texture.WRAP_ADDRESSMODE;
         const layer = new BABYLON.Layer(
           `native-scroll-slot-${parsed.slotIndex}`,
           null,
@@ -317,6 +314,7 @@ export class NativeScrollSpritePresentation {
     }
     for (const resource of this.resources) {
       resource.layer.isEnabled = false;
+      resource.texture.uScale = 1;
       resource.texture.uOffset = 0;
       resource.texture.vOffset = 0;
       resource.texture.wAng = 0;
@@ -331,7 +329,6 @@ export class NativeScrollSpritePresentation {
     this.currentSlotIndex = null;
     this.activeTransition = null;
     this.lastTransitionRequestId = 0;
-    this.cameraAnchor = null;
     return true;
   }
 
@@ -445,41 +442,46 @@ export class NativeScrollSpritePresentation {
       || view.verticalFov <= 0
       || view.aspectRatio <= 0
     ) return;
-    if (!this.cameraAnchor) {
-      this.cameraAnchor = { ...view };
-      return;
-    }
+    // Exact Dreamcast SCRL projection (1ST_READ.BIN 0x0C09A358 + 0x0C281398):
+    // Four 960x480 tiles repeat around 360 deg (90 deg = pi/2 per tile),
+    // shifted vertically by +60/480 (-0.125 in Babylon bottom-up V), scrolling
+    // linearly with world camera yaw and pitch plus 0x00b4 mode-4/5 offsets
+    // (0x0c1f7158 / 0x0c1f715c). Linear angular scrolling avoids Math.tan()
+    // singularities at +-90 deg as the camera orbits around a scene.
+    const FIXED_TURN_TO_RADIANS = (Math.PI * 2) / 65536;
+    const NATIVE_TILE_Y_OFFSET = -60 / 480; // -0.125
+    const controlState = this.sceneState?.scrollSpriteControlState;
+    const globals = typeof controlState?.readGlobals === "function"
+      ? controlState.readGlobals()
+      : controlState;
+    const yawOffsetRad = Number.isInteger(globals?.signedWord5c)
+      ? globals.signedWord5c * FIXED_TURN_TO_RADIANS
+      : 0;
+    const pitchOffsetRad = Number.isInteger(globals?.signedWord58)
+      ? globals.signedWord58 * FIXED_TURN_TO_RADIANS
+      : 0;
     const horizontalFov = 2 * Math.atan(
       Math.tan(view.verticalFov / 2) * view.aspectRatio,
     );
-    const yawDelta = wrappedAngleDelta(view.yaw, this.cameraAnchor.yaw);
-    const rollDelta = wrappedAngleDelta(
-      Number.isFinite(view.roll) ? view.roll : 0,
-      Number.isFinite(this.cameraAnchor.roll) ? this.cameraAnchor.roll : 0,
-    );
-    const horizontalShift = -Math.tan(yawDelta) / Math.tan(horizontalFov / 2);
-    const currentHorizon = -Math.tan(view.pitch) / Math.tan(view.verticalFov / 2);
-    const anchorHorizon = -Math.tan(this.cameraAnchor.pitch)
-      / Math.tan(this.cameraAnchor.verticalFov / 2);
-    const verticalShift = currentHorizon - anchorHorizon;
+    const yawTotal = view.yaw + yawOffsetRad;
+    const pitchTotal = view.pitch + pitchOffsetRad;
+    const roll = Number.isFinite(view.roll) ? view.roll : 0;
     for (const resource of this.resources) {
-      resource.texture.uOffset = -horizontalShift
-        / (2 * resource.definition.horizontalCoverageScale);
-      // Texture coordinates rotate opposite the visible image. Negating the
-      // authored camera roll keeps the distant backdrop locked to the same
-      // cinematic horizon as the 3D map geometry.
-      resource.texture.wAng = -rollDelta;
-      // Babylon's layer UV axis runs opposite the projected camera-space Y
-      // used by the native SCRL vertex builder. Looking upward must carry the
-      // authored horizon down and out of frame, not pull it toward the top.
-      resource.texture.vOffset = resource.definition.textureOffsetY
-        - verticalShift / 2;
+      const tileSpanRadians = (Math.PI / 2) * resource.definition.horizontalCoverageScale;
+      const uScale = horizontalFov / tileSpanRadians;
+      resource.texture.uScale = uScale;
+      resource.texture.uOffset = (yawTotal / tileSpanRadians) + 0.5 - uScale / 2;
+      resource.texture.wAng = -roll;
+      const baseVOffset = resource.definition.textureOffsetY !== 0
+        ? resource.definition.textureOffsetY
+        : NATIVE_TILE_Y_OFFSET;
+      resource.texture.vOffset = baseVOffset + (pitchTotal / view.verticalFov);
     }
   }
 
   #resetCameraRegistration() {
-    this.cameraAnchor = null;
     for (const resource of this.resources) {
+      resource.texture.uScale = 1;
       resource.texture.uOffset = 0;
       resource.texture.vOffset = resource.definition.textureOffsetY;
       resource.texture.wAng = 0;

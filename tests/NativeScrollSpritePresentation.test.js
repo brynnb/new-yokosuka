@@ -154,19 +154,32 @@ test("scroll presentation keeps its backdrop registered to camera motion", async
   const state = createNativeSceneGameplayState();
   const owner = { kind: "test-scroll-camera-owner" };
   await presentation.load();
+  assert.equal(
+    presentation.resources[0].texture.wrapU,
+    BABYLON.Texture.WRAP_ADDRESSMODE,
+  );
   presentation.begin(owner, state);
-  assert.equal(presentation.resources[0].texture.vOffset, 0);
+  const nativeBaseVOffset = -60 / 480;
+  assert.ok(
+    Math.abs(presentation.resources[0].texture.vOffset - nativeBaseVOffset) < 1e-7,
+    String(presentation.resources[0].texture.vOffset),
+  );
 
   cameraView.pitch = Math.PI / 8;
   scene.onBeforeRenderObservable.notifyObservers(scene);
+  const expectedPitchedVOffset = nativeBaseVOffset + (cameraView.pitch / cameraView.verticalFov);
   assert.ok(
-    presentation.resources[0].texture.vOffset > 0.2,
+    Math.abs(presentation.resources[0].texture.vOffset - expectedPitchedVOffset) < 1e-7,
     "looking upward must move the authored horizon down the screen",
   );
 
+  // World-locked Dreamcast SCRL projection stays aligned to world camera pitch across shot cuts.
   presentation.beginActivity();
   scene.onBeforeRenderObservable.notifyObservers(scene);
-  assert.equal(presentation.resources[0].texture.vOffset, 0);
+  assert.ok(
+    Math.abs(presentation.resources[0].texture.vOffset - expectedPitchedVOffset) < 1e-7,
+    String(presentation.resources[0].texture.vOffset),
+  );
 
   presentation.clear();
   scene.dispose();
@@ -244,13 +257,77 @@ test("scroll presentation can widen horizontal coverage for panoramic shots", as
   const horizontalFov = 2 * Math.atan(
     Math.tan(cameraView.verticalFov / 2) * cameraView.aspectRatio,
   );
-  const ordinaryOffset = Math.tan(cameraView.yaw)
-    / Math.tan(horizontalFov / 2)
-    / 2;
-  const actualOffset = presentation.resources[0].texture.uOffset;
+  const tileSpanRadians = (Math.PI / 2) * 2;
+  const expectedUScale = horizontalFov / tileSpanRadians;
+  const expectedUOffset = (cameraView.yaw / tileSpanRadians) + 0.5 - expectedUScale / 2;
   assert.ok(
-    Math.abs(actualOffset - ordinaryOffset / 2) < 1e-6,
-    `${actualOffset} != ${ordinaryOffset / 2}`,
+    Math.abs(presentation.resources[0].texture.uScale - expectedUScale) < 1e-6,
+    `${presentation.resources[0].texture.uScale} != ${expectedUScale}`,
+  );
+  assert.ok(
+    Math.abs(presentation.resources[0].texture.uOffset - expectedUOffset) < 1e-6,
+    `${presentation.resources[0].texture.uOffset} != ${expectedUOffset}`,
+  );
+
+  presentation.clear();
+  scene.dispose();
+  engine.dispose();
+});
+
+test("scroll presentation pans smoothly across 360 degrees without tan singularities and applies 0x00b4 offsets", async () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  const cameraView = {
+    yaw: 0,
+    pitch: 0,
+    roll: 0,
+    verticalFov: Math.PI / 3,
+    aspectRatio: 4 / 3,
+  };
+  const presentation = createNativeScrollSpritePresentation({
+    scene,
+    definitions: [{ path: "SCROLL67.SCR0" }],
+    loadAsset: async () => readFileSync(
+      "play/assets/introduction/op02/SCROLL67.SCR0",
+    ),
+    getCameraView: () => cameraView,
+  });
+  const state = createNativeSceneGameplayState();
+  const owner = { kind: "test-scroll-360-pan-owner" };
+  await presentation.load();
+  presentation.begin(owner, state);
+
+  const offsets = [];
+  for (const yaw of [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI]) {
+    cameraView.yaw = yaw;
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+    const uOffset = presentation.resources[0].texture.uOffset;
+    assert.ok(Number.isFinite(uOffset), `non-finite uOffset at yaw=${yaw}`);
+    offsets.push(uOffset);
+  }
+  // Each 90-degree (pi/2) step advances by exactly 1 repeating tile.
+  for (let i = 1; i < offsets.length; i += 1) {
+    assert.ok(
+      Math.abs((offsets[i] - offsets[i - 1]) - 1) < 1e-7,
+      `step ${i} delta was ${offsets[i] - offsets[i - 1]}`,
+    );
+  }
+
+  // Verify 0x00b4 mode-4/5 angular offsets (signedWord5c yaw, signedWord58 pitch).
+  cameraView.yaw = 0;
+  cameraView.pitch = 0;
+  state.scrollSpriteControlState.writeSignedWord("signedWord5c", 16384); // +90 deg = +1 tile
+  state.scrollSpriteControlState.writeSignedWord("signedWord58", 8192); // +45 deg pitch
+  scene.onBeforeRenderObservable.notifyObservers(scene);
+  const expectedBaseU = 0.5 - presentation.resources[0].texture.uScale / 2;
+  assert.ok(
+    Math.abs(presentation.resources[0].texture.uOffset - (expectedBaseU + 1)) < 1e-6,
+    `${presentation.resources[0].texture.uOffset} != ${expectedBaseU + 1}`,
+  );
+  const expectedOffsetV = (-60 / 480) + ((Math.PI / 4) / cameraView.verticalFov);
+  assert.ok(
+    Math.abs(presentation.resources[0].texture.vOffset - expectedOffsetV) < 1e-6,
+    `${presentation.resources[0].texture.vOffset} != ${expectedOffsetV}`,
   );
 
   presentation.clear();

@@ -343,8 +343,6 @@ const scrollSprites = Object.freeze(nativeResources
       nativeSlot: parsed.slotIndex,
       width: parsed.width,
       height: parsed.height,
-      horizontalWrap: "mirror",
-      textureOffsetY: -0.2,
       textureNames: parsed.tiles.map(tile => tile.name),
     });
   }));
