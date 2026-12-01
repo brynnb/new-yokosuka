@@ -196,14 +196,14 @@ export class ScriptEventController {
 
   advanceLine() {
     if (!this.active?.awaitingLine) return false;
-    this.dialogue.hide();
+    this.dialogue.hide({ keepTalkCamera: true });
     this.active.awaitingLine = false;
     return this.sendAdvance("continue");
   }
 
   selectOption(optionId) {
     if (!this.active?.optionIds?.has(optionId)) return false;
-    this.dialogue.hide();
+    this.dialogue.hide({ keepTalkCamera: true });
     this.active.optionIds = null;
     return this.sendAdvance("select", { optionId });
   }
@@ -312,6 +312,8 @@ export class ScriptEventController {
         presentationStarted: false,
         cancelling: false,
         awaitingLine: false,
+        lineIndex: 0,
+        previousSpeakerCode: null,
         optionIds: null,
         releaseState: pending.releaseState,
       };
@@ -404,7 +406,23 @@ export class ScriptEventController {
     if (event.type === "line") {
       if (!message.line) throw new Error("script line content is unavailable");
       active.awaitingLine = true;
-      if (!await this.present(active, () => this.dialogue.show(message.line, event))) return false;
+      const lineIndex = active.lineIndex;
+      const previousSpeakerCode = active.previousSpeakerCode;
+      const speakerEntry = (message.line.metadata || []).find(
+        value => typeof value === "string" && value.startsWith("speaker:"),
+      );
+      const speakerCode = speakerEntry ? speakerEntry.slice("speaker:".length).toUpperCase() : null;
+      active.lineIndex += 1;
+      active.previousSpeakerCode = speakerCode;
+      const lineEvent = {
+        ...event,
+        lineIndex,
+        previousSpeakerCode,
+        sceneKey: active.scriptIdentity?.scriptSlug || null,
+        actorCode: active.context?.actorCode || null,
+        actorInstanceId: active.context?.actorInstanceId || null,
+      };
+      if (!await this.present(active, () => this.dialogue.show(message.line, lineEvent))) return false;
       this.emitState();
       return true;
     }

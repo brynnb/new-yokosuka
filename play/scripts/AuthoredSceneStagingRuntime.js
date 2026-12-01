@@ -42,7 +42,7 @@ function seedStartingKeys(track, values) {
 }
 
 export class AuthoredSceneStagingRuntime {
-  constructor({ actors, camera, screenFade, updateGameplayCamera, motionRuntime, capturePlayerState, restorePlayerState, createAttachedObjects, createSceneObjects, createActorSet, createFaces, createTelephoneReceiver, dialogueAudio, worldSounds, currentMeshes, acquireEnvironmentIsolation, acquireActorIsolation }) {
+  constructor({ actors, camera, screenFade, updateGameplayCamera, motionRuntime, capturePlayerState, restorePlayerState, createAttachedObjects, createSceneObjects, createActorSet, createFaces, createTelephoneReceiver, dialogueAudio, worldSounds, currentMeshes, acquireEnvironmentIsolation, acquireActorIsolation, talkCamera = null }) {
     this.actors = actors;
     this.camera = camera;
     this.screenFade = screenFade;
@@ -61,6 +61,7 @@ export class AuthoredSceneStagingRuntime {
     this.currentMeshes = currentMeshes;
     this.acquireEnvironmentIsolation = acquireEnvironmentIsolation;
     this.acquireActorIsolation = acquireActorIsolation;
+    this.talkCamera = talkCamera;
     this.active = null;
   }
 
@@ -470,9 +471,10 @@ export class AuthoredSceneStagingRuntime {
     }
     if(owner.scene.useGameplayCamera)this.updateGameplayCamera(deltaSeconds, owner.elapsed === 0);
     else {
-      const pose = owner.shot.cameraCuts ? evaluateAuthCameraCuts(owner.shot.cameraCuts, owner.cameraElapsed)
+      const basePose = owner.shot.cameraCuts ? evaluateAuthCameraCuts(owner.shot.cameraCuts, owner.cameraElapsed)
         : owner.shot.cameraTrack ? evaluateAuthCamera(owner.shot.cameraTrack, owner.cameraElapsed) : owner.shot.camera;
-      if (!this.camera.apply(owner,pose)) return false;
+      const pose = this.talkCamera?.resolveStagedPose(owner, basePose) || basePose;
+      if (!this.camera.apply(owner, pose)) return false;
       owner.lastCameraPose = pose;
     }
     const sounds = owner.scene.soundCues || [];
@@ -512,10 +514,22 @@ export class AuthoredSceneStagingRuntime {
     return this.release(transaction, false, {...owner.snapshot, position: current.position, yaw});
   }
 
+  refreshCamera() {
+    const owner = this.active;
+    if (!owner || !owner.actorsBegun || !owner.cameraBegun || owner.scene.useGameplayCamera) return false;
+    const basePose = owner.shot.cameraCuts ? evaluateAuthCameraCuts(owner.shot.cameraCuts, owner.cameraElapsed)
+      : owner.shot.cameraTrack ? evaluateAuthCamera(owner.shot.cameraTrack, owner.cameraElapsed) : owner.shot.camera;
+    const pose = this.talkCamera?.resolveStagedPose(owner, basePose) || basePose;
+    if (!this.camera.apply(owner, pose)) return false;
+    owner.lastCameraPose = pose;
+    return true;
+  }
+
   release(transaction, keepTravelCover = false, returnPose = this.active?.snapshot) {
     const owner = this.active;
     if (!owner || owner.transaction !== transaction) return false;
     this.active = null;
+    this.talkCamera?.clearStagedCache();
     owner.clearLateProps=owner.loadingProps===true;
     owner.clearLateActorSet=owner.loadingActorSet===true;
     owner.controller.abort(new DOMException("Story scene released", "AbortError"));

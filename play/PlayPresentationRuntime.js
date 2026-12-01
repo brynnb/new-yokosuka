@@ -116,9 +116,11 @@ export class PlayPresentationRuntime {
         !this.poolRuntime.active
         && !world.runtime.activeWorld.cutsceneOnly
         && !story.runtime.ownsPlayerPresentation
+        && !story.talkCamera?.ownsPlayerCamera
       ) {
         controller.updateCamera(deltaSeconds);
       }
+      story.talkCamera?.update();
       story.runtime.updateCutscenes(deltaSeconds);
       arcade.debugPanel.updateCutsceneTransport(
         story.cutsceneDirector.transportState(),
@@ -190,8 +192,13 @@ export class PlayPresentationRuntime {
     }
     if (!story.runtime.ownsPlayerPresentation) {
       // Actor presentation owns visibility as well as motion. First-person
-      // upkeep must not re-enable an avatar hidden by the current cinematic.
-      if (player.runtime.modelRoot?.isEnabled() === movement.firstPerson) {
+      // upkeep must not re-enable an avatar hidden by the current cinematic,
+      // nor re-hide Ryo while the standalone Talk Camera Director reveals him
+      // for an over-the-shoulder or reverse dialogue shot.
+      if (
+        !story.talkCamera?.ownsPlayerCamera
+        && player.runtime.modelRoot?.isEnabled() === movement.firstPerson
+      ) {
         player.runtime.setModelVisible(!movement.firstPerson);
       }
       player.updateAnimation(

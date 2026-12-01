@@ -120,6 +120,8 @@ export class ScriptEventDialoguePresenter {
     onCombatGuard = () => {},
     onNavigationUse=()=>{},onNavigationHide=()=>{},onNavigationDirection=()=>{},
     onDrivingControl=()=>{},
+    onLineShow = () => {},
+    onHide = () => {},
     onActiveChanged = () => {},
   } = {}) {
     this.dom = { root, speaker, sourceText, japaneseText, options };
@@ -140,6 +142,8 @@ export class ScriptEventDialoguePresenter {
     this.onCombatAction=onCombatAction;this.onCombatGuard=onCombatGuard;
     Object.assign(this,{onNavigationUse,onNavigationHide,onNavigationDirection});
     this.onDrivingControl=onDrivingControl;
+    this.onLineShow = onLineShow;
+    this.onHide = onHide;
     this.onActiveChanged = onActiveChanged;
     this.audio = null;
     this.playbackPaused = false;
@@ -167,6 +171,7 @@ export class ScriptEventDialoguePresenter {
     this.dom.root.hidden = false;
     this.dom.root.setAttribute("aria-hidden", "false");
     this.onActiveChanged(true);
+    this.onLineShow(detail, event);
     // Subtitles are ready now. Optional voice loading must not hold the
     // controller's ordered reply queue: Space can finish the conversation
     // before a voice lookup or play() promise settles. requestId still guards
@@ -230,7 +235,7 @@ export class ScriptEventDialoguePresenter {
     return true;
   }
   showCombat(view) {
-    this.releaseAudio();this.active=true;
+    this.releaseAudio();this.onHide();this.active=true;
     this.dom.root.setAttribute("data-presentation","combat");
     this.dom.speaker.textContent=view.label.toUpperCase();
     this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");
@@ -261,7 +266,7 @@ export class ScriptEventDialoguePresenter {
   }
 
   showNavigation(prompt){
-    this.releaseAudio();this.active=true;this.dom.root.setAttribute("data-presentation","combat");
+    this.releaseAudio();this.onHide();this.active=true;this.dom.root.setAttribute("data-presentation","combat");
     this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");this.dom.speaker.textContent=prompt.label;
     const v=prompt.navigation;this.dom.sourceText.textContent=prompt.ready?`${Math.ceil(v.remainingMs/1000)}s · Alert ${Math.round(v.alert*100)}%\n${v.canUse?'Warehouse No.8 — use the door':v.canHide?'Cover nearby — hold Hide to crouch':'Avoid patrols; hide near walls and corners'}`:"Preparing patrols…";
     this.dom.japaneseText.hidden=true;this.onActiveChanged(true);
@@ -276,7 +281,7 @@ export class ScriptEventDialoguePresenter {
   }
 
   showDriving(prompt){
-    this.releaseAudio();this.active=true;this.dom.root.setAttribute("data-presentation","combat");
+    this.releaseAudio();this.onHide();this.active=true;this.dom.root.setAttribute("data-presentation","combat");
     this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");this.dom.speaker.textContent=prompt.label;
     const v=prompt.driving;
     this.dom.sourceText.textContent=prompt.ready?`${Math.ceil(v.remainingMs/1000)}s · ${Math.round(v.speed*3.6)} km/h · ${v.checkpoint} / ${v.count} checkpoints\nAccelerate with W, brake with S, steer with A / D. X cancels.${v.scraping?' Keep clear of the road edge.':''}`:"Preparing the motorcycle…";
@@ -297,7 +302,7 @@ export class ScriptEventDialoguePresenter {
   }
 
   showDelivery(prompt){
-    this.releaseAudio();this.active=true;this.clearOptions();
+    this.releaseAudio();this.onHide();this.active=true;this.clearOptions();
     this.dom.root.setAttribute("data-presentation","combat");this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");
     this.dom.speaker.textContent=prompt.label;
     const view=prompt.delivery;
@@ -306,7 +311,7 @@ export class ScriptEventDialoguePresenter {
   }
 
   showRace(prompt){
-    this.releaseAudio();this.active=true;this.clearOptions();
+    this.releaseAudio();this.onHide();this.active=true;this.clearOptions();
     this.dom.root.setAttribute("data-presentation","combat");this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");
     this.dom.speaker.textContent=prompt.label;
     const v=prompt.race;
@@ -437,7 +442,7 @@ export class ScriptEventDialoguePresenter {
     return true;
   }
 
-  hide() {
+  hide({ keepTalkCamera = false } = {}) {
     this.combatToken=null;this.onCombatGuard?.(false);
     this.navigationToken=null;this.onNavigationHide(false);this.onNavigationDirection(0,0);
     this.drivingToken=null;for(const name of ["throttle","brake","left","right"])this.onDrivingControl(name,false);
@@ -455,6 +460,7 @@ export class ScriptEventDialoguePresenter {
     this.clearOptions();
     this.dom.root.hidden = true;
     this.dom.root.setAttribute("aria-hidden", "true");
+    if (!keepTalkCamera) this.onHide();
     if (wasActive) this.onActiveChanged(false);
     return wasActive;
   }

@@ -23,6 +23,7 @@ export class NativeStoryRuntime {
     updateReview = () => {},
     storyRegions = null,
     storyObjects = null,
+    talkCameraDirector = null,
   }) {
     this.dialoguePersistence = dialoguePersistence;
     this.dialogueOverlay = dialogueOverlay;
@@ -47,6 +48,7 @@ export class NativeStoryRuntime {
     this.updateReview = updateReview;
     this.storyRegions = storyRegions;
     this.storyObjects = storyObjects;
+    this.talkCameraDirector = talkCameraDirector;
     this.diagnosticElapsed = 0;
   }
 
@@ -79,6 +81,7 @@ export class NativeStoryRuntime {
   }
 
   clearWorld(world) {
+    this.talkCameraDirector?.dispose();
     this.cutscenes.stop("world-change");
     this.dialogueOverlay.stop("world-change");
     this.automaticEvents.leaveArea();
@@ -148,6 +151,7 @@ export class NativeStoryRuntime {
   }
 
   resetAfterDisconnect() {
+    this.talkCameraDirector?.endStandalone();
     this.storyRegions?.reset();
     this.dialogueOverlay.stop("disconnect");
     this.eventController.reset("disconnect");
@@ -174,6 +178,7 @@ export class NativeStoryRuntime {
   }
 
   dispose() {
+    this.talkCameraDirector?.dispose();
     this.cutscenes.dispose();
     this.dialogueOverlay.dispose();
     this.eventController.reset("disposed");

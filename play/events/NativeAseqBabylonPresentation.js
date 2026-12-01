@@ -23,6 +23,7 @@ function captureRoot(root) {
           root.rotationQuaternion.w,
         ]
       : null,
+    enabled: typeof root.isEnabled === "function" ? root.isEnabled(false) : null,
   };
 }
 
@@ -35,6 +36,9 @@ function restoreRoot(root, snapshot) {
     root.rotationQuaternion.set(...snapshot.quaternion);
   } else {
     root.rotationQuaternion = null;
+  }
+  if (typeof snapshot.enabled === "boolean" && typeof root.setEnabled === "function") {
+    root.setEnabled(snapshot.enabled);
   }
   root.computeWorldMatrix?.(true);
 }
@@ -711,10 +715,17 @@ export class NativeAseqBabylonActors {
     const preservePlayerTransform = successful
       && (this.preservePlayerOnComplete || Boolean(this.program));
     const errors = [];
-    if (active.player && !preservePlayerTransform) {
+    if (active.player) {
       try {
-        restoreRoot(active.player.root, active.player.snapshot);
-        this.syncPlayerTransform();
+        if (!preservePlayerTransform) {
+          restoreRoot(active.player.root, active.player.snapshot);
+          this.syncPlayerTransform();
+        } else if (
+          typeof active.player.snapshot.enabled === "boolean"
+          && typeof active.player.root.setEnabled === "function"
+        ) {
+          active.player.root.setEnabled(active.player.snapshot.enabled);
+        }
       } catch (error) {
         errors.push(error);
       }

@@ -49,10 +49,22 @@ export class StoryCutsceneReviewRuntime {
               if (voiceIds.length) throw Error(`No reviewed subtitle for ${voiceId}`);
               continue;
             }
+            const previousEntry = lineIndex > 0 ? entries[lineIndex - 1] : null;
+            const previousLine = previousEntry ? this.voiceLines?.[previousEntry.voiceId] : null;
+            const previousSpeakerEntry = (previousLine?.metadata || []).find(
+              value => typeof value === "string" && value.startsWith("speaker:"),
+            );
+            const previousSpeakerCode = previousSpeakerEntry
+              ? previousSpeakerEntry.slice("speaker:".length).toUpperCase()
+              : null;
             owner.currentLineIndex = lineIndex;
             owner.lineStarts[lineIndex] = cue?.lineStartSeconds ?? owner.elapsedSeconds;
             await this.wait(owner, 45, advance => this.dialogue.show(line, {
-              onAdvance: advance, voiceStartSeconds: cue?.voiceSeconds,
+              onAdvance: advance,
+              voiceStartSeconds: cue?.voiceSeconds,
+              lineIndex,
+              previousSpeakerCode,
+              sceneKey: owner.scene.id,
             }));
           }
           owner.currentLineIndex = undefined;

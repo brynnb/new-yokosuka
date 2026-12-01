@@ -91,6 +91,7 @@ export function createScriptEventAssembly({
   getMultiplayerClient,
   addSystemMessage,
   transientNotice,
+  talkCameraDirector = null,
   localDebug = false,
 }) {
   const activityRunner = createNativeScriptActivityRunner({
@@ -229,6 +230,7 @@ export function createScriptEventAssembly({
         currentMeshes,
         acquireEnvironmentIsolation,
         acquireActorIsolation: (owner,tags) => scheduledActors.acquireActivityActorIsolation(owner,tags),
+        talkCamera: talkCameraDirector,
       });
   const presentation = createScriptEventPresentationRuntime({
     adapters: createScriptEventBabylonAdapters({
@@ -290,6 +292,20 @@ export function createScriptEventAssembly({
     onNavigationHide:hide=>navigationRuntime.hide(hide),
     onNavigationDirection:(x,z)=>navigationRuntime.direction(x,z),
     onDrivingControl:(name,value)=>drivingRuntime.control(name,value),
+    onLineShow: (detail, event) => {
+      talkCameraDirector?.onScriptLine({
+        speakerCode: detail.speakerCode,
+        lineIndex: event?.lineIndex ?? 0,
+        previousSpeakerCode: event?.previousSpeakerCode ?? null,
+        sceneKey: event?.sceneKey || event?.scriptSlug || null,
+        actorCodes: event?.actorCode ? [event.actorCode] : [],
+        actorInstanceId: event?.actorInstanceId || null,
+      });
+      sceneStagingRuntime.refreshCamera();
+    },
+    onHide: () => {
+      talkCameraDirector?.onScriptDialogueEnd();
+    },
     onActiveChanged: setDialogueControlsActive,
   });
   controller = createScriptEventController({

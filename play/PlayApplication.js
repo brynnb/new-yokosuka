@@ -97,6 +97,9 @@ import {
   createNativeDialogueAssembly,
 } from "./dialogue/NativeDialogueAssembly.js";
 import {
+  createTalkCameraDirector,
+} from "./camera/TalkCameraDirector.js";
+import {
   createNativePlayerSceneAssembly,
   createNativeRoomScriptAssembly,
   createNativeScriptedEventAssembly,
@@ -778,6 +781,40 @@ function createPlayRuntime() {
     },
     onSelectionCommitted: focusGameSurface,
   });
+  let nativeEventCameraRuntimeRef = null;
+  let scriptEventsRef = null;
+  const talkCameraDirector = createTalkCameraDirector({
+    camera,
+    getRaycastTarget: () => worldRuntime.raycastIndex || scene,
+    getPlayerActor: () => {
+      if (!playerRuntime.characterLoader || !playerRuntime.modelRoot) {
+        return actorRoot ? { root: actorRoot, model: null } : null;
+      }
+      const model = characterRuntime.presentationModel(
+        playerRuntime.characterLoader,
+        playerRuntime.modelRoot,
+        actorRoot,
+      );
+      return { root: actorRoot, model };
+    },
+    getScheduledActor: (code, preferredInstanceId) => {
+      const model = scheduledActors.dialogueActorModel(code, preferredInstanceId);
+      return model ? { root: model.root, model } : null;
+    },
+    getController: () => controller,
+    setPlayerModelVisible: visible => playerRuntime.setModelVisible(visible),
+    isExternalCameraActive: () => Boolean(
+      nativeEventCameraRuntimeRef?.activeRequest
+      || nativeCutsceneDirector?.active
+      || cutscenePreviewRuntime?.active,
+    ),
+    isStagedSceneActive: () => Boolean(
+      scriptEventsRef?.sceneStagingRuntime?.active,
+    ),
+  });
+  if (import.meta.env.DEV) {
+    window.__newYokosukaTalkCamera = talkCameraDirector;
+  }
   const nativeDialogue = createNativeDialogueAssembly({
     scheduledActors,
     networkState: scheduledActorNetworkState,
@@ -792,6 +829,7 @@ function createPlayRuntime() {
     dialogueAudio,
     setControlsActive: active => setDialogueControlsActive("native", active),
     transientNotice,
+    talkCameraDirector,
   });
   const {
     readActorRuntimeValue: readNativeDialogueActorRuntimeValue,
@@ -819,6 +857,7 @@ function createPlayRuntime() {
     roomMusic: nativeRoomMusicRuntime,
     cameraPresentation: nativeCameraPresentation,
   } = nativePlayerScene;
+  nativeEventCameraRuntimeRef = nativeEventCameraRuntime;
   const controlNativeActorLookPoint = createNativeActorLookPointSceneControl({
     getSceneState: () => nativeRoomScriptRuntime.sceneState,
   });
@@ -987,8 +1026,10 @@ function createPlayRuntime() {
     getMultiplayerClient: () => multiplayerRuntime.client,
     addSystemMessage: message => multiplayerRuntime.chat?.addSystem(message),
     transientNotice,
+    talkCameraDirector,
     localDebug: LOCAL_DEBUG,
   });
+  scriptEventsRef = scriptEvents;
   const {
     activityRunner: assembledActivityRunner,
     dialoguePresenter: assembledScriptEventDialoguePresenter,
@@ -1041,6 +1082,7 @@ function createPlayRuntime() {
     automaticEvents: scriptAutomaticEventRuntime,
     eventController: scriptEventController,
     cutscenes: nativeCutsceneDirector,
+    talkCameraDirector,
     sceneResources: nativeSceneResourceRegistry,
     mapClipState: nativeMapClipState,
     mapRenderPreparation: nativeMapRenderPreparationState,
@@ -1956,6 +1998,7 @@ function createPlayRuntime() {
       roomScripts: nativeRoomScriptRuntime,
       eventController: scriptEventController,
       cutsceneDirector: nativeCutsceneDirector,
+      talkCamera: talkCameraDirector,
     },
     world: {
       runtime: worldRuntime,

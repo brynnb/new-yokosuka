@@ -29,6 +29,7 @@ export function createNativeDialogueAssembly({
   dialogueAudio,
   setControlsActive,
   transientNotice,
+  talkCameraDirector = null,
 }) {
   const readActorRuntimeValue = createNativeDialogueActorRuntimeValueReader({
     networkState,
@@ -77,12 +78,20 @@ export function createNativeDialogueAssembly({
       if (!active) {
         faces.stop();
         sceneStaging.end();
+        talkCameraDirector?.onNativeDialogueEnd();
       }
     },
     onStarted: (_started, options) => {
       sceneStaging.begin(options.sceneActor);
+      talkCameraDirector?.onNativeDialogueStart({
+        actorCode: options?.sceneActor?.actorCode || options?.actorCode || "",
+        instanceId: options?.sceneActor?.instanceId || null,
+      });
     },
-    onMessageStart: message => faces.start(message),
+    onMessageStart: (message) => {
+      faces.start(message);
+      talkCameraDirector?.onNativeDialogueMessage(message);
+    },
     onMessageEnd: message => faces.endMessage(message),
     onNativeCommand: dispatch => sceneStaging.handleNativeCommand(dispatch),
     onEvent: (event) => {
