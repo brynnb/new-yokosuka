@@ -6,27 +6,36 @@ import { PvrDecoder } from "../../src/PvrDecoder.js";
 const SKY_DOME_VERTEX_SHADER = `
   precision highp float;
   attribute vec3 position;
-  attribute vec2 uv;
   uniform mat4 worldViewProjection;
-  varying vec2 vUV;
+  varying vec3 vLocalDir;
 
   void main(void) {
     vec4 clip = worldViewProjection * vec4(position, 1.0);
     gl_Position = clip.xyww;
-    vUV = uv;
+    vLocalDir = position;
   }
 `;
 
+// Maps world ray direction directly to a 360-degree seamless panorama covering
+// elevation [-30 deg, +60 deg] (90 deg vertical span -> 2x vertical sharpness
+// vs a full 180-deg sphere, with uniform zenith/nadir caps outside that band).
 const SKY_DOME_FRAGMENT_SHADER = `
   precision highp float;
-  varying vec2 vUV;
+  varying vec3 vLocalDir;
   uniform sampler2D fromTexture;
   uniform sampler2D toTexture;
   uniform float blendAmount;
+  uniform float yawOffset;
 
   void main(void) {
-    vec4 fromColor = texture2D(fromTexture, vUV);
-    vec4 toColor = texture2D(toTexture, vUV);
+    vec3 dir = normalize(vLocalDir);
+    float azimuth = atan(dir.x, dir.z);
+    float u = fract((azimuth - yawOffset) / 6.28318530718 + 0.5);
+    float elevation = asin(clamp(dir.y, -1.0, 1.0));
+    float v = clamp((elevation + 0.5235987756) / 1.5707963268, 0.002, 0.998);
+    vec2 uv = vec2(u, v);
+    vec4 fromColor = texture2D(fromTexture, uv);
+    vec4 toColor = texture2D(toTexture, uv);
     gl_FragColor = mix(fromColor, toColor, blendAmount);
   }
 `;
@@ -69,6 +78,10 @@ function definitionsOf(value) {
     if (projection !== "scroll" && projection !== "sky-dome") {
       throw new Error(`native scroll sprite ${sourcePath} projection is invalid`);
     }
+    const skyDomeYawOffset = definition.skyDomeYawOffset ?? 0;
+    if (!Number.isFinite(skyDomeYawOffset)) {
+      throw new Error(`native scroll sprite ${sourcePath} sky dome yaw offset is invalid`);
+    }
     slots.add(slotIndex);
     return Object.freeze({
       ...definition,
@@ -78,6 +91,7 @@ function definitionsOf(value) {
       horizontalCoverageScale,
       horizontalWrap,
       projection,
+      skyDomeYawOffset,
     });
   }).sort((left, right) => left.slotIndex - right.slotIndex);
 }
@@ -152,14 +166,16 @@ function imageTextureFor(scene, definition, parsed, resolveAssetUrl) {
     );
   }
   const imageUrl = resolveAssetUrl(definition.imagePath);
-  const invertY = definition.projection === "sky-dome";
+  const isSkyDome = definition.projection === "sky-dome";
   return new Promise((resolve, reject) => {
     let texture = null;
+    // Disable mipmaps on sky-dome panoramas so the fract() wrap seam never
+    // triggers a mip-level discontinuity and high-res cloud detail stays crisp.
     texture = new BABYLON.Texture(
       imageUrl,
       scene,
-      false,
-      invertY,
+      isSkyDome,
+      isSkyDome,
       BABYLON.Texture.BILINEAR_SAMPLINGMODE,
       () => resolve({ parsed, texture }),
       (message, error) => {
@@ -315,8 +331,8 @@ export class NativeScrollSpritePresentation {
             fragmentSource: SKY_DOME_FRAGMENT_SHADER,
           },
           {
-            attributes: ["position", "uv"],
-            uniforms: ["worldViewProjection", "blendAmount"],
+            attributes: ["position"],
+            uniforms: ["worldViewProjection", "blendAmount", "yawOffset"],
             samplers: ["fromTexture", "toTexture"],
           },
         );
@@ -520,6 +536,7 @@ export class NativeScrollSpritePresentation {
         this.skyDomeMaterial.setTexture("fromTexture", fromResource.texture);
         this.skyDomeMaterial.setTexture("toTexture", toResource.texture);
         this.skyDomeMaterial.setFloat("blendAmount", blendAmount);
+        this.skyDomeMaterial.setFloat("yawOffset", fromResource.definition.skyDomeYawOffset);
       }
       this.skyDome.isVisible = visible;
     }

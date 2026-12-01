@@ -344,6 +344,7 @@ const scrollSprites = Object.freeze(nativeResources
       width: parsed.width,
       height: parsed.height,
       projection: "sky-dome",
+      skyDomeYawOffset: 1.658,
       textureNames: parsed.tiles.map(tile => tile.name),
     });
   }));

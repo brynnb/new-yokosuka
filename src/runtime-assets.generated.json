@@ -6414,8 +6414,8 @@
       "size": 132456
     },
     "play/assets/introduction/op02/manifest.json": {
-      "sha256": "bc9a04c378a4298e401a2708e5ddd4d2bd4888568ca250d26a65e5b9681b6e09",
-      "size": 29128
+      "sha256": "4b45ee1a34cd59e144e2e117e0c43307e54f224bd826c4c2b9156710fe7d86e8",
+      "size": 29194
     },
     "play/assets/introduction/op02/MGR_CLOTH_TRACK.bin": {
       "sha256": "b7764ddea665263dada837cc2c447504396d32943a3632845cb2775173c2db1d",
@@ -6474,16 +6474,16 @@
       "size": 2605504
     },
     "play/assets/introduction/op02/SCROLL53.png": {
-      "sha256": "dee997ec329408725a4ae26dd711886572c38f7d95e2647664483631dbb9cf73",
-      "size": 1517100
+      "sha256": "d50c7e1c83c7be2363413d3578e89c5d21dd8fa14d33f3e92033239d0f7eb3ff",
+      "size": 3483294
     },
     "play/assets/introduction/op02/SCROLL53.SCR1": {
       "sha256": "ebb90b04a8b2ff865dc4bff68996ee9745cd2c64504bc934ccd2e8454f6a719c",
       "size": 262196
     },
     "play/assets/introduction/op02/SCROLL67.png": {
-      "sha256": "fdcb6ff9290e667cdc1f47b02b8bdeaeff4363865e2259413c389e878db35ca4",
-      "size": 1757938
+      "sha256": "d5ac92a4b51f45871904a367a6c544de6aa55fbe35a6b20ce52e8474379a2f4a",
+      "size": 3859290
     },
     "play/assets/introduction/op02/SCROLL67.SCR0": {
       "sha256": "2c734eef6227c75fc84859a0a6e88dbec5391dc17ac868b240b31c575e7880b0",
