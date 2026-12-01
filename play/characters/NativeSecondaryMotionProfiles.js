@@ -37,16 +37,14 @@ export const NATIVE_OSAG_SIMULATED_NODE_TYPES = Object.freeze([
 ]);
 
 const MGR_OPENING_RUNTIME_MODE = 1;
+// FUN_0c133b84 (0x79) branches these model identities to 0x0c133fce, clamping
+// both primary and secondary angular amplitude to 1.2 deg (0x0c134018) with
+// +20/-30 deg phase steps (0x0c133e94/0x0c133e98) and 0.2 deg/frame approach.
+const NATIVE_STRAND_1P2_DEG_MODELS = new Set([
+  "RFD", "JMF", "NZM", "HGR", "MGR", "HGS", "SEU", "HGY", "KHY",
+]);
 
 const NODE_TYPE_PROFILES = Object.freeze({
-  // Live OP02 captures from the native 0x79 and 0x81 handlers. The values
-  // are mean per-update node displacement, not visually tuned wind speeds.
-  [NATIVE_OSAG_STRAND_NODE_TYPE]: Object.freeze({
-    turbulenceStepByRuntimeMode: Object.freeze({
-      [MGR_OPENING_RUNTIME_MODE]: 0.0057553028337186726,
-    }),
-    turbulenceVerticalScale: 0.03,
-  }),
   [NATIVE_OSAG_ARTICULATED_SURFACE_NODE_TYPE]: Object.freeze({
     behavior: "articulated-surface",
     angularAmplitudeDegrees: 1.5,
@@ -92,13 +90,27 @@ export function nativeSecondaryMotionProfile({
 } = {}) {
   if (!NATIVE_OSAG_SIMULATED_NODE_TYPES.includes(nodeType)) return null;
   const identity = nativeSecondaryMotionModelIdentity(modelCode);
-  // 0x79 also reaches FUN_0c136a00/FUN_0c136a54. Ordinary models can
-  // have coincident node origins, so a free-endpoint chain is not valid.
-  // Their still-unrecovered per-model phase globals use the existing shared
-  // angular approximation (0x7c's default phases), not MGR's captured wind.
+  // 0x79 (FUN_0c133b84) drives bounded angular oscillation via FUN_0c136a00 /
+  // FUN_0c136a54 rather than a free-endpoint Verlet chain. KOK (0x0c133d8e ->
+  // 0x0c133fe2) explicitly zeroes both primary and secondary amplitudes.
+  if (identity === "KOK" && nodeType === NATIVE_OSAG_STRAND_NODE_TYPE) {
+    return null;
+  }
   const angularParameters = nodeType === NATIVE_OSAG_STRAND_NODE_TYPE
-    && !(identity === "MGR" && runtimeMode === MGR_OPENING_RUNTIME_MODE)
-    ? NATIVE_ANGULAR_MOTION_PARAMETERS["0x7c"]
+    ? (
+        NATIVE_STRAND_1P2_DEG_MODELS.has(identity)
+          ? {
+              primaryPhaseStepDegrees: 20,
+              secondaryPhaseStepDegrees: -30,
+              angularApproachDegrees: 0.19999998807907104,
+              maximumAmplitudeDegrees: 1.2,
+              baselineAmplitudeDegrees:
+                identity === "MGR" && runtimeMode === MGR_OPENING_RUNTIME_MODE
+                  ? 1.2
+                  : 0,
+            }
+          : NATIVE_ANGULAR_MOTION_PARAMETERS["0x7c"]
+      )
     : NATIVE_ANGULAR_MOTION_PARAMETERS[`0x${nodeType.toString(16)}`];
   if (angularParameters) {
     // Native handlers agree on bounded X/Z angular output, not free cloth
@@ -134,11 +146,7 @@ export function nativeSecondaryMotionProfile({
       ? MODEL_PROFILES[identity]
       : null),
     ...nodeTypeProfile,
-    turbulenceStep: (
-      identity === "MGR" && nodeType !== NATIVE_OSAG_ARTICULATED_SURFACE_NODE_TYPE
-    )
-      ? nodeTypeProfile?.turbulenceStepByRuntimeMode?.[runtimeMode] || 0
-      : 0,
+    turbulenceStep: 0,
   });
 }
 

@@ -177,7 +177,11 @@ export class NativeArticulatedSurfaceMotion {
     for (const [index, node] of this.nodes.entries()) {
       const state = this.states[index];
       const amplitude = (previous, scale) => {
-        const target = Math.min(this.profile.maximumAmplitudeDegrees, velocity * scale);
+        const baseline = this.profile.baselineAmplitudeDegrees ?? 0;
+        const target = Math.min(
+          this.profile.maximumAmplitudeDegrees,
+          Math.max(baseline, velocity * scale),
+        );
         if (this.profile.amplitudeDecay != null) {
           return target >= previous ? target : Math.max(target, previous * (1 - this.profile.amplitudeDecay));
         }

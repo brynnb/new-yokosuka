@@ -69,13 +69,28 @@ test("native secondary-motion profiles use model identity, not cutscene actor ta
     modelCode: "MGR_M",
     runtimeMode: 1,
   }), [0x78, 0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x81, 0x83]);
-  assert.equal(nativeSecondaryMotionProfile({ modelCode: "NZM_L", nodeType: 0x79 }).behavior, "angular-inertia",
+  assert.equal(nativeSecondaryMotionProfile({
+    modelCode: "KOK_M",
+    nodeType: NATIVE_OSAG_STRAND_NODE_TYPE,
+  }), null, "KOK 0x79 zeroes both amplitudes in 1ST_READ.BIN (0x0c133fe2)");
+  const nzmStrandProfile = nativeSecondaryMotionProfile({
+    modelCode: "NZM_L",
+    nodeType: NATIVE_OSAG_STRAND_NODE_TYPE,
+  });
+  assert.equal(nzmStrandProfile.behavior, "angular-inertia",
     "ordinary strands respond to the actor, not OP02 wind");
-  assert.ok(Math.abs(nativeSecondaryMotionProfile({
+  assert.equal(nzmStrandProfile.maximumAmplitudeDegrees, 1.2);
+  assert.equal(nzmStrandProfile.baselineAmplitudeDegrees, 0);
+  const mgrStrandProfile = nativeSecondaryMotionProfile({
     modelCode: "MGR_M",
     nodeType: NATIVE_OSAG_STRAND_NODE_TYPE,
     runtimeMode: 1,
-  }).turbulenceStep - 0.0057553028337186726) < 1e-12);
+  });
+  assert.equal(mgrStrandProfile.behavior, "angular-inertia");
+  assert.equal(mgrStrandProfile.maximumAmplitudeDegrees, 1.2);
+  assert.equal(mgrStrandProfile.baselineAmplitudeDegrees, 1.2);
+  assert.equal(mgrStrandProfile.primaryPhaseStepDegrees, 20);
+  assert.equal(mgrStrandProfile.secondaryPhaseStepDegrees, -30);
   assert.ok(Math.abs(nativeSecondaryMotionProfile({
     modelCode: "MGR_M",
     nodeType: NATIVE_OSAG_ARTICULATED_SURFACE_NODE_TYPE,
@@ -173,6 +188,23 @@ test("OP02 Shenhua exposes her captured strand and articulated-surface families"
     assert.ok(BABYLON.Vector3.Distance(initial, windSolved) > 1e-5);
     assert.ok(
       BABYLON.Vector3.Distance(initialSleeve, articulatedSleeve) > 1e-6,
+    );
+    let maxStrandShift = 0;
+    for (let frame = 2; frame <= 30; frame += 1) {
+      assert.equal(runtime.apply(owner, { frame }), true);
+      const nextPoint = worldPoint(model, strand.at(-1).addr);
+      maxStrandShift = Math.max(
+        maxStrandShift,
+        BABYLON.Vector3.Distance(worldPoint(model, strand[0].addr), nextPoint),
+      );
+    }
+    const restStrandLength = BABYLON.Vector3.Distance(
+      worldPoint(model, strand[0].addr),
+      worldPoint(model, strand.at(-1).addr),
+    );
+    assert.ok(
+      Math.abs(maxStrandShift - restStrandLength) < 0.01,
+      `bounded 1.2-deg strand oscillation must not stretch or whip wildly (${maxStrandShift} vs ${restStrandLength})`,
     );
     assert.equal(runtime.end(owner), true);
   } finally {
