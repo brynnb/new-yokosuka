@@ -597,6 +597,112 @@ function inheritedSecondaryAttachments(definition, currentJourney) {
   return attachments;
 }
 
+function hasLocalObjectTransform(record) {
+  const transform = record?.localTransform || record;
+  return Boolean(
+    transform
+    && typeof transform.objectCode === "string"
+    && Array.isArray(transform.runtimePosition)
+    && transform.runtimePosition.length === 3
+    && Array.isArray(transform.browserPosition)
+    && transform.browserPosition.length === 3
+    && Array.isArray(transform.transformControlWords)
+    && transform.transformControlWords.length === 3,
+  );
+}
+
+// Operation 0x16 controller state machine (0x0c1264e4):
+//   state 4: entry setup (op 0x2d local table/hand prop registration)
+//   state 5: waiting loop (op 0x02/0x1a seated motions, op 0x07 game-second
+//            wait timers, op 0x10/0x11 cyclic local prop toggles)
+//   state 6: exit teardown (op 0x2e prop removal on gate release)
+// Replays states 4 and 5 deterministically at elapsed = nowSecond - descriptorSecond
+// while nowSecond < notBeforeSecond.
+function evaluateOperation16SubordinateStream(operation, elapsedGameSeconds, state) {
+  const records = operation.subordinateStream?.records;
+  if (!Array.isArray(records) || records.length === 0) return null;
+
+  const entryRecords = [];
+  const loopRecords = [];
+  for (const record of records) {
+    if (!record || typeof record !== "object") continue;
+    if (record.requiredControllerState === 4 || record.operation === 0x2d) {
+      entryRecords.push(record);
+    } else if (record.requiredControllerState === 6 || record.operation === 0x2e) {
+      continue;
+    } else {
+      loopRecords.push(record);
+    }
+  }
+
+  for (const record of entryRecords) {
+    if (record.operation === 0x2d && hasLocalObjectTransform(record)) {
+      const registration = localObjectRegistration(record, state.area);
+      state.localObjects.set(registration.objectCode, registration);
+    }
+  }
+
+  const cycleSeconds = loopRecords.reduce(
+    (sum, record) => (
+      record.operation === 0x07
+      && Number.isFinite(record.durationSeconds)
+      && record.durationSeconds > 0
+        ? sum + record.durationSeconds
+        : sum
+    ),
+    0,
+  );
+  const clampedElapsed = Math.max(0, Number.isFinite(elapsedGameSeconds) ? elapsedGameSeconds : 0);
+  const cycleElapsed = cycleSeconds > 0 ? clampedElapsed % cycleSeconds : clampedElapsed;
+
+  let waitCursor = 0;
+  let activeRecord = null;
+  let motionControlValue = null;
+  for (const record of loopRecords) {
+    if (record.operation === 0x02 || record.operation === 0x1a) {
+      if (Number.isInteger(record.motionStateId)) {
+        state.motionStateId = record.motionStateId;
+        state.motionBank = resolveScheduledActorMotionState(
+          state.motionStateId,
+        )?.bank ?? null;
+      }
+      motionControlValue = (
+        record.operation === 0x1a
+        && Number.isInteger(record.motionControlValue)
+        && record.motionControlValue !== 0
+      )
+        ? record.motionControlValue
+        : null;
+      activeRecord = record;
+    } else if (record.operation === 0x10 && hasLocalObjectTransform(record)) {
+      const registration = localObjectRegistration(record, state.area);
+      state.localObjects.set(registration.objectCode, registration);
+      activeRecord = record;
+    } else if (record.operation === 0x11 && typeof record.objectCode === "string") {
+      state.localObjects.delete(record.objectCode);
+      activeRecord = record;
+    } else if (record.operation === 0x07) {
+      const waitDuration = (
+        Number.isFinite(record.durationSeconds) && record.durationSeconds > 0
+          ? record.durationSeconds
+          : 0
+      );
+      waitCursor += waitDuration;
+      activeRecord = record;
+      if (cycleElapsed < waitCursor) break;
+    }
+  }
+
+  return {
+    activeRecordIndex: activeRecord?.recordIndex ?? null,
+    activeOperation: activeRecord?.operation ?? null,
+    motionStateId: state.motionStateId ?? null,
+    motionControlValue,
+    cycleSeconds,
+    cycleElapsed,
+  };
+}
+
 function localObjectRegistration(operation, area) {
   const transform = operation.localTransform || operation;
   return {
@@ -1027,6 +1133,11 @@ export function scheduledDescriptorState(
             );
           }
         }
+        const subordinateEvaluation = evaluateOperation16SubordinateStream(
+          operation,
+          Math.max(0, nowSecond - descriptorSecond),
+          state,
+        );
         return stateResult(state, areaWorlds, {
           operation: 0x16,
           descriptorSecond,
@@ -1036,11 +1147,19 @@ export function scheduledDescriptorState(
             phase: "gate-waiting",
             waitingPlacement: operation.waitingPlacement || null,
             subordinateStream: operation.subordinateStream || null,
+            subordinateEvaluation,
             runtimeEvidence: operation.subordinateRuntimeEvidence || null,
             replayStatus: operation.waitingPlacement
               ? (
-                "capture-proven waiting leaf; subordinate motion/control "
-                + "phase retained as authored metadata"
+                subordinateEvaluation
+                  ? (
+                    "capture-proven waiting leaf; subordinate motion/prop "
+                    + "phase evaluated deterministically"
+                  )
+                  : (
+                    "capture-proven waiting leaf; subordinate motion/control "
+                    + "phase retained as authored metadata"
+                  )
               )
               : "waiting leaf unresolved for this source/map population",
           },

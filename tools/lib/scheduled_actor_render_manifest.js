@@ -108,15 +108,24 @@ function renderActor(actor) {
 function localObjectModels(runtimeActors, worldId) {
   const registry = scheduledActorLocalObjectModels.worlds?.[worldId] || {};
   const models = new Set();
+  const collect = (registration) => {
+    const model = (
+      registry[registration?.locationCode]
+      || registration?.resolvedModel
+    );
+    if (model) models.add(model);
+  };
   for (const actor of runtimeActors) {
     for (const operation of operationsOf(actor)) {
-      if (operation.operation !== 0x10) continue;
-      const registration = operation.localTransform;
-      const model = (
-        registry[registration?.locationCode]
-        || registration?.resolvedModel
-      );
-      if (model) models.add(model);
+      if (operation.operation === 0x10) {
+        collect(operation.localTransform);
+      } else if (operation.operation === 0x16) {
+        for (const record of operation.subordinateStream?.records || []) {
+          if (record?.operation === 0x10 || record?.operation === 0x2d) {
+            collect(record.localTransform || record);
+          }
+        }
+      }
     }
   }
   return [...models].sort();
