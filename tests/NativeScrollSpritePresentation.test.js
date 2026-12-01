@@ -479,3 +479,51 @@ test("script-allocated scroll resources remain hidden until their operation", as
   scene.dispose();
   engine.dispose();
 });
+
+test("sky-dome scroll presentation renders an infinite-distance sphere and crossfades slots", async () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  const assets = new Map([
+    ["SCROLL53.SCR1", readFileSync("play/assets/introduction/op02/SCROLL53.SCR1")],
+    ["SCROLL67.SCR0", readFileSync("play/assets/introduction/op02/SCROLL67.SCR0")],
+  ]);
+  const presentation = createNativeScrollSpritePresentation({
+    scene,
+    definitions: [
+      { path: "SCROLL53.SCR1", projection: "sky-dome" },
+      { path: "SCROLL67.SCR0", projection: "sky-dome" },
+    ],
+    loadAsset: async path => assets.get(path),
+    getDeltaFrames: () => 5,
+  });
+  const state = createNativeSceneGameplayState();
+  const owner = { kind: "test-sky-dome-owner" };
+  await presentation.load();
+  assert.ok(presentation.skyDome, "sky dome mesh must be created");
+  assert.equal(presentation.skyDome.infiniteDistance, true);
+  assert.equal(presentation.skyDome.isVisible, false);
+  assert.equal(presentation.resources[0].layer, null);
+
+  presentation.begin(owner, state);
+  assert.equal(presentation.skyDome.isVisible, true);
+  assert.equal(presentation.currentSlotIndex, 0);
+
+  state.scrollSpriteControlState.requestTransition({
+    slotIndex: 1,
+    controlMode: 0,
+    duration: 10,
+  });
+  scene.onBeforeRenderObservable.notifyObservers(scene);
+  assert.equal(presentation.activeTransition.targetSlotIndex, 1);
+  assert.equal(presentation.activeTransition.elapsedFrames, 5);
+  scene.onBeforeRenderObservable.notifyObservers(scene);
+  assert.equal(presentation.currentSlotIndex, 1);
+  assert.equal(presentation.activeTransition, null);
+
+  presentation.end(owner);
+  assert.equal(presentation.skyDome.isVisible, false);
+  presentation.clear();
+  assert.equal(presentation.skyDome, null);
+  scene.dispose();
+  engine.dispose();
+});

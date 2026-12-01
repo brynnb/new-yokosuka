@@ -108,6 +108,7 @@ test("OP02 generated artifacts retain native slot and tiled-image provenance", (
       nativeSlot: 1,
       width: 512,
       height: 256,
+      projection: "sky-dome",
       textureNames: ["air53"],
     },
     {
@@ -116,6 +117,7 @@ test("OP02 generated artifacts retain native slot and tiled-image provenance", (
       nativeSlot: 0,
       width: 512,
       height: 320,
+      projection: "sky-dome",
       textureNames: ["air67", "air67b"],
     },
   ]);

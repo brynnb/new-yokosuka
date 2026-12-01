@@ -3,6 +3,34 @@ import * as BABYLON from "@babylonjs/core";
 import { parseNativeScrollSprite } from "../../src/NativeScrollSprite.js";
 import { PvrDecoder } from "../../src/PvrDecoder.js";
 
+const SKY_DOME_VERTEX_SHADER = `
+  precision highp float;
+  attribute vec3 position;
+  attribute vec2 uv;
+  uniform mat4 worldViewProjection;
+  varying vec2 vUV;
+
+  void main(void) {
+    vec4 clip = worldViewProjection * vec4(position, 1.0);
+    gl_Position = clip.xyww;
+    vUV = uv;
+  }
+`;
+
+const SKY_DOME_FRAGMENT_SHADER = `
+  precision highp float;
+  varying vec2 vUV;
+  uniform sampler2D fromTexture;
+  uniform sampler2D toTexture;
+  uniform float blendAmount;
+
+  void main(void) {
+    vec4 fromColor = texture2D(fromTexture, vUV);
+    vec4 toColor = texture2D(toTexture, vUV);
+    gl_FragColor = mix(fromColor, toColor, blendAmount);
+  }
+`;
+
 function definitionsOf(value) {
   const definitions = Array.isArray(value) ? value : Object.values(value || {});
   const slots = new Set();
@@ -37,6 +65,10 @@ function definitionsOf(value) {
     if (horizontalWrap !== "repeat" && horizontalWrap !== "clamp" && horizontalWrap !== "mirror") {
       throw new Error(`native scroll sprite ${sourcePath} horizontal wrap is invalid`);
     }
+    const projection = definition.projection ?? "scroll";
+    if (projection !== "scroll" && projection !== "sky-dome") {
+      throw new Error(`native scroll sprite ${sourcePath} projection is invalid`);
+    }
     slots.add(slotIndex);
     return Object.freeze({
       ...definition,
@@ -45,6 +77,7 @@ function definitionsOf(value) {
       textureOffsetY,
       horizontalCoverageScale,
       horizontalWrap,
+      projection,
     });
   }).sort((left, right) => left.slotIndex - right.slotIndex);
 }
@@ -119,13 +152,14 @@ function imageTextureFor(scene, definition, parsed, resolveAssetUrl) {
     );
   }
   const imageUrl = resolveAssetUrl(definition.imagePath);
+  const invertY = definition.projection === "sky-dome";
   return new Promise((resolve, reject) => {
     let texture = null;
     texture = new BABYLON.Texture(
       imageUrl,
       scene,
       false,
-      false,
+      invertY,
       BABYLON.Texture.BILINEAR_SAMPLINGMODE,
       () => resolve({ parsed, texture }),
       (message, error) => {
@@ -226,6 +260,8 @@ export class NativeScrollSpritePresentation {
     this.currentSlotIndex = null;
     this.activeTransition = null;
     this.lastTransitionRequestId = 0;
+    this.skyDome = null;
+    this.skyDomeMaterial = null;
   }
 
   setPaused(paused) {
@@ -248,27 +284,73 @@ export class NativeScrollSpritePresentation {
             this.resolveAssetUrl,
           )).texture
           : nativeTextureFor(this.scene, bytes, parsed).texture;
-        texture.wrapU = definition.horizontalWrap === "mirror"
-          ? BABYLON.Texture.MIRROR_ADDRESSMODE
-          : definition.horizontalWrap === "clamp"
-            ? BABYLON.Texture.CLAMP_ADDRESSMODE
-            : BABYLON.Texture.WRAP_ADDRESSMODE;
-        const layer = new BABYLON.Layer(
-          `native-scroll-slot-${parsed.slotIndex}`,
-          null,
-          this.scene,
-          true,
-        );
-        layer.texture = texture;
-        layer.isEnabled = false;
+        const isSkyDome = definition.projection === "sky-dome";
+        texture.wrapU = isSkyDome
+          ? BABYLON.Texture.WRAP_ADDRESSMODE
+          : definition.horizontalWrap === "mirror"
+            ? BABYLON.Texture.MIRROR_ADDRESSMODE
+            : definition.horizontalWrap === "clamp"
+              ? BABYLON.Texture.CLAMP_ADDRESSMODE
+              : BABYLON.Texture.WRAP_ADDRESSMODE;
+        texture.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+        let layer = null;
+        if (!isSkyDome) {
+          layer = new BABYLON.Layer(
+            `native-scroll-slot-${parsed.slotIndex}`,
+            null,
+            this.scene,
+            true,
+          );
+          layer.texture = texture;
+          layer.isEnabled = false;
+        }
         loaded.push({ definition, parsed, texture, layer });
+      }
+      if (loaded.some(resource => resource.definition.projection === "sky-dome")) {
+        const material = new BABYLON.ShaderMaterial(
+          "nativeScrollSkyDomeMaterial",
+          this.scene,
+          {
+            vertexSource: SKY_DOME_VERTEX_SHADER,
+            fragmentSource: SKY_DOME_FRAGMENT_SHADER,
+          },
+          {
+            attributes: ["position", "uv"],
+            uniforms: ["worldViewProjection", "blendAmount"],
+            samplers: ["fromTexture", "toTexture"],
+          },
+        );
+        material.backFaceCulling = false;
+        material.disableDepthWrite = true;
+        material.depthFunction = BABYLON.Engine.LEQUAL;
+        const skyDome = BABYLON.MeshBuilder.CreateSphere(
+          "native-scroll-sky-dome",
+          {
+            diameter: 200,
+            segments: 48,
+            sideOrientation: BABYLON.Mesh.BACKSIDE,
+          },
+          this.scene,
+        );
+        skyDome.material = material;
+        skyDome.renderingGroupId = 0;
+        skyDome.infiniteDistance = true;
+        skyDome.isPickable = false;
+        skyDome.applyFog = false;
+        skyDome.isVisible = false;
+        this.skyDome = skyDome;
+        this.skyDomeMaterial = material;
       }
       this.resources = loaded;
       return true;
     } catch (error) {
       for (const resource of loaded) {
-        resource.layer.dispose();
+        if (resource.layer) resource.layer.dispose();
+        else resource.texture.dispose();
       }
+      this.skyDome?.dispose(false, true);
+      this.skyDome = null;
+      this.skyDomeMaterial = null;
       throw error;
     }
   }
@@ -313,12 +395,13 @@ export class NativeScrollSpritePresentation {
       this.renderObserver = null;
     }
     for (const resource of this.resources) {
-      resource.layer.isEnabled = false;
+      if (resource.layer) resource.layer.isEnabled = false;
       resource.texture.uScale = 1;
       resource.texture.uOffset = 0;
       resource.texture.vOffset = 0;
       resource.texture.wAng = 0;
     }
+    if (this.skyDome) this.skyDome.isVisible = false;
     this.#restoreSkybox();
     for (const [slotIndex, snapshot] of this.slotSnapshots) {
       this.sceneState.scrollSpriteControlState.configureSlot(slotIndex, snapshot);
@@ -341,8 +424,12 @@ export class NativeScrollSpritePresentation {
   clear() {
     if (this.owner) this.end(this.owner);
     for (const resource of this.resources) {
-      resource.layer.dispose();
+      if (resource.layer) resource.layer.dispose();
+      else resource.texture.dispose();
     }
+    this.skyDome?.dispose(false, true);
+    this.skyDome = null;
+    this.skyDomeMaterial = null;
     this.resources = [];
     this.#restoreSkybox();
   }
@@ -399,6 +486,7 @@ export class NativeScrollSpritePresentation {
     }
 
     for (const resource of this.resources) {
+      if (!resource.layer) continue;
       const slotIndex = resource.parsed.slotIndex;
       let alpha = slotIndex === this.currentSlotIndex ? 1 : 0;
       if (this.activeTransition) {
@@ -409,6 +497,31 @@ export class NativeScrollSpritePresentation {
       }
       resource.layer.color.a = alpha;
       resource.layer.isEnabled = slots.get(slotIndex).active && alpha > 0;
+    }
+    if (this.skyDome && this.skyDomeMaterial) {
+      const skyResources = this.resources.filter(r => r.definition.projection === "sky-dome");
+      const bySlot = new Map(skyResources.map(r => [r.parsed.slotIndex, r]));
+      const fromSlot = this.activeTransition
+        ? this.activeTransition.sourceSlotIndex
+        : this.currentSlotIndex;
+      const toSlot = this.activeTransition
+        ? this.activeTransition.targetSlotIndex
+        : fromSlot;
+      const blendAmount = this.activeTransition
+        ? this.activeTransition.elapsedFrames / this.activeTransition.durationFrames
+        : 0;
+      const fromResource = bySlot.get(fromSlot) || null;
+      const toResource = bySlot.get(toSlot) || fromResource;
+      const visible = Boolean(
+        fromResource
+        && (slots.get(fromSlot)?.active || (toResource && slots.get(toSlot)?.active)),
+      );
+      if (visible) {
+        this.skyDomeMaterial.setTexture("fromTexture", fromResource.texture);
+        this.skyDomeMaterial.setTexture("toTexture", toResource.texture);
+        this.skyDomeMaterial.setFloat("blendAmount", blendAmount);
+      }
+      this.skyDome.isVisible = visible;
     }
     this.#syncCameraRegistration();
     const backgroundActive = activeSlots.length > 0;
@@ -467,6 +580,7 @@ export class NativeScrollSpritePresentation {
     const pitchTotal = view.pitch + pitchOffsetRad;
     const roll = Number.isFinite(view.roll) ? view.roll : 0;
     for (const resource of this.resources) {
+      if (resource.definition.projection === "sky-dome") continue;
       const tileSpanRadians = (Math.PI / 2) * resource.definition.horizontalCoverageScale;
       const uScale = horizontalFov / tileSpanRadians;
       resource.texture.uScale = uScale;
