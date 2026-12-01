@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   createNativeAseqPresentationRuntime,
 } from "../play/events/NativeAseqPresentationRuntime.js";
+import { WorldMapLayerState } from "../src/rendering/WorldMapLayerState.js";
 
 function curve(value) {
   return Object.freeze({
@@ -659,4 +660,31 @@ test("AUTH presentation clears programScreenFade adapters between sequential act
     assert.equal(activeOwner, null, `${activityId} releases fade ownership on end`);
     assert.equal(alpha, 0, `${activityId} clears fade alpha on end`);
   }
+});
+
+test("AUTH presentation restores WorldMapLayerState scriptState snapshots without throwing", () => {
+  const mapLayers = new WorldMapLayerState();
+  mapLayers.setScriptState(11, 2);
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    mapLayers,
+  });
+  const owner = runtime.beginActivity({
+    activityId: "CHAIAUTH/SEQDATA4.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "map-layer", layer: 10, value: 1 },
+        { name: "map-layer", layer: 11, value: 0 },
+      ],
+    }],
+  });
+  assert.deepEqual(mapLayers.scriptState(10), { present: true, value: 1 });
+  assert.deepEqual(mapLayers.scriptState(11), { present: true, value: 0 });
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+  assert.deepEqual(mapLayers.scriptState(10), { present: false, value: null });
+  assert.deepEqual(mapLayers.scriptState(11), { present: true, value: 2 });
 });

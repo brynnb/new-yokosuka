@@ -153,7 +153,13 @@ export class NativeAseqStandaloneActivityRuntime {
       if (!this.#finish("complete")) throw new Error("AUTH completion cleanup was rejected");
       this.onComplete?.(active.id);
     } catch (error) {
-      if (this.active === active) this.stop(error);
+      if (this.active === active) {
+        if (!this.stop(error) && this.active === active) {
+          this.active = null;
+          this.clock.reset();
+          this.onStopped?.(error, active.id);
+        }
+      }
     }
   }
 

@@ -701,14 +701,14 @@ export class NativeAseqActivityRuntime {
     const active = this.active;
     if (!active) return true;
     if (activity?.activityId !== active.record.activityId) return false;
-    const accepted = this.presentation.endActivity({
-      owner: active.owner,
-      reason,
-      activityId: active.record.activityId,
-      currentFrame: active.currentFrame,
-    });
-    if (accepted !== true || accepted?.then) return false;
     try {
+      const accepted = this.presentation.endActivity({
+        owner: active.owner,
+        reason,
+        activityId: active.record.activityId,
+        currentFrame: active.currentFrame,
+      });
+      if (accepted !== true || accepted?.then) return false;
       const activityStopped = this.onActivityStopped?.(active.record, reason);
       if (
         activityStopped !== undefined

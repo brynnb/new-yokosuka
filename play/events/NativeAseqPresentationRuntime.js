@@ -629,10 +629,19 @@ export class NativeAseqPresentationRuntime {
       }
       active.screenFadeActive = false;
     }
-    if (active.savedMapLayers?.size && this.mapLayers?.setScriptState) {
+    if (active.savedMapLayers?.size && this.mapLayers) {
       for (const [layer, previous] of active.savedMapLayers) {
         try {
-          this.mapLayers.setScriptState(layer, previous ?? 0);
+          if (typeof this.mapLayers.restoreScriptState === "function") {
+            // WorldMapLayerState.scriptState() returns a { present, value }
+            // snapshot; restoreScriptState deletes overrides that were absent.
+            this.mapLayers.restoreScriptState(layer, previous);
+          } else if (typeof this.mapLayers.setScriptState === "function") {
+            const restored = previous && typeof previous === "object"
+              ? previous.value
+              : previous;
+            this.mapLayers.setScriptState(layer, restored ?? 0);
+          }
         } catch (error) {
           errors.push(error);
         }

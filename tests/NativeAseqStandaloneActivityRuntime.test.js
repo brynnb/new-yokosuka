@@ -161,3 +161,23 @@ test("standalone stop cancels in-flight start and cleans a late adapter result",
   assert.equal(runtime.pendingStart, null);
   assert.equal(calls.at(-1)[1].reason, "start-cancelled");
 });
+
+test("covered completion settles with onStopped instead of hanging when cleanup rejects", async () => {
+  const { activityRuntime } = harness();
+  activityRuntime.stopActivity = () => false;
+  const completed = [];
+  const stopped = [];
+  const runtime = new NativeAseqStandaloneActivityRuntime({
+    activityRuntime,
+    beforeComplete: () => Promise.resolve(),
+    onComplete: id => completed.push(id),
+    onStopped: (reason, id) => stopped.push([reason, id]),
+  });
+  await runtime.start({ id: "scene-cleanup-reject", activity: { slot: 0 } });
+  runtime.update(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(completed, []);
+  assert.equal(stopped.length, 1);
+  assert.equal(stopped[0][1], "scene-cleanup-reject");
+  assert.equal(runtime.active, null);
+});
