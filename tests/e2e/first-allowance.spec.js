@@ -2529,32 +2529,54 @@ async function continueAfterAllowance(page,testInfo,character,expectedYen,errors
       await page.waitForFunction(() => window.storyProbe.director?.activeCutscene?.cutscene.id === "story-s1-first-kitten-introduction", null, { timeout: 60_000 });
       await page.evaluate(() => {
         const scene = window.storyProbe.lifecycle.scene;
-        const samples = window.storyProbe.kittenMouth = { vertices: new Set(), weights: new Set(), renderedFrames: 0 };
+        const samples = window.storyProbe.kittenMouth = { vertices: new Set(), weights: new Set(), renderedFrames: 0, mode: null };
         const observer = scene.onAfterRenderObservable.add(() => {
           const faces = window.storyProbe.director.activeCutscene?.packageRuntime.presentation.faces;
-          const face = faces?.active?.genericFaces.get("MEGM");
+          const detailed = faces?.active?.faces.get("MEGM");
+          const generic = faces?.active?.genericFaces.get("MEGM");
+          const face = detailed || generic;
           if (!face?.voiceCue) return;
-          const meshes = face.speech.controller.binding.meshes.map(record => record.mesh);
+          const meshes = detailed
+            ? detailed.entry.primaryMeshes
+            : generic.speech.controller.binding.meshes.map(record => record.mesh);
           if (!meshes.some(mesh => mesh.isEnabled() && scene.isActiveMesh(mesh))) return;
+          samples.mode = detailed ? "detailed" : "generic";
           samples.renderedFrames++;
-          samples.weights.add(face.speech.controller.weight);
-          samples.vertices.add(JSON.stringify(meshes.flatMap(mesh => Array.from(mesh.getVerticesData("position")))));
+          samples.weights.add(detailed
+            ? JSON.stringify(Array.from(detailed.mouth.current))
+            : generic.speech.controller.weight);
+          samples.vertices.add(JSON.stringify(meshes.flatMap(mesh => {
+            const positions = mesh.getVerticesData("position") || [];
+            if (!detailed) return Array.from(positions);
+            return Array.from(mesh._mt5SourceVertexIndices).flatMap((source, index) => {
+              const local = source - detailed.entry.primaryVertexBase;
+              return mesh._mt5ExternalParentVertexOffsets?.[index] < 0
+                || local < 0 || local >= detailed.entry.table.vertexCount ? []
+                : Array.from(positions.slice(index * 3, index * 3 + 3));
+            });
+          })));
         });
         window.storyProbe.stopKittenMouthProbe = () => scene.onAfterRenderObservable.remove(observer);
       });
       await page.waitForTimeout(3000);
       await page.screenshot({ path: testInfo.outputPath("first-kitten-introduction.png") });
-      await page.waitForFunction(() => window.storyProbe.kittenMouth.vertices.size > 2
-        && window.storyProbe.director.activeCutscene?.packageRuntime.presentation.faces.active?.genericFaces.get("MEGM")?.speech.controller.weight > 0.5,
-      null, { timeout: 45_000 });
+      await page.waitForFunction(() => {
+        const active = window.storyProbe.director.activeCutscene?.packageRuntime.presentation.faces.active;
+        const detailed = active?.faces.get("MEGM");
+        const generic = active?.genericFaces.get("MEGM");
+        const activeMouth = detailed
+          ? Array.from(detailed.mouth.current).some(value => Math.abs(value) > 0.002)
+          : (generic?.speech.controller.weight > 0.5);
+        return window.storyProbe.kittenMouth.vertices.size > 2 && activeMouth;
+      }, null, { timeout: 45_000 });
       await page.screenshot({ path: testInfo.outputPath("first-kitten-speaking.png") });
       const mouth = await page.evaluate(() => {
         window.storyProbe.stopKittenMouthProbe();
         const sample = window.storyProbe.kittenMouth;
-        return { renderedFrames: sample.renderedFrames, vertexStates: sample.vertices.size, mouthStates: sample.weights.size };
+        return { mode: sample.mode, renderedFrames: sample.renderedFrames, vertexStates: sample.vertices.size, mouthStates: sample.weights.size };
       });
       await testInfo.attach("kitten-generic-mouth", { body: JSON.stringify(mouth, null, 2), contentType: "application/json" });
-      console.info("Megumi rendered generic mouth:", JSON.stringify(mouth));
+      console.info("Megumi rendered mouth:", JSON.stringify(mouth));
       expect(mouth.renderedFrames).toBeGreaterThan(2);
       expect(mouth.mouthStates).toBeGreaterThan(2);
       // Either a natural ending or an explicit skip must lead to the real

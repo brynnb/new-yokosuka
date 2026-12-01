@@ -1528,10 +1528,16 @@ function normalizeCutscenePackageManifestBindings(definition) {
       : {}),
   });
 
-  const actors = (manifest.playerActorAliases?.length && !definition.actors?.playerActorAliases)
+  const effectivePlayerCode = String(
+    definition.actors?.playerActorCode || "AKIR",
+  ).toUpperCase();
+  const filteredManifestAliases = (manifest.playerActorAliases || [])
+    .map(value => String(value || "").toUpperCase())
+    .filter(value => value && value !== effectivePlayerCode);
+  const actors = (filteredManifestAliases.length && !definition.actors?.playerActorAliases)
     ? Object.freeze({
         ...(definition.actors || {}),
-        playerActorAliases: manifest.playerActorAliases,
+        playerActorAliases: Object.freeze(filteredManifestAliases),
       })
     : definition.actors;
 

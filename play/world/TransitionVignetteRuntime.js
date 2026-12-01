@@ -167,20 +167,27 @@ export class TransitionVignetteRuntime {
 
   async runPostArrival(transition) {
     const profile = transitionVignetteProfile(transition);
-    const signal = this.abortController?.signal || null;
-    if (profile && typeof profile.arrivalFootwearOutdoor === "boolean") {
-      this.setOutdoorFootwear?.(profile.arrivalFootwearOutdoor);
+    if (!this.abortController || this.abortController.signal.aborted) {
+      this.abortController = new AbortController();
     }
+    const { signal } = this.abortController;
     if (profile?.fadeInMs > 0) {
       this.#setFade(0, profile.fadeInMs);
     } else {
       this.#setFade(0, 0);
     }
-    if (!signal?.aborted && profile?.arrivalMotionId && this.playEmote) {
+    let played = false;
+    if (!signal.aborted && profile?.arrivalMotionId && this.playEmote) {
       const emote = EMOTE_BY_ID.get(profile.arrivalMotionId);
       if (emote) {
-        this.playEmote(emote, null, { transitionVignette: transition.id });
+        played = Boolean(this.playEmote(emote, null, { transitionVignette: transition.id }));
       }
+    }
+    if (played && profile?.arrivalDurationMs > 0) {
+      await this.wait(profile.arrivalDurationMs, signal);
+    }
+    if (!signal.aborted && profile && typeof profile.arrivalFootwearOutdoor === "boolean") {
+      this.setOutdoorFootwear?.(profile.arrivalFootwearOutdoor);
     }
     this.abortController = null;
   }

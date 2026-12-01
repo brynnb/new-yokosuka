@@ -188,6 +188,11 @@ function imageTextureFor(scene, definition, parsed, resolveAssetUrl) {
     texture.name = `native-scroll-slot-${parsed.slotIndex}`;
     texture.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
     texture.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    if (isSkyDome) {
+      // Prevent anisotropic filtering from stretching taps across the atan2
+      // azimuth wrap discontinuity (which produces a 1-2px vertical seam line).
+      texture.anisotropicFilteringLevel = 1;
+    }
   });
 }
 

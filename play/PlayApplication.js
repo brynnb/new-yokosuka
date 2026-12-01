@@ -24,6 +24,7 @@ import {
   DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
 } from "../src/ThirdPersonController.js";
 import { updateModelVisibility } from "../src/variants.js";
+import { GAME_DAY_MS } from "../src/WorldTime.js";
 import {
   CHARACTER_BY_ID,
   SELECTABLE_CHARACTERS,
@@ -1292,8 +1293,10 @@ function createPlayRuntime() {
       const character = accountSession.character;
       if (character?.playMode !== "story") return false;
       if (character.storyFlags?.["story.s1.first-allowance.completed"] !== true) return false;
-      const dayKey = currentServerGameDate?.();
-      return Boolean(dayKey) && character.allowanceLastPaidDay !== dayKey;
+      const day = Math.floor((currentServerGameDate?.()?.getTime() ?? NaN) / GAME_DAY_MS);
+      if (!Number.isSafeInteger(day)) return false;
+      const receipt = character.allowanceLastPaidDay;
+      return !(Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day);
     },
   });
   const spatialActionTriggers = new SpatialActionTriggerRuntime({

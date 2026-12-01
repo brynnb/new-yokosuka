@@ -124,7 +124,7 @@ test("JOMO genkan exit selects allowance shoe motion when daily allowance is rea
   assert.deepEqual(events, [
     "emote:genkanPutOnShoesAllowance:AKI_HAKU_L_HUUTOU_ETC_OKODUKAI_F",
     "footwear:true",
-    "footwear:false",
     "emote:genkanTakeOffShoes:AKI_NUGU_KUTU_225D_F",
+    "footwear:false",
   ]);
 });
