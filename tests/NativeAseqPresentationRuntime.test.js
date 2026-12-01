@@ -688,3 +688,77 @@ test("AUTH presentation restores WorldMapLayerState scriptState snapshots withou
   assert.deepEqual(mapLayers.scriptState(10), { present: false, value: null });
   assert.deepEqual(mapLayers.scriptState(11), { present: true, value: 2 });
 });
+
+test("AUTH presentation crossfades between motion sequences and emits surface sound cues", () => {
+  const applied = [];
+  const soundCues = [];
+  const seqA = { name: "SEQ_A", durationFrames: 30 };
+  const seqB = {
+    name: "SEQ_B",
+    durationFrames: 30,
+    actionMetadata: {
+      surfaceSoundCues: [{ frame: 1, soundId: 7 }],
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: {
+      begin: () => true,
+      applyTransform: () => true,
+      applyMotion: (_owner, actorTag, motion) => {
+        applied.push({ actorTag, ...motion });
+        return true;
+      },
+      end: () => true,
+    },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    onMotionSoundCue: (event) => soundCues.push(event),
+  });
+  const owner = runtime.beginActivity({
+    activityId: "TEST/SEQDATA1.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [{
+        name: "motion",
+        actorTag: "AKIR",
+        startFrame: 1,
+        endFrame: 20,
+        motion: { sequence: seqA },
+      }],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 0,
+    currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [{
+        name: "motion",
+        actorTag: "AKIR",
+        startFrame: 1,
+        endFrame: 20,
+        motion: { sequence: seqB },
+      }],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 1,
+    currentFrame: 2,
+    frames: [],
+  });
+  assert.equal(applied[0].sequence, seqA);
+  assert.equal(applied[0].blendFrom, undefined);
+  assert.equal(applied[1].sequence, seqB);
+  assert.equal(applied[1].blendFrom.sequence, seqA);
+  assert.equal(applied[1].blendFrom.frame, 0);
+  assert.ok(applied[1].blendFrom.alpha > 0 && applied[1].blendFrom.alpha < 1);
+  assert.equal(applied[2].blendFrom.alpha > applied[1].blendFrom.alpha, true);
+  assert.equal(soundCues.length, 1);
+  assert.equal(soundCues[0].actorTag, "AKIR");
+  assert.equal(soundCues[0].frame, 1);
+  assert.equal(soundCues[0].cue.soundId, 7);
+  runtime.endActivity({ owner, reason: "complete" });
+});

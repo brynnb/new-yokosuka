@@ -1418,6 +1418,79 @@
           "startFrame": 101,
           "endFrame": 395
         }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 28,
+          "frame": 268,
+          "durationNativeTicks": 27,
+          "endpoints": [
+            [
+              0,
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255,
+              255
+            ]
+          ],
+          "callFileOffset": "0x11168"
+        }
+      ],
+      "nativeMapLayerCues": [
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 0,
+          "value": 0,
+          "callFileOffset": "0x10cfa"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 1,
+          "value": 0,
+          "callFileOffset": "0x10d0e"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 2,
+          "value": 0,
+          "callFileOffset": "0x10d22"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 4,
+          "value": 0,
+          "callFileOffset": "0x10d36"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 3,
+          "value": 0,
+          "callFileOffset": "0x10d4a"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 5,
+          "value": 1,
+          "callFileOffset": "0x10d5e"
+        },
+        {
+          "activitySlot": 28,
+          "frame": 0,
+          "layer": 6,
+          "value": 0,
+          "callFileOffset": "0x10d72"
+        }
       ]
     },
     {

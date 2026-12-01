@@ -1309,6 +1309,37 @@
           "startFrame": 1195,
           "endFrame": 1381
         }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 35,
+          "frame": 1666,
+          "durationNativeTicks": 30,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x63bae"
+        }
+      ],
+      "nativeMapLayerCues": [
+        {
+          "activitySlot": 35,
+          "frame": 89,
+          "layer": 4,
+          "value": 1,
+          "callFileOffset": "0x638a6"
+        }
       ]
     }
   ]

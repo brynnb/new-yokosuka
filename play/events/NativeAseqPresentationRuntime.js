@@ -2,6 +2,7 @@ import { evaluateAuthCamera } from "../../src/AuthCamera.js";
 import { evaluateAuthActor } from "../../src/AuthMovement.js";
 
 const AUTH_FRAMES_PER_SECOND = 30;
+const AUTH_MOTION_BLEND_FRAMES = 6;
 
 function requireAdapter(adapter, methods, label) {
   for (const method of methods) {
@@ -43,9 +44,13 @@ export class NativeAseqPresentationRuntime {
     nodeMotion = null,
     screenFade = null,
     mapLayers = null,
+    onMotionSoundCue = null,
   } = {}) {
     this.screenFade = screenFade || null;
     this.mapLayers = mapLayers || null;
+    this.onMotionSoundCue = typeof onMotionSoundCue === "function"
+      ? onMotionSoundCue
+      : null;
     this.actors = requireAdapter(
       actors,
       ["begin", "applyTransform", "applyMotion", "end"],
@@ -392,6 +397,29 @@ export class NativeAseqPresentationRuntime {
             existing.primedFromFrame = null;
             continue;
           }
+          let blendFrom = null;
+          if (
+            !command.presentationPrime
+            && existing
+            && !existing.hold
+            && existing.sequence
+            && existing.sequence !== command.motion.sequence
+          ) {
+            const prevElapsed = Math.max(0, frame.frame - 1 - existing.commandFrame);
+            const prevFrameCount = Math.max(0, existing.endFrame - existing.startFrame + 1);
+            const clampedElapsed = prevFrameCount > 0
+              ? Math.min(prevElapsed, prevFrameCount - 1)
+              : prevElapsed;
+            const prevRaw = existing.startFrame - 1 + clampedElapsed - existing.sampleFrameOffset;
+            const prevDuration = existing.sequence?.durationFrames;
+            const prevFrame = Number.isInteger(prevDuration) && prevDuration > 0
+              ? Math.min(Math.max(0, prevRaw), prevDuration - 1)
+              : Math.max(0, prevRaw);
+            blendFrom = {
+              sequence: existing.sequence,
+              frame: prevFrame,
+            };
+          }
           active.motionByActor.set(command.actorTag, {
             sequence: command.motion.sequence,
             commandFrame: command.presentationPrime ? 0 : frame.frame,
@@ -400,6 +428,8 @@ export class NativeAseqPresentationRuntime {
             endFrame: command.endFrame,
             sampleFrameOffset,
             hold,
+            blendFrom,
+            lastSoundFrame: null,
           });
           continue;
         }
@@ -517,13 +547,47 @@ export class NativeAseqPresentationRuntime {
       const frame = Number.isInteger(durationFrames) && durationFrames > 0
         ? Math.min(Math.max(0, rawFrame), durationFrames - 1)
         : rawFrame;
+      const motionPayload = {
+        sequence: motion.sequence,
+        frame,
+      };
+      if (
+        motion.blendFrom
+        && !motion.hold
+        && elapsedFrames >= 0
+        && elapsedFrames < AUTH_MOTION_BLEND_FRAMES
+      ) {
+        motionPayload.blendFrom = {
+          sequence: motion.blendFrom.sequence,
+          frame: motion.blendFrom.frame,
+          alpha: (elapsedFrames + 1) / (AUTH_MOTION_BLEND_FRAMES + 1),
+        };
+      }
       accepted(
-        this.actors.applyMotion(active.owner, actorTag, {
-          sequence: motion.sequence,
-          frame,
-        }),
+        this.actors.applyMotion(active.owner, actorTag, motionPayload),
         `${actorTag} motion`,
       );
+      if (
+        this.onMotionSoundCue
+        && !motion.hold
+        && motion.lastSoundFrame !== frame
+      ) {
+        motion.lastSoundFrame = frame;
+        const surfaceCues = motion.sequence?.actionMetadata?.surfaceSoundCues;
+        if (Array.isArray(surfaceCues) && surfaceCues.length > 0) {
+          for (const cue of surfaceCues) {
+            if (Math.round(cue.frame) === frame) {
+              this.onMotionSoundCue({
+                owner: active.owner,
+                actorTag,
+                frame,
+                sequence: motion.sequence,
+                cue,
+              });
+            }
+          }
+        }
+      }
     }
     if (this.nodeMotion) {
       accepted(

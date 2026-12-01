@@ -286,5 +286,52 @@ export class NativeTmnmMotionPresentation {
 }
 
 export function createNativeTmnmMotionPresentation(options) {
-  return new NativeTmnmMotionPresentation(options);
+  const definitions = Array.isArray(options?.definitions)
+    ? options.definitions
+    : Array.isArray(options?.definition)
+      ? options.definition
+      : null;
+  if (!definitions) {
+    return new NativeTmnmMotionPresentation(options);
+  }
+  if (definitions.length === 1) {
+    return new NativeTmnmMotionPresentation({ ...options, definition: definitions[0] });
+  }
+  const items = definitions.map(definition => new NativeTmnmMotionPresentation({
+    ...options,
+    definition,
+  }));
+  return {
+    items,
+    async prepare(signal) {
+      await Promise.all(items.map(item => item.prepare(signal)));
+    },
+    beginProgram(owner) {
+      return items.every(item => item.beginProgram(owner));
+    },
+    endProgram(owner) {
+      return items.every(item => item.endProgram(owner));
+    },
+    begin(owner, activity) {
+      return items.every(item => item.begin(owner, activity));
+    },
+    selectSequence(owner, sequenceIndex, objectTag = null) {
+      let matched = false;
+      for (const item of items) {
+        if (!objectTag || item.definition.actorTag === objectTag) {
+          if (item.selectSequence(owner, sequenceIndex)) matched = true;
+        }
+      }
+      return matched;
+    },
+    apply(owner, frame) {
+      return items.every(item => item.apply(owner, frame));
+    },
+    end(owner, reason = "stopped") {
+      return items.every(item => item.end(owner, reason));
+    },
+    reset() {
+      return items.every(item => item.reset());
+    },
+  };
 }

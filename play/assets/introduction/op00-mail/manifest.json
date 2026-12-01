@@ -1327,6 +1327,36 @@
           "startFrame": 46,
           "endFrame": 834
         }
+      ],
+      "nativeMapLayerCues": [
+        {
+          "activitySlot": 25,
+          "frame": 0,
+          "layer": 0,
+          "value": 1,
+          "callFileOffset": "0x1049e"
+        },
+        {
+          "activitySlot": 25,
+          "frame": 0,
+          "layer": 1,
+          "value": 0,
+          "callFileOffset": "0x104b2"
+        },
+        {
+          "activitySlot": 25,
+          "frame": 0,
+          "layer": 2,
+          "value": 0,
+          "callFileOffset": "0x104c6"
+        },
+        {
+          "activitySlot": 25,
+          "frame": 0,
+          "layer": 3,
+          "value": 0,
+          "callFileOffset": "0x104da"
+        }
       ]
     }
   ],

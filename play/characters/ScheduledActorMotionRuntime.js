@@ -519,7 +519,7 @@ export class ScheduledActorMotionRuntime {
     );
   }
 
-  applyActivitySequence(model, { sequence, frame } = {}) {
+  applyActivitySequence(model, { sequence, frame, blendFrom = null } = {}) {
     if (
       !sequence?.valid
       || sequence.valueData?.complete !== true
@@ -546,6 +546,7 @@ export class ScheduledActorMotionRuntime {
         cacheKey: `activity:${identity}`,
         baseCacheKey: null,
         exactFrame: frame,
+        blendFrom,
       },
     );
   }
@@ -561,6 +562,7 @@ export class ScheduledActorMotionRuntime {
       baseCacheKey,
       baseProvidesTimeline = false,
       exactFrame = null,
+      blendFrom = null,
     },
   ) {
     const sourceControllerFamily = npcControllerFamilyForMotion(
@@ -634,6 +636,12 @@ export class ScheduledActorMotionRuntime {
     if (renderMatrixByKey.size === 0) return false;
     let pose;
     if (exactFrame !== null) {
+      const mirror = Boolean(
+        sequence.actionMetadata?.mirrorSetup?.complete
+        && sequence.actionMetadata?.mirrorSetup?.mirrored
+        && sourceControllerFamily.index === 0
+        && controllerFamily.index === 0,
+      );
       const evaluated = evaluateHumanoidMotnFrame(
         sequence,
         exactFrame,
@@ -641,19 +649,59 @@ export class ScheduledActorMotionRuntime {
         {
           sourceControllerFamily,
           gameplayWalk: false,
+          mirror,
         },
       );
       const controllerMatrices = splitHumanoidActorTranslation(
         evaluated.matrices,
         { extractHorizontal: false },
       ).poseMatrices;
+      let startMatrices = controllerMatrices;
+      let blendAlpha = 0;
+      if (
+        blendFrom?.sequence?.valid
+        && blendFrom.sequence.valueData?.complete === true
+        && Number.isSafeInteger(blendFrom.frame)
+        && blendFrom.frame >= 0
+        && Number.isFinite(blendFrom.alpha)
+        && blendFrom.alpha > 0
+        && blendFrom.alpha < 1
+      ) {
+        const fromSourceFamily = npcControllerFamilyForMotion(
+          model.modelCode,
+          blendFrom.sequence,
+        );
+        if (fromSourceFamily) {
+          const fromMirror = Boolean(
+            blendFrom.sequence.actionMetadata?.mirrorSetup?.complete
+            && blendFrom.sequence.actionMetadata?.mirrorSetup?.mirrored
+            && fromSourceFamily.index === 0
+            && controllerFamily.index === 0,
+          );
+          const fromEvaluated = evaluateHumanoidMotnFrame(
+            blendFrom.sequence,
+            blendFrom.frame,
+            humanoidControlRig.rig,
+            {
+              sourceControllerFamily: fromSourceFamily,
+              gameplayWalk: false,
+              mirror: fromMirror,
+            },
+          );
+          startMatrices = splitHumanoidActorTranslation(
+            fromEvaluated.matrices,
+            { extractHorizontal: false },
+          ).poseMatrices;
+          blendAlpha = blendFrom.alpha;
+        }
+      }
       pose = {
         controllerMatrices,
         renderRoutes: interpolateMatrixRoutes(
-          controllerMatrices,
+          startMatrices,
           controllerMatrices,
           renderMatrixByKey,
-          0,
+          blendAlpha,
         ),
       };
     } else {

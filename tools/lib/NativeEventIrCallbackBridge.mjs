@@ -117,6 +117,72 @@ function constantByte(arg) {
   return value !== null && value >= 0 && value <= 0xff ? value : null;
 }
 
+export function extractNativeAseqCallbackFaceParameterCues({
+  bytes,
+  callbackFunction,
+  nativeFunction,
+  functions = [],
+  activitySlot = 0,
+  durationFrames,
+} = {}) {
+  const cues = [];
+  for (const block of nativeFunction?.blocks || []) {
+    for (const action of block.actions || []) {
+      if (action.semanticId !== "resolved-object-face-record-parameter-write") continue;
+      if (isNativeAseqTerminalCall(nativeFunction, action.callFileOffset)) continue;
+      const actorTag = action.arguments?.[0]?.ascii;
+      const poseGroup = constantInt(action.arguments?.[2]);
+      const rawDuration = constantInt(action.arguments?.[3]);
+      if (!actorTag || poseGroup === null || poseGroup < 0 || rawDuration === null) continue;
+      const signedDuration = (rawDuration << 16) >> 16;
+      const durationNativeTicks = Math.max(1, signedDuration);
+      const frame = tryResolveCallbackFrame(bytes, callbackFunction, nativeFunction, action, functions);
+      if (frame === null || frame < 0 || (Number.isInteger(durationFrames) && frame >= durationFrames)) continue;
+      cues.push(Object.freeze({
+        activitySlot,
+        frame,
+        actorTag,
+        poseGroup,
+        durationNativeTicks,
+        callFileOffset: action.callFileOffset,
+      }));
+    }
+  }
+  cues.sort((a, b) => a.frame - b.frame);
+  return Object.freeze(cues);
+}
+
+export function extractNativeAseqCallbackSoundCommandCues({
+  bytes,
+  callbackFunction,
+  nativeFunction,
+  functions = [],
+  activitySlot = 0,
+  durationFrames,
+} = {}) {
+  const cues = [];
+  for (const block of nativeFunction?.blocks || []) {
+    for (const action of block.actions || []) {
+      if (action.semanticId !== "sound-command-dispatch") continue;
+      if (isNativeAseqTerminalCall(nativeFunction, action.callFileOffset)) continue;
+      const commandWord = constantInt(action.arguments?.[0]);
+      const bank = constantInt(action.arguments?.[1]);
+      if (commandWord === null || commandWord <= 0) continue;
+      const frame = tryResolveCallbackFrame(bytes, callbackFunction, nativeFunction, action, functions);
+      if (frame === null || frame < 0 || (Number.isInteger(durationFrames) && frame >= durationFrames)) continue;
+      cues.push(Object.freeze({
+        activitySlot,
+        frame,
+        commandWord,
+        ...(bank !== null ? { bank } : {}),
+        callFileOffset: action.callFileOffset,
+      }));
+    }
+  }
+  cues.sort((a, b) => a.frame - b.frame);
+  return Object.freeze(cues);
+}
+
 export function extractNativeAseqCallbackScreenFadeCues({
   bytes,
   callbackFunction,
@@ -322,6 +388,12 @@ export function extractUnifiedNativeAseqCallbackCues({
   const keepActor = cue => !actorSet || actorSet.has(cue.actorTag);
   const keepFrame = cue => cue.frame === undefined || cue.frame < durationFrames;
 
+  const faceRecordParamCues = extractNativeAseqCallbackFaceParameterCues({
+    bytes, callbackFunction, nativeFunction, functions, activitySlot, durationFrames,
+  }).filter(c => keepActor(c) && keepFrame(c));
+  const soundCommandCues = extractNativeAseqCallbackSoundCommandCues({
+    bytes, callbackFunction, nativeFunction, functions, activitySlot, durationFrames,
+  });
   const handMotionCues = extractNativeAseqCallbackHandMotionCues({
     bytes, callbackFunction, nativeFunction, functions, activitySlot, durationFrames,
   }).filter(c => keepActor(c) && keepFrame(c));
@@ -346,6 +418,8 @@ export function extractUnifiedNativeAseqCallbackCues({
     nativeFaceClipCues: presentation.nativeFaceClipCues.filter(c => keepActor(c) && keepFrame(c)),
     nativeFaceControllerCues: presentation.nativeFaceControllerCues.filter(c => keepActor(c) && keepFrame(c)),
     nativeFaceGazeCues: presentation.nativeFaceGazeCues.filter(c => keepActor(c) && keepFrame(c)),
+    ...(faceRecordParamCues.length ? { nativeFaceRecordParamCues: faceRecordParamCues } : {}),
+    ...(soundCommandCues.length ? { nativeSoundCommandCues: soundCommandCues } : {}),
     ...(handMotionCues.length ? { nativeHandMotionCues: handMotionCues } : {}),
     ...(screenFadeCues.length ? { nativeScreenFadeCues: screenFadeCues } : {}),
     ...(mapLayerCues.length ? { nativeMapLayerCues: mapLayerCues } : {}),

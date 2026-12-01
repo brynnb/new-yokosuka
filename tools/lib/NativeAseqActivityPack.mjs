@@ -325,6 +325,9 @@ function compileActivity(config, expectation, memberByName, packages) {
     ...(expectation.nativeFaceClipCues
       ? { nativeFaceClipCues: expectation.nativeFaceClipCues }
       : {}),
+    ...(expectation.nativeFaceRecordParamCues?.length
+      ? { nativeFaceRecordParamCues: expectation.nativeFaceRecordParamCues }
+      : {}),
     ...(expectation.nativeFaceControllerCues
       ? { nativeFaceControllerCues: expectation.nativeFaceControllerCues }
       : {}),
