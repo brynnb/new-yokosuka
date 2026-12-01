@@ -5,14 +5,14 @@
     "path": "play/assets/ending/closing-credits/present.png",
     "width": 512,
     "height": 64,
-    "sha256": "1f8478d27d8fdf2c6e369c22e34bdb0e565d1b55382c490fc02b675bc583a27e"
+    "sha256": "3cdbf9d545ebd4145ffa0a63c4d2fac3f4e9cdec7385078260d344d8e4da1ce8"
   },
   "sheets": [
     {
       "path": "play/assets/ending/closing-credits/pages-01.png",
       "width": 512,
       "height": 4096,
-      "sha256": "20f64d87d7acc05ecfa92e3667047c0e2d62f3776c0bc5da244267ca440f0759",
+      "sha256": "a5f30c37ec3b6765838c1a550d01fb2a9932e68211b673c44da073bfaaaf779b",
       "firstPage": 1,
       "pageCount": 8
     },
@@ -20,7 +20,7 @@
       "path": "play/assets/ending/closing-credits/pages-09.png",
       "width": 512,
       "height": 4096,
-      "sha256": "316225195643c863a8f41dce67652bcfa30a5ef8ff37caa88a6d39b9ebb5269c",
+      "sha256": "b7810d94c11e7a5bdacbb50a09942f047957af72432f2802e00e9a8631b6a0d2",
       "firstPage": 9,
       "pageCount": 8
     },
@@ -28,7 +28,7 @@
       "path": "play/assets/ending/closing-credits/pages-17.png",
       "width": 512,
       "height": 4096,
-      "sha256": "aa97d06931dfdf5a9721189e9be78d96283254448dcfd8be0df70f630cf09565",
+      "sha256": "28765df8d97a645d48cad169bf1ea158e88886a2265a17da4208b8f88a460f4d",
       "firstPage": 17,
       "pageCount": 8
     },
@@ -36,7 +36,7 @@
       "path": "play/assets/ending/closing-credits/pages-25.png",
       "width": 512,
       "height": 4096,
-      "sha256": "ba92195410a8138ce5c6c051dcfad95e816529130814febf2a604d39f692b4ce",
+      "sha256": "668753611413e6438fef49629785b7d290825318b55f5efcfe543696fb56bc4a",
       "firstPage": 25,
       "pageCount": 8
     },
@@ -44,7 +44,7 @@
       "path": "play/assets/ending/closing-credits/pages-33.png",
       "width": 512,
       "height": 4096,
-      "sha256": "1ab85e4648e463619559b18d5bd7b3f40e5d2879ca13d6dfde86dc4bd726486d",
+      "sha256": "7c284ff60fa23176ed22f6136a9544ef67e4099a4cc7f4b5da2baa56f125ff1c",
       "firstPage": 33,
       "pageCount": 8
     },
@@ -52,7 +52,7 @@
       "path": "play/assets/ending/closing-credits/pages-41.png",
       "width": 512,
       "height": 4096,
-      "sha256": "d122e79d2ce37ab7a7cb506d09fb39afd2f24306072f09ebe88f7820ad860004",
+      "sha256": "194e7881ea4fe1a1fa73bad61f49c3baa133244e894f6d24c2a33ae7cd592028",
       "firstPage": 41,
       "pageCount": 8
     },
@@ -60,7 +60,7 @@
       "path": "play/assets/ending/closing-credits/pages-49.png",
       "width": 512,
       "height": 4096,
-      "sha256": "6ec361c3796d2adfd6da8b2f3ecb02323725da39ac3b832d56dfdd22ae62d0fa",
+      "sha256": "5bea433897cc7c100167d33ec3e4ad60c52561dfab071420939147941f909bc9",
       "firstPage": 49,
       "pageCount": 8
     },
@@ -68,7 +68,7 @@
       "path": "play/assets/ending/closing-credits/pages-57.png",
       "width": 512,
       "height": 2560,
-      "sha256": "0a54140914a36a986463d61308d3a0ecf612fc1955aefb485facc7b8932e44c7",
+      "sha256": "3fe7529382291b0aacb91ff3da6a1240d28645f79862e78ed370008bfe2cc505",
       "firstPage": 57,
       "pageCount": 5
     }

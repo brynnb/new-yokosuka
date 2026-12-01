@@ -16,6 +16,29 @@ const bytes = gunzipSync(archive);
 const prefix = "play/assets/ending/closing-credits";
 const directory = path.join(root, prefix);
 fs.mkdirSync(directory, {recursive:true});
+function orientSpritePixels(decoded) {
+  const { width, height, dataFormat, pixelData } = decoded;
+  // Dreamcast SPRITE/STAFF_S.GZ textures are authored bottom-to-top (V=0 at
+  // the bottom). Additionally, PvrDecoder.decodeVQ uses the 3D viewer's legacy
+  // transposed Morton order (X/Y swapped), whereas TWIDDLED_RECT (0x0d) uses
+  // native Dreamcast Morton order. Normalize both into upright top-down PNGs.
+  const transposed = dataFormat === 0x03 || dataFormat === 0x04;
+  const out = Buffer.allocUnsafe(width * height * 4);
+  for (let srcY = 0; srcY < height; srcY += 1) {
+    for (let srcX = 0; srcX < width; srcX += 1) {
+      const destX = transposed ? srcY : srcX;
+      const destY = height - 1 - (transposed ? srcX : srcY);
+      const srcOffset = (srcY * width + srcX) * 4;
+      const destOffset = (destY * width + destX) * 4;
+      out[destOffset] = pixelData[srcOffset];
+      out[destOffset + 1] = pixelData[srcOffset + 1];
+      out[destOffset + 2] = pixelData[srcOffset + 2];
+      out[destOffset + 3] = pixelData[srcOffset + 3];
+    }
+  }
+  return out;
+}
+
 const images = [];
 let offset = 0;
 for (let i = 0; i < 62; i++) {
@@ -31,7 +54,7 @@ for (let i = 0; i < 62; i++) {
   const data = bytes.subarray(pvr, end);
   const decoded = new PvrDecoder(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)).decodePixels();
   if (decoded.width !== 512 || decoded.height !== (i === 0 ? 64 : 512)) throw Error("Invalid original credits dimensions");
-  images.push({textureId, pixels:Buffer.from(decoded.pixelData), height:decoded.height});
+  images.push({textureId, pixels:orientSpritePixels(decoded), height:decoded.height});
   offset = end;
 }
 if (bytes.subarray(offset).some(v => v !== 0)) throw Error("Unexpected trailing credits data");
