@@ -334,6 +334,12 @@ function compileActivity(config, expectation, memberByName, packages) {
     ...(expectation.nativeActorLookPointCues
       ? { nativeActorLookPointCues: expectation.nativeActorLookPointCues }
       : {}),
+    ...(expectation.nativeScreenFadeCues?.length
+      ? { nativeScreenFadeCues: expectation.nativeScreenFadeCues }
+      : {}),
+    ...(expectation.nativeMapLayerCues?.length
+      ? { nativeMapLayerCues: expectation.nativeMapLayerCues }
+      : {}),
     ...(expectation.nativeSceneObjectStates
       ? { nativeSceneObjectStates: expectation.nativeSceneObjectStates }
       : {}),

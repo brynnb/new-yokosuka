@@ -763,6 +763,28 @@
       "nativeFaceClipCues": [],
       "nativeFaceControllerCues": [],
       "nativeFaceGazeCues": [],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1540,
+          "durationNativeTicks": 60,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x75732"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

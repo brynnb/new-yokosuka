@@ -9,8 +9,9 @@ import {buildNativeAseqAudioPack,registerNativeAseqMusic} from "../lib/NativeAse
 import {extractNativeTexnPack} from "../lib/NativeTexnPack.mjs";
 import {addNativeAseqStageAssets} from "../lib/NativeAseqStageAssets.mjs";
 import {parseChrtSceneObjectBindings} from "../lib/chrt_scene_object_bindings.js";
-import {extractNativeAseqCallbackPresentation,extractNativeAseqTelephonePresentation} from "../lib/NativeAseqCallbackPresentation.mjs";
+import {extractNativeAseqTelephonePresentation} from "../lib/NativeAseqCallbackPresentation.mjs";
 import {extractNativeAseqCallbackObjectPresentation} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
+import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
 const mapHash="6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe";
@@ -47,19 +48,8 @@ function homePresentation(profile,mapSource,source,props){
   }
   if(tracks[binding.slot]!==profile.offset)throw Error("Home callback selects another AUTH");
   const nativeFunction=functions.find(f=>f.id===binding.callback);
-  // Compile finite hands and expressions only. FACE eye-target requests and
-  // LKPT head tracking are separate channels, retained in the source evidence
-  // but not assigned guessed timings/targets by this package adapter.
-  const input={bytes,callbackFunction:Number(binding.callback),nativeFunction,activitySlot:0,durationFrames:profile.frames};
-  const presentation=extractNativeAseqCallbackPresentation({...input,durationFrames:profile.frames+1,
-    nativeFunction:{...nativeFunction,blocks:nativeFunction.blocks.map(b=>({...b,
-      actions:b.actions.filter(a=>a.semanticId!=="resolved-object-face-record-request"),
-    }))},
-  });
-  // The family callback explicitly resets FACE at the terminal frame. Our
-  // actor lease releases the entire face there; it is not an extra movie shot.
-  const cues=Object.fromEntries(Object.entries(presentation).map(([key,value])=>
-    [key,Array.isArray(value)?value.filter(c=>c.frame===undefined||c.frame<profile.frames):value]));
+  const input={bytes,callbackFunction:Number(binding.callback),nativeFunction,functions,activitySlot:0,durationFrames:profile.frames};
+  const {gazeOmittedReason,...cues}=extractUnifiedNativeAseqCallbackCues({...input,actors:profile.actors});
   Object.assign(cues,extractNativeAseqTelephonePresentation({...input,
     bindingEvidence:JSON.parse(fs.readFileSync(path.join(root,"tools/evidence/tagged-telm-control-operation-evidence.json")))}));
   const objects=extractNativeAseqCallbackObjectPresentation({...input,objectTags:Object.keys(props)});

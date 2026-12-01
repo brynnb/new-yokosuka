@@ -655,6 +655,7 @@ export function extractNativeAseqCallbackPresentation({
   functions = [],
   durationFrames,
   activitySlot = 0,
+  allowUnsupportedGaze = false,
 } = {}) {
   if (
     !Buffer.isBuffer(bytes)
@@ -664,13 +665,21 @@ export function extractNativeAseqCallbackPresentation({
     || durationFrames < 1
   ) throw new TypeError("native ASEQ callback presentation inputs are invalid");
 
-  const { nativeHandPoseTables, nativeHandPoseCues, nativeBodyHandPoseCues, nativeHandComponentCues, nativeHandComponentLimitations } = extractNativeAseqCallbackHandPresentation({
+  const {
+    nativeHandPoseTables,
+    nativeHandPoseCues,
+    nativeBodyHandPoseCues,
+    nativeHandComponentCues,
+    nativeHandComponentLimitations,
+    nativeHandCleanupHelpers,
+  } = extractNativeAseqCallbackHandPresentation({
     bytes, callbackFunction, nativeFunction, functions, activitySlot,
   });
   const nativeDetailedHandDefaults = [];
   const nativeFaceClipCues = [];
   const nativeFaceControllerCues = [];
   const unresolved = [];
+  const omittedGazeReasons = [];
   const operations = callbackOperations(nativeFunction);
   const nativeFaceGazeCues = [];
   const resolveFaceFrame = operation => callbackOperationFrame(
@@ -760,59 +769,64 @@ export function extractNativeAseqCallbackPresentation({
     }
     if (operation.semanticId === "resolved-object-face-record-request") {
       if (isNativeAseqTerminalCall(nativeFunction, operation.callFileOffset)) continue;
-      const actor = actorTag(operation.arguments[0], `${operation.callFileOffset} gaze actor`);
-      const mode = exactConstant(operation.arguments[1], `${operation.callFileOffset} gaze mode`);
       try {
-        const frame = resolveFaceFrame(operation);
-        if (mode !== 0) throw new Error("exact-frame FACE gaze is not a reset");
-        nativeFaceGazeCues.push(Object.freeze({
-          activitySlot,
-          frame,
-          actorTag: actor,
-          mode: 0,
-          durationNativeTicks: 16,
-          callFileOffset: operation.callFileOffset,
-        }));
-      } catch {
-        const range = nativeAseqGoverningActivityRange(bytes, callbackFunction, call);
-        const source = precedingOperation(
-          operations,
-          operation,
-          "resolved-object-indexed-vector-query",
-        );
-        if (
-          mode !== 2
-          || source?.arguments?.[2]?.kind !== "frame-address"
-          || operation.arguments[2]?.kind !== "frame-address"
-          || source.arguments[2].offset !== operation.arguments[2].offset
-          || exactConstant(source.arguments[1], `${source.callFileOffset} gaze selector`) !== 5
-          || exactConstant(source.arguments[3], `${source.callFileOffset} gaze flags`) !== 0x40000000
-        ) throw new Error(`${operation.callFileOffset} FACE gaze provenance is unsupported`);
-        const targetActor = actorTag(
-          source.arguments[0],
-          `${source.callFileOffset} gaze target actor`,
-        );
-        const durationNativeTicks = exactConstant(
-          operation.arguments[3],
-          `${operation.callFileOffset} gaze duration`,
-        );
-        for (let frame = range.firstFrame; frame <= range.lastFrame; frame += 1) {
+        const actor = actorTag(operation.arguments[0], `${operation.callFileOffset} gaze actor`);
+        const mode = exactConstant(operation.arguments[1], `${operation.callFileOffset} gaze mode`);
+        try {
+          const frame = resolveFaceFrame(operation);
+          if (mode !== 0) throw new Error("exact-frame FACE gaze is not a reset");
           nativeFaceGazeCues.push(Object.freeze({
             activitySlot,
             frame,
             actorTag: actor,
-            mode: 2,
-            durationNativeTicks,
-            target: Object.freeze({
-              kind: "actor-component",
-              actorTag: targetActor,
-              selector: 5,
-              associated: true,
-              offset: Object.freeze([0, 0, 0]),
-            }),
+            mode: 0,
+            durationNativeTicks: 16,
             callFileOffset: operation.callFileOffset,
           }));
+        } catch {
+          const range = nativeAseqGoverningActivityRange(bytes, callbackFunction, call);
+          const source = precedingOperation(
+            operations,
+            operation,
+            "resolved-object-indexed-vector-query",
+          );
+          if (
+            mode !== 2
+            || source?.arguments?.[2]?.kind !== "frame-address"
+            || operation.arguments[2]?.kind !== "frame-address"
+            || source.arguments[2].offset !== operation.arguments[2].offset
+            || exactConstant(source.arguments[1], `${source.callFileOffset} gaze selector`) !== 5
+            || exactConstant(source.arguments[3], `${source.callFileOffset} gaze flags`) !== 0x40000000
+          ) throw new Error(`${operation.callFileOffset} FACE gaze provenance is unsupported`);
+          const targetActor = actorTag(
+            source.arguments[0],
+            `${source.callFileOffset} gaze target actor`,
+          );
+          const durationNativeTicks = exactConstant(
+            operation.arguments[3],
+            `${operation.callFileOffset} gaze duration`,
+          );
+          for (let frame = range.firstFrame; frame <= range.lastFrame; frame += 1) {
+            nativeFaceGazeCues.push(Object.freeze({
+              activitySlot,
+              frame,
+              actorTag: actor,
+              mode: 2,
+              durationNativeTicks,
+              target: Object.freeze({
+                kind: "actor-component",
+                actorTag: targetActor,
+                selector: 5,
+                associated: true,
+                offset: Object.freeze([0, 0, 0]),
+              }),
+              callFileOffset: operation.callFileOffset,
+            }));
+          }
         }
+      } catch (error) {
+        if (!allowUnsupportedGaze) throw error;
+        omittedGazeReasons.push(error instanceof Error ? error.message : String(error));
       }
     }
   }
@@ -826,10 +840,12 @@ export function extractNativeAseqCallbackPresentation({
     nativeBodyHandPoseCues: Object.freeze(nativeBodyHandPoseCues),
     nativeHandComponentCues: Object.freeze(nativeHandComponentCues),
     nativeHandComponentLimitations: Object.freeze(nativeHandComponentLimitations),
+    nativeHandCleanupHelpers: Object.freeze(nativeHandCleanupHelpers || []),
     nativeDetailedHandDefaults: Object.freeze(nativeDetailedHandDefaults),
     nativeFaceClipCues: Object.freeze(nativeFaceClipCues),
     nativeFaceControllerCues: Object.freeze(nativeFaceControllerCues),
     nativeFaceGazeCues: Object.freeze(nativeFaceGazeCues),
+    ...(omittedGazeReasons.length ? { omittedGazeReasons: Object.freeze(omittedGazeReasons) } : {}),
     unresolved: Object.freeze(unresolved),
   });
 }

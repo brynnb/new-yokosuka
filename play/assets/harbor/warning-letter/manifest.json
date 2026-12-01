@@ -763,12 +763,66 @@
           "sourceOrder": 6
         }
       ],
+      "nativeFaceClipCues": [],
+      "nativeFaceControllerCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "AKIR",
+          "mode": 2,
+          "intervalNativeTicks": 0,
+          "parameter": 0,
+          "callFileOffset": "0x6593e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 300,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "intervalNativeTicks": 6,
+          "parameter": 0,
+          "callFileOffset": "0x65c72"
+        }
+      ],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 970,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x66166"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1310,
+          "durationNativeTicks": 60,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x662d2"
+        }
+      ],
       "nativeSceneObjectStates": [
         {
           "actorTag": "ROOM",
           "presented": true
         }
       ],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "AKIR",

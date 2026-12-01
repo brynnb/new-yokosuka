@@ -1544,7 +1544,32 @@
           "callFileOffset": "0x5806"
         }
       ],
-      "nativeFaceGazeCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 110,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x48d6"
+        }
+      ],
+      "nativeMapLayerCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1778,
+          "layer": 10,
+          "value": 1,
+          "callFileOffset": "0x54ea"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1898,
+          "layer": 10,
+          "value": 0,
+          "callFileOffset": "0x540a"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

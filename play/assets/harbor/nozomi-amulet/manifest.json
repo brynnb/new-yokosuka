@@ -1163,12 +1163,75 @@
           "sourceOrder": 24
         }
       ],
+      "nativeFaceClipCues": [],
+      "nativeFaceControllerCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "HRSK",
+          "mode": 1,
+          "intervalNativeTicks": 0,
+          "parameter": 0,
+          "callFileOffset": "0xa2c2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 543,
+          "actorTag": "HRSK",
+          "mode": 2,
+          "intervalNativeTicks": 7,
+          "parameter": 0,
+          "callFileOffset": "0xa3ba"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 640,
+          "actorTag": "HRSK",
+          "mode": 0,
+          "intervalNativeTicks": 6,
+          "parameter": 0,
+          "callFileOffset": "0xa456"
+        }
+      ],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 2144,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0xa7b2"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 4147,
+          "durationNativeTicks": 40,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              255,
+              255,
+              255
+            ]
+          ],
+          "callFileOffset": "0xaa9a"
+        }
+      ],
       "nativeSceneObjectStates": [
         {
           "actorTag": "RM00",
           "presented": true
         }
       ],
+      "nativeDetailedHandDefaults": [],
       "motions": [
         {
           "actorTag": "HRSK",

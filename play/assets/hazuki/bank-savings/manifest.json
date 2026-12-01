@@ -426,7 +426,38 @@
         }
       ],
       "nativeFaceControllerCues": [],
-      "nativeFaceGazeCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 283,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x7186e"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 540,
+          "durationNativeTicks": 110,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x715e6"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

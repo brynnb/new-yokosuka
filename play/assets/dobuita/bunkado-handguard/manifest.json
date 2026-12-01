@@ -1780,7 +1780,16 @@
           "callFileOffset": "0x1a3b2"
         }
       ],
-      "nativeFaceGazeCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 1,
+          "frame": 180,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x1a2ce"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

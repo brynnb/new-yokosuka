@@ -13,7 +13,7 @@ import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
 import {parseChrtSceneObjectBindings} from "../lib/chrt_scene_object_bindings.js";
 import {extractNativeAseqCallbackObjectPresentation} from "../lib/NativeAseqCallbackObjectPresentation.mjs";
 import {extractNativeAseqHandInitialization,extractNativeAseqCallbackStageEffects} from "../lib/NativeAseqCallbackPresentation.mjs";
-import {extractUnifiedNativeAseqCallbackCues} from "../lib/NativeEventIrCallbackBridge.mjs";
+import {extractUnifiedNativeAseqCallbackCues,loadNativeEventIrCallback} from "../lib/NativeEventIrCallbackBridge.mjs";
 
 const root=path.resolve(import.meta.dirname,"../..");
 const source=path.join(process.env.SHENMUE_DISC3_EXTRACTED_ROOT||path.join(root,"extracted_disc3_v2"),"data/SCENE/03");
@@ -87,8 +87,9 @@ const profiles=[
       {file:"SEQDATA9.AUTH",durationFrames:930,actors:["SHIP"]}],
     sharedActorManifest:finalCast[0],props:{SHIP:"B05K206G",KAM1:"KMH02A3G"},propTextureHash:"c02a664047f6ea8aa96dd55a2273ba7abd6ab45d2e12441d5f2f2f3ee6ea0d79",authoredPropBindings:true,
     stage:{archive:"ENDMAP.PKS",sha256:"a2471208d4295d930f75b5583555b4c09f41c84ea844ce78672a4eb4368a2da4",textures:"ENDMAP.PKF",textureHash:"44b74680517413341919e844f9d8c0426246e6f44582358377a2d71dbfd0dc08",maps:["MAP01","MAP02","MAP03","MAP04","MAP07","MAP09","MAP11","MAP12"],hiddenMaps:["MAP04"]},
+    nodeMotion:{actorTag:"KAM1",path:"play/assets/harbor/ship-sailing/M_01156.BIN",sequenceIndices:[14],resourceIds:[0x100f],initialSequenceIndex:0},
     sound:"A1_END.SND",soundHash:"a8a5aa0c742a92be74939a3b2fce1010cbf0220576950faf438cf2dd73d0fb75",
-    selectionRule:"Authored selection of original ENDAUTH1/7/8/9 departure shots, not every alternative in archive order. Original moving ship, Ryo and Chen use original camera/motion. Shared isolated stage replaces the resident dock hull, selecting MAP03 over alternate MAP04. KAM1 has original root movement but no decoded wing loop. Only acknowledged final shot permits ordinary Yarn to save the shipboard checkpoint; no S2 outcome."},
+    selectionRule:"Authored selection of original ENDAUTH1/7/8/9 departure shots, not every alternative in archive order. Original moving ship, Ryo, Chen and KAM1 seagull (with decoded TMN_KMH_FLY_LP wing loop from M_01156.BIN) use original camera/motion. Shared isolated stage replaces the resident dock hull, selecting MAP03 over alternate MAP04. Only acknowledged final shot permits ordinary Yarn to save the shipboard checkpoint; no S2 outcome."},
   {id:"nozomi-amulet",archive:"MEND/NZOM",resourceName:"NZOM",evidence:"docs/design/story-final-day.md#nozomis-amulet-memory",auth:"SEQDATA0.AUTH",frames:4187,motion:"M_01JN.MOTN",bank:21,actors:["AKIR","HRSK"],
     callback:{evidence:"tools/evidence/nzom-native-callback-ir.json",map:"MEND/MAPINFO.BIN",initializer:"0x9b6c",props:["OMAM"],textureHash:"2be31a8cac926c808abfc7168326f9bb90cb04f81746fabfc74640e8cc3b8633"},
     originalHands:{HRSK:"NZM"},
@@ -579,7 +580,7 @@ for(const p of selected){
       ...(p.room?.isolateEnvironment!==undefined?{browserIsolatedEnvironment:p.room.isolateEnvironment}:{}),
       ...(p.stage?{browserLightingPresetIndex:0}:{}),
       ...(Object.values(sceneObjects).some(o=>o.lifecycle?.kind==="room-script-persistent")?{nativeSceneObjectStates:[...(p.room?[{actorTag:"ROOM",presented:true}]:[]),...stageStates]}:{})})),
-    packageActors,sceneObjects,...(p.mapGeometryMasks?{mapGeometryMasks:p.mapGeometryMasks}:{}),outputMembers:[...new Set(outputMembers)],generatedAssets,externalAssets,
+    packageActors,sceneObjects,...(p.mapGeometryMasks?{mapGeometryMasks:p.mapGeometryMasks}:{}),...(p.nodeMotion?{nodeMotion:p.nodeMotion}:{}),outputMembers:[...new Set(outputMembers)],generatedAssets,externalAssets,
     ...(attachedObjects?{attachedObjects,handAssets,nativeHandPoseTables:callbackPresentation.nativeHandPoseTables}:{}),
   });
   runtimePaths.push(`${prefix}/manifest.json`,...manifest.outputs.map(o=>o.path));

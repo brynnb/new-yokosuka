@@ -252,6 +252,41 @@ export function enrichNativeAseqActivityFrames({
     });
   }
 
+  for (const cue of record.nativeScreenFadeCues || []) {
+    const validEndpoint = group => Array.isArray(group) && group.length === 4
+      && group.every(v => Number.isInteger(v) && v >= 0 && v <= 0xff);
+    if (
+      !validFrame(cue, record.durationFrames, { terminal: true })
+      || !Number.isInteger(cue.durationNativeTicks)
+      || cue.durationNativeTicks < 0
+      || !Array.isArray(cue.endpoints)
+      || cue.endpoints.length !== 2
+      || !validEndpoint(cue.endpoints[0])
+      || !validEndpoint(cue.endpoints[1])
+    ) throw new Error(`AUTH activity ${activityLabel} has an invalid screen-fade cue`);
+    pushCommand(frameCommands, cue.frame, {
+      name: "screen-fade",
+      durationNativeTicks: cue.durationNativeTicks,
+      endpoints: cue.endpoints,
+      callFileOffset: cue.callFileOffset,
+    });
+  }
+
+  for (const cue of record.nativeMapLayerCues || []) {
+    if (
+      !validFrame(cue, record.durationFrames, { terminal: true })
+      || !Number.isInteger(cue.layer)
+      || cue.layer < 0
+      || !Number.isInteger(cue.value)
+    ) throw new Error(`AUTH activity ${activityLabel} has an invalid map-layer cue`);
+    pushCommand(frameCommands, cue.frame, {
+      name: "map-layer",
+      layer: cue.layer,
+      value: cue.value,
+      callFileOffset: cue.callFileOffset,
+    });
+  }
+
   return Object.freeze([...frameCommands.entries()]
     .sort(([left], [right]) => left - right)
     .map(([frame, commands]) => Object.freeze({

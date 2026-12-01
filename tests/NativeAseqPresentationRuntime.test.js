@@ -581,3 +581,41 @@ test("AUTH motion renders single-frame holds, inclusive final frames, and avoids
   assert.deepEqual(framesFor("AKIR"), [0, 1, 2]);
   assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
 });
+
+test("AUTH presentation runs standalone 0x002e screen fades and 0x0098 map layers with rollback", () => {
+  const fadeCalls = [];
+  const layerValues = new Map([[10, 1]]);
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    screenFade: {
+      present: (owner, alpha, rgb) => fadeCalls.push(["present", alpha, rgb]),
+      release: () => fadeCalls.push(["release"]),
+    },
+    mapLayers: {
+      scriptState: layer => layerValues.get(layer) ?? 0,
+      setScriptState: (layer, value) => layerValues.set(layer, value),
+    },
+  });
+  const owner = runtime.beginActivity({
+    activityId: "TEST/STANDALONE-FADE-LAYER.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "screen-fade", durationNativeTicks: 4, endpoints: [[0, 0, 0, 0], [255, 255, 255, 255]] },
+        { name: "map-layer", layer: 10, value: 0 },
+      ],
+    }],
+  });
+  assert.equal(layerValues.get(10), 0);
+  assert.deepEqual(fadeCalls[0], ["present", 0, [0, 0, 0]]);
+  runtime.advanceActivity({ owner, previousFrame: 0, currentFrame: 1, frames: [] });
+  assert.deepEqual(fadeCalls[1], ["present", 128, [128, 128, 128]]);
+  runtime.advanceActivity({ owner, previousFrame: 1, currentFrame: 2, frames: [] });
+  assert.deepEqual(fadeCalls[2], ["present", 255, [255, 255, 255]]);
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+  assert.deepEqual(fadeCalls[3], ["release"]);
+  assert.equal(layerValues.get(10), 1, "map layer restores prior state on cleanup");
+});

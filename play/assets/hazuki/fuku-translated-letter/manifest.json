@@ -442,7 +442,54 @@
       ],
       "nativeFaceClipCues": [],
       "nativeFaceControllerCues": [],
-      "nativeFaceGazeCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "FUKU",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x6d98a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 530,
+          "actorTag": "FUKU",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x6da56"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 590,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x6db22"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1020,
+          "durationNativeTicks": 30,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x6d77a"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

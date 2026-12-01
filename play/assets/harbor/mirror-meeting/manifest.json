@@ -1328,6 +1328,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x10e2",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 0,
@@ -1580,6 +1587,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x15fa",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 1,
@@ -1803,6 +1817,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x1ffa",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 2,
@@ -2131,6 +2152,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x271a",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 3,
@@ -2383,6 +2411,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x2d7a",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 4,
@@ -2468,6 +2503,28 @@
       ],
       "nativeFaceControllerCues": [],
       "nativeFaceGazeCues": [],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 4,
+          "frame": 250,
+          "durationNativeTicks": 60,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x2c92"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {
@@ -2639,6 +2696,13 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x38a2",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [
         {
           "activitySlot": 5,
@@ -3020,6 +3084,13 @@
           "sourceOrder": 9
         }
       ],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x3e02",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [],
       "nativeFaceControllerCues": [],
       "nativeFaceGazeCues": [],
@@ -3283,9 +3354,63 @@
         }
       ],
       "nativeHandComponentCues": [],
+      "nativeHandCleanupHelpers": [
+        {
+          "callFileOffset": "0x4452",
+          "helperFunction": "0x4a80",
+          "handledBy": "presentation-end-actor-release"
+        }
+      ],
       "nativeFaceClipCues": [],
       "nativeFaceControllerCues": [],
-      "nativeFaceGazeCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 7,
+          "frame": 300,
+          "actorTag": "KISY",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x4092"
+        },
+        {
+          "activitySlot": 7,
+          "frame": 562,
+          "actorTag": "KISY",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x40d6"
+        },
+        {
+          "activitySlot": 7,
+          "frame": 2745,
+          "actorTag": "KISY",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x411a"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 7,
+          "frame": 3650,
+          "durationNativeTicks": 60,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x41ea"
+        }
+      ],
       "nativeDetailedHandDefaults": [],
       "motions": [
         {

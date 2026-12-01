@@ -129,7 +129,7 @@
     "evidence": "docs/design/story-final-day.md#boarding-and-sailing",
     "resourceName": "ENDAUTH",
     "variant": "",
-    "selectionRule": "Authored selection of original ENDAUTH1/7/8/9 departure shots, not every alternative in archive order. Original moving ship, Ryo and Chen use original camera/motion. Shared isolated stage replaces the resident dock hull, selecting MAP03 over alternate MAP04. KAM1 has original root movement but no decoded wing loop. Only acknowledged final shot permits ordinary Yarn to save the shipboard checkpoint; no S2 outcome."
+    "selectionRule": "Authored selection of original ENDAUTH1/7/8/9 departure shots, not every alternative in archive order. Original moving ship, Ryo, Chen and KAM1 seagull (with decoded TMN_KMH_FLY_LP wing loop from M_01156.BIN) use original camera/motion. Shared isolated stage replaces the resident dock hull, selecting MAP03 over alternate MAP04. Only acknowledged final shot permits ordinary Yarn to save the shipboard checkpoint; no S2 outcome."
   },
   "audioManifest": "public/audio/world/ship-sailing/manifest.json",
   "sceneObjects": {
@@ -361,6 +361,17 @@
         "evidence": "docs/design/story-final-day.md#boarding-and-sailing"
       }
     }
+  },
+  "nodeMotion": {
+    "actorTag": "KAM1",
+    "path": "play/assets/harbor/ship-sailing/M_01156.BIN",
+    "sequenceIndices": [
+      14
+    ],
+    "resourceIds": [
+      4111
+    ],
+    "initialSequenceIndex": 0
   },
   "packageActors": {
     "TAIJ": {

@@ -41,7 +41,11 @@ export class NativeAseqPresentationRuntime {
     secondaryMotion = null,
     cloth = null,
     nodeMotion = null,
+    screenFade = null,
+    mapLayers = null,
   } = {}) {
+    this.screenFade = screenFade || null;
+    this.mapLayers = mapLayers || null;
     this.actors = requireAdapter(
       actors,
       ["begin", "applyTransform", "applyMotion", "end"],
@@ -262,6 +266,9 @@ export class NativeAseqPresentationRuntime {
       facesBegun: false,
       cameraBegun: false,
       audioBegun: false,
+      screenFadeTransition: null,
+      screenFadeActive: false,
+      savedMapLayers: new Map(),
     };
     try {
       accepted(this.actors.begin(owner, detail.actors), "actor ownership");
@@ -452,6 +459,24 @@ export class NativeAseqPresentationRuntime {
           active.pendingLookPoints.push(command);
           continue;
         }
+        if (command.name === "screen-fade") {
+          active.screenFadeTransition = {
+            startFrame: frame.frame,
+            durationNativeTicks: command.durationNativeTicks,
+            start: command.endpoints[0],
+            end: command.endpoints[1],
+          };
+          continue;
+        }
+        if (command.name === "map-layer") {
+          if (this.mapLayers?.setScriptState) {
+            if (!active.savedMapLayers.has(command.layer)) {
+              active.savedMapLayers.set(command.layer, this.mapLayers.scriptState?.(command.layer));
+            }
+            this.mapLayers.setScriptState(command.layer, command.value);
+          }
+          continue;
+        }
         throw new Error(`AUTH command ${command.name || "<unknown>"} is unsupported`);
       }
     }
@@ -559,6 +584,22 @@ export class NativeAseqPresentationRuntime {
         "cloth frame",
       );
     }
+    if (active.screenFadeTransition && this.screenFade?.present) {
+      const tr = active.screenFadeTransition;
+      const elapsedTicks = Math.max(0, (active.currentFrame - tr.startFrame) * 2);
+      const t = tr.durationNativeTicks > 0
+        ? Math.min(1, elapsedTicks / tr.durationNativeTicks)
+        : 1;
+      const lerpByte = (a, b) => Math.max(0, Math.min(255, Math.round(a + (b - a) * t)));
+      const alpha = lerpByte(tr.start[0], tr.end[0]);
+      const rgb = [
+        lerpByte(tr.start[1], tr.end[1]),
+        lerpByte(tr.start[2], tr.end[2]),
+        lerpByte(tr.start[3], tr.end[3]),
+      ];
+      this.screenFade.present(active.owner, alpha, rgb);
+      active.screenFadeActive = true;
+    }
     if (active.cameraTrack) {
       accepted(
         this.camera.apply(
@@ -572,6 +613,24 @@ export class NativeAseqPresentationRuntime {
 
   #cleanup(active, reason) {
     const errors = [];
+    if (active.screenFadeActive && this.screenFade?.release) {
+      try {
+        this.screenFade.release(active.owner);
+      } catch (error) {
+        errors.push(error);
+      }
+      active.screenFadeActive = false;
+    }
+    if (active.savedMapLayers?.size && this.mapLayers?.setScriptState) {
+      for (const [layer, previous] of active.savedMapLayers) {
+        try {
+          this.mapLayers.setScriptState(layer, previous ?? 0);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      active.savedMapLayers.clear();
+    }
     if (active.audioBegun) {
       try {
         accepted(this.audio.end(active.owner, reason), "audio cleanup");

@@ -332,6 +332,8 @@ export class NativeCutscenePackageRuntime {
             loadAsset: this.loadAsset,
           })
         : null,
+      screenFade: this.programScreenFade,
+      mapLayers: this.worldMapLayerState,
     });
     this.music = createNativeCutsceneMusicRuntime(
       definition.music,
