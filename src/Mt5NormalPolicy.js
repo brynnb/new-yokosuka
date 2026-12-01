@@ -46,12 +46,11 @@ export function alignMt5CharacterSurfaceOrientations(modelRoot) {
   }
 }
 
-const EXPERIMENTAL_FLIPPED_NORMALS = Object.freeze({
-  "S1_JHD0_MAP01.MT5": new Set([
-    "mt5_tex_57",
-    "mt5_tex_63",
-  ]),
-});
+// Retired: S1_JHD0_MAP01.MT5 mt5_tex_57/mt5_tex_63 were previously negated here
+// to compensate for alpha strips skipping left-handed winding reversal in
+// Mt5Loader.js. Now that alpha strips share standard winding reversal, their
+// authored normals align directly with gl_FrontFacing without per-mesh hacks.
+const EXPERIMENTAL_FLIPPED_NORMALS = Object.freeze({});
 
 export function shouldFlipMt5Normals(sourceFilename, meshName) {
   return EXPERIMENTAL_FLIPPED_NORMALS[sourceFilename]?.has(meshName) === true;

@@ -3,6 +3,59 @@ import { evaluateAuthActor } from "../../src/AuthMovement.js";
 
 const AUTH_FRAMES_PER_SECOND = 30;
 const AUTH_MOTION_BLEND_FRAMES = 6;
+const AUTH_CAMERA_CUT_DISTANCE = 0.35;
+const AUTH_ACTOR_TELEPORT_DISTANCE = 0.15;
+const AUTH_ACTOR_TELEPORT_YAW_DEGREES = 15;
+
+function angularDeltaDegrees(a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  let diff = ((b - a) % 360 + 540) % 360 - 180;
+  return Math.abs(diff);
+}
+
+function didShotOrActorCut(active, actorTag, frameNumber) {
+  if (!Number.isInteger(frameNumber) || frameNumber <= 0) return false;
+  const tPrev = Math.fround((frameNumber - 1) / AUTH_FRAMES_PER_SECOND);
+  const tCurr = Math.fround(frameNumber / AUTH_FRAMES_PER_SECOND);
+  if (active.cameraTrack) {
+    const prevCam = evaluateAuthCamera(active.cameraTrack, tPrev);
+    const currCam = evaluateAuthCamera(active.cameraTrack, tCurr);
+    const camPosJump = Math.hypot(
+      currCam.positionX - prevCam.positionX,
+      currCam.positionY - prevCam.positionY,
+      currCam.positionZ - prevCam.positionZ,
+    );
+    const camTargetJump = Math.hypot(
+      currCam.targetX - prevCam.targetX,
+      currCam.targetY - prevCam.targetY,
+      currCam.targetZ - prevCam.targetZ,
+    );
+    if (
+      camPosJump > AUTH_CAMERA_CUT_DISTANCE
+      || camTargetJump > AUTH_CAMERA_CUT_DISTANCE
+    ) {
+      return true;
+    }
+  }
+  const movement = active.movementByActor.get(actorTag);
+  if (movement) {
+    const prevPose = evaluateAuthActor(movement, tPrev);
+    const currPose = evaluateAuthActor(movement, tCurr);
+    const actorJump = Math.hypot(
+      currPose.x - prevPose.x,
+      currPose.y - prevPose.y,
+      currPose.z - prevPose.z,
+    );
+    if (
+      actorJump > AUTH_ACTOR_TELEPORT_DISTANCE
+      || angularDeltaDegrees(prevPose.rotationY, currPose.rotationY)
+        > AUTH_ACTOR_TELEPORT_YAW_DEGREES
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function requireAdapter(adapter, methods, label) {
   for (const method of methods) {
@@ -404,6 +457,7 @@ export class NativeAseqPresentationRuntime {
             && !existing.hold
             && existing.sequence
             && existing.sequence !== command.motion.sequence
+            && !didShotOrActorCut(active, command.actorTag, frame.frame)
           ) {
             const prevElapsed = Math.max(0, frame.frame - 1 - existing.commandFrame);
             const prevFrameCount = Math.max(0, existing.endFrame - existing.startFrame + 1);

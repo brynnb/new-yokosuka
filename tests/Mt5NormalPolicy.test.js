@@ -91,39 +91,29 @@ function fakeMesh(name, normals) {
   };
 }
 
-test("experimental normal flips are restricted to two JHD0 foliage types", () => {
+test("experimental JHD0 normal flip hack is retired after systemic alpha winding fix", () => {
   assert.equal(
     shouldFlipMt5Normals("S1_JHD0_MAP01.MT5", "mt5_tex_57"),
-    true,
+    false,
   );
   assert.equal(
     shouldFlipMt5Normals("S1_JHD0_MAP01.MT5", "mt5_tex_63"),
-    true,
+    false,
   );
   assert.equal(
     shouldFlipMt5Normals("S1_JHD0_MAP01.MT5", "mt5_tex_58"),
     false,
   );
-  assert.equal(
-    shouldFlipMt5Normals("S2_JHD0_MAP01.MT5", "mt5_tex_63"),
-    false,
-  );
 });
 
-test("normal policy reverses only the targeted bush normals", () => {
+test("normal policy leaves authored bush normals intact", () => {
   const bush = fakeMesh("mt5_tex_63", [0.25, 0.75, -0.5]);
   const neighbor = fakeMesh("mt5_tex_62", [0, 1, 0]);
   const root = {
     getDescendants: () => [bush, neighbor],
   };
 
-  assert.equal(applyMt5NormalPolicy(root, "S1_JHD0_MAP01.MT5"), 1);
-  assert.deepEqual(bush.written, {
-    kind: "normal",
-    values: [-0.25, -0.75, 0.5],
-    updatable: false,
-    stride: 3,
-  });
-  assert.equal(bush.metadata.experimentalFlippedNormals, true);
+  assert.equal(applyMt5NormalPolicy(root, "S1_JHD0_MAP01.MT5"), 0);
+  assert.equal(bush.written, undefined);
   assert.equal(neighbor.written, undefined);
 });

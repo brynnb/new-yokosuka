@@ -2708,17 +2708,18 @@ export class Mt5Loader {
                         let first;
                         let second;
                         let third;
-                        if (this.respectStripWindingSign || isAlpha) {
+                        if (this.respectStripWindingSign) {
                             // Native signed strips already describe surface orientation.
-                            // Do not invert opaque strips or infer individual triangles
-                            // from smoothed normals at a bent attachment seam.
-                            // Alpha surfaces: original winding (normals already face correct way)
+                            // Do not invert strips or infer individual triangles from
+                            // smoothed normals at a bent attachment seam.
                             [first, second, third] = parity % 2 === 0
                                 ? [a, b, c]
                                 : [a, c, b];
                         } else {
-                            // Opaque surfaces: reversed winding so front face aligns with normals
-                            // This fixes lighting AND enables proper backface culling
+                            // Standard MT5 strips (both opaque and alpha foliage/cutouts)
+                            // use reversed winding in Babylon's left-handed frame so
+                            // gl_FrontFacing aligns with authored normals (preventing
+                            // twoSidedLighting from negating outward bush/tree normals).
                             [first, second, third] = parity % 2 === 0
                                 ? [a, c, b]
                                 : [a, b, c];

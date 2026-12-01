@@ -762,3 +762,66 @@ test("AUTH presentation crossfades between motion sequences and emits surface so
   assert.equal(soundCues[0].cue.soundId, 7);
   runtime.endActivity({ owner, reason: "complete" });
 });
+
+test("AUTH presentation snaps without motion crossfade across camera cuts or actor teleports", () => {
+  const applied = [];
+  const seqA = { name: "SHOT_A", durationFrames: 30 };
+  const seqB = { name: "SHOT_B", durationFrames: 30 };
+  const stepCurve = (v0, v1) => ({
+    times: [0, 1 / 30],
+    values: [v0, v1],
+    tangents: [0, 0],
+    interpolation: "linear",
+  });
+  const flatCurve = (v) => ({ times: [0, 1], values: [v, v], tangents: [0, 0], interpolation: "linear" });
+  const cameraTrack = {
+    channels: {
+      positionX: stepCurve(0, 5),
+      positionY: flatCurve(1.6),
+      positionZ: flatCurve(0),
+      targetX: flatCurve(0),
+      targetY: flatCurve(1.4),
+      targetZ: flatCurve(-3),
+      roll: flatCurve(0),
+      perspective: flatCurve(45),
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: {
+      begin: () => true,
+      applyTransform: () => true,
+      applyMotion: (_owner, actorTag, motion) => {
+        applied.push({ actorTag, ...motion });
+        return true;
+      },
+      end: () => true,
+    },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+  });
+  const owner = runtime.beginActivity({
+    activityId: "OP00/SEQDATA4.AUTH",
+    actors: ["SORY"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "camera", camera: cameraTrack },
+        { name: "motion", actorTag: "SORY", startFrame: 1, endFrame: 20, motion: { sequence: seqA } },
+      ],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 0,
+    currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [
+        { name: "motion", actorTag: "SORY", startFrame: 1, endFrame: 20, motion: { sequence: seqB } },
+      ],
+    }],
+  });
+  assert.equal(applied[1].sequence, seqB);
+  assert.equal(applied[1].blendFrom, undefined, "camera cut must suppress motion crossfade");
+  runtime.endActivity({ owner, reason: "complete" });
+});
