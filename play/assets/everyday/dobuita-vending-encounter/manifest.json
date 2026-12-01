@@ -1,0 +1,104 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_everyday_vignette_packs.mjs",
+  "source": {
+    "disc": 1,
+    "path": "extracted_files/data/SCENE/01/D000/DJHN_01.PKS",
+    "sha256": "31dae09e7ccea6ad14ed8a6eb3f888f9a4a89a48bb234046eeb8a9160cde80ca",
+    "archiveFormat": "PAKS/IPAC",
+    "members": [
+      {
+        "name": "M_JUCE1.MOTN",
+        "byteLength": 35340,
+        "sha256": "0778f6f26328c593f4c34909c518df92b18e6d4281cdd9bc780bc438d9cc8b45"
+      },
+      {
+        "name": "SEQDATA1.AUTH",
+        "byteLength": 3860,
+        "sha256": "6aa1575f7d01fd8070d32ff9acedc2ed17d13728917aa5fd85d10e6e4bdb4e5d"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "tools/evidence/shenmue1-scripted-scene-inventory.json",
+    "resourceName": "DJHN_01",
+    "variant": "",
+    "selectionRule": "everyday AUTH vignette pack (dobuita-vending-encounter)"
+  },
+  "actorTags": [
+    "AKIR",
+    "YKHI"
+  ],
+  "motionBanks": [
+    {
+      "bank": 16,
+      "path": "play/assets/everyday/dobuita-vending-encounter/M_JUCE1.MOTN",
+      "byteLength": 35340,
+      "sha256": "0778f6f26328c593f4c34909c518df92b18e6d4281cdd9bc780bc438d9cc8b45"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "play/assets/everyday/dobuita-vending-encounter/M_JUCE1.MOTN",
+      "byteLength": 35340,
+      "sha256": "0778f6f26328c593f4c34909c518df92b18e6d4281cdd9bc780bc438d9cc8b45"
+    },
+    {
+      "path": "play/assets/everyday/dobuita-vending-encounter/SEQDATA1.AUTH",
+      "byteLength": 3860,
+      "sha256": "6aa1575f7d01fd8070d32ff9acedc2ed17d13728917aa5fd85d10e6e4bdb4e5d"
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "activityId": "DJHN_01/SEQDATA1.AUTH",
+      "archiveMember": "SEQDATA1.AUTH",
+      "byteLength": 3860,
+      "sha256": "6aa1575f7d01fd8070d32ff9acedc2ed17d13728917aa5fd85d10e6e4bdb4e5d",
+      "durationFrames": 380,
+      "durationSeconds": 12.683333396911621,
+      "frameCount": 15,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 3,
+        "voice": 6,
+        "sound": 8
+      },
+      "actors": [
+        "AKIR",
+        "YKHI"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 0,
+          "motionName": "AKI_AT1_WANTOJIDOUHANBAIKI_0100",
+          "startFrame": 201,
+          "endFrame": 726
+        },
+        {
+          "actorTag": "YKHI",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 2,
+          "motionName": "JIJ_WAN_AT1_WANTOJIDOUHANBAIKI_0100",
+          "startFrame": 161,
+          "endFrame": 365
+        },
+        {
+          "actorTag": "YKHI",
+          "frame": 206,
+          "motionBank": 16,
+          "sequenceIndex": 2,
+          "motionName": "JIJ_WAN_AT1_WANTOJIDOUHANBAIKI_0100",
+          "startFrame": 406,
+          "endFrame": 789
+        }
+      ]
+    }
+  ]
+}

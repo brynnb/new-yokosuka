@@ -1,0 +1,175 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_everyday_vignette_packs.mjs",
+  "source": {
+    "disc": 1,
+    "path": "extracted_files/data/SCENE/01/JD00/JDYA.PKS",
+    "sha256": "f3e66b810c9d7b1457afcc8da0b529b06d31760fb20aaeff576a235b491b1dd6",
+    "archiveFormat": "PAKS/IPAC",
+    "members": [
+      {
+        "name": "B14A0R1G.CHRM",
+        "byteLength": 788,
+        "sha256": "c371a0b8b4e124570bd9bf5bfe07fd161bdba6eb817e5b99d4ae96f3a953b193"
+      },
+      {
+        "name": "SEQDATA2.AUTH",
+        "byteLength": 1308,
+        "sha256": "9455b5b8e916d0ea17b14a232bb65a2ae4dfa4617aecb80e672010fdb1bbde60"
+      },
+      {
+        "name": "SEQDATA3.AUTH",
+        "byteLength": 1308,
+        "sha256": "7590e37cf15cf19b6b8784f2639e1ea4a55aa9216065e5525a9f0f7d02dea7c7"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "tools/evidence/shenmue1-scripted-scene-inventory.json",
+    "resourceName": "JDYA",
+    "variant": "",
+    "selectionRule": "everyday AUTH vignette pack (sakuragaoka-nightfall)"
+  },
+  "actorTags": [
+    "AKIR"
+  ],
+  "motionBanks": [
+    {
+      "bank": 0,
+      "path": "/motion/MOTION.BIN",
+      "byteLength": 1826804,
+      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/motion/MOTION.BIN",
+      "byteLength": 1826804,
+      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23"
+    },
+    {
+      "path": "play/assets/everyday/sakuragaoka-nightfall/SEQDATA2.AUTH",
+      "byteLength": 1308,
+      "sha256": "9455b5b8e916d0ea17b14a232bb65a2ae4dfa4617aecb80e672010fdb1bbde60"
+    },
+    {
+      "path": "play/assets/everyday/sakuragaoka-nightfall/SEQDATA3.AUTH",
+      "byteLength": 1308,
+      "sha256": "7590e37cf15cf19b6b8784f2639e1ea4a55aa9216065e5525a9f0f7d02dea7c7"
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "activityId": "JDYA/SEQDATA2.AUTH",
+      "archiveMember": "SEQDATA2.AUTH",
+      "byteLength": 1308,
+      "sha256": "9455b5b8e916d0ea17b14a232bb65a2ae4dfa4617aecb80e672010fdb1bbde60",
+      "durationFrames": 200,
+      "durationSeconds": 6.683332920074463,
+      "frameCount": 4,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1,
+        "motion": 4
+      },
+      "actors": [
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 61,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 121,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 181,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "activityId": "JDYA/SEQDATA3.AUTH",
+      "archiveMember": "SEQDATA3.AUTH",
+      "byteLength": 1308,
+      "sha256": "7590e37cf15cf19b6b8784f2639e1ea4a55aa9216065e5525a9f0f7d02dea7c7",
+      "durationFrames": 200,
+      "durationSeconds": 6.683332920074463,
+      "frameCount": 4,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1,
+        "motion": 4
+      },
+      "actors": [
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 61,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 121,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 181,
+          "motionBank": 0,
+          "sequenceIndex": 88,
+          "motionName": "AKI_AKI_STAND_LP",
+          "startFrame": 1,
+          "endFrame": 60
+        }
+      ]
+    }
+  ]
+}

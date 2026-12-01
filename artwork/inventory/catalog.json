@@ -342,12 +342,12 @@
       "index": 31,
       "id": "letter-of-introduction",
       "name": "Letter of Introduction",
-      "usage": "reserve",
+      "usage": "display",
       "reason": "Cutscene letter; inventory icon inaccessible during normal gameplay.",
-      "file": "artwork/inventory/reserve/letter-of-introduction.webp",
-      "width": 1359,
-      "height": 1158,
-      "bytes": 747572
+      "file": "play/ui/assets/inventory/letter-of-introduction.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 35904
     },
     {
       "index": 32,
@@ -426,6 +426,39 @@
       "height": 256,
       "bytes": 11604,
       "sha256": "9de5faa056401af9e3288b056086c2b79546ede8084ad69900fb7f1a32d8af7a"
+    },
+    {
+      "index": 34,
+      "id": "bargain-flyer",
+      "name": "Bargain Flyer",
+      "usage": "display",
+      "reason": "Story inventory item from Asia Travel Company.",
+      "file": "play/ui/assets/inventory/bargain-flyer.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 34916
+    },
+    {
+      "index": 35,
+      "id": "hong-kong-flyer",
+      "name": "Hong Kong Flyer",
+      "usage": "display",
+      "reason": "Story inventory item from Global Travel Agency.",
+      "file": "play/ui/assets/inventory/hong-kong-flyer.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 37892
+    },
+    {
+      "index": 36,
+      "id": "nozomi-amulet",
+      "name": "Nozomi’s Amulet",
+      "usage": "display",
+      "reason": "Story inventory item gifted by Nozomi before Ryo departs for Hong Kong.",
+      "file": "play/ui/assets/inventory/nozomi-amulet.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 46412
     }
   ]
 }

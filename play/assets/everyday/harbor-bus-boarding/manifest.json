@@ -1,0 +1,378 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_everyday_vignette_packs.mjs",
+  "source": {
+    "disc": 3,
+    "path": "extracted_disc3_v2/data/SCENE/03/MFSY/YBUS.PKS",
+    "sha256": "8df4dcd7b5f004d183072f2e4c9f55b9c104a85d1c269aa46204ec2169dc1e2c",
+    "archiveFormat": "PAKS/IPAC",
+    "members": [
+      {
+        "name": "M_01BUS.MOTN",
+        "byteLength": 79568,
+        "sha256": "697c48d9e46dd09c3d9932756aab77a53aca9f1bb83e3e6fe06ff2d148289e51"
+      },
+      {
+        "name": "SEQDATA7.AUTH",
+        "byteLength": 3864,
+        "sha256": "f4a20ed153f94962b31d64490652eccfc0c53ee346ec996d3f88a02c492c60bc"
+      },
+      {
+        "name": "SEQDATA8.AUTH",
+        "byteLength": 3336,
+        "sha256": "545993d18c8b987ec9190ef58d482474d0fc416e4d2c2567c0dadd0c213bc765"
+      },
+      {
+        "name": "SEQDATA9.AUTH",
+        "byteLength": 4124,
+        "sha256": "280c2467dbb2719a84312388c82c7d390f4c68fac151e9ded6e821b15879a007"
+      },
+      {
+        "name": "SEQDATAA.AUTH",
+        "byteLength": 3648,
+        "sha256": "f60f6c1618be6de639a6af84c8617569f685aeaf2407b90c22f764c1dbaa2b43"
+      },
+      {
+        "name": "SEQDATAB.AUTH",
+        "byteLength": 4216,
+        "sha256": "e2993f0d8e49285479467ac722aa68b95fc7c5f2bb9159dc9c9817a4d78e5c61"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "tools/evidence/shenmue1-scripted-scene-inventory.json",
+    "resourceName": "YBUS",
+    "variant": "",
+    "selectionRule": "everyday AUTH vignette pack (harbor-bus-boarding)"
+  },
+  "actorTags": [
+    "BUS_",
+    "AKIR"
+  ],
+  "motionBanks": [
+    {
+      "bank": 16,
+      "path": "play/assets/everyday/harbor-bus-boarding/M_01BUS.MOTN",
+      "byteLength": 79568,
+      "sha256": "697c48d9e46dd09c3d9932756aab77a53aca9f1bb83e3e6fe06ff2d148289e51"
+    },
+    {
+      "bank": 2,
+      "path": "/motion/MOTION.BIN",
+      "byteLength": 1826804,
+      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23",
+      "sourceSequenceBase": 512
+    }
+  ],
+  "outputs": [
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/M_01BUS.MOTN",
+      "byteLength": 79568,
+      "sha256": "697c48d9e46dd09c3d9932756aab77a53aca9f1bb83e3e6fe06ff2d148289e51"
+    },
+    {
+      "path": "/motion/MOTION.BIN",
+      "byteLength": 1826804,
+      "sha256": "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23"
+    },
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/SEQDATA7.AUTH",
+      "byteLength": 3864,
+      "sha256": "f4a20ed153f94962b31d64490652eccfc0c53ee346ec996d3f88a02c492c60bc"
+    },
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/SEQDATA8.AUTH",
+      "byteLength": 3336,
+      "sha256": "545993d18c8b987ec9190ef58d482474d0fc416e4d2c2567c0dadd0c213bc765"
+    },
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/SEQDATA9.AUTH",
+      "byteLength": 4124,
+      "sha256": "280c2467dbb2719a84312388c82c7d390f4c68fac151e9ded6e821b15879a007"
+    },
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/SEQDATAA.AUTH",
+      "byteLength": 3648,
+      "sha256": "f60f6c1618be6de639a6af84c8617569f685aeaf2407b90c22f764c1dbaa2b43"
+    },
+    {
+      "path": "play/assets/everyday/harbor-bus-boarding/SEQDATAB.AUTH",
+      "byteLength": 4216,
+      "sha256": "e2993f0d8e49285479467ac722aa68b95fc7c5f2bb9159dc9c9817a4d78e5c61"
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "activityId": "YBUS/SEQDATA7.AUTH",
+      "archiveMember": "SEQDATA7.AUTH",
+      "byteLength": 3864,
+      "sha256": "f4a20ed153f94962b31d64490652eccfc0c53ee346ec996d3f88a02c492c60bc",
+      "durationFrames": 332,
+      "durationSeconds": 11.083333015441895,
+      "frameCount": 11,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 2,
+        "sound": 9
+      },
+      "actors": [
+        "BUS_",
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 0,
+          "motionName": "AKI_NORU_BUS_A_0100",
+          "startFrame": 159,
+          "endFrame": 304
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 147,
+          "motionBank": 16,
+          "sequenceIndex": 8,
+          "motionName": "AKI_SUWARU_ORIRU_ETC_BUS_A_0100",
+          "startFrame": 314,
+          "endFrame": 784
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "activityId": "YBUS/SEQDATA8.AUTH",
+      "archiveMember": "SEQDATA8.AUTH",
+      "byteLength": 3336,
+      "sha256": "545993d18c8b987ec9190ef58d482474d0fc416e4d2c2567c0dadd0c213bc765",
+      "durationFrames": 310,
+      "durationSeconds": 16.46666717529297,
+      "frameCount": 11,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 2,
+        "sound": 9
+      },
+      "actors": [
+        "BUS_",
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 1,
+          "motionName": "AKI_NORU_BUS_B_0100",
+          "startFrame": 1,
+          "endFrame": 2
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 35,
+          "motionBank": 16,
+          "sequenceIndex": 1,
+          "motionName": "AKI_NORU_BUS_B_0100",
+          "startFrame": 3,
+          "endFrame": 287
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "activityId": "YBUS/SEQDATA9.AUTH",
+      "archiveMember": "SEQDATA9.AUTH",
+      "byteLength": 4124,
+      "sha256": "280c2467dbb2719a84312388c82c7d390f4c68fac151e9ded6e821b15879a007",
+      "durationFrames": 310,
+      "durationSeconds": 10.673093795776367,
+      "frameCount": 19,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 6,
+        "sound": 13
+      },
+      "actors": [
+        "BUS_",
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 4,
+          "motionName": "AKI_ORIRU_WALK_BUS_0100",
+          "startFrame": 1,
+          "endFrame": 2
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 22,
+          "motionBank": 16,
+          "sequenceIndex": 4,
+          "motionName": "AKI_ORIRU_WALK_BUS_0100",
+          "startFrame": 2,
+          "endFrame": 164
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 186,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 222,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 258,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 294,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "activityId": "YBUS/SEQDATAA.AUTH",
+      "archiveMember": "SEQDATAA.AUTH",
+      "byteLength": 3648,
+      "sha256": "f60f6c1618be6de639a6af84c8617569f685aeaf2407b90c22f764c1dbaa2b43",
+      "durationFrames": 332,
+      "durationSeconds": 11.083333015441895,
+      "frameCount": 11,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 2,
+        "sound": 9
+      },
+      "actors": [
+        "BUS_",
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 0,
+          "motionName": "AKI_NORU_BUS_A_0100",
+          "startFrame": 159,
+          "endFrame": 304
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 147,
+          "motionBank": 16,
+          "sequenceIndex": 8,
+          "motionName": "AKI_SUWARU_ORIRU_ETC_BUS_A_0100",
+          "startFrame": 314,
+          "endFrame": 784
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "activityId": "YBUS/SEQDATAB.AUTH",
+      "archiveMember": "SEQDATAB.AUTH",
+      "byteLength": 4216,
+      "sha256": "e2993f0d8e49285479467ac722aa68b95fc7c5f2bb9159dc9c9817a4d78e5c61",
+      "durationFrames": 310,
+      "durationSeconds": 10.350000381469727,
+      "frameCount": 18,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 6,
+        "sound": 12
+      },
+      "actors": [
+        "BUS_",
+        "AKIR"
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 16,
+          "sequenceIndex": 4,
+          "motionName": "AKI_ORIRU_WALK_BUS_0100",
+          "startFrame": 1,
+          "endFrame": 2
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 22,
+          "motionBank": 16,
+          "sequenceIndex": 4,
+          "motionName": "AKI_ORIRU_WALK_BUS_0100",
+          "startFrame": 2,
+          "endFrame": 164
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 186,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 222,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 258,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 294,
+          "motionBank": 2,
+          "sequenceIndex": 222,
+          "motionName": "AKI_AKI_WALK_SP1_LP",
+          "startFrame": 1,
+          "endFrame": 36
+        }
+      ]
+    }
+  ]
+}
