@@ -240,7 +240,9 @@ export async function verifyFifthSailorChase(page,testInfo,character,{reconnectO
     await page.evaluate(()=>window.storyProbe.regions.controller.cancel("test-sailor-tony-ending-cancel"));await idle();await check();await reload();await check();
   }
   console.info("Fifth afternoon sailors: right fork, actual Smith route, natural ending and saved arrival");await begin();await route("smith",false);
-  await expect.poll(async()=>(await saved()).character.storyFlags[done],{timeout:75_000,intervals:[1000]}).toBe(true);await idle();
+  await expect.poll(async()=>(await saved()).character.storyFlags[done],{timeout:75_000,intervals:[1000]}).toBe(true);
+  await page.waitForFunction(()=>window.storyProbe.lifecycle.worldRuntime.ready&&!window.storyProbe.lifecycle.worldRuntime.switching,null,{timeout:90_000});
+  await idle();
   if(lostReceipt){
     await page.waitForFunction(()=>window.storyLostArrival?.dropped&&window.storyLostArrival.welcomes.length&&window.storyLostArrival.presence.length);
     const probe=await page.evaluate(()=>window.storyLostArrival);
