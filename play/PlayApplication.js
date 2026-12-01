@@ -70,6 +70,7 @@ import { TravelTransitions } from "./world/TravelTransitions.js";
 import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
 import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
 import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
+import { SpatialStairTriggerRuntime } from "./world/SpatialStairTriggerRuntime.js";
 import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
   ScheduledSceneObjectRuntime,
@@ -1346,6 +1347,20 @@ function createPlayRuntime() {
     playEmote,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
   });
+  const spatialStairTriggers = new SpatialStairTriggerRuntime({
+    acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
+    applyPose: ({ x, y, z, yawRadians }) => {
+      if (controller?.collider?.position) {
+        controller.collider.position.set(x, y, z);
+      }
+      if (actorRoot?.position) {
+        actorRoot.position.set(x, y, z);
+      }
+      if (actorRoot?.rotation && Number.isFinite(yawRadians)) {
+        actorRoot.rotation.y = yawRadians;
+      }
+    },
+  });
   const worldActionVignettes = new WorldActionVignetteRuntime({
     playEmote,
     showHint: message => inspectableInteractions.showHint(message),
@@ -1551,6 +1566,7 @@ function createPlayRuntime() {
     remoteForkliftSounds,
     travelTransitions,
     spatialActionTriggers,
+    spatialStairTriggers,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,

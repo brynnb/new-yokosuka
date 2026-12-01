@@ -20,6 +20,7 @@ export class PlaySimulationRuntime {
     remoteForkliftSounds,
     travelTransitions,
     spatialActionTriggers = null,
+    spatialStairTriggers = null,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,
@@ -46,6 +47,7 @@ export class PlaySimulationRuntime {
     this.remoteForkliftSounds = remoteForkliftSounds;
     this.travelTransitions = travelTransitions;
     this.spatialActionTriggers = spatialActionTriggers;
+    this.spatialStairTriggers = spatialStairTriggers;
     this.stuckMovementDetector = stuckMovementDetector;
     this.recoverPlayerFromVoid = recoverPlayerFromVoid;
     this.persistPlayerLocation = persistPlayerLocation;
@@ -149,6 +151,13 @@ export class PlaySimulationRuntime {
         this.worldRuntime.activeWorld,
         controller.collider.position,
       );
+      this.spatialStairTriggers?.update({
+        area: this.worldRuntime.activeWorld.nativeArea,
+        position: controller.collider.position,
+        yawRadians: this.actorRoot?.rotation?.y,
+        movingForward: Boolean(movement?.moving && (movement?.forward ?? 1) > 0.1),
+        deltaSeconds: deltaTime,
+      });
     }
 
     const collisionExcludedForklifts = [...this.forkliftFleet.values()]
