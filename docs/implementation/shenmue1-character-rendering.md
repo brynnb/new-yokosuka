@@ -67,7 +67,23 @@ an account or a world.
 avatars and account previews. Poses update bone matrices rather than replacing
 position/normal buffers every frame. Authored node identities stay intact for
 footwear, FACE and interaction attachments; playable meshes are not merged.
-Cross-node seam influences reproduce the CPU path's welded positions.
+Cross-node MT5 seams match Shenmue I's SH-4 `HRCM` renderer directly:
+`0x0c091040` / `0x0c0911c0` pushes/pops the transformed vertex-buffer pointer
+(`0x0c1caf90` / `0x0c1cafd0`) around sibling subtrees, `0x0c1edac0` and
+`0x0c1ef060` transform each node's own vertices strictly by one matrix into a
+contiguous buffer, and `0x0c1ed4ea` -> `0x0c1edb80`/`0x0c1f0fe0` indexes
+negative strip indices directly into the parent node's transformed vertices
+(`vbuf_cur + idx * 16`) with zero runtime vertex blending (confirmed in live
+offscreen Flycast PVR TA captures of `OP00/SEQDATA1.AUTH` frame 333,
+`OP00/SEQDATA18.AUTH` frame 150, and `OP00/SEQDATA8.AUTH` frame 60).
+`Mt5Loader` therefore resolves MT5 seams from exact `_mt5SourceVertexIndices`
+ownership instead of spatial `1e-5` clustering, binding borrowed parent
+vertices 100% to their source-owner bone on both GPU and CPU baked paths so
+joints stay watertight without LBS pinching, exterior/lining normal collisions,
+or sibling-through-parent cross-pulling. For Shenmue II `MT7` rigs (which have
+no cross-node parent indices), `Mt7Loader` refines spatial seam groups via
+`refineMt7SeamGroup` to exclude same-node opposing-normal linings and bind
+multi-child sibling junctions strictly to their common parent bone.
 
 The humanoid route table now includes shoulder keys `4` and `9`, targeting
 controller types `13` and `7` (indices `31` and `25` in Ryo's family). The

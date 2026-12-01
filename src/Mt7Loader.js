@@ -6,7 +6,10 @@ import {
   mt7MapEffectMaterialState,
 } from "./Mt7MapEffects.js";
 import { PvrDecoder } from "./PvrDecoder.js";
-import { findCharacterRigSeamGroups } from "./Mt5CharacterRig.js";
+import {
+  findCharacterRigSeamGroups,
+  refineMt7SeamGroup,
+} from "./Mt5CharacterRig.js";
 import {applyModelOverlayDefinition, overlayDefinitionForFile} from './ModelDepthOverlays.js';
 
 // This texture ID is consistently authored as the tiled harbor/ocean surface
@@ -220,11 +223,13 @@ export class Mt7Loader {
             bindMatrix,
           );
           bakedPositions.push(position.x, position.y, position.z);
+          let bakedNormal = null;
           if (normals?.length === positions.length) {
             const normal = BABYLON.Vector3.TransformNormal(
               BABYLON.Vector3.FromArray(normals, offset),
               bindMatrix,
             ).normalize();
+            bakedNormal = [normal.x, normal.y, normal.z];
             bakedNormals.push(normal.x, normal.y, normal.z);
           }
           seamVertices.push({
@@ -232,6 +237,7 @@ export class Mt7Loader {
             child: mesh,
             vertexIndex: offset / 3,
             sourcePosition: [position.x, position.y, position.z],
+            sourceNormal: bakedNormal,
           });
         }
         mesh.setVerticesData(
@@ -265,7 +271,14 @@ export class Mt7Loader {
       }
     });
 
-    const seamGroups = findCharacterRigSeamGroups(
+    const nodeIndexByOffset = new Map(
+      entries.map(({ sourceNode }, idx) => [sourceNode.offset, idx]),
+    );
+    const parentIndexOf = (idx) => {
+      const parentOffset = entries[idx]?.sourceNode?.parentOffset;
+      return nodeIndexByOffset.get(parentOffset) ?? null;
+    };
+    const rawSeamGroups = findCharacterRigSeamGroups(
       seamVertices,
       this.characterRigSeamEpsilon,
       (leftIndex, rightIndex) => {
@@ -281,14 +294,26 @@ export class Mt7Loader {
         );
       },
     );
-    for (const group of seamGroups) {
-      const boneIndices = [...new Set(group.map((vertex) => {
-        const nodeOffset = entries[vertex.nodeIndex]?.sourceNode?.offset;
-        return boneByNodeOffset.get(nodeOffset)?.getIndex();
-      }).filter(Number.isInteger))].slice(0, 4);
-      if (boneIndices.length < 2) continue;
+    const seamGroups = [];
+    for (const rawGroup of rawSeamGroups) {
+      const refined = refineMt7SeamGroup(rawGroup, parentIndexOf);
+      if (!refined) continue;
+      seamGroups.push(refined.vertices);
+      const commonParentBone = refined.commonParentNodeIndex !== null
+        ? boneByNodeOffset.get(
+            entries[refined.commonParentNodeIndex]?.sourceNode?.offset,
+          )?.getIndex()
+        : null;
+      const boneIndices = Number.isInteger(commonParentBone)
+        ? [commonParentBone]
+        : [...new Set(refined.vertices.map((vertex) => {
+            const nodeOffset = entries[vertex.nodeIndex]?.sourceNode?.offset;
+            return boneByNodeOffset.get(nodeOffset)?.getIndex();
+          }).filter(Number.isInteger))].slice(0, 4);
+      if (boneIndices.length === 0) continue;
+      if (!Number.isInteger(commonParentBone) && boneIndices.length < 2) continue;
       const weight = 1 / boneIndices.length;
-      for (const vertex of group) {
+      for (const vertex of refined.vertices) {
         const skin = skinByMesh.get(vertex.child);
         const offset = vertex.vertexIndex * 4;
         if (!skin) continue;

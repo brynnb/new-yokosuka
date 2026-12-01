@@ -418,6 +418,120 @@ test("GPU character rigs give both sides of a seam identical influences", () => 
     engine.dispose();
 });
 
+test("MT5 source-vertex ownership assigns 100% parent bone to borrowed seam vertices without mixing linings or siblings", () => {
+    const engine = new BABYLON.NullEngine();
+    const scene = new BABYLON.Scene(engine);
+    try {
+        const loader = new Mt5Loader(scene, {
+            characterRigMode: "gpu",
+            characterRigSeamMode: "weld",
+        });
+        // Source vertices:
+        //   0 = parent exterior boundary (borrowed by both childA and childB)
+        //   1 = parent interior lining at the exact same position, opposing normal (NOT borrowed)
+        //   2 = parent interior vertex
+        //   3..4 = childA local vertices
+        //   5..6 = childB local vertices
+        loader.globalVertices = [
+            { sourcePos: [0, 0, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [0, 0, 0], sourceNorm: [0, 0, -1] },
+            { sourcePos: [0, 1, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [1, 0, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [1, 1, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [-1, 0, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [-1, 1, 0], sourceNorm: [0, 0, 1] },
+        ];
+        const modelRoot = new BABYLON.TransformNode("character", scene);
+        const specs = [
+            {
+                addr: 1,
+                parentAddr: 0,
+                flag: 1,
+                vertexBase: 0,
+                nbVertex: 3,
+                positions: [0, 0, 0, 0, 0, 0, 0, 1, 0],
+                normals: [0, 0, 1, 0, 0, -1, 0, 0, 1],
+                sourceIds: [0, 1, 2],
+            },
+            {
+                addr: 2,
+                parentAddr: 1,
+                flag: 2,
+                vertexBase: 3,
+                nbVertex: 2,
+                positions: [0, 0, 0, 1, 0, 0, 1, 1, 0],
+                normals: [0, 0, 1, 0, 0, 1, 0, 0, 1],
+                sourceIds: [0, 3, 4],
+            },
+            {
+                addr: 3,
+                parentAddr: 1,
+                flag: 3,
+                vertexBase: 5,
+                nbVertex: 2,
+                positions: [0, 0, 0, -1, 0, 0, -1, 1, 0],
+                normals: [0, 0, 1, 0, 0, 1, 0, 0, 1],
+                sourceIds: [0, 5, 6],
+            },
+        ];
+        const nodes = specs.map((spec) => {
+            const nodeRoot = new BABYLON.TransformNode(`node_${spec.addr}`, scene);
+            const mesh = new BABYLON.Mesh(`piece_${spec.addr}`, scene);
+            mesh.parent = nodeRoot;
+            mesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, spec.positions);
+            mesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, spec.normals);
+            mesh.setIndices([0, 1, 2]);
+            mesh._mt5SourcePositions = [...spec.positions];
+            mesh._mt5SourceNormals = [...spec.normals];
+            mesh._mt5SourceVertexIndices = [...spec.sourceIds];
+            mesh._mt5NodeAddress = spec.addr;
+            return {
+                addr: spec.addr,
+                parentAddr: spec.parentAddr,
+                flag: spec.flag,
+                rot: { x: 0, y: 0, z: 0 },
+                scl: { x: 1, y: 1, z: 1 },
+                pos: { x: 0, y: 0, z: 0 },
+                model: { vertexBase: spec.vertexBase, nbVertex: spec.nbVertex },
+                mesh: nodeRoot,
+            };
+        });
+        modelRoot._mt5Nodes = nodes;
+
+        loader.bakeCharacterRigSourceTransforms(modelRoot, nodes);
+        loader.createCharacterGpuRig(modelRoot, nodes);
+
+        // Only source vertex 0 is shared across nodes; opposing lining vertex 1
+        // must remain out of the seam group and keep its inverted normal.
+        assert.equal(modelRoot._mt5CharacterRigSeamGroups.length, 1);
+        assert.deepEqual(
+            modelRoot._mt5CharacterRigSeamGroups[0].map((v) => v.sourceVertexIndex),
+            [0, 0, 0],
+        );
+        const parentMesh = nodes[0].mesh.getChildren()[0];
+        assert.deepEqual(
+            parentMesh.getVerticesData(BABYLON.VertexBuffer.NormalKind).slice(3, 6),
+            [0, 0, -1],
+        );
+
+        for (const [nodeIndex, node] of nodes.entries()) {
+            const mesh = node.mesh.getChildren()[0];
+            const indices = mesh.getVerticesData(BABYLON.VertexBuffer.MatricesIndicesKind);
+            const weights = mesh.getVerticesData(BABYLON.VertexBuffer.MatricesWeightsKind);
+            assert.equal(mesh.numBoneInfluencers, 1);
+            // Vertex 0 on parent, childA, and childB all follow parent bone 0 at 100%.
+            assert.deepEqual(Array.from(indices.slice(0, 4)), [0, 0, 0, 0]);
+            assert.deepEqual(Array.from(weights.slice(0, 4)), [1, 0, 0, 0]);
+            // Local vertices remain strictly on their own node bone.
+            assert.deepEqual(Array.from(indices.slice(4, 8)), [nodeIndex, 0, 0, 0]);
+            assert.deepEqual(Array.from(weights.slice(4, 8)), [1, 0, 0, 0]);
+        }
+    } finally {
+        scene.dispose();
+        engine.dispose();
+    }
+});
+
 test("GPU batches preserve distinct front sides even with one shared material", () => {
     const engine = new BABYLON.NullEngine();
     const scene = new BABYLON.Scene(engine);
