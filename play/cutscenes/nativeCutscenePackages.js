@@ -1476,6 +1476,12 @@ function normalizeCutscenePackageManifestBindings(definition) {
     ...(manifest.facialAssets || {}),
     ...(definition.presentation?.facialAssets || {}),
   };
+  for (const face of Object.values(mergedFaces)) {
+    addAssetPath(face?.model?.path);
+    addAssetPath(face?.table?.path);
+    addAssetPath(face?.poses?.path);
+    addAssetPath(face?.texturePack?.path);
+  }
   const mergedHands = (manifest.handAssets || definition.presentation?.handAssets || needsDefaultAkirHand)
     ? Object.freeze({
         ...(needsDefaultAkirHand ? { AKIR: op00AssetInventory.handAssets.AKIR } : {}),

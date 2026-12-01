@@ -2061,6 +2061,26 @@
       "sha256": "048fb893bd727d2442d4d27e998f2b3e3857cddb4ef3dd15399174997b95e56e",
       "size": 263
     },
+    "play/assets/cutscenes/native-faces/ACS_F.MT5": {
+      "sha256": "a3f1f6671999e0e0f815d95f9027530610090ebadb806748df7e5856ddc3b426",
+      "size": 96248
+    },
+    "play/assets/cutscenes/native-faces/ACS_FTBL.BIN": {
+      "sha256": "8cb0ad733df0d093bea52fb5388c1a9d17c50f6c8b6ee0cd049bf95a84e4d0be",
+      "size": 6032
+    },
+    "play/assets/cutscenes/native-faces/BIK_F.MT5": {
+      "sha256": "4223b3fad6a510fca4d8075bd464c832a332096da72e6c5b20c40b6a316f502d",
+      "size": 113464
+    },
+    "play/assets/cutscenes/native-faces/BIK_FTBL.BIN": {
+      "sha256": "53e1e787a425b8f7187f13d99867ee371b65f420dd51726d6e65cdb116904dfd",
+      "size": 7396
+    },
+    "play/assets/cutscenes/native-faces/bik-talk-poses.generated.json": {
+      "sha256": "000d5d9bb8d984e0d54e644559a70b46f6c556b63adbdc71b5ec8627d541c079",
+      "size": 295965
+    },
     "play/assets/cutscenes/native-faces/BIS_F.MT5": {
       "sha256": "71f93a590becbc04eea6a0d22ba3516a107d3b732c4861ebe31112730e7ff085",
       "size": 80636
@@ -2068,6 +2088,22 @@
     "play/assets/cutscenes/native-faces/BIS_FTBL.BIN": {
       "sha256": "53e8538c3fb03e678d76e46679ffc45b8a0a2c41686e3e355cddebfcdf499060",
       "size": 7396
+    },
+    "play/assets/cutscenes/native-faces/CHA_F.MT5": {
+      "sha256": "541462eec5ce4ce35ad154ae5dcc8430d296821ec4712431ca5d48144d71d275",
+      "size": 112920
+    },
+    "play/assets/cutscenes/native-faces/CHA_FTBL.BIN": {
+      "sha256": "d2a46017ce913e1b3ea2b275b92b6a6d6b6016d5e6dae9e9f162a9d9d3a16da5",
+      "size": 6612
+    },
+    "play/assets/cutscenes/native-faces/FRO_F.MT5": {
+      "sha256": "07fe1115df76a2330f2100dea6e8cd6bce541497170bc624647be54313445ed5",
+      "size": 113196
+    },
+    "play/assets/cutscenes/native-faces/FRO_FTBL.BIN": {
+      "sha256": "edc760766b24ca838bb5e267d8426874ad48b419843ab475bd334dffc890abaf",
+      "size": 10560
     },
     "play/assets/cutscenes/native-faces/fub-talk-poses.generated.json": {
       "sha256": "354e60b8675a9dcc1a1a9ddc3204ef10b021ef7ddad3b0eb761582afeab6012a",
@@ -2088,6 +2124,14 @@
     "play/assets/cutscenes/native-faces/GIB_FTBL.BIN": {
       "sha256": "71e25c250f7cac26eaadd36e87c5bac72eda5baf3ab557eed6a48741285a5bdd",
       "size": 4256
+    },
+    "play/assets/cutscenes/native-faces/GIC_F.MT5": {
+      "sha256": "27caec3cacea637e910ec92afb3e1cfc1a93a719087506c5e229b353bd61cf42",
+      "size": 81084
+    },
+    "play/assets/cutscenes/native-faces/GIC_FTBL.BIN": {
+      "sha256": "42dc3a45270504f41598cedefeb2ace7ca3eb762ea20c31a87e3743f0da56a80",
+      "size": 8136
     },
     "play/assets/cutscenes/native-faces/GIJ_F.MT5": {
       "sha256": "4a70a5d5049d004e2440511acb07ab25b2756c6b06a5795bab2b64dde9dd5732",
@@ -2145,6 +2189,30 @@
       "sha256": "1553d9c85549d890c7f62555e7cfed7d7f4b4942e25dbf6e243cd65a879e5c70",
       "size": 295915
     },
+    "play/assets/cutscenes/native-faces/JOJ_F.MT5": {
+      "sha256": "6e60de0f13546b7dd430529f8317277fb1090a30983003ddefb2e251fabb165d",
+      "size": 79028
+    },
+    "play/assets/cutscenes/native-faces/JOJ_FTBL.BIN": {
+      "sha256": "42e9fc43a449bb5d4c77ab211f4ce4a3e7433c83e423efa8152867b29a26e848",
+      "size": 6816
+    },
+    "play/assets/cutscenes/native-faces/KAS_F.MT5": {
+      "sha256": "5bab0e06eb5f03cca6f0b8c09270b0a111f9d6416a48a649f8d1f06d7199c6ea",
+      "size": 112568
+    },
+    "play/assets/cutscenes/native-faces/KAS_FTBL.BIN": {
+      "sha256": "7a93faeaca855f02fbd97a502bed81293a1f993441623679505142ca9aa034d3",
+      "size": 6720
+    },
+    "play/assets/cutscenes/native-faces/KC1_F.MT5": {
+      "sha256": "d50630135c1a818fdee975c216cd861f7e010dae10243f0c2bc8faf9af7da8f9",
+      "size": 87192
+    },
+    "play/assets/cutscenes/native-faces/KC1_FTBL.BIN": {
+      "sha256": "947cb29bd29079170cd47acd1dd25dd56425a7e41ea5e73a44fd0fbb50e037a1",
+      "size": 8640
+    },
     "play/assets/cutscenes/native-faces/KIS_F.MT5": {
       "sha256": "1c3d7af0feefec70746dbb887257c4adb0c2ef3971a3889d1768f6406a4c9639",
       "size": 85512
@@ -2153,9 +2221,57 @@
       "sha256": "406779572b41f7432de473b177762901ffe10a56effddba4ac2f23ec8273cd6c",
       "size": 5172
     },
+    "play/assets/cutscenes/native-faces/KMA_F.MT5": {
+      "sha256": "1189ee1c40633266345bfc647c478ea769edbc588588cce896d1dd9175364bc4",
+      "size": 111240
+    },
+    "play/assets/cutscenes/native-faces/KMA_FTBL.BIN": {
+      "sha256": "11fffd78c47c43c93c60d50705134375e38256e09cf8e937c0a0ebad873128bb",
+      "size": 8160
+    },
+    "play/assets/cutscenes/native-faces/KMB_F.MT5": {
+      "sha256": "f42e297d0dc3ac1b07a9d918f11ae9bf0cf0396cf95d843df440be548b871606",
+      "size": 81364
+    },
+    "play/assets/cutscenes/native-faces/KMB_FTBL.BIN": {
+      "sha256": "3e7ee20e4bc9dda2868de6265176e892682a0561f587625bae1035a0a6084cb8",
+      "size": 6768
+    },
+    "play/assets/cutscenes/native-faces/KOG_F.MT5": {
+      "sha256": "10c42f179ce5940a0e8721e633ecdf28efc3b93251133ab9c1caa7a26833c89d",
+      "size": 88144
+    },
+    "play/assets/cutscenes/native-faces/KOG_FTBL.BIN": {
+      "sha256": "8fb2497cf87f2aa3fd914a2bc4f05fafdfe2cb8c2dacb464857a77f02ce61598",
+      "size": 8320
+    },
+    "play/assets/cutscenes/native-faces/KOT_F.MT5": {
+      "sha256": "284f109c9595fcd1a585b13647816fd7421c8f17f847dbcc2ca8f98f8e331b52",
+      "size": 50508
+    },
+    "play/assets/cutscenes/native-faces/KOT_FTBL.BIN": {
+      "sha256": "129214bf17cd9bba03a6e79dae64278d7730fe2340128ca1007a1a4aeaaf36d2",
+      "size": 5488
+    },
+    "play/assets/cutscenes/native-faces/KWD_F.MT5": {
+      "sha256": "91b25d71ecf08c79189efe0a7ad395a6d8f6ee8376ff012d9a03c399cc1173a1",
+      "size": 88368
+    },
+    "play/assets/cutscenes/native-faces/KWD_FTBL.BIN": {
+      "sha256": "5aa6b6d37ee06dfd8666f5f673c2cbebfe1e6c54c17e01dc760f17a2bec765e8",
+      "size": 7900
+    },
     "play/assets/cutscenes/native-faces/manifest.generated.json": {
       "sha256": "aa5d787659342046ee3f3fcd0428f6118995ccde48ffee4cb4fcbc7a4a622de2",
       "size": 37315
+    },
+    "play/assets/cutscenes/native-faces/MIB_F.MT5": {
+      "sha256": "58584dfa6e450d4370248e965291e1f7609d87e954c3f22cc20d259b71fe1746",
+      "size": 231620
+    },
+    "play/assets/cutscenes/native-faces/MIB_FTBL.BIN": {
+      "sha256": "94f41010b0be51e180ccc6f5bb132139376b18ceff3de620b9f269ecf0adb9c2",
+      "size": 7708
     },
     "play/assets/cutscenes/native-faces/native-talk-poses.generated.json": {
       "sha256": "60091887074feb56e1b22d9a482a62936270018c2899b16fe2661e7a25a840bb",
@@ -2168,6 +2284,14 @@
     "play/assets/cutscenes/native-faces/NZM_FTBL.BIN": {
       "sha256": "5fcf97d48be6863fda3f3d91ab128aa3a23283af0249275d91a3c0866470b95c",
       "size": 5920
+    },
+    "play/assets/cutscenes/native-faces/SIA_F.MT5": {
+      "sha256": "cdf8e86c8081cc367b6f60f516f9c403fccae0a67e1641886992ed1efca9f5e5",
+      "size": 112032
+    },
+    "play/assets/cutscenes/native-faces/SIA_FTBL.BIN": {
+      "sha256": "96e80d642a2426f08826669f34619334d82c8ef25d1e6eed42d5f29b6a6f8e3e",
+      "size": 7056
     },
     "play/assets/cutscenes/native-faces/SIN_F.MT5": {
       "sha256": "384e70b147fd0ea6b25ef34f28af80afe1658236f98cb18b468656e6700a7682",
