@@ -506,6 +506,7 @@ export class NativeScrollSpritePresentation {
       }
     }
 
+    const SCROLL_SPRITE_COLOR_SLOTS_ADDRESS = 0x0c1f7118;
     for (const resource of this.resources) {
       if (!resource.layer) continue;
       const slotIndex = resource.parsed.slotIndex;
@@ -516,8 +517,24 @@ export class NativeScrollSpritePresentation {
         if (slotIndex === this.activeTransition.sourceSlotIndex) alpha = 1 - progress;
         if (slotIndex === this.activeTransition.targetSlotIndex) alpha = progress;
       }
-      resource.layer.color.a = alpha;
-      resource.layer.isEnabled = slots.get(slotIndex).active && alpha > 0;
+      const packedWord = this.sceneState?.readSceneField?.(
+        SCROLL_SPRITE_COLOR_SLOTS_ADDRESS + slotIndex * 4,
+        4,
+      );
+      if (Number.isInteger(packedWord) && packedWord !== 0) {
+        const u = packedWord >>> 0;
+        const tintA = ((u >>> 24) & 0xff) / 255;
+        resource.layer.color.r = ((u >>> 16) & 0xff) / 255;
+        resource.layer.color.g = ((u >>> 8) & 0xff) / 255;
+        resource.layer.color.b = (u & 0xff) / 255;
+        resource.layer.color.a = alpha * (tintA > 0 ? tintA : 1);
+      } else {
+        resource.layer.color.r = 1;
+        resource.layer.color.g = 1;
+        resource.layer.color.b = 1;
+        resource.layer.color.a = alpha;
+      }
+      resource.layer.isEnabled = slots.get(slotIndex).active && resource.layer.color.a > 0;
     }
     if (this.skyDome && this.skyDomeMaterial) {
       const skyResources = this.resources.filter(r => r.definition.projection === "sky-dome");

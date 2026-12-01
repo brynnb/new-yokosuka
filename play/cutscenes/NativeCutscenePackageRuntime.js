@@ -63,6 +63,10 @@ import {
   createNativeCutsceneCharacterLoader,
 } from "./NativeCutsceneCharacterLoader.js";
 import { createNativeTmnmMotionPresentation } from "../events/NativeTmnmMotionPresentation.js";
+import { createNativeEfptBabylonPresentation } from "../events/NativeEfptBabylonPresentation.js";
+import {
+  createNativeProceduralModelBabylonPresentation,
+} from "../events/NativeProceduralModelBabylonPresentation.js";
 import {
   resolveNativeCutsceneFacialAssets,
 } from "./NativeCutsceneFacialAssets.js";
@@ -348,6 +352,18 @@ export class NativeCutscenePackageRuntime {
           packageId: definition.id,
         })
       : null;
+    this.efptPresentation = scene
+      ? createNativeEfptBabylonPresentation({
+          scene,
+          readState: () => this.programSceneState?.nativeEfptControllerState || null,
+        })
+      : null;
+    this.proceduralModelPresentation = scene
+      ? createNativeProceduralModelBabylonPresentation({
+          scene,
+          readState: () => this.programSceneState?.nativeProceduralModelControllerState || null,
+        })
+      : null;
     this.music = createNativeCutsceneMusicRuntime(
       definition.music,
       musicControls,
@@ -380,16 +396,22 @@ export class NativeCutscenePackageRuntime {
         for (const actorTag of activity.nativeInitialHiddenObjects || []) {
           this.sceneObjects?.applyStateCue({ actorTag, presented: false });
         }
+        this.efptPresentation?.sync();
+        this.proceduralModelPresentation?.sync();
         return (this.sceneObjects?.applyAuthoredOpacity?.(0) ?? true)
           && this.#applyActivityProgramCues(activity, "frames", 0)
           && (this.attachedObjects?.update(0) ?? true);
       },
       onActivityAdvanced: (activity, frame) => {
         this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        this.efptPresentation?.sync();
+        this.proceduralModelPresentation?.sync();
         return (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
           && this.#applyActivityProgramCues(activity, "frames", frame);
       },
       onActivityStopped: (activity, reason) => {
+        this.efptPresentation?.restore();
+        this.proceduralModelPresentation?.restore();
         if (!this.programLease) this.environmentPresentation?.restore();
         return reason === "complete"
           ? this.#applyActivityProgramCues(activity, "after")

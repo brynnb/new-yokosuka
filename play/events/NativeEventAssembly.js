@@ -22,6 +22,9 @@ import { dispatchNativeRoomSoundCommand } from "./NativeRoomSoundCommands.js";
 
 import { createNativeEventProgramSource } from "./NativeEventProgramSource.js";
 import {
+  createNativeIndexedLightingPresentation,
+} from "./NativeIndexedLightingPresentation.js";
+import {
   createNativeScriptedEventRuntime,
 } from "./NativeScriptedEventRuntime.js";
 
@@ -177,11 +180,16 @@ export function createNativeRoomScriptAssembly({
   freeConversationState,
   getController,
   cameraPresentation,
+  scene = null,
   randomFloat = Math.random,
 }) {
+  const indexedLighting = createNativeIndexedLightingPresentation({ scene });
   let roomScripts;
   roomScripts = createNativeRoomScriptRuntime({
     randomFloat,
+    indexedController: {
+      presentIndexedControllerMutation: plan => indexedLighting.present(plan),
+    },
     operation01c7: {
       getState: () => dialoguePersistence.gameplayState()?.operation01c7State ?? null,
     },
