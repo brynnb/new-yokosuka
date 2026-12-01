@@ -1,6 +1,6 @@
 # Native cutscenes
 
-The standalone feedback tool lives at `/cutscene-review/` in development and
+The standalone feedback tool lives at `/story-review/index.html` in development and
 production. It uses the same renderer as the game and does not sign into an
 account. The `/play` welcome menu still omits the full catalog; the game's
 sidebar offers the four new-character opening scenes described below. The

@@ -3,11 +3,33 @@ import test from "node:test";
 
 import * as BABYLON from "@babylonjs/core";
 import { BinaryReader } from "../src/BinaryReader.js";
-import { weldCharacterRigSeamPositions } from "../src/Mt5CharacterRig.js";
+import { repairYoungRyoFootRoute, weldCharacterRigSeamPositions } from "../src/Mt5CharacterRig.js";
 import {
     Mt5AlphaToCoverageMaterial,
     Mt5Loader,
 } from "../src/Mt5Loader.js";
+
+test("repairs only Young Ryo's duplicated foot route under its matching leg", () => {
+    const fixture = (secondLeg = 22, secondFoot = 18) => [
+        { addr: 1, flag: 17 },
+        { addr: 2, flag: 18, parentAddr: 1, model: {} },
+        { addr: 3, flag: secondLeg },
+        { addr: 4, flag: 0x81230000 + secondFoot, parentAddr: 3, model: {} },
+    ];
+    const original = fixture();
+    repairYoungRyoFootRoute(original, "SCENE_02_MODEL_CHARA_JKA_M.MT5");
+    assert.equal(original[1].flag, 18);
+    assert.equal(original[3].flag, 0x81230017);
+    for (const [nodes, identity] of [
+        [fixture(), "JKB_M.CHRM"],
+        [fixture(24), "JKA_M.CHRM"],
+        [fixture(22, 23), "JKA_M"],
+    ]) {
+        const expected = structuredClone(nodes);
+        repairYoungRyoFootRoute(nodes, identity);
+        assert.deepEqual(nodes, expected);
+    }
+});
 
 function assertVectorClose(actual, expected, epsilon = 1e-6) {
     for (let index = 0; index < expected.length; index++) {

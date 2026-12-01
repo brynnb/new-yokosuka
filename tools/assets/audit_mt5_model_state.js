@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 function usage() {
     console.error([
@@ -25,8 +26,7 @@ function parseArgs(argv) {
     return args;
 }
 
-function openReader(file) {
-    const bytes = fs.readFileSync(file);
+function openReader(bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     return {
         bytes,
@@ -153,7 +153,7 @@ function parseNodes(r) {
     const seen = new Set();
 
     function parseNode(offset, parentOffset = 0, depth = 0, siblingIndex = 0) {
-        if (!offset || offset >= r.size - 64 || seen.has(offset)) return;
+        if (!offset || offset > r.size - 64 || seen.has(offset)) return;
         seen.add(offset);
         const markerUnsigned = r.u16(offset);
         const markerSigned = r.i16(offset);
@@ -287,7 +287,11 @@ function increment(map, key, amount = 1) {
 
 function scanMesh(r, node, textures, audit) {
     const mesh = meshInfo(r, node);
-    if (!mesh || !mesh.facesOffset || mesh.facesOffset >= r.size - 2) return;
+    if ((!mesh && node.meshOffset) || (mesh && mesh.facesOffset > r.size - 2)) {
+        audit.incompletePolygonStreams++;
+        return;
+    }
+    if (!mesh?.facesOffset) return;
 
     let offset = mesh.facesOffset;
     let guard = 0;
@@ -306,12 +310,12 @@ function scanMesh(r, node, textures, audit) {
         fixedState000a: null,
     };
 
-    while (offset < r.size - 2 && guard++ < 10000) {
+    while (offset <= r.size - 2 && guard++ < 10000) {
         const entryOffset = offset;
         const type = r.u16(offset);
         offset += 2;
 
-        if (type === 0x8000) break;
+        if (type === 0x8000) return;
         if (type === 0x0000 || type === 0xffff) continue;
 
         increment(audit.opcodeCounts, formatHex(type));
@@ -445,6 +449,7 @@ function scanMesh(r, node, textures, audit) {
         audit.unknownRecords.push({ nodeOffset: node.offset, entryOffset, type });
         break;
     }
+    audit.incompletePolygonStreams++;
 }
 
 function rangeJson(stats) {
@@ -467,9 +472,8 @@ function finalizeTextureSummary(summary) {
     };
 }
 
-function main() {
-    const args = parseArgs(process.argv.slice(2));
-    const r = openReader(args.file);
+export function auditMt5Bytes(bytes) {
+    const r = openReader(bytes);
     const signature = fourcc(r.u32(0));
     if (signature !== "HRCM") {
         throw new Error(`Expected HRCM signature, got ${signature}`);
@@ -478,7 +482,6 @@ function main() {
     const textures = parseTextures(r);
     const nodes = parseNodes(r);
     const audit = {
-        file: path.resolve(args.file),
         textureCount: textures.length,
         textures: textures.map((hex, index) => createTextureSummary(index, hex)),
         nodeCount: nodes.length,
@@ -489,6 +492,7 @@ function main() {
         wudeconFixedSkipMismatchRecords: [],
         stateRecordsNotInWudeconEnum: [],
         unknownRecords: [],
+        incompletePolygonStreams: 0,
     };
 
     for (const node of nodes) {
@@ -499,6 +503,24 @@ function main() {
     audit.textures = audit.textures
         .filter(Boolean)
         .map(finalizeTextureSummary);
+    return audit;
+}
+
+export function isUntexturedMt5(bytes) {
+    const reader = openReader(bytes);
+    if (reader.size < 12 || fourcc(reader.u32(0)) !== "HRCM") return false;
+    if (parseTextures(reader).length) return false;
+    const audit = auditMt5Bytes(bytes);
+    return audit.incompletePolygonStreams === 0
+        && audit.textures.every(texture => texture.pcLengthMismatchGroups === 0)
+        && audit.textures.some(texture => texture.stripVertices >= 3)
+        && !["0x9", "0x11", "0x13", "0x14", "0x19", "0x1b", "0x1c"]
+            .some(opcode => audit.opcodeCounts[opcode]);
+}
+
+function main() {
+    const args = parseArgs(process.argv.slice(2));
+    const audit = { file: path.resolve(args.file), ...auditMt5Bytes(fs.readFileSync(args.file)) };
 
     if (args.json) {
         console.log(JSON.stringify(audit, null, 2));
@@ -566,4 +588,4 @@ function main() {
     console.log(`Unknown records: ${audit.unknownRecords.length}`);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

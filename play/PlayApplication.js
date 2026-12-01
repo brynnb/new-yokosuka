@@ -2096,7 +2096,7 @@ function createPlayRuntime() {
   return {
     async start() {
       try {
-        const reviewPage = ["/cutscene-review", "/cutscene-review/", "/cutscene-review/index.html"].includes(window.location.pathname)
+        const reviewPage = ["/story-review", "/story-review/", "/story-review/index.html"].includes(window.location.pathname)
           || (import.meta.env.DEV && new URLSearchParams(window.location.search).get("cutscenes") === "1");
         if (reviewPage) {
           const [{ createStoryCutsceneReviewCatalog }, { StoryCutsceneReviewRuntime }, { default: voiceLines }] = await Promise.all([
