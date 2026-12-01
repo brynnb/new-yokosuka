@@ -616,11 +616,16 @@ export class NativeAseqPresentationRuntime {
 
   #cleanup(active, reason) {
     const errors = [];
-    if (active.screenFadeActive && this.screenFade?.release) {
-      try {
-        this.screenFade.release(active.owner);
-      } catch (error) {
-        errors.push(error);
+    if (active.screenFadeActive) {
+      // Cutscene program and story fade adapters expose clear(owner); accept
+      // release(owner) too so standalone AUTH fades never leak storyFadeOwner.
+      const clearScreenFade = this.screenFade?.clear || this.screenFade?.release;
+      if (typeof clearScreenFade === "function") {
+        try {
+          clearScreenFade.call(this.screenFade, active.owner);
+        } catch (error) {
+          errors.push(error);
+        }
       }
       active.screenFadeActive = false;
     }

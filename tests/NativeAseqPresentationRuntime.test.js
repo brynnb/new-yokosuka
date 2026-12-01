@@ -619,3 +619,44 @@ test("AUTH presentation runs standalone 0x002e screen fades and 0x0098 map layer
   assert.deepEqual(fadeCalls[3], ["release"]);
   assert.equal(layerValues.get(10), 1, "map layer restores prior state on cleanup");
 });
+
+test("AUTH presentation clears programScreenFade adapters between sequential activities", () => {
+  let activeOwner = null;
+  let alpha = 0;
+  const screenFade = {
+    present(owner, nextAlpha) {
+      if (activeOwner && activeOwner !== owner) {
+        throw new Error("Story screen fade lost its viewport");
+      }
+      activeOwner = owner;
+      alpha = nextAlpha;
+    },
+    clear(owner) {
+      if (activeOwner === owner) {
+        activeOwner = null;
+        alpha = 0;
+      }
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    screenFade,
+  });
+  for (const activityId of ["MS8A/SEQDATA4.AUTH", "MS8A/SEQDATA7.AUTH"]) {
+    const owner = runtime.beginActivity({
+      activityId,
+      actors: ["AKIR"],
+      initialFrames: [{
+        frame: 0,
+        commands: [{ name: "screen-fade", durationNativeTicks: 2, endpoints: [[0, 0, 0, 0], [255, 0, 0, 0]] }],
+      }],
+    });
+    runtime.advanceActivity({ owner, previousFrame: 0, currentFrame: 1, frames: [] });
+    assert.equal(alpha, 255);
+    assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+    assert.equal(activeOwner, null, `${activityId} releases fade ownership on end`);
+    assert.equal(alpha, 0, `${activityId} clears fade alpha on end`);
+  }
+});
