@@ -66,6 +66,8 @@ import {
   openPoolChooser,
 } from "./ui/react/poolStore.js";
 import { TravelTransitions } from "./world/TravelTransitions.js";
+import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
+import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
 import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
   ScheduledSceneObjectRuntime,
@@ -1283,6 +1285,21 @@ function createPlayRuntime() {
     minimumDistance: 0.5,
     minimumVisibleSeconds: 0.5,
   });
+  const transitionVignettes = new TransitionVignetteRuntime({
+    playEmote,
+    setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
+    isDailyAllowanceAvailable: () => {
+      const character = accountSession.character;
+      if (character?.playMode !== "story") return false;
+      if (character.storyFlags?.["story.s1.first-allowance.completed"] !== true) return false;
+      const dayKey = currentServerGameDate?.();
+      return Boolean(dayKey) && character.allowanceLastPaidDay !== dayKey;
+    },
+  });
+  const spatialActionTriggers = new SpatialActionTriggerRuntime({
+    playEmote,
+    setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
+  });
   const travelTransitions = new TravelTransitions({
     worlds: WORLDS,
     doorInteractions,
@@ -1290,6 +1307,7 @@ function createPlayRuntime() {
     isSwitchingWorld: () => worldRuntime.switching,
     selectWorld: (...args) => selectWorld(...args),
     persistPlayerLocation,
+    vignettes: transitionVignettes,
     getTransitionRestriction: transition => storyTravelRestriction(transition, accountSession.character),
     authorizeTransition: (transition) => {
       if (!multiplayerRuntime.client) {
@@ -1482,6 +1500,7 @@ function createPlayRuntime() {
     forkliftCargo,
     remoteForkliftSounds,
     travelTransitions,
+    spatialActionTriggers,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,

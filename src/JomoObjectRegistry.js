@@ -76,6 +76,17 @@ const BETD_INSPECT_LABEL_BY_MODEL = Object.freeze({
   "S1_BETD_KAKS509G.MT5": "Hanging scroll",
 });
 
+const BETD_INTERACTION_EMOTE_BY_MODEL = Object.freeze({
+  "S1_BETD_DKTR101G.MT5": "jomoDojoBow",
+});
+
+const JOMO_INTERACTION_EMOTE_BY_MODEL = Object.freeze({
+  "S1_JOMO_HIMT203G.MT5": "jomoLightCord",
+  "S1_JOMO_HIMT204G.MT5": "jomoLightCord",
+  "S1_JOMO_BUTM408G.MT5": "jomoAltarPray",
+  "S1_JOMO_DOUK300G.MT5": "jomoLookDougi",
+});
+
 const D000_INSPECT_LABEL_BY_MODEL = Object.freeze({
   "S1_D000_OMG_TELM402G.MT5": "Telephone booth",
   "S1_D000_OMG_JIHS5GTG.MT5": "Vending machine",
@@ -229,10 +240,14 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
     };
   }
   if (BETD_INSPECT_LABEL_BY_MODEL[model]) {
-    return {
+    const behavior = {
       kind: "inspect",
       label: BETD_INSPECT_LABEL_BY_MODEL[model],
     };
+    if (BETD_INTERACTION_EMOTE_BY_MODEL[model]) {
+      behavior.interactionEmoteId = BETD_INTERACTION_EMOTE_BY_MODEL[model];
+    }
+    return behavior;
   }
   if (D000_INSPECT_LABEL_BY_MODEL[model]) {
     const behavior = {
@@ -427,10 +442,14 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
   const sourceArea=/^S[1-3]_([A-Z0-9]{4})_/.exec(model)?.[1];
   const storyLabel=STORY_OBJECT_LABELS.get(`${sourceArea}:${objectTag}`);
   if (INSPECT_MODELS.has(model)) {
-    return {
+    const behavior = {
       kind: "inspect",
       label: INSPECT_LABEL_BY_TAG[objectTag] || storyLabel || "Examine",
     };
+    if (JOMO_INTERACTION_EMOTE_BY_MODEL[model]) {
+      behavior.interactionEmoteId = JOMO_INTERACTION_EMOTE_BY_MODEL[model];
+    }
+    return behavior;
   }
   // Ordinary authored object use shares this classifier with gameplay and
   // scenery preparation, so a quest prop stays individually pickable rather

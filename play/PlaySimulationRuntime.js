@@ -19,6 +19,7 @@ export class PlaySimulationRuntime {
     forkliftCargo,
     remoteForkliftSounds,
     travelTransitions,
+    spatialActionTriggers = null,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,
@@ -44,6 +45,7 @@ export class PlaySimulationRuntime {
     this.forkliftCargo = forkliftCargo;
     this.remoteForkliftSounds = remoteForkliftSounds;
     this.travelTransitions = travelTransitions;
+    this.spatialActionTriggers = spatialActionTriggers;
     this.stuckMovementDetector = stuckMovementDetector;
     this.recoverPlayerFromVoid = recoverPlayerFromVoid;
     this.persistPlayerLocation = persistPlayerLocation;
@@ -141,6 +143,10 @@ export class PlaySimulationRuntime {
       this.recoverPlayerFromVoid();
       this.travelTransitions.updateBoundary(
         this.worldRuntime.activeWorld.id,
+        controller.collider.position,
+      );
+      this.spatialActionTriggers?.update(
+        this.worldRuntime.activeWorld,
         controller.collider.position,
       );
     }
