@@ -299,7 +299,7 @@ export class NativeAseqFacialPresentation {
   play(owner, command) {
     if (
       this.active?.owner !== owner
-      || !["face-clip", "face-gaze", "face-controller"].includes(command?.name)
+      || !["face-clip", "face-record-param", "face-gaze", "face-controller"].includes(command?.name)
     ) return false;
     if (command.name === "face-controller") {
       const actorTag = String(command.actorTag || "").toUpperCase();
@@ -374,6 +374,35 @@ export class NativeAseqFacialPresentation {
       if (!face) this.poseStates.set(actorTag, state);
       return true;
     }
+    if (command.name === "face-record-param") {
+      const actorTag = String(command.actorTag || "").toUpperCase();
+      const face = this.active.faces.get(actorTag);
+      const entry = face?.entry || this.entries.get(actorTag);
+      if (!entry) {
+        if (this.definitions.has(actorTag)) {
+          throw new Error(`AUTH FACE asset for ${actorTag} was not prepared`);
+        }
+        return true;
+      }
+      const state = face || this.poseStates.get(actorTag)
+        || createPoseState(entry, actorTag);
+      const poseBase = command.poseGroup * 6;
+      const upperPose = poseBase + state.upperSelector;
+      if (
+        !Number.isInteger(command.poseGroup)
+        || command.poseGroup < 0
+        || !Number.isInteger(command.durationNativeTicks)
+        || command.durationNativeTicks < 1
+        || !entry.poses.upperPoses[upperPose]
+      ) throw new Error(`AUTH FACE record param for ${actorTag} is invalid`);
+      state.poseBase = poseBase;
+      state.upper.transition(
+        entry.poses.upperPoses[upperPose],
+        command.durationNativeTicks,
+      );
+      if (!face) this.poseStates.set(actorTag, state);
+      return true;
+    }
     if (command.name === "face-clip") {
       const actorTag = String(command.actorTag || "").toUpperCase();
       const face = this.active.faces.get(actorTag);
@@ -387,20 +416,21 @@ export class NativeAseqFacialPresentation {
       const state = face || this.poseStates.get(actorTag)
         || createPoseState(entry, actorTag);
       const poseBase = command.clipGroup * 6;
+      const effectiveSelector = command.selector === -1 ? 0 : command.selector;
       const upperPose = poseBase + state.upperSelector;
-      const expressionPose = poseBase + command.selector;
+      const expressionPose = poseBase + effectiveSelector;
       if (
         !Number.isInteger(command.clipGroup)
         || command.clipGroup < 0
         || !Number.isInteger(command.selector)
-        || command.selector < 0
+        || command.selector < -1
         || !Number.isInteger(command.durationNativeTicks)
         || command.durationNativeTicks < 1
         || !entry.poses.upperPoses[upperPose]
         || !entry.poses.mouthPoses[expressionPose]
       ) throw new Error(`AUTH FACE clip for ${actorTag} is invalid`);
       state.poseBase = poseBase;
-      state.expressionSelector = command.selector;
+      state.expressionSelector = effectiveSelector;
       state.upper.transition(
         entry.poses.upperPoses[upperPose],
         command.durationNativeTicks,
@@ -454,7 +484,7 @@ export class NativeAseqFacialPresentation {
       const routedMatrices = new Map([
         [face.entry.definition.faceRootRenderKey, matrix],
       ]);
-      this.#applyEyeGaze(face, matrix, routedMatrices, { stepGaze: advancedTicks > 0 });
+      this.#applyEyeGaze(face, matrix, routedMatrices, { stepTicks: advancedTicks });
       face.entry.loader.applyCharacterRigWorldMatrices(
         face.entry.root,
         routedMatrices,
@@ -800,7 +830,7 @@ export class NativeAseqFacialPresentation {
     return resolveNativeAseqGazeTarget(this.actors, target);
   }
 
-  #applyEyeGaze(face, faceMatrix, routedMatrices, { stepGaze = true } = {}) {
+  #applyEyeGaze(face, faceMatrix, routedMatrices, options = { stepGaze: true }) {
     if (face.gazePendingTarget) {
       // AUTH body motion is applied immediately before FACE presentation.
       // Re-resolve dynamic actor-component / object-base targets every frame so
@@ -831,6 +861,7 @@ export class NativeAseqFacialPresentation {
     }
 
     const limits = face.entry.table.eyeAngleLimits.radians;
+    const steps = Number.isInteger(options?.stepTicks) ? Math.max(0, options.stepTicks) : (options?.stepGaze ? 1 : 0);
     let nextTicksRemaining = face.gazeTicksRemaining;
     for (const [index, eyeNode] of face.entry.eyeNodes.entries()) {
       const desired = targetSource
@@ -841,25 +872,21 @@ export class NativeAseqFacialPresentation {
             horizontalLimits: limits.eyes[index],
           })
         : { vertical: 0, horizontal: 0 };
-      const next = stepGaze
-        ? advanceNativeFaceEyeAngles(
-            face.eyeAngles[index],
-            desired,
-            face.gazeTicksRemaining,
-          )
-        : {
-            vertical: face.eyeAngles[index].vertical,
-            horizontal: face.eyeAngles[index].horizontal,
-            ticksRemaining: face.gazeTicksRemaining,
-          };
+      let current = face.eyeAngles[index];
+      let ticksLeft = face.gazeTicksRemaining;
+      for (let step = 0; step < steps; step += 1) {
+        const stepped = advanceNativeFaceEyeAngles(current, desired, ticksLeft);
+        current = { vertical: stepped.vertical, horizontal: stepped.horizontal };
+        ticksLeft = stepped.ticksRemaining;
+      }
       face.eyeAngles[index] = {
-        vertical: next.vertical,
-        horizontal: next.horizontal,
+        vertical: current.vertical,
+        horizontal: current.horizontal,
       };
-      nextTicksRemaining = next.ticksRemaining;
+      nextTicksRemaining = ticksLeft;
       const gazeRotation = Mt5Loader.rowMultiply(
-        Mt5Loader.rowRotationY(next.vertical),
-        Mt5Loader.rowRotationZ(next.horizontal),
+        Mt5Loader.rowRotationY(current.vertical),
+        Mt5Loader.rowRotationZ(current.horizontal),
       );
       const local = Mt5Loader.rowMultiply(
         gazeRotation,

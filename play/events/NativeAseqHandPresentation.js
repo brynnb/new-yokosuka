@@ -482,15 +482,34 @@ export class NativeAseqHandPresentation {
         if (!activeSide.detailedActive) continue;
         if (activeSide.side.motion) {
           const motion = activeSide.side.motion;
-          if (advancePose) {
-            motion.frame = Math.min(motion.endFrame, motion.frame + motion.speed);
+          if (advancePose && !motion.paused) {
+            const step = motion.reverse ? -motion.speed : motion.speed;
+            let nextFrame = motion.frame + step;
+            if (motion.loop && motion.endFrame > motion.startFrame) {
+              const span = motion.endFrame - motion.startFrame;
+              while (nextFrame > motion.endFrame) nextFrame -= span;
+              while (nextFrame < motion.startFrame) nextFrame += span;
+            } else {
+              nextFrame = Math.max(motion.startFrame, Math.min(motion.endFrame, nextFrame));
+            }
+            motion.frame = nextFrame;
           }
-          sampleNativeHandMotionPose(
-            motion.clip,
-            hand.entry.rig,
-            motion.frame,
-            activeSide.side.pose.current,
-          );
+          if (motion.blendTotal > 0 && motion.blendElapsed < motion.blendTotal) {
+            if (advancePose) motion.blendElapsed += 1;
+            const targetBuf = motion.blendTarget || (motion.blendTarget = new Float32Array(activeSide.side.pose.current.length));
+            sampleNativeHandMotionPose(motion.clip, hand.entry.rig, motion.frame, targetBuf);
+            const alpha = Math.min(1, motion.blendElapsed / motion.blendTotal);
+            for (let i = 0; i < targetBuf.length; i += 1) {
+              activeSide.side.pose.current[i] = motion.blendFrom[i] + (targetBuf[i] - motion.blendFrom[i]) * alpha;
+            }
+          } else {
+            sampleNativeHandMotionPose(
+              motion.clip,
+              hand.entry.rig,
+              motion.frame,
+              activeSide.side.pose.current,
+            );
+          }
           activeSide.side.pose.dirty = true;
         } else if (
           advancePose
@@ -562,15 +581,53 @@ export class NativeAseqHandPresentation {
       const maxFrame = Math.max(0, (clip.durationFrames || 1) - 1);
       const startFrame = Math.max(0, Math.min(maxFrame, command.startFrame ?? 0));
       const endFrame = command.endFrame > 0 ? Math.min(maxFrame, command.endFrame) : maxFrame;
+      const flags = Number.isInteger(command.flags) ? command.flags : 0;
+      const transitionDuration = Number.isInteger(command.transitionDuration) && command.transitionDuration > 1
+        ? command.transitionDuration
+        : 0;
+      const blendFrom = transitionDuration > 0 ? new Float32Array(side.pose.current) : null;
       side.motion = {
         clip,
-        frame: startFrame,
+        startFrame,
+        frame: (flags & 0x02) ? endFrame : startFrame,
         endFrame,
         speed: Number.isFinite(command.speed) && command.speed > 0 ? command.speed : 1,
+        loop: Boolean(flags & 0x01),
+        reverse: Boolean(flags & 0x02),
+        paused: Boolean(flags & 0x04),
+        blendTotal: transitionDuration,
+        blendElapsed: 0,
+        blendFrom,
+        blendTarget: null,
       };
-      sampleNativeHandMotionPose(clip, hand.entry.rig, startFrame, side.pose.current);
+      if (!transitionDuration) {
+        sampleNativeHandMotionPose(clip, hand.entry.rig, side.motion.frame, side.pose.current);
+      }
       side.pose.dirty = true;
       return true;
+    }
+    if (command.name === "hand-motion-control") {
+      const activeSide = hand.sides?.[command.side];
+      const motion = activeSide?.side?.motion;
+      if (!motion) return true;
+      if (command.mode === 0) {
+        if (typeof command.paused === "boolean") motion.paused = command.paused;
+        if (typeof command.loop === "boolean") motion.loop = command.loop;
+        if (typeof command.reverse === "boolean") motion.reverse = command.reverse;
+        if (Number.isInteger(command.flags)) {
+          motion.loop = Boolean(command.flags & 0x01);
+          motion.reverse = Boolean(command.flags & 0x02);
+          motion.paused = Boolean(command.flags & 0x04);
+        }
+        return true;
+      }
+      if (command.mode === 1) {
+        if (Number.isFinite(command.speed) && command.speed > 0) {
+          motion.speed = command.speed;
+        }
+        return true;
+      }
+      return false;
     }
     if (!Number.isInteger(command.durationNativeTicks)) return false;
     if (command.name === "body-hand-pose") {

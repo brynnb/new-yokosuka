@@ -111,7 +111,7 @@ export function parseTmnmMotion(input, { sequenceIndices } = {}) {
   return Object.freeze({ view, sequences: Object.freeze(sequences) });
 }
 
-function sampleChannel(motion, channel, frame) {
+function sampleChannel(motion, channel, frame, { angle = false } = {}) {
   if ("constant" in channel) return channel.constant;
   const clamped = Math.max(0, Math.floor(frame));
   const offset = channel.pointer + clamped * 2;
@@ -121,7 +121,12 @@ function sampleChannel(motion, channel, frame) {
   if (fraction === 0) return first;
   if (offset + 4 > motion.view.byteLength) return first;
   const second = channel.decode(motion.view.getUint16(offset + 2, true));
-  return first + (second - first) * fraction;
+  let delta = second - first;
+  if (angle) {
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+  }
+  return first + delta * fraction;
 }
 
 export function sampleTmnmSequence(motion, sequence, frame) {
@@ -142,7 +147,12 @@ export function sampleTmnmSequence(motion, sequence, frame) {
       sx: scale[0], sy: scale[1], sz: scale[2],
       ...Object.fromEntries(Object.entries(node)
         .filter(([key]) => key !== "scale")
-        .map(([key, value]) => [key, sampleChannel(motion, value, sampledFrame)])),
+        .map(([key, value]) => [
+          key,
+          sampleChannel(motion, value, sampledFrame, {
+            angle: key === "rx" || key === "ry" || key === "rz",
+          }),
+        ])),
     });
   });
 }

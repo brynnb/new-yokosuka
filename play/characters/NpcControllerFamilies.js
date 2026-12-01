@@ -71,7 +71,7 @@ const NONHUMAN_RENDER_CONTROLLER_TYPE_BY_KEY = Object.freeze([
 ]);
 
 function appendNonhumanRenderRoutes(renderMatrixByKey, family) {
-  if (family?.index !== 16 && family?.index !== 18) {
+  if (![16, 17, 18, 20].includes(family?.index)) {
     return renderMatrixByKey;
   }
   const nativeIndexByType = new Map(

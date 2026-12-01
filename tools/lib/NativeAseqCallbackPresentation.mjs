@@ -708,10 +708,10 @@ export function extractNativeAseqCallbackPresentation({
           operation.arguments[1],
           `${operation.callFileOffset} FACE clip group`,
         ),
-        selector: exactConstant(
+        selector: (exactConstant(
           operation.arguments[2],
           `${operation.callFileOffset} FACE selector`,
-        ),
+        ) << 16) >> 16,
         // FACE installer 0x0c0bc688 clamps signed-low16(argument3) to
         // at least one. Authored zero-duration expressions are valid setup,
         // not malformed cues (see face-clip-control-operation-evidence.json).
@@ -725,7 +725,7 @@ export function extractNativeAseqCallbackPresentation({
         cue.frame < 0
         || cue.frame >= durationFrames
         || cue.clipGroup < 0
-        || cue.selector < 0
+        || cue.selector < -1
         || cue.durationNativeTicks < 1
       ) throw new Error(`${operation.callFileOffset} has invalid FACE clip arguments`);
       nativeFaceClipCues.push(cue);

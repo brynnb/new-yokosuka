@@ -125,6 +125,7 @@ export function nativeSecondaryMotionProfile({
   const nodeTypeProfile = NODE_TYPE_PROFILES[nodeType] || null;
   if (
     nodeType === NATIVE_OSAG_ARTICULATED_SURFACE_NODE_TYPE
+    && identity !== "SIN"
     && (identity !== "MGR" || runtimeMode !== MGR_OPENING_RUNTIME_MODE)
   ) return null;
   return Object.freeze({

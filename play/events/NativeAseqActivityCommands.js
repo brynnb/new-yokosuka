@@ -171,7 +171,7 @@ export function enrichNativeAseqActivityFrames({
       || !Number.isInteger(cue.clipGroup)
       || cue.clipGroup < 0
       || !Number.isInteger(cue.selector)
-      || cue.selector < 0
+      || cue.selector < -1
       || !Number.isInteger(cue.durationNativeTicks)
       || cue.durationNativeTicks < 1
     ) throw new Error(`AUTH activity ${activityLabel} has an invalid FACE clip cue`);
@@ -180,6 +180,24 @@ export function enrichNativeAseqActivityFrames({
       actorTag: cue.actorTag,
       clipGroup: cue.clipGroup,
       selector: cue.selector,
+      durationNativeTicks: cue.durationNativeTicks,
+      callFileOffset: cue.callFileOffset,
+    });
+  }
+
+  for (const cue of record.nativeFaceRecordParamCues || []) {
+    if (
+      !validFrame(cue, record.durationFrames)
+      || !metadata.actorTagSet.has(cue.actorTag)
+      || !Number.isInteger(cue.poseGroup)
+      || cue.poseGroup < 0
+      || !Number.isInteger(cue.durationNativeTicks)
+      || cue.durationNativeTicks < 1
+    ) throw new Error(`AUTH activity ${activityLabel} has an invalid FACE record-param cue`);
+    pushCommand(frameCommands, cue.frame, {
+      name: "face-record-param",
+      actorTag: cue.actorTag,
+      poseGroup: cue.poseGroup,
       durationNativeTicks: cue.durationNativeTicks,
       callFileOffset: cue.callFileOffset,
     });

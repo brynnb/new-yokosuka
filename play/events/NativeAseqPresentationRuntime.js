@@ -410,6 +410,7 @@ export class NativeAseqPresentationRuntime {
         if (
           (
             command.name === "face-clip"
+            || command.name === "face-record-param"
             || command.name === "face-gaze"
             || command.name === "face-controller"
           )
@@ -443,6 +444,7 @@ export class NativeAseqPresentationRuntime {
           (
             command.name === "hand-pose"
             || command.name === "hand-motion"
+            || command.name === "hand-motion-control"
             || command.name === "body-hand-pose"
             || command.name === "hand-component"
             || command.name === "detailed-hand-default"
