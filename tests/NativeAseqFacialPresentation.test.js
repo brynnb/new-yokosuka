@@ -21,9 +21,12 @@ import { Mt5Loader } from "../src/Mt5Loader.js";
 const BODY_FACE_FIXTURES = Object.freeze({
   AKIR: Object.freeze({
     path: "public/models/S2_YDB1_YKC_M.MT5",
-    removed: 536,
-    retained: 148,
-    replacesAuthoredDescendant: true,
+    // Replaces only -67 coarse head/eyes (462 + 14 = 476 tris). Both -1 hair
+    // children (0xd688: 56 + 100 tris; 0xd6c8: 52 inward hair-backing tris)
+    // must remain completely intact so Ryo's hair has no holes behind the ears.
+    removed: 476,
+    retained: 208,
+    replacesAuthoredDescendant: false,
   }),
   FUKU: Object.freeze({
     path: "play/assets/characters/FUK_M.CHRM",
@@ -579,14 +582,18 @@ test("every OP00 FACE binding transfers body surfaces at its authored seam", asy
       assert.ok(faceAttachmentNode, actorTag);
       assertNativeTriangleWinding(faceRoot);
 
-      const ryoHairCard = actorTag === "AKIR"
-        ? bodyRoot.getChildMeshes(false).find(
-          mesh => mesh.metadata?.mt5TextureId === "a64b425f4b414d5f",
-        )
-        : null;
-      const originalRyoHairIndices = ryoHairCard
-        ? Array.from(ryoHairCard.getIndices())
-        : null;
+      const ryoHairDescendantMeshes = actorTag === "AKIR"
+        ? bodyRoot.getChildMeshes(false)
+          .filter(mesh => (
+            mesh._mt5NodeAddress !== bodyFaceNode.addr
+            && mesh.getTotalIndices() > 0
+            && (
+              mesh.metadata?.mt5TextureId === "a64b425f4b414d5f"
+              || mesh.metadata?.mt5TextureId === "a64b425f4b414a5f"
+            )
+          ))
+          .map(mesh => ({ mesh, indices: Array.from(mesh.getIndices()) }))
+        : [];
 
       const originalIndexCount = subtreeIndexCount(bodyFaceNode.mesh);
       const integration = integrateBodyFaceSurface({
@@ -655,12 +662,19 @@ test("every OP00 FACE binding transfers body surfaces at its authored seam", asy
         actorTag,
       );
       assert.ok(subtreeIndexCount(bodyFaceNode.mesh) < originalIndexCount, actorTag);
-      if (ryoHairCard) {
-        assert.deepEqual(
-          Array.from(ryoHairCard.getIndices()),
-          originalRyoHairIndices,
-          "AKIR rear hair cards are overlays, not FACE replacement surfaces",
+      if (actorTag === "AKIR") {
+        assert.equal(
+          ryoHairDescendantMeshes.length,
+          3,
+          "AKIR body must expose all three -1 hair and inner-backing meshes",
         );
+        for (const { mesh, indices } of ryoHairDescendantMeshes) {
+          assert.deepEqual(
+            Array.from(mesh.getIndices()),
+            indices,
+            `AKIR child hair/backing mesh ${mesh.name} (${mesh.metadata?.mt5TextureId}) must remain intact`,
+          );
+        }
       }
       restoreBodyFaceSurface(integration);
       assert.equal(subtreeIndexCount(bodyFaceNode.mesh), originalIndexCount, actorTag);

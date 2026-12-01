@@ -369,11 +369,15 @@ The current FACE integration uses:
 - attachment-local geometry rather than actor- or world-space thresholds;
 - a full affine inverse for attachment-space conversion, preserving authored
   scaled roots as well as ordinary rigid character hierarchies;
-- full matching-surface replacement on the body FACE node and attached native
-  `-68` mouth patch when signed parent references close the detailed seam;
-- a `0.003 m` separation tolerance for other surfaces;
-- compatible texture-family checks;
-- coverage of all three body-triangle corners for geometric replacement;
+- full matching-surface replacement scoped strictly to the body FACE node
+  (`-67`) and attached native `-68` mouth patch when signed parent references
+  close the detailed seam (leaving `-1`/hair/backing/braid descendants intact);
+- a `0.003 m` separation tolerance for unsigned fallback surfaces;
+- compatible texture-family checks and authored normal facing compatibility
+  (preventing an outward face shell from deleting inward-facing hair backing);
+- coverage of all three body-triangle corners plus the triangle centroid for
+  geometric replacement (preventing hole-bridging hair triangles from being
+  stripped when their corners sit on an open seam rim);
 - priority coverage for eye surfaces;
 - MT5 `parentAddr` ancestry to identify the authored replacement subtree;
 - reversible patches to original index buffers;
@@ -383,7 +387,7 @@ After the corrected binding, fixture observations were:
 
 | Character | Body triangles removed | Body triangles retained |
 | --- | ---: | ---: |
-| AKIR (Ryo) | 536 | 148 |
+| AKIR (Ryo) | 476 | 208 |
 | FUKU | 392 | 0 |
 | INE | 526 | 0 |
 | IWAO | 570 | 144 |

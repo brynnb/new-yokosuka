@@ -38,11 +38,12 @@ export function faceSurfaceCoverage({
 }
 
 /**
- * A signed-parent FACE shell owns matching surfaces on the body FACE node
- * and its native -68 mouth patch. Other descendants still need geometric
- * coverage: hair overlays can share the skin atlas. Without signed references,
- * geometric ownership considers the whole mounted resource, including neck
- * geometry above the animated FACE node.
+ * A signed-parent FACE shell replaces matching surfaces only on the body FACE
+ * node (-67) and its native -68 generic mouth patch. Other descendant nodes
+ * under -67 (hair spikes, inner hair backing caps, braids, hats, helmets) are
+ * separate authored attachments that remain untouched even when they share the
+ * face/hair texture atlas or sit next to open scalp seams. Without signed
+ * references, geometric ownership falls back to the mounted subtree.
  */
 export function integrateBodyFaceSurface({
   bodyModelRoot,
@@ -68,6 +69,11 @@ export function integrateBodyFaceSurface({
   const bodyNodesByAddress = new Map(
     (bodyModelRoot?._mt5Nodes || []).map(node => [node.addr, node]),
   );
+  const isReplacedFaceNodeMesh = mesh => {
+    const node = bodyNodesByAddress.get(mesh._mt5NodeAddress);
+    return node?.addr === bodyFaceNode.addr
+      || (node && ((node.flag << 16) >> 16) === -0x44);
+  };
   const integration = integrateDetailedSurface({
     bodyModelRoot,
     bodyAttachmentNode: bodyFaceNode,
@@ -77,17 +83,15 @@ export function integrateBodyFaceSurface({
     detailedLoader: faceLoader,
     surfacesMatch: texturesDescribeSameSurface,
     // Signed references bind the replacement shell to the body's actual
-    // parent seam. Testing every coarse triangle against a 3mm/normal gate
-    // instead leaves old skin and mouth polygons poking through detailed
-    // faces (especially low-detail bodies). -68 is the native generic mouth
-    // destination, also resolved by GenericFaceMorph. Do not extend this to
-    // arbitrary descendants: Ryo has hair cards using the same skin atlas.
+    // parent seam. Only the coarse FACE node (-67) and its -68 generic mouth
+    // destination are replaced; child hair/lining/accessory nodes (-1, 120,
+    // 121, etc.) must remain intact instead of having bridge triangles or
+    // inner backing layers stripped away by proximity.
+    bodyMeshFilter: boundExternalParentVertexCount > 0
+      ? isReplacedFaceNodeMesh
+      : null,
     completeReplacementMeshFilter: boundExternalParentVertexCount > 0
-      ? mesh => {
-          const node = bodyNodesByAddress.get(mesh._mt5NodeAddress);
-          return node?.addr === bodyFaceNode.addr
-            || (node && ((node.flag << 16) >> 16) === -0x44);
-        }
+      ? isReplacedFaceNodeMesh
       : null,
     // For surfaces without complete authored replacement, ordinary triangles
     // still need all three corners covered. Eye inserts have no neck seam:

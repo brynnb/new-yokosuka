@@ -100,6 +100,8 @@ function triangleGeometry(
   matrix,
   transformRowPoint,
   positions,
+  transformRowVector = null,
+  normals = null,
 ) {
   if (!positions || !matrix) return null;
   const points = [0, 1, 2].map((corner) => {
@@ -119,9 +121,35 @@ function triangleGeometry(
   ];
   const normalLength = Math.hypot(...normal);
   if (normalLength <= 1e-12) return null;
+  const centroid = [0, 1, 2].map(axis => (
+    (points[0][axis] + points[1][axis] + points[2][axis]) / 3
+  ));
+  let authoredNormal = null;
+  if (normals && transformRowVector) {
+    const sum = [0, 0, 0];
+    let valid = true;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const index = indices[offset + corner];
+      if (index * 3 + 2 >= normals.length) { valid = false; break; }
+      const transformed = transformRowVector([
+        normals[index * 3],
+        normals[index * 3 + 1],
+        normals[index * 3 + 2],
+      ], matrix);
+      sum[0] += transformed[0];
+      sum[1] += transformed[1];
+      sum[2] += transformed[2];
+    }
+    const authoredLength = valid ? Math.hypot(...sum) : 0;
+    if (authoredLength > 1e-12) {
+      authoredNormal = Object.freeze(sum.map(value => value / authoredLength));
+    }
+  }
   return Object.freeze({
     points: Object.freeze(points.map(point => Object.freeze(point))),
+    centroid: Object.freeze(centroid),
     normal: Object.freeze(normal.map(value => value / normalLength)),
+    authoredNormal,
     bounds: Object.freeze([0, 1, 2].map(axis => Object.freeze([
       Math.min(...points.map(point => point[axis])),
       Math.max(...points.map(point => point[axis])),
@@ -162,11 +190,24 @@ function authoredSubtreeMeshes(modelRoot, subtreeRootNode) {
   return [...meshes];
 }
 
-function pointIsCovered(point, normal, candidate, {
+function normalsCompatible(first, second, minimumAbsoluteNormalDot) {
+  if (Math.abs(dot(first.normal, second.normal)) < minimumAbsoluteNormalDot) {
+    return false;
+  }
+  // When both meshes carry authored vertex normals, require same-side facing
+  // so a one-sided outward shell never deletes an inward-facing backing layer
+  // (such as Ryo's inner hair cap) that sits within 3mm of the scalp.
+  if (first.authoredNormal && second.authoredNormal) {
+    return dot(first.authoredNormal, second.authoredNormal) >= minimumAbsoluteNormalDot;
+  }
+  return true;
+}
+
+function pointIsCovered(point, geometry, candidate, {
   maximumSeparation,
   minimumAbsoluteNormalDot,
 }) {
-  if (Math.abs(dot(normal, candidate.normal)) < minimumAbsoluteNormalDot) {
+  if (!normalsCompatible(geometry, candidate, minimumAbsoluteNormalDot)) {
     return false;
   }
   if (candidate.bounds.some(([minimum, maximum], axis) => (
@@ -180,7 +221,7 @@ function trianglesShareSurface(first, second, {
   maximumSeparation,
   minimumAbsoluteNormalDot,
 }) {
-  if (Math.abs(dot(first.normal, second.normal)) < minimumAbsoluteNormalDot) {
+  if (!normalsCompatible(first, second, minimumAbsoluteNormalDot)) {
     return false;
   }
   if (first.bounds.some(([firstMinimum, firstMaximum], axis) => {
@@ -203,6 +244,7 @@ export function detailedSurfaceCoverage({
   detailedLoader,
   detailedAttachmentNode,
   detailedPositions = mesh => mesh._mt5SourcePositions,
+  detailedNormals = mesh => mesh._mt5SourceNormals,
   includeMesh = () => true,
 }) {
   const coverage = [];
@@ -216,6 +258,7 @@ export function detailedSurfaceCoverage({
     );
     if (!indices || !matrix) continue;
     const positions = detailedPositions(mesh);
+    const normals = detailedNormals(mesh);
     for (let offset = 0; offset + 2 < indices.length; offset += 3) {
       const geometry = triangleGeometry(
         mesh,
@@ -224,6 +267,8 @@ export function detailedSurfaceCoverage({
         matrix,
         detailedLoader.constructor.transformRowPoint,
         positions,
+        detailedLoader.constructor.transformRowVector,
+        normals,
       );
       if (geometry) coverage.push(geometry);
     }
@@ -246,7 +291,9 @@ export function integrateDetailedSurface({
   detailedLoader,
   detailedPositions,
   bodyPositions = mesh => mesh._mt5SourcePositions,
+  bodyNormals = mesh => mesh._mt5SourceNormals,
   surfacesMatch = () => true,
+  bodyMeshFilter = null,
   completeReplacementMeshFilter = null,
   priorityDetailedMeshFilter = null,
   maximumSeparation,
@@ -286,7 +333,12 @@ export function integrateDetailedSurface({
       bodyAttachmentNode,
     );
     if (!indices || !matrix) continue;
+    if (typeof bodyMeshFilter === "function" && !bodyMeshFilter(mesh)) {
+      retainedTriangleCount += indices.length / 3;
+      continue;
+    }
     const positions = bodyPositions(mesh);
+    const normals = bodyNormals(mesh);
     const candidates = coverage.filter(candidate => surfacesMatch(
       mesh.metadata?.mt5TextureId || null,
       candidate.textureId,
@@ -315,12 +367,17 @@ export function integrateDetailedSurface({
         matrix,
         bodyLoader.constructor.transformRowPoint,
         positions,
+        bodyLoader.constructor.transformRowVector,
+        normals,
       );
+      // Check the triangle's interior centroid as well as all three corners so
+      // a body hair/overlay triangle whose corners touch the rim of an open
+      // seam in the detailed shell is not deleted across the hole.
       const coveredByDetailedSurface = Boolean(geometry && (
-        geometry.points.every(point => (
+        [...geometry.points, geometry.centroid].every(point => (
           candidates.some(candidate => pointIsCovered(
             point,
-            geometry.normal,
+            geometry,
             candidate,
             coverageOptions,
           ))
