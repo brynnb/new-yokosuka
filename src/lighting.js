@@ -11,6 +11,11 @@ import {
   weatherSkyBrightness,
 } from "./LightingInterpolation.js";
 import { SceneStandardMaterial } from "./rendering/SceneStandardMaterial.js";
+import {
+  applyAtmosphericSkyUniforms,
+  createAtmosphericSkyDome,
+  resolveAtmosphericSkyState,
+} from "./rendering/AtmosphericSkyDome.js";
 
 // Preserve authored material values across mode, world and cinematic changes.
 const storyAmbientMaterials = new WeakMap();
@@ -51,37 +56,6 @@ export function clearStoryAmbientFill() {
   for (const material of state.scene?.materials || []) updateStoryAmbient(material, [], 0);
 }
 
-const SKY_VERTEX_SHADER = `
-  precision highp float;
-  attribute vec3 position;
-  attribute vec2 uv;
-  uniform mat4 worldViewProjection;
-  varying vec2 vUV;
-
-  void main(void) {
-    gl_Position = worldViewProjection * vec4(position, 1.0);
-    vUV = uv;
-  }
-`;
-
-const SKY_FRAGMENT_SHADER = `
-  precision highp float;
-  varying vec2 vUV;
-  uniform sampler2D fromTexture;
-  uniform sampler2D toTexture;
-  uniform float blendAmount;
-  uniform float brightness;
-
-  void main(void) {
-    vec4 fromColor = texture2D(fromTexture, vUV);
-    vec4 toColor = texture2D(toTexture, vUV);
-    vec4 color = mix(fromColor, toColor, blendAmount);
-    gl_FragColor = vec4(color.rgb * brightness, color.a);
-  }
-`;
-
-const skyTextureCache = new Map();
-
 const WEATHER_LIGHT_FACTORS = Object.freeze({
   clear: Object.freeze({ hemi: 1, sky: 1, direct: 1, fill: 1 }),
   overcast: Object.freeze({ hemi: 0.82, sky: 0.62, direct: 0.52, fill: 0.78 }),
@@ -119,17 +93,6 @@ export function clearColorForPreset(
     : preset.clearColor;
 }
 
-function cachedSkyTexture(url) {
-  if (!url) return null;
-  let texture = skyTextureCache.get(url);
-  if (!texture || texture.isDisposed) {
-    texture = new BABYLON.Texture(url, state.scene);
-    texture.vScale = 1;
-    skyTextureCache.set(url, texture);
-  }
-  return texture;
-}
-
 function disposeSkyDome() {
   if (!state.currentSkybox) return;
   const material = state.currentSkybox.material;
@@ -143,7 +106,7 @@ function ensureSkyDome() {
     disposeSkyDome();
     return null;
   }
-  if (state.currentSkybox?.metadata?.blendedSkyDome) {
+  if (state.currentSkybox?.metadata?.atmosphericSky && !state.currentSkybox.isDisposed()) {
     return state.currentSkybox;
   }
 
@@ -151,40 +114,7 @@ function ensureSkyDome() {
     state.currentSkybox.dispose(false, true);
     state.currentSkybox = null;
   }
-  const skyDome = BABYLON.MeshBuilder.CreateSphere(
-    "skyDome",
-    {
-      // The dome follows the camera, so it only needs to surround the visible
-      // world and must remain inside /play's tightened far clip plane.
-      diameter: 8000,
-      slice: 0.5,
-      sideOrientation: BABYLON.Mesh.BACKSIDE,
-    },
-    state.scene,
-  );
-  const material = new BABYLON.ShaderMaterial(
-    "skyBlendMaterial",
-    state.scene,
-    {
-      vertexSource: SKY_VERTEX_SHADER,
-      fragmentSource: SKY_FRAGMENT_SHADER,
-    },
-    {
-      attributes: ["position", "uv"],
-      uniforms: ["worldViewProjection", "blendAmount", "brightness"],
-      samplers: ["fromTexture", "toTexture"],
-    },
-  );
-  material.backFaceCulling = false;
-  material.disableDepthWrite = true;
-  skyDome.material = material;
-  skyDome.renderingGroupId = 0;
-  skyDome.infiniteDistance = true;
-  skyDome.rotation.y = Math.PI;
-  skyDome.metadata = {
-    ...(skyDome.metadata || {}),
-    blendedSkyDome: true,
-  };
+  const skyDome = createAtmosphericSkyDome(state.scene);
   state.currentSkybox = skyDome;
   return skyDome;
 }
@@ -197,15 +127,17 @@ function applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl = null, brigh
     return;
   }
   const skyDome = ensureSkyDome();
-  const material = skyDome?.material;
-  if (!material) return;
-  material.setTexture("fromTexture", cachedSkyTexture(fromUrl));
-  material.setTexture("toTexture", cachedSkyTexture(toUrl));
-  material.setFloat(
-    "blendAmount",
-    Math.min(1, Math.max(0, Number(progress) || 0)),
-  );
-  material.setFloat("brightness", brightness);
+  if (!skyDome) return;
+  const skyState = resolveAtmosphericSkyState({
+    fromIndex,
+    toIndex,
+    progress,
+    seasonIndex: state.currentSeason,
+    weather: state.currentWeather,
+    skyTextureUrl,
+    brightness,
+  });
+  applyAtmosphericSkyUniforms(skyDome, skyState);
 }
 
 export function createLights(scene) {
