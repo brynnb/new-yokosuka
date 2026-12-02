@@ -464,7 +464,12 @@ function pointSegmentDistanceSquared(point, [start, end]) {
 export function applyNativeDoorCollisionStates(meshes, doors = []) {
   for (const mesh of meshes || []) {
     if (!mesh?.metadata?.nativeCollision) continue;
-    mesh.position.setAll(0);
+    const code = Number(mesh.metadata.nativeCollisionCode) || 0;
+    const isDoorCode = code >= NATIVE_DOOR_CODE_MIN && code <= NATIVE_DOOR_CODE_MAX;
+    if (!isDoorCode) continue;
+    if (mesh.position.x !== 0 || mesh.position.y !== 0 || mesh.position.z !== 0) {
+      mesh.position.setAll(0);
+    }
     mesh.checkCollisions = nativeCollisionBehaviorBlocksPlayer(
       mesh.metadata.nativeCollisionBehavior,
     );
@@ -584,6 +589,15 @@ export function createNativeWorldCollision({
     meshes.push(mesh);
   }
   applyNativeDoorCollisionStates(meshes);
+  // Non-door native collision walls never move; freezing them lets
+  // WorldRaycastIndex place them into spatial cells instead of dynamicMeshes.
+  for (const mesh of meshes) {
+    const code = Number(mesh.metadata?.nativeCollisionCode) || 0;
+    if (code < NATIVE_DOOR_CODE_MIN || code > NATIVE_DOOR_CODE_MAX) {
+      mesh.computeWorldMatrix(true);
+      mesh.freezeWorldMatrix();
+    }
+  }
   if (handoffs.length) {
     const alternateMeshes = createNativeWorldCollision({scene, currentMeshes, lowerY, upperY,
       definition: {...definition, fieldId: alternate.id, field: alternate, variantFields: []}});

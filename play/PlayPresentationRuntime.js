@@ -219,35 +219,50 @@ export class PlayPresentationRuntime {
     );
     forklifts.race.updateHud();
 
+    const hudCache = this._hudCache || (this._hudCache = {});
     const showForkliftTipHint = Boolean(
       vehicleActive && forklifts.mode.chassisState.tipped,
     );
-    dom.forkliftTipHint.hidden = !showForkliftTipHint;
-    dom.transientNotice.hidden = (
-      showForkliftTipHint || !this.transientNotice.active
-    );
-    dom.stuckHint.hidden = (
+    const tipHidden = !showForkliftTipHint;
+    if (hudCache.tipHidden !== tipHidden) {
+      hudCache.tipHidden = tipHidden;
+      dom.forkliftTipHint.hidden = tipHidden;
+    }
+    const noticeHidden = showForkliftTipHint || !this.transientNotice.active;
+    if (hudCache.noticeHidden !== noticeHidden) {
+      hudCache.noticeHidden = noticeHidden;
+      dom.transientNotice.hidden = noticeHidden;
+    }
+    const stuckHidden = (
       showForkliftTipHint
       || this.transientNotice.active
       || !player.simulation.stuckHintVisible
     );
-    dom.noClipState.textContent = movement.noClip
-      ? "No-clip on"
-      : "No-clip off";
-    dom.noClipState.classList.toggle("active", movement.noClip);
-    dom.mobileStuckButton.classList.toggle("active", movement.noClip);
-    dom.mobileStuckButton.setAttribute("aria-pressed", String(movement.noClip));
-    dom.runState.textContent = vehicleActive
+    if (hudCache.stuckHidden !== stuckHidden) {
+      hudCache.stuckHidden = stuckHidden;
+      dom.stuckHint.hidden = stuckHidden;
+    }
+    if (hudCache.noClip !== movement.noClip) {
+      hudCache.noClip = movement.noClip;
+      dom.noClipState.textContent = movement.noClip ? "No-clip on" : "No-clip off";
+      dom.noClipState.classList.toggle("active", movement.noClip);
+      dom.mobileStuckButton.classList.toggle("active", movement.noClip);
+      dom.mobileStuckButton.setAttribute("aria-pressed", String(movement.noClip));
+    }
+    const runText = vehicleActive
       ? `Lift ${Math.round(
         forklifts.mode.state.lift / forklifts.maximumLift * 100,
       )}%`
       : movement.runToggled
         ? "Run on"
         : "Run off";
-    dom.runState.classList.toggle(
-      "active",
-      vehicleActive ? forklifts.mode.state.lift > 0 : movement.runToggled,
-    );
+    const runActive = vehicleActive ? forklifts.mode.state.lift > 0 : movement.runToggled;
+    if (hudCache.runText !== runText || hudCache.runActive !== runActive) {
+      hudCache.runText = runText;
+      hudCache.runActive = runActive;
+      dom.runState.textContent = runText;
+      dom.runState.classList.toggle("active", runActive);
+    }
     // Controller resets intentionally clear transient movement state while a
     // world is loading. Preserve the user's saved preference until restore.
     player.persistRunToggle(
@@ -255,25 +270,35 @@ export class PlayPresentationRuntime {
         ? forklifts.mode.runToggleBefore
         : movement.runToggled,
     );
-    dom.autoRunState.textContent = vehicleActive
+    const autoRunText = vehicleActive
       ? movement.autoRun ? "Auto-drive on" : "Auto-drive off"
       : movement.autoRun ? "Auto-run on" : "Auto-run off";
-    dom.autoRunState.classList.toggle("active", movement.autoRun);
-    dom.worldCoordinates.textContent = [
-      player.actorRoot.position.x,
-      player.actorRoot.position.y,
-      player.actorRoot.position.z,
-    ].map((value) => value.toFixed(2)).join(", ");
-    dom.worldFacing.textContent = `${this.toDegrees(
-      player.actorRoot.rotation.y,
-    ).toFixed(2)}°`;
-    dom.worldFacing.dataset.pose = JSON.stringify({
-      actorYaw: Number(player.actorRoot.rotation.y.toFixed(6)),
-      cameraYaw: Number(controller.cameraYaw.toFixed(6)),
-      cameraPitch: Number(controller.cameraPitch.toFixed(6)),
-      cameraDistance: Number(controller.cameraDistance.toFixed(6)),
-      firstPerson: controller.firstPerson,
-    });
+    if (hudCache.autoRunText !== autoRunText || hudCache.autoRun !== movement.autoRun) {
+      hudCache.autoRunText = autoRunText;
+      hudCache.autoRun = movement.autoRun;
+      dom.autoRunState.textContent = autoRunText;
+      dom.autoRunState.classList.toggle("active", movement.autoRun);
+    }
+    const coordsText = `${player.actorRoot.position.x.toFixed(2)}, ${player.actorRoot.position.y.toFixed(2)}, ${player.actorRoot.position.z.toFixed(2)}`;
+    if (hudCache.coordsText !== coordsText) {
+      hudCache.coordsText = coordsText;
+      dom.worldCoordinates.textContent = coordsText;
+    }
+    const facingText = `${this.toDegrees(player.actorRoot.rotation.y).toFixed(2)}°`;
+    if (hudCache.facingText !== facingText) {
+      hudCache.facingText = facingText;
+      dom.worldFacing.textContent = facingText;
+    }
+    const aYaw = player.actorRoot.rotation.y.toFixed(6);
+    const cYaw = controller.cameraYaw.toFixed(6);
+    const cPitch = controller.cameraPitch.toFixed(6);
+    const cDist = controller.cameraDistance.toFixed(6);
+    const fp = controller.firstPerson;
+    const poseKey = `${aYaw}|${cYaw}|${cPitch}|${cDist}|${fp ? 1 : 0}`;
+    if (hudCache.poseKey !== poseKey) {
+      hudCache.poseKey = poseKey;
+      dom.worldFacing.dataset.pose = `{"actorYaw":${Number(aYaw)},"cameraYaw":${Number(cYaw)},"cameraPitch":${Number(cPitch)},"cameraDistance":${Number(cDist)},"firstPerson":${fp}}`;
+    }
     player.publishPresence();
   }
 }

@@ -136,12 +136,11 @@ export class WorldLoader {
     signal = null,
   }) {
     ensureActive(signal);
-    const usePreparedScenery = this.preparedScenery?.supports(world)
-      && !(
-        this.state.enhancedTextures?.enabled
-        && world.assetFormat !== "MT7"
-        && world.assetFormat !== "GLB"
-      );
+    // Pre-declare the native clustered lighting budget so newly created bundle,
+    // placement, and actor materials start at the right maxSimultaneousLights
+    // instead of triggering Babylon's O(scene.meshes) _markAllSubMeshesAsDirty scan.
+    this.scene._requiredMaxSimultaneousLights = world?.nativePointLightingArea ? 5 : 4;
+    const usePreparedScenery = this.preparedScenery?.supports(world);
     const preparedPlan = usePreparedScenery
       ? await this.preparedScenery.plan(world, signal) : null;
     ensureActive(signal);

@@ -19,7 +19,10 @@ import { ScheduledSceneObjectState } from "./ScheduledSceneObjectState.js";
 const MAX_PARALLEL_LOADS = 6;
 
 function applyPosition(root, definition, value) {
-  root.position[definition.motion.axis] = value;
+  const axis = definition.motion.axis;
+  if (root.position[axis] !== value) {
+    root.position[axis] = value;
+  }
 }
 
 function configureRoot(root, definition, value) {

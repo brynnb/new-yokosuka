@@ -19,11 +19,10 @@ export class SceneStandardMaterial extends StandardMaterial {
     const scene = this.getScene();
     const engine = scene.getEngine();
     if (
-      mesh.metadata?.staticWorldGeometry === true
+      mesh.isWorldMatrixFrozen
       && mesh.metadata?.dynamicWorldGeometry !== true
-      && mesh.isWorldMatrixFrozen
       && !mesh.skeleton && !mesh.morphTargetManager
-      && !mesh.bakedVertexAnimationManager && !useInstances
+      && !mesh.bakedVertexAnimationManager
       && !mesh.hasThinInstances
       && !this.checkReadyOnEveryCall
       && defines && !defines.isDirty
@@ -31,8 +30,12 @@ export class SceneStandardMaterial extends StandardMaterial {
       && wrapper._wasPreviouslyUsingInstances === useInstances
       && wrapper.materialContext === this._materialContext
       && wrapper.effect?.isReady()
-      // Specialized render paths and plugins retain their own readiness hooks.
-      && !this.pluginManager?._activePlugins.length
+      // Specialized render paths and plugins retain their own readiness hooks,
+      // except plugins that explicitly opt in to fast readiness validation.
+      && (!this.pluginManager?._activePlugins.length
+        || this.pluginManager._activePlugins.every(
+          plugin => plugin._allowSceneStandardFastReady === true,
+        ))
       && !scene.prePassRenderer?.enabled && !defines.PREPASS
       && !scene.useOrderIndependentTransparency && !defines.ORDER_INDEPENDENT_TRANSPARENCY
       && !scene.activeCamera?.outputRenderTarget && !defines.MULTIVIEW
@@ -48,6 +51,11 @@ export class SceneStandardMaterial extends StandardMaterial {
       if (PrepareDefinesForCamera(scene, defines)) defines.markAsUnprocessed();
       PrepareDefinesForFrameBoundValues(scene, engine, this, defines, useInstances);
       if (!defines.isDirty) {
+        if (this.pluginManager?._activePlugins.length) {
+          for (const plugin of this.pluginManager._activePlugins) {
+            if (!plugin.isReadyForSubMesh(defines, scene, engine, subMesh)) return false;
+          }
+        }
         if (!AreLightsTexturesReady(scene, mesh, this.maxSimultaneousLights, this.disableLighting)) return false;
         if ((defines.AREALIGHTUSED || defines.CLUSTLIGHT_BATCH)
           && mesh.lightSources.some(light => !light._isReady())) return false;

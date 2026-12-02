@@ -1108,6 +1108,16 @@ export function scheduledActorModelBlocksCamera(
     || !target
     || !cameraPosition
   ) return false;
+  // Cheap world-position distance pre-check avoids forcing proxy.computeWorldMatrix(true)
+  // on dozens of distant actors every frame.
+  const parentPos = proxy.parent?.position;
+  if (parentPos) {
+    const dx = parentPos.x - cameraPosition.x;
+    const dy = parentPos.y - cameraPosition.y;
+    const dz = parentPos.z - cameraPosition.z;
+    const maxRadius = maximumCameraDistance + 4;
+    if (dx * dx + dy * dy + dz * dz > maxRadius * maxRadius) return false;
+  }
   const offset = cameraPosition.subtract(target);
   const distance = offset.length();
   if (!Number.isFinite(distance) || distance <= 1e-6) return false;
@@ -2444,18 +2454,30 @@ export class ScheduledActorRuntime {
         frustumPlanes,
         cameraPosition,
       );
-      for (const model of new Set([
-        entry.defaultModel,
-        ...(entry.models?.values() || []),
-      ])) {
+      const allowFade = !entry.activityPresentation && cameraFadeEnabled && entry.root?.isEnabled?.();
+      const defaultModel = entry.defaultModel;
+      if (defaultModel) {
         setScheduledActorCameraFade(
-          model,
-          !entry.activityPresentation && cameraFadeEnabled && scheduledActorModelBlocksCamera(
-            model,
+          defaultModel,
+          allowFade && scheduledActorModelBlocksCamera(
+            defaultModel,
             cameraOcclusionTarget,
             cameraPosition,
           ),
         );
+      }
+      if (entry.models?.size) {
+        for (const model of entry.models.values()) {
+          if (!model || model === defaultModel) continue;
+          setScheduledActorCameraFade(
+            model,
+            allowFade && scheduledActorModelBlocksCamera(
+              model,
+              cameraOcclusionTarget,
+              cameraPosition,
+            ),
+          );
+        }
       }
     }
   }
@@ -2807,7 +2829,9 @@ export class ScheduledActorRuntime {
     // The untouched schedule reattaches them when this scoped override ends.
     if (dialogueIdle) this.releaseLocalObjects(entry);
     else this.updateLocalObjects(entry, root, model, routeState);
-    root.computeWorldMatrix(true);
+    if (inFrustum && !occluded) {
+      root.computeWorldMatrix(true);
+    }
     if (
       poseSeconds !== null
       && model?.characterAssetFormat !== "MT7"

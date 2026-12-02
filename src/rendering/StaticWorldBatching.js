@@ -186,6 +186,7 @@ function* batchMapRoot(root, {
       if (normals) merged.setVerticesData(BABYLON.VertexBuffer.NormalKind, normals, false);
       merged.parent = root;
       Object.assign(merged, properties);
+      if (source._mt5AlphaToCoverage) merged._mt5AlphaToCoverage = true;
       merged.metadata = metadata;
       merged.freezeWorldMatrix();
       mergedSourceMeshCount += meshes.length;
@@ -213,7 +214,19 @@ export function spatiallyBatchMt7MapRoot(root, options = {}) {
   return step.value;
 }
 
+function hasOnlyAlphaToCoverageObservers(mesh) {
+  if (!mesh._mt5AlphaToCoverage) return false;
+  const bindObs = mesh.onBeforeBindObservable.observers;
+  const afterObs = mesh.onAfterRenderObservable.observers;
+  const bindOk = bindObs.length === 0
+    || (bindObs.length === 1 && bindObs[0] === mesh._mt5AlphaToCoverageBindObserver);
+  const afterOk = afterObs.length === 0
+    || (afterObs.length === 1 && afterObs[0] === mesh._mt5AlphaToCoverageAfterObserver);
+  return bindOk && afterOk;
+}
+
 export function immutableMt5Mesh(mesh, root, {fixedPlacementRoots} = {}) {
+  const allowCoverageObs = hasOnlyAlphaToCoverageObservers(mesh);
   if (
     !mesh.material || mesh.material.getClassName() === "MultiMaterial"
     || mesh.material.needAlphaBlendingForMesh(mesh)
@@ -229,9 +242,9 @@ export function immutableMt5Mesh(mesh, root, {fixedPlacementRoots} = {}) {
     || mesh.instances?.length || mesh.hasThinInstances
     || mesh.subMeshes?.length !== 1 || mesh.visibility !== 1
     || !mesh.isVisible || mesh.billboardMode || mesh.infiniteDistance
-    || mesh.onBeforeBindObservable.hasObservers()
+    || (!allowCoverageObs && mesh.onBeforeBindObservable.hasObservers())
     || mesh.onBeforeRenderObservable.hasObservers()
-    || mesh.onAfterRenderObservable.hasObservers()
+    || (!allowCoverageObs && mesh.onAfterRenderObservable.hasObservers())
     || mesh.onAfterWorldMatrixUpdateObservable.hasObservers()
     || mesh.onDisposeObservable.hasObservers()
     || mesh.getVerticesDataKinds().some(kind => mesh.getVertexBuffer(kind)?.isUpdatable())

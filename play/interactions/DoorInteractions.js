@@ -48,10 +48,12 @@ export class DoorInteractions {
     this.onAudioCue = onAudioCue;
     this.onCollisionStatesChanged = onCollisionStatesChanged;
     this.entries = [];
+    this.collisionStatesDirty = true;
   }
 
   clear() {
     this.entries.length = 0;
+    this.collisionStatesDirty = true;
     this.syncCollisionStates();
   }
 
@@ -60,6 +62,7 @@ export class DoorInteractions {
       this.setMetadata(pickRoot, "interactiveDoor", door);
     }
     this.entries.push(door);
+    this.collisionStatesDirty = true;
     this.syncCollisionStates();
     return door;
   }
@@ -439,8 +442,10 @@ export class DoorInteractions {
   }
 
   update(deltaSeconds) {
+    let anyDoorActive = false;
     for (const door of this.entries) {
       if (door.state !== "opening" && door.state !== "closing") continue;
+      anyDoorActive = true;
       door.elapsed += deltaSeconds;
       const closing = door.state === "closing";
       const pose = (
@@ -460,7 +465,10 @@ export class DoorInteractions {
         door.elapsed = 0;
       }
     }
-    // Reapply after world collision meshes are instantiated during loading.
-    this.syncCollisionStates();
+    // Reapply once after world loading or whenever a door moves/changes state.
+    if (anyDoorActive || this.collisionStatesDirty) {
+      this.collisionStatesDirty = false;
+      this.syncCollisionStates();
+    }
   }
 }

@@ -81,6 +81,8 @@ export class WorldRaycastIndex {
       !this.staticMeshes.has(mesh)
       && mesh.getTotalVertices?.() > 0
     )));
+    this.interactiveDynamicMeshes = [];
+    this.interactiveDynamicDirty = true;
     this.selectionOctree = null;
     this.renderSelectionObserver = null;
     this.newMeshObserver = scene.onNewMeshAddedObservable.add((mesh) => {
@@ -94,6 +96,22 @@ export class WorldRaycastIndex {
       this.#installRenderSelection(renderOctreeCapacity, renderOctreeDepth);
     }
     indexesByScene.set(scene, this);
+  }
+
+  #refreshInteractiveDynamicMeshes() {
+    const out = this.interactiveDynamicMeshes;
+    out.length = 0;
+    for (const mesh of this.dynamicMeshes) {
+      if (mesh.isDisposed?.()) continue;
+      if (
+        (mesh.isPickable || mesh.checkCollisions || mesh.metadata?.nativeCollision === true)
+        && mesh.getTotalVertices() > 0
+      ) {
+        out.push(mesh);
+      }
+    }
+    this.interactiveDynamicDirty = false;
+    return out;
   }
 
   makeDynamic(mesh) {
@@ -121,6 +139,7 @@ export class WorldRaycastIndex {
     // back into the selection octree's render candidates.
     if (this.staticMeshes.has(mesh) || !this.scene.meshes.includes(mesh)) return;
     this.dynamicMeshes.add(mesh);
+    this.interactiveDynamicDirty = true;
     this.cellCandidateCache.clear();
     if (
       this.selectionOctree
@@ -133,6 +152,7 @@ export class WorldRaycastIndex {
   #removeMesh(mesh) {
     this.dynamicMeshes.delete(mesh);
     this.staticMeshes.delete(mesh);
+    this.interactiveDynamicDirty = true;
     this.cellCandidateCache.clear();
     if (this.selectionOctree) {
       this.selectionOctree.removeMesh(mesh);
@@ -159,25 +179,44 @@ export class WorldRaycastIndex {
       Number.NEGATIVE_INFINITY,
       Number.NEGATIVE_INFINITY,
     );
+    const renderStaticMeshes = [];
     for (const mesh of this.staticMeshes) {
       mesh.computeWorldMatrix(true);
+      if (mesh.metadata?.nativeCollision === true) continue;
+      renderStaticMeshes.push(mesh);
       const bounds = mesh.getBoundingInfo().boundingBox;
       minimum.minimizeInPlace(bounds.minimumWorld);
       maximum.maximizeInPlace(bounds.maximumWorld);
     }
-    octree.update(minimum, maximum, [...this.staticMeshes]);
+    if (renderStaticMeshes.length === 0) return;
+    octree.update(minimum, maximum, renderStaticMeshes);
     octree.dynamicContent = [...this.dynamicMeshes];
     this.selectionOctree = octree;
     this.renderSelectionObserver = this.scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
-      // NPC occlusion/schedule ownership disables whole body hierarchies.
-      // Filter before octree concatenation and Babylon's material readiness
-      // checks, not after it has visited every hidden body part. Read the
-      // inherited enabled flag each frame: reparenting, dialogue ownership,
-      // and a previously occluded actor reappearing need no parallel cache.
+      // NPC occlusion/schedule ownership disables whole body hierarchies, and
+      // MT5 loaders create thousands of empty 0-vertex transform-like Mesh
+      // containers plus invisible collision/debug meshes. Filter cheaply here
+      // before Babylon's _evaluateActiveMeshes visits them, and collect the
+      // much smaller pickable/collidable subset for raycasts in the same pass.
       octree.dynamicContent.length = 0;
+      const interactive = this.interactiveDynamicMeshes;
+      interactive.length = 0;
       for (const mesh of this.dynamicMeshes) {
+        if (mesh._isDisposed) continue;
+        const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
+        const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
+        if (!hasVerts) continue;
+        const isNativeColi = mesh.metadata?.nativeCollision === true;
+        if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
+          interactive.push(mesh);
+        }
+        if (isNativeColi) continue;
+        if (!mesh.isVisible && !hasInstances) continue;
+        if (!mesh.isEnabled(false)) continue;
+        if (mesh.parent && !mesh.parent.isEnabled(false)) continue;
         if (mesh.isEnabled()) octree.dynamicContent.push(mesh);
       }
+      this.interactiveDynamicDirty = false;
     });
   }
 
@@ -213,18 +252,26 @@ export class WorldRaycastIndex {
     const maxX = cellCoordinate(Math.max(start.x, end.x) + padding, this.cellSize);
     const minZ = cellCoordinate(Math.min(start.z, end.z) - padding, this.cellSize);
     const maxZ = cellCoordinate(Math.max(start.z, end.z) + padding, this.cellSize);
+    // In headless/non-rendering contexts where the render observer never fires,
+    // refresh on demand; in live rendering the once-per-frame observer keeps it fresh.
+    const dynamicList = (this.selectionOctree && !this.interactiveDynamicDirty)
+      ? this.interactiveDynamicMeshes
+      : this.#refreshInteractiveDynamicMeshes();
+
     if (minX === maxX && minZ === maxZ) {
       const key = cellKey(minX, minZ);
-      if (!this.cellCandidateCache.has(key)) {
-        this.cellCandidateCache.set(key, [
+      let staticForCell = this.cellCandidateCache.get(key);
+      if (!staticForCell) {
+        staticForCell = [
           ...new Set([
             ...this.globalMeshes,
             ...(this.cells.get(key) || []),
-            ...this.dynamicMeshes,
           ]),
-        ]);
+        ];
+        this.cellCandidateCache.set(key, staticForCell);
       }
-      return this.cellCandidateCache.get(key);
+      if (dynamicList.length === 0) return staticForCell;
+      return staticForCell.concat(dynamicList);
     }
     const candidates = new Set(this.globalMeshes);
     for (let x = minX; x <= maxX; x += 1) {
@@ -234,7 +281,7 @@ export class WorldRaycastIndex {
         }
       }
     }
-    for (const mesh of this.dynamicMeshes) candidates.add(mesh);
+    for (const mesh of dynamicList) candidates.add(mesh);
     return [...candidates];
   }
 

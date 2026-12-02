@@ -674,9 +674,27 @@ export class ThirdPersonController {
     }
 
     snapToTerrain(force = false) {
+        const pos = this.collider.position;
+        const cached = this._stationaryTerrainCache;
+        if (
+            !force
+            && !this.airborne
+            && !this.noClip
+            && cached
+            && cached.raycastIndex === this.raycastIndex
+            && cached.mesh?.isWorldMatrixFrozen === true
+            && !cached.mesh.isDisposed?.()
+            && cached.mesh.isEnabled?.()
+            && Math.abs(pos.x - cached.x) < 1e-5
+            && Math.abs(pos.y - cached.y) < 1e-5
+            && Math.abs(pos.z - cached.z) < 1e-5
+        ) {
+            this.actorRoot.position.copyFrom(pos);
+            return cached.sample;
+        }
         const sample = this.sampleTerrain(
-            this.collider.position.x,
-            this.collider.position.z,
+            pos.x,
+            pos.z,
         );
         if (
             sample
@@ -684,19 +702,32 @@ export class ThirdPersonController {
                 force
                 || this.noClip
                 || terrainTransitionAllowed(
-                    this.collider.position.y,
+                    pos.y,
                     sample,
                     this.options,
                 )
             )
         ) {
-            this.collider.position.y = sample.height;
+            pos.y = sample.height;
             this.airborne = false;
             this.verticalVelocity = 0;
-        } else if (!this.noClip) {
-            this.airborne = true;
+            this._stationaryTerrainCache = sample.mesh?.isWorldMatrixFrozen === true
+                ? {
+                    x: pos.x,
+                    y: pos.y,
+                    z: pos.z,
+                    mesh: sample.mesh,
+                    raycastIndex: this.raycastIndex,
+                    sample,
+                }
+                : null;
+        } else {
+            this._stationaryTerrainCache = null;
+            if (!this.noClip) {
+                this.airborne = true;
+            }
         }
-        this.actorRoot.position.copyFrom(this.collider.position);
+        this.actorRoot.position.copyFrom(pos);
         return sample;
     }
 

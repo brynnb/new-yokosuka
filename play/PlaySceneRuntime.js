@@ -19,7 +19,7 @@ export class PlaySceneRuntime {
       preserveDrawingBuffer: true,
       stencil: true,
       deterministicLockstep: true,
-      lockstepMaxSteps: 8,
+      lockstepMaxSteps: 3,
       timeStep: 1 / 60,
     });
     this.menuBackground = new MenuBackgroundScene({
@@ -33,6 +33,9 @@ export class PlaySceneRuntime {
     }
 
     this.scene = new BABYLON.Scene(this.engine);
+    // Gameplay interactions pick explicitly on clicks/actions through
+    // WorldRaycastIndex; skip Babylon's brute-force scene.pick on every mousemove.
+    this.scene.skipPointerMovePicking = true;
     this.scene.clearColor = new BABYLON.Color4(0.4, 0.6, 0.9, 1);
     this.scene.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.3);
     this.camera = new BABYLON.UniversalCamera(

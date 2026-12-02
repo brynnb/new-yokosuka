@@ -552,6 +552,10 @@ export class Mt7Loader {
         `mt7_material_${stateKey}`,
         this.scene,
       );
+      const requiredLights = this.scene?._requiredMaxSimultaneousLights || 4;
+      if ((material.maxSimultaneousLights || 4) < requiredLights) {
+        material.maxSimultaneousLights = requiredLights;
+      }
       material.backFaceCulling = false;
       // Map strips carry authored lighting normals, independent of which
       // side Babylon considers front-facing. Flipping those normals for

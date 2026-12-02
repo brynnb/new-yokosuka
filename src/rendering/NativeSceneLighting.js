@@ -51,9 +51,14 @@ export class NativeSceneLighting {
     this.mode = null;
     this.area = null;
     this.materialState = new Map();
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
     this.fallbackEnabled = new Set();
     this.generation = 0;
     this.preparing = false;
+    this.newMaterialObserver = scene?.onNewMaterialAddedObservable?.add(() => {
+      this.materialsDirty = true;
+    }) || null;
   }
 
   async create(world, { signal, yieldWork = yieldMaterialWork } = {}) {
@@ -92,6 +97,14 @@ export class NativeSceneLighting {
       for (const light of this.lights) light.setEnabled(false);
       this.updateFallbackLights(true);
     }
+    // Expose the active light budget so newly created NPC/placement/bundle
+    // materials initialize with the right maxSimultaneousLights BEFORE meshes
+    // are attached, avoiding Babylon's O(scene.meshes) _markAllSubMeshesAsDirty scan.
+    this.scene._requiredMaxSimultaneousLights = this.mode === "clustered"
+      ? CLUSTERED_MATERIAL_LIGHTS
+      : FALLBACK_MATERIAL_LIGHTS;
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
     // Babylon's light-budget setter scans scene submeshes. Do not add an
     // unconditional unfreeze + markAsDirty (two more full scans per material).
     // Yield between bounded batches, and keep world readiness pending until
@@ -112,23 +125,35 @@ export class NativeSceneLighting {
 
   configureMaterials() {
     if (!this.mode) return true;
+    if (!this.materialsDirty) return true;
     const started = performance.now();
     const required = this.mode === "clustered"
       ? CLUSTERED_MATERIAL_LIGHTS
       : FALLBACK_MATERIAL_LIGHTS;
     for (const material of this.scene.materials) {
-      if (!("maxSimultaneousLights" in material)) continue;
-      if (material.maxSimultaneousLights >= required) continue;
+      if (this.configuredMaterials.has(material)) continue;
+      if (!("maxSimultaneousLights" in material)) {
+        this.configuredMaterials.add(material);
+        continue;
+      }
+      if (material.maxSimultaneousLights >= required) {
+        this.configuredMaterials.add(material);
+        continue;
+      }
+      const wasFrozen = material.isFrozen === true;
       if (!this.materialState.has(material)) {
         this.materialState.set(material, {
           maxSimultaneousLights: material.maxSimultaneousLights,
-          frozen: material.isFrozen === true,
+          frozen: wasFrozen,
         });
       }
-      if (material.isFrozen) material.unfreeze();
+      if (wasFrozen) material.unfreeze();
       material.maxSimultaneousLights = required;
+      if (wasFrozen) material.freeze?.();
+      this.configuredMaterials.add(material);
       if (performance.now() - started >= MATERIAL_WORK_BUDGET_MS) return false;
     }
+    this.materialsDirty = false;
     return true;
   }
 
@@ -172,6 +197,9 @@ export class NativeSceneLighting {
     this.mode = null;
     this.area = null;
     this.fallbackEnabled.clear();
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
+    if (this.scene) this.scene._requiredMaxSimultaneousLights = 4;
 
     const remainingMaterials = new Set(this.scene.materials);
     for (const [material, previous] of this.materialState) {
@@ -184,6 +212,10 @@ export class NativeSceneLighting {
   }
 
   dispose() {
+    if (this.newMaterialObserver && this.scene?.onNewMaterialAddedObservable) {
+      this.scene.onNewMaterialAddedObservable.remove(this.newMaterialObserver);
+      this.newMaterialObserver = null;
+    }
     this.clear();
   }
 }

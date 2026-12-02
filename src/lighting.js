@@ -102,7 +102,8 @@ const CLASSIC_SKY_VERTEX_SHADER = `
   varying vec2 vUV;
 
   void main(void) {
-    gl_Position = worldViewProjection * vec4(position, 1.0);
+    vec4 clipPos = worldViewProjection * vec4(position, 1.0);
+    gl_Position = clipPos.xyww;
     vUV = uv;
   }
 `;
@@ -166,11 +167,13 @@ function createClassicSkyDome(scene) {
   );
   material.backFaceCulling = false;
   material.disableDepthWrite = true;
+  material.depthFunction = BABYLON.Constants.LEQUAL;
   skyDome.material = material;
   skyDome.renderingGroupId = 0;
   skyDome.infiniteDistance = true;
   skyDome.isPickable = false;
   skyDome.applyFog = false;
+  skyDome._isSkyDome = true;
   skyDome.rotation.y = Math.PI;
   skyDome.metadata = {
     ...(skyDome.metadata || {}),
@@ -178,6 +181,21 @@ function createClassicSkyDome(scene) {
     classicSkyDome: true,
   };
   return skyDome;
+}
+
+function installSkyLastOpaqueSort(scene) {
+  if (!scene || scene._skyLastOpaqueSortInstalled) return;
+  scene._skyLastOpaqueSortInstalled = true;
+  const painterSort = BABYLON.RenderingGroup.PainterSortCompare;
+  // Draw sky dome LAST among opaque meshes in renderingGroup 0 (still before
+  // alpha-blended meshes) so buildings/terrain fill Z first and hardware
+  // Early-Z rejects occluded volumetric cloud pixels.
+  scene.setRenderingOrder(0, (a, b) => {
+    const aSky = a._mesh._isSkyDome === true;
+    const bSky = b._mesh._isSkyDome === true;
+    if (aSky !== bSky) return aSky ? 1 : -1;
+    return painterSort(a, b);
+  });
 }
 
 function disposeSkyDome({ clearState = true } = {}) {
@@ -215,6 +233,8 @@ function ensureSkyDome(enhanced = isEnhancedGraphicsMode()) {
   const skyDome = enhanced
     ? createAtmosphericSkyDome(state.scene)
     : createClassicSkyDome(state.scene);
+  skyDome._isSkyDome = true;
+  installSkyLastOpaqueSort(state.scene);
   if (preservedPosition) skyDome.position.copyFrom(preservedPosition);
   skyDome.setEnabled(preservedEnabled);
   state.currentSkybox = skyDome;
@@ -302,32 +322,56 @@ export function createLights(scene) {
   state.fillLight.intensity = 0.8;
 }
 
+let lastMaterialLightingKey = "";
+let syncedPresetMaterials = new WeakSet();
+
 export function applyLightingPreset(L, storyAmbientFill = 0) {
   const { hemiLight, skyLight, directLight, fillLight, scene } = state;
   if (!hemiLight || !skyLight || !directLight || !fillLight) return;
   const weather = weatherLightFactors();
 
-  scene.ambientColor = new BABYLON.Color3(...L.ambientColor);
+  scene.ambientColor.copyFromFloats(L.ambientColor[0], L.ambientColor[1], L.ambientColor[2]);
   hemiLight.intensity = L.hemiIntensity * weather.hemi;
-  hemiLight.diffuse = new BABYLON.Color3(...L.hemiDiffuse);
-  hemiLight.groundColor = new BABYLON.Color3(...L.hemiGround);
+  hemiLight.diffuse.copyFromFloats(L.hemiDiffuse[0], L.hemiDiffuse[1], L.hemiDiffuse[2]);
+  hemiLight.groundColor.copyFromFloats(L.hemiGround[0], L.hemiGround[1], L.hemiGround[2]);
   hemiLight.direction.y = L.hemiDirY;
   skyLight.intensity = L.skyIntensity * weather.sky;
-  skyLight.diffuse = new BABYLON.Color3(...L.skyDiffuse);
+  skyLight.diffuse.copyFromFloats(L.skyDiffuse[0], L.skyDiffuse[1], L.skyDiffuse[2]);
   directLight.intensity = L.dirIntensity * weather.direct;
-  directLight.diffuse = new BABYLON.Color3(...L.dirDiffuse);
-  directLight.direction = new BABYLON.Vector3(...L.dirDirection);
+  directLight.diffuse.copyFromFloats(L.dirDiffuse[0], L.dirDiffuse[1], L.dirDiffuse[2]);
+  directLight.direction.copyFromFloats(L.dirDirection[0], L.dirDirection[1], L.dirDirection[2]);
   fillLight.intensity = L.fillIntensity * weather.fill;
-  fillLight.diffuse = new BABYLON.Color3(...L.fillDiffuse);
+  fillLight.diffuse.copyFromFloats(L.fillDiffuse[0], L.fillDiffuse[1], L.fillDiffuse[2]);
 
-  // Apply emissive to all loaded materials
-  const emissive = new BABYLON.Color3(...L.emissive);
-  scene.materials.forEach((m) => {
-    updateStoryAmbient(m, L.ambientColor, storyAmbientFill);
-    if (m.emissiveColor && m.metadata?.preserveEmissive !== true) {
-      m.emissiveColor = emissive;
-    }
-  });
+  // Apply emissive and story ambient only when values changed or to newly added materials.
+  const [er, eg, eb] = L.emissive;
+  const [ar, ag, ab] = L.ambientColor;
+  const lightingKey = `${er.toFixed(4)},${eg.toFixed(4)},${eb.toFixed(4)}|${ar.toFixed(4)},${ag.toFixed(4)},${ab.toFixed(4)}|${Number(storyAmbientFill).toFixed(4)}`;
+  const valuesChanged = lightingKey !== lastMaterialLightingKey;
+  if (valuesChanged) {
+    lastMaterialLightingKey = lightingKey;
+    syncedPresetMaterials = new WeakSet();
+  }
+  const materials = scene.materials;
+  for (let i = 0; i < materials.length; i += 1) {
+    const m = materials[i];
+    if (!valuesChanged && syncedPresetMaterials.has(m)) continue;
+    syncedPresetMaterials.add(m);
+    const wasFrozen = m.isFrozen === true;
+    const needsAmbient = m instanceof SceneStandardMaterial && (
+      storyAmbientFill > 0 || storyAmbientMaterials.has(m)
+    );
+    const needsEmissive = Boolean(
+      m.emissiveColor
+      && m.metadata?.preserveEmissive !== true
+      && !m.emissiveColor.equalsFloats(er, eg, eb)
+    );
+    if (!needsAmbient && !needsEmissive) continue;
+    if (wasFrozen) m.unfreeze();
+    if (needsAmbient) updateStoryAmbient(m, L.ambientColor, storyAmbientFill);
+    if (needsEmissive) m.emissiveColor.copyFromFloats(er, eg, eb);
+    if (wasFrozen) m.freeze();
+  }
 }
 
 export function applyTimeOfDayLighting({

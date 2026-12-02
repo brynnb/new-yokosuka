@@ -282,7 +282,10 @@ const ATMOSPHERIC_SKY_VERTEX_SHADER = `
   varying vec3 vDir;
 
   void main(void) {
-    gl_Position = worldViewProjection * vec4(position, 1.0);
+    vec4 clipPos = worldViewProjection * vec4(position, 1.0);
+    // Pin sky dome to the far depth plane (NDC z = 1.0) so drawing it after
+    // opaque scene geometry lets hardware Early-Z skip occluded sky pixels.
+    gl_Position = clipPos.xyww;
     vDir = normalize(position);
   }
 `;
@@ -449,14 +452,12 @@ ${volumeSamplerFns}
     return mix(w1, w2, 0.38);
   }
 
-  // Sample UE5 volumetric cloud density at 3D world position relative to planet surface (km)
-  float sampleVolumetricCloudDensity(vec3 posKm, float hFrac, float elev, bool withErosion) {
+  // Coarse UE5 volumetric cloud density (weather + 64^3 shape) at 3D world position (km)
+  float sampleVolumetricCloudCoarse(vec3 posKm, float hFrac, float elev, vec3 wind) {
     // Graceful rounded cumulus/stratocumulus vertical profile (wide base, tapered billowy top)
     float heightProfile = smoothstep(0.0, 0.18, hFrac) * pow(1.0 - smoothstep(0.26, 1.0, hFrac), 0.78);
     if (heightProfile <= 0.002) return 0.0;
 
-    // Coherent single-direction wind drift + subtle upper-altitude wind shear
-    vec3 wind = vec3(uTime * uCloudSpeed * 10.0, 0.0, uTime * uCloudSpeed * 3.5);
     vec3 shearPos = posKm + vec3(hFrac * 0.62, 0.0, hFrac * 0.24);
 
     // 1. Regional sky coverage variation + gentle horizon clustering
@@ -490,10 +491,13 @@ ${volumeSamplerFns}
     float threshold = 1.0 - localCoverage * 0.85;
     float baseCloud = remap01(shape3D * mix(0.55, 1.0, heightProfile), threshold, 1.0);
     baseCloud *= smoothstep(0.0, 0.14, hFrac) * smoothstep(1.0, 0.82, hFrac);
-    if (baseCloud <= 0.002) return 0.0;
-    if (!withErosion) return baseCloud;
+    return baseCloud <= 0.002 ? 0.0 : baseCloud;
+  }
 
-    // 3. Crisp multi-scale 3D cauliflower puffs & fine wisps (64^3 billow + 32^3 erosion)
+  // Apply crisp multi-scale 3D cauliflower erosion onto an already-computed coarse density
+  // (avoids re-sampling weather + sLow + sMid on every cloud hit).
+  float applyVolumetricCloudErosion(float baseCloud, vec3 posKm, float hFrac, vec3 wind) {
+    vec3 shearPos = posKm + vec3(hFrac * 0.62, 0.0, hFrac * 0.24);
     vec3 ePos = shearPos + wind * 1.05;
     float billowFine = remap01(sampleCloudShape(ePos * 0.54 + vec3(0.13, 0.47, 0.29)), 0.24, 0.92);
     float e1 = remap01(sampleCloudErosion(ePos * 0.82), 0.16, 0.88);
@@ -649,6 +653,7 @@ ${volumeSamplerFns}
         float firstHitDist = tStart;
         bool hitCloud = false;
 
+        vec3 wind = vec3(uTime * uCloudSpeed * 10.0, 0.0, uTime * uCloudSpeed * 3.5);
         for (int i = 0; i < RAY_STEPS; i++) {
           if (transmittance < 0.02) break;
           vec3 worldPos = vec3(0.0, camR, 0.0) + dir * t;
@@ -656,10 +661,10 @@ ${volumeSamplerFns}
           float hFrac = clamp((altKm - CLOUD_BOTTOM_KM) / (CLOUD_TOP_KM - CLOUD_BOTTOM_KM), 0.0, 1.0);
           vec3 posKm = vec3(worldPos.x, altKm, worldPos.z);
 
-          // Coarse empty-space check skips clear sky cheaply
-          float coarse = sampleVolumetricCloudDensity(posKm, hFrac, clampedElev, false);
+          // Coarse empty-space check skips clear sky cheaply; reuse coarse directly on hit
+          float coarse = sampleVolumetricCloudCoarse(posKm, hFrac, clampedElev, wind);
           if (coarse > 0.004) {
-            float density = sampleVolumetricCloudDensity(posKm, hFrac, clampedElev, true);
+            float density = applyVolumetricCloudErosion(coarse, posKm, hFrac, wind);
             if (density > 0.004) {
               if (!hitCloud) {
                 firstHitDist = t;
@@ -673,7 +678,7 @@ ${volumeSamplerFns}
                 vec3 lPos = posKm + cloudLightDir * lStep;
                 float lH = clamp((lPos.y - CLOUD_BOTTOM_KM) / (CLOUD_TOP_KM - CLOUD_BOTTOM_KM), 0.0, 1.0);
                 if (lH > 0.0 && lH < 1.0) {
-                  lightOD += sampleVolumetricCloudDensity(lPos, lH, clampedElev, false) * lStep;
+                  lightOD += sampleVolumetricCloudCoarse(lPos, lH, clampedElev, wind) * lStep;
                 }
                 lStep *= 1.75;
               }
@@ -1172,12 +1177,14 @@ export function createAtmosphericSkyDome(scene) {
   material.setFloat("uTime", 0);
   material.backFaceCulling = false;
   material.disableDepthWrite = true;
+  material.depthFunction = BABYLON.Constants.LEQUAL;
 
   skyDome.material = material;
   skyDome.renderingGroupId = 0;
   skyDome.infiniteDistance = true;
   skyDome.isPickable = false;
   skyDome.applyFog = false;
+  skyDome._isSkyDome = true;
 
   const controller = {
     elapsedSeconds: 0,

@@ -602,6 +602,8 @@ class NativeClothGroupState {
       }
     }
     const skin = BABYLON.Matrix.Identity();
+    const preparedMeshes = new Map();
+    const preparedSkeletons = new Set();
     for (const sourceIndex of externalSourceVertexIndices) {
       const bodyVertex = this.boundaryBodyVertices?.get(sourceIndex);
       if (bodyVertex) {
@@ -610,15 +612,27 @@ class NativeClothGroupState {
         // position. Use the same skin evaluation as FACE/HAND joins, including
         // on interpolated frames between native cloth simulation ticks.
         const { mesh, vertexIndex } = bodyVertex;
-        mesh.skeleton?.prepare(true);
-        vertexSkinMatrix(mesh, vertexIndex, mesh.skeleton?.getTransformMatrices(mesh), skin);
-        skin.multiplyToRef(mesh.computeWorldMatrix(true), skin);
-        skin.multiplyToRef(inverseSpaceMatrix, skin);
+        let meshCache = preparedMeshes.get(mesh);
+        if (!meshCache) {
+          if (mesh.skeleton && !preparedSkeletons.has(mesh.skeleton)) {
+            mesh.skeleton.prepare(true);
+            preparedSkeletons.add(mesh.skeleton);
+          }
+          meshCache = {
+            boneMatrices: mesh.skeleton?.getTransformMatrices(mesh),
+            worldToSpace: mesh.computeWorldMatrix(true).multiply(inverseSpaceMatrix),
+            positions: mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind),
+            normals: mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind),
+          };
+          preparedMeshes.set(mesh, meshCache);
+        }
+        vertexSkinMatrix(mesh, vertexIndex, meshCache.boneMatrices, skin);
+        skin.multiplyToRef(meshCache.worldToSpace, skin);
         externalRigPositions.set(sourceIndex, BABYLON.Vector3.TransformCoordinates(
-          BABYLON.Vector3.FromArray(mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind), vertexIndex * 3), skin,
+          BABYLON.Vector3.FromArray(meshCache.positions, vertexIndex * 3), skin,
         ));
         externalRigNormals.set(sourceIndex, normalizeDirection(BABYLON.Vector3.TransformNormal(
-          BABYLON.Vector3.FromArray(mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind), vertexIndex * 3), skin,
+          BABYLON.Vector3.FromArray(meshCache.normals, vertexIndex * 3), skin,
         ), "native cloth displayed boundary normal"));
         continue;
       }

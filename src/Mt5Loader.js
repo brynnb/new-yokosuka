@@ -30,6 +30,22 @@ export class Mt5AlphaToCoverageMaterial extends SceneStandardMaterial {
     needAlphaBlendingForMesh() {
         return false;
     }
+
+    bindForSubMesh(world, mesh, subMesh) {
+        const engine = this.getScene()?.getEngine?.();
+        if (typeof engine?.setAlphaToCoverage === "function") {
+            engine.setAlphaToCoverage(mesh?._mt5DisableAlphaToCoverage !== true);
+        }
+        super.bindForSubMesh(world, mesh, subMesh);
+    }
+
+    unbind() {
+        const engine = this.getScene()?.getEngine?.();
+        if (typeof engine?.setAlphaToCoverage === "function") {
+            engine.setAlphaToCoverage(false);
+        }
+        super.unbind();
+    }
 }
 
 export class Mt5Loader {
@@ -266,12 +282,12 @@ export class Mt5Loader {
         if (typeof engine?.setAlphaToCoverage !== "function") return false;
 
         mesh._mt5AlphaToCoverage = true;
-        mesh.onBeforeBindObservable.add(() => {
+        mesh._mt5AlphaToCoverageBindObserver = mesh.onBeforeBindObservable.add(() => {
             if (!mesh._mt5DisableAlphaToCoverage) {
                 engine.setAlphaToCoverage(true);
             }
         });
-        mesh.onAfterRenderObservable.add(() => {
+        mesh._mt5AlphaToCoverageAfterObserver = mesh.onAfterRenderObservable.add(() => {
             engine.setAlphaToCoverage(false);
         });
         return true;
@@ -2731,7 +2747,10 @@ export class Mt5Loader {
     createMeshFromModel(model, node = null) {
         if (!model.polygons || model.polygons.length === 0) return null;
 
-        const rootMesh = new BABYLON.Mesh("mt5_root", this.scene);
+        // Container node only — subMeshes hold all geometry. Using TransformNode
+        // instead of an empty 0-vertex Mesh keeps thousands of hierarchy nodes
+        // out of scene.meshes, WorldRaycastIndex, and _evaluateActiveMeshes.
+        const rootMesh = new BABYLON.TransformNode("mt5_root", this.scene);
         rootMesh._mt5Node = node;
         const coplanarTextureRanks = this.resolveCoplanarOverlays
             ? Mt5Loader.coplanarOverlayTextureRanks(
@@ -2928,6 +2947,10 @@ export class Mt5Loader {
                             this.scene,
                         );
                     mat.useVertexColors = true;
+                    const requiredLights = this.scene?._requiredMaxSimultaneousLights || 4;
+                    if ((mat.maxSimultaneousLights || 4) < requiredLights) {
+                        mat.maxSimultaneousLights = requiredLights;
+                    }
                     mat._mt5AlphaMode = alphaMode;
                     mat.backFaceCulling = this.backFaceCulling;
                     if (this.materialSideOrientation !== null) {

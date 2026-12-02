@@ -350,14 +350,19 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
   if (manifest.arrays.length && (scene.getEngine().webGLVersion < 2 || scene.getEngine().isWebGPU)) {
     throw new Error("Experimental scenery texture arrays require WebGL 2");
   }
-  const ownedTextures = [], ownedMaterials = [], roots = [], instanceRoots = [];
+  const ownedTextures = [], ownedMaterials = [], roots = [], instanceRoots = [], templateMasters = [];
   const templateGeometries = new Map();
+  const templateMasterByPart = new Map();
   let disposed = false;
   const textures = new Map();
   // The offline compiler has no MSAA framebuffer. Resolve edge smoothing on
   // the destination engine, using the same policy as live MT5 decoding.
   const coverage = new Mt5Loader(scene);
   const supportsCoverage = coverage.supportsAlphaToCoverage();
+  const INSTANCE_PROPERTIES = [
+    "alphaIndex", "renderingGroupId", "layerMask",
+    "isPickable", "checkCollisions", "receiveShadows", "applyFog", "isVisible",
+  ];
   const textureFor = id => {
     if (textures.has(id)) return textures.get(id);
     const record = manifest.textures[id];
@@ -367,6 +372,11 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       scene, record.generateMipMaps, record.invertY, record.samplingMode);
     ownedTextures.push(texture);
     Object.assign(texture, fields(record, SAMPLER));
+    if (record.hash) {
+      texture._shenmuePixelHash = record.hash;
+      const internal = texture.getInternalTexture?.();
+      if (internal) internal._shenmuePixelHash = record.hash;
+    }
     if (record.alphaAware && record.generateMipMaps) {
       const levels = buildAlphaAwareMipChain(pixels, record.width, record.height, {
         preserveCoverage: !record.gradientAlpha && !supportsCoverage,
@@ -377,19 +387,34 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
     return texture;
   };
   try {
+    const arrayMeta = [];
     const arrays = manifest.arrays.map(record => {
       const pixels = new Uint8Array(record.width * record.height * 4 * record.textures.length);
+      const layerHashes = [];
       record.textures.forEach((id, layer) => {
         const texture = manifest.textures[id];
         if (!texture || texture.width !== record.width || texture.height !== record.height) throw new Error("Invalid scenery array layer");
         pixels.set(readSpan(binary, texture.pixels), layer * record.width * record.height * 4);
+        layerHashes.push(texture.hash || null);
       });
       const texture = new B.RawTexture2DArray(pixels, record.width, record.height, record.textures.length,
         B.Constants.TEXTUREFORMAT_RGBA, scene, record.generateMipMaps, record.invertY, record.samplingMode);
       ownedTextures.push(texture);
       Object.assign(texture, fields(record, SAMPLER));
+      arrayMeta.push({
+        layerHashes,
+        arraySettings: {
+          width: record.width,
+          height: record.height,
+          samplingMode: record.samplingMode,
+          generateMipMaps: record.generateMipMaps,
+          invertY: record.invertY,
+          ...fields(record, SAMPLER),
+        },
+      });
       return texture;
     });
+    const requiredLights = Math.max(4, scene._requiredMaxSimultaneousLights || 4);
     const materialFor = id => {
       if (ownedMaterials[id]) return ownedMaterials[id];
       const record = manifest.materials[id];
@@ -400,6 +425,9 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
         : new SceneStandardMaterial(`prepared_${id}`, scene);
       ownedMaterials[id] = material;
       Object.assign(material, fields(record, MATERIAL));
+      if ((material.maxSimultaneousLights || 4) < requiredLights) {
+        material.maxSimultaneousLights = requiredLights;
+      }
       for (const key of COLORS) material[key] = B.Color3.FromArray(record[key]);
       material._mt5AlphaMode = record.alphaMode;
       material._mt5PreservesAlphaForCoverage = useCoverage;
@@ -408,11 +436,53 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       }
       if (record.array !== undefined) {
         if (!arrays[record.array]) throw new Error("Invalid scenery array reference");
-        new SceneryTextureArrayMaterial(material, arrays[record.array]);
+        new SceneryTextureArrayMaterial(material, arrays[record.array], arrayMeta[record.array]);
       } else if (record.texture !== null) material.diffuseTexture = textureFor(record.texture);
       return material;
     };
     const createMesh = (part, shared = false) => {
+      const material = materialFor(part.material);
+      const canInstance = shared
+        && !part.nonUniformScaling
+        && !part.metadata?.runtimeSurface
+        && material._mt5AlphaMode !== "blend"
+        && !material.separateCullingPass
+        && (part.properties?.visibility ?? 1) === 1;
+      if (canInstance) {
+        let master = templateMasterByPart.get(part);
+        if (!master || master.isDisposed()) {
+          master = new B.Mesh(`${part.name}_master`, scene);
+          try {
+            for (const [kind, span] of Object.entries(part.vertices)) {
+              master.setVerticesData(kind, readSpan(binary, span), false);
+            }
+            master.setIndices(readSpan(binary, part.indices));
+            Object.assign(master, part.properties);
+            master.material = material;
+            coverage.configureAlphaToCoverage(master, material._mt5AlphaMode);
+            master.isVisible = false;
+            master.isPickable = false;
+            master.checkCollisions = false;
+            master.setEnabled(true);
+            master.position.set(0, -10000, 0);
+            master.freezeWorldMatrix();
+            master.metadata = { ...(restoreMetadata(part.metadata) || {}), preparedTemplateMaster: true };
+            templateMasterByPart.set(part, master);
+            templateMasters.push(master);
+          } catch (error) {
+            master.dispose(false, false);
+            throw error;
+          }
+        }
+        const instance = master.createInstance(part.name);
+        for (const key of INSTANCE_PROPERTIES) {
+          if (part.properties?.[key] !== undefined) instance[key] = part.properties[key];
+        }
+        instance.metadata = restoreMetadata(part.metadata);
+        instance._mt5NodeAddress = part.nodeAddress;
+        instance._mt5OriginalFaceIds = part.originalFaceIds;
+        return instance;
+      }
       const mesh = new B.Mesh(part.name, scene);
       try {
         const geometry = shared && templateGeometries.get(part);
@@ -426,7 +496,7 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
         mesh.metadata = restoreMetadata(part.metadata);
         mesh._mt5NodeAddress = part.nodeAddress;
         mesh._mt5OriginalFaceIds = part.originalFaceIds;
-        mesh.material = materialFor(part.material);
+        mesh.material = material;
         coverage.configureAlphaToCoverage(mesh, mesh.material._mt5AlphaMode);
         return mesh;
       } catch (error) { mesh.dispose(false, false); throw error; }
@@ -477,12 +547,16 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       if (disposed) return;
       disposed = true;
       for (const root of [...roots, ...instanceRoots]) root.dispose(false, false);
+      for (const master of templateMasters) master.dispose(false, false);
+      templateMasters.length = 0;
+      templateMasterByPart.clear();
       for (const geometry of templateGeometries.values()) geometry.dispose();
       for (const material of ownedMaterials) material?.dispose();
       for (const texture of ownedTextures) texture.dispose();
     }};
   } catch (error) {
     for (const root of roots) root.dispose(false, false);
+    for (const master of templateMasters) master.dispose(false, false);
     for (const material of ownedMaterials) material?.dispose();
     for (const texture of ownedTextures) texture.dispose();
     throw error;
