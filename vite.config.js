@@ -17,6 +17,7 @@ import {
   emulatorJsCacheRoot,
 } from "./scripts/emulatorjs-assets.mjs";
 import {
+  SHARED_CONTRACT_SPECS,
   computeClientContract,
   readLocalServerRepoState,
 } from "./scripts/server-contract-fingerprint.mjs";
@@ -434,6 +435,9 @@ async function inspectLiveLocalServerContract() {
 }
 
 function serverContractPlugin() {
+  const watchedContractPaths = new Set(
+    SHARED_CONTRACT_SPECS.map(entry => resolve(projectRoot, entry.clientPath)),
+  );
   return {
     name: "new-yokosuka-server-contract",
     resolveId(id) {
@@ -442,10 +446,20 @@ function serverContractPlugin() {
     },
     load(id) {
       if (id !== RESOLVED_VIRTUAL_SERVER_CONTRACT_ID) return null;
+      for (const filePath of watchedContractPaths) {
+        if (existsSync(filePath)) this.addWatchFile(filePath);
+      }
       const clientContract = computeClientContract(projectRoot);
       return `export const CLIENT_SERVER_CONTRACT = Object.freeze(${JSON.stringify(clientContract)});\n`;
     },
     configureServer(server) {
+      server.watcher.on("change", (changedPath) => {
+        if (!watchedContractPaths.has(resolve(changedPath))) return;
+        const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_SERVER_CONTRACT_ID);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+        }
+      });
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url, "http://localhost").pathname;
         if (pathname !== "/__dev/server-contract-status" || request.method !== "GET") {

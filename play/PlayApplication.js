@@ -70,9 +70,11 @@ import { TravelTransitions } from "./world/TravelTransitions.js";
 import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
 import { EverydayAuthVignetteRuntime } from "./world/EverydayAuthVignetteRuntime.js";
 import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
-import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
+import {
+  SpatialActionTriggerRuntime,
+  expectedOutdoorFootwearForWorldPosition,
+} from "./world/SpatialActionTriggerRuntime.js";
 import { GenkanShoeChoreography } from "./world/GenkanShoeChoreography.js";
-import { SpatialStairTriggerRuntime } from "./world/SpatialStairTriggerRuntime.js";
 import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
   ScheduledSceneObjectRuntime,
@@ -765,7 +767,11 @@ function createPlayRuntime() {
     isReady: () => worldRuntime.ready,
     setActiveCharacter: characterId => selectionMenus.setActiveCharacter(characterId),
     shouldUseOutdoorFootwear: characterId => (
-      characterId === "ryo" && worldRuntime.activeWorld.id !== WORLDS.interior.id
+      characterId === "ryo"
+      && expectedOutdoorFootwearForWorldPosition(
+        worldRuntime.activeWorld,
+        controller?.collider?.position || actorRoot?.position || null,
+      )
     ),
     persistRunToggle,
     persistLocation: () => persistPlayerLocation(),
@@ -1366,6 +1372,7 @@ function createPlayRuntime() {
     getWorld: () => worldRuntime.activeWorld,
     getMeshes: () => state.currentMeshes,
     setFootwearState: footwearState => playerRuntime.setOutdoorFootwearState(footwearState),
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
   });
   const syncJomoGenkanShoes = (outdoorFootwear, details = {}) => {
     genkanShoeChoreography.syncFloorShoes(outdoorFootwear, details);
@@ -1398,20 +1405,6 @@ function createPlayRuntime() {
     acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
     onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
-  });
-  const spatialStairTriggers = new SpatialStairTriggerRuntime({
-    acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
-    applyPose: ({ x, y, z, yawRadians }) => {
-      if (controller?.collider?.position) {
-        controller.collider.position.set(x, y, z);
-      }
-      if (actorRoot?.position) {
-        actorRoot.position.set(x, y, z);
-      }
-      if (actorRoot?.rotation && Number.isFinite(yawRadians)) {
-        actorRoot.rotation.y = yawRadians;
-      }
-    },
   });
   const worldActionVignettes = new WorldActionVignetteRuntime({
     playEmote,
@@ -1648,7 +1641,6 @@ function createPlayRuntime() {
     remoteForkliftSounds,
     travelTransitions,
     spatialActionTriggers,
-    spatialStairTriggers,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,
@@ -1946,6 +1938,13 @@ function createPlayRuntime() {
     interactionManager,
     dobuitaInteractionProps,
     doorInteractions,
+    onPlayerPoseReset: (world, position) => {
+      playerRuntime.syncFootwear();
+      genkanShoeChoreography.syncFloorShoes(playerRuntime.isOutdoorFootwear(), {
+        animateShoeTurn: false,
+      });
+      spatialActionTriggers.reset(world?.id ?? null, position ?? null);
+    },
     setInteractionMetadata: (...args) => interactionAssembly.setMetadata(...args),
     poolRuntime,
     worldSounds,
@@ -2149,6 +2148,7 @@ function createPlayRuntime() {
       scheduledSceneObjects,
       interactions: interactionManager,
       travelTransitions,
+      spatialActionTriggers,
     },
     player: {
       getController: () => controller,

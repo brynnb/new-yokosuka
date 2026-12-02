@@ -211,17 +211,3 @@ test("world reset clears transient presentation state", () => {
   assert.equal(runtime.vehicleActive, false);
   assert.equal(runtime.stuckHintVisible, false);
 });
-
-test("simulation forwards deltaSeconds to spatialStairTriggers without throwing", () => {
-  const stairUpdates = [];
-  const { runtime } = createRuntime({
-    spatialStairTriggers: {
-      update(detail) {
-        stairUpdates.push(detail);
-      },
-    },
-  });
-  runtime.update({ deltaSeconds: 1 / 60 });
-  assert.equal(stairUpdates.length, 1);
-  assert.equal(stairUpdates[0].deltaSeconds, 1 / 60);
-});

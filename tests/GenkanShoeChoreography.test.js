@@ -11,10 +11,20 @@ import {
 
 function makeShoeRoot(tag, pos) {
   let enabled = true;
+  let unfrozen = 0;
+  let computed = 0;
+  const child = {
+    unfreezeWorldMatrix() { unfrozen += 1; },
+    computeWorldMatrix() { computed += 1; },
+  };
   return {
     metadata: { runtimeObject: { objectTag: tag } },
     position: new Vector3(...pos),
     rotationQuaternion: Quaternion.Identity(),
+    getDescendants() { return [child]; },
+    unfreezeWorldMatrix() { unfrozen += 1; },
+    computeWorldMatrix() { computed += 1; },
+    getMatrixSyncStats() { return { unfrozen, computed }; },
     setEnabled(value) {
       enabled = Boolean(value);
     },
@@ -117,4 +127,62 @@ test("GenkanShoeChoreography swaps left then right foot during put-on (facing +Z
   assert.equal(resolveGenkanShoeStage("genkanPutOnShoesAllowance:loop", 82).angle, GENKAN_SHOE_ANGLE_DOORWARD);
   assert.deepEqual(resolveGenkanShoeStage("genkanPutOnShoesAllowance:loop", 82).ryo, { left: true, right: false });
   assert.deepEqual(resolveGenkanShoeStage("genkanPutOnShoesAllowance:loop", 104).ryo, { left: true, right: true });
+});
+
+test("GenkanShoeChoreography places JHD0 dojo shoes on Step 3, hides while outdoors, swaps per foot, and rotates 180 deg outward over 1s", () => {
+  // JHD0 loads LKUT/RKUT at parking coordinates; choreography must relocate and hide them when outdoors.
+  const lkut = makeShoeRoot("LKUT", [-14.714, -0.224, 3.205]);
+  const rkut = makeShoeRoot("RKUT", [-14.932, -0.232, 3.196]);
+  let outdoor = true;
+  const footwearStates = [];
+  const choreography = new GenkanShoeChoreography({
+    getWorld: () => ({ id: "exterior", nativeArea: "JHD0" }),
+    getMeshes: () => [lkut, rkut],
+    setFootwearState: state => footwearStates.push({ ...state }),
+    isOutdoorFootwear: () => outdoor,
+    turnDurationSeconds: 1.0,
+  });
+
+  // Initial update hides shoes while Ryo is outdoors and places them on Step 3 facing outward (-X).
+  choreography.update(0.016);
+  assert.equal(lkut.isEnabled(), false);
+  assert.equal(rkut.isEnabled(), false);
+  assert.ok(lkut.getMatrixSyncStats().unfrozen >= 2, "unfreezes shoe root and child world matrices");
+  assert.ok(lkut.getMatrixSyncStats().computed >= 2, "refreshes shoe root and child world matrices");
+  assert.ok(Math.abs(lkut.position.y - 0.778) < 1e-4);
+  assert.ok(Math.abs(lkut.position.x - 0.455) < 1e-3);
+
+  // Take off entering dojo (facing +X -> inwardAngle = -PI/2): right lifts tick 39, left lifts tick 52.
+  choreography.updatePose({ state: "genkanTakeOffShoes:loop", tick: 39 });
+  assert.deepEqual(footwearStates.at(-1), { left: true, right: false });
+  assert.equal(lkut.isEnabled(), false);
+  assert.equal(rkut.isEnabled(), true);
+  assert.ok(Math.abs(rkut.position.x - 0.215) < 1e-3);
+  assert.ok(Math.abs(rkut.position.z - (-22.555)) < 1e-3, "RKUT sits on Ryo's right (-Z) when facing +X");
+
+  choreography.updatePose({ state: "genkanTakeOffShoes:loop", tick: 52 });
+  assert.deepEqual(footwearStates.at(-1), { left: false, right: false });
+  assert.equal(lkut.isEnabled(), true);
+  assert.equal(rkut.isEnabled(), true);
+  assert.ok(Math.abs(lkut.position.z - (-22.345)) < 1e-3, "LKUT sits on Ryo's left (+Z) when facing +X");
+
+  // Completion starts 1s turnaround from inward (-PI/2) to outward (+PI/2) around (0.335, 0.778, -22.45).
+  outdoor = false;
+  choreography.syncFloorShoes(false, { animateShoeTurn: true });
+  for (let i = 0; i < 20; i += 1) choreography.update(0.05);
+  assert.equal(choreography.turnAnimation, null);
+  assert.ok(Math.abs(lkut.position.x - 0.455) < 1e-3);
+  assert.ok(Math.abs(lkut.position.z - (-22.555)) < 1e-3, "LKUT now sits on Ryo's left (-Z) when facing -X");
+  assert.ok(Math.abs(rkut.position.z - (-22.345)) < 1e-3, "RKUT now sits on Ryo's right (+Z) when facing -X");
+
+  // Put on leaving dojo (facing -X -> outwardAngle = +PI/2): left tick 25, right tick 40.
+  choreography.updatePose({ state: "genkanPutOnShoes:loop", tick: 25 });
+  assert.deepEqual(footwearStates.at(-1), { left: true, right: false });
+  assert.equal(lkut.isEnabled(), false);
+  assert.equal(rkut.isEnabled(), true);
+
+  choreography.updatePose({ state: "genkanPutOnShoes:loop", tick: 40 });
+  assert.deepEqual(footwearStates.at(-1), { left: true, right: true });
+  assert.equal(lkut.isEnabled(), false);
+  assert.equal(rkut.isEnabled(), false);
 });

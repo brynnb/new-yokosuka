@@ -3,71 +3,110 @@ import test from "node:test";
 
 import {
   SpatialActionTriggerRuntime,
-  findMatchingStairTrigger,
-  spatialStairTriggersForArea,
+  expectedOutdoorFootwearForWorldPosition,
 } from "../play/world/SpatialActionTriggerRuntime.js";
-import { NATIVE_SPATIAL_STAIR_TRIGGERS } from "../play/data/spatial-stair-triggers.generated.js";
 
-test("generated 0x0181 stair trigger catalog covers all 62 unique native records across 8 areas", () => {
-  const areas = Object.keys(NATIVE_SPATIAL_STAIR_TRIGGERS).sort();
-  assert.deepEqual(areas, ["D000", "DMAJ", "DYKZ", "JD00", "JHD0", "JU00", "MS08", "MS8S"]);
-  const total = areas.reduce(
-    (sum, area) => sum + spatialStairTriggersForArea(area).length,
-    0,
-  );
-  assert.equal(total, 62);
+test("expectedOutdoorFootwearForWorldPosition keeps JHD0 yard in shoes and dojo veranda/interior in socks", () => {
+  const jhd0 = { id: "exterior", nativeArea: "JHD0" };
+  const jomo = { id: "interior", nativeArea: "JOMO" };
+  const dobuita = { id: "dobuita", nativeArea: "D000" };
 
-  // JHD0 dojo steps: native [0.4, 0, -22.5] -> browser [-0.4, 0, -22.5]
-  const match = findMatchingStairTrigger("JHD0", { x: -0.4, y: 0, z: -22.5 });
-  assert.ok(match, "expected JHD0 dojo bottom step match");
-  assert.equal(match.direction, "up");
-  assert.equal(match.stepCount, 4);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jhd0, { x: -2.0, y: 0.1, z: -22.45 }), true);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jhd0, { x: 0.3, y: 0.774, z: -22.45 }), true);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jhd0, { x: 0.8, y: 1.0, z: -22.45 }), false);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jhd0, { x: 4.6, y: 0.96, z: -22.45 }), false);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jhd0, { x: 9.5, y: 0.96, z: -22.5 }), false);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(jomo, { x: -14.84, y: 0, z: 2.0 }), false);
+  assert.equal(expectedOutdoorFootwearForWorldPosition(dobuita, { x: 0, y: 0, z: 0 }), true);
 });
 
-test("SpatialActionTriggerRuntime swaps footwear and plays flat shoe animations at JHD0 dojo threshold", () => {
+test("SpatialActionTriggerRuntime stages JHD0 dojo Step 3 take-off and veranda put-on identically to house genkan", async () => {
   const events = [];
+  let wearingOutdoorShoes = true;
   let pendingComplete = null;
   let clock = 1000;
   const runtime = new SpatialActionTriggerRuntime({
+    approach: async (pose) => {
+      events.push(`approach:${pose.position.join(",")}:${pose.yaw.toFixed(2)}`);
+    },
     playEmote: (emote, _option, context) => {
       events.push(`emote:${emote.id}:${emote.loop}`);
       pendingComplete = context?.onComplete || null;
       return true;
     },
     setOutdoorFootwear: (enabled) => {
+      wearingOutdoorShoes = enabled;
       events.push(`footwear:${enabled}`);
+    },
+    isOutdoorFootwear: () => wearingOutdoorShoes,
+    acquireMovementLock: () => {
+      events.push("lock:acquire");
+      return () => events.push("lock:release");
+    },
+    onFootwearChanged: (outdoor, details) => {
+      events.push(`floorShoesVisible:${!outdoor}:turn=${Boolean(details?.animateShoeTurn)}`);
     },
     now: () => clock,
   });
   const world = { id: "exterior", nativeArea: "JHD0" };
 
-  // Start outside dojo -> establishes baseline without triggering
-  assert.equal(runtime.update(world, { x: -2, y: 0, z: -22.5 }), null);
+  // Start in yard -> baseline, no trigger.
+  assert.equal(runtime.update(world, { x: -2, y: 0.1, z: -22.45 }, { yawRadians: Math.PI / 2, moving: true }), null);
   assert.deepEqual(events, []);
 
-  // Step onto dojo floor -> plays flat dojoTakeOffShoes and swaps to indoor socks on completion
-  const entered = runtime.update(world, { x: 2.5, y: 1.0, z: -22.5 });
+  // Standing still on Step 3 does not prematurely trigger.
+  assert.equal(runtime.update(world, { x: 0.3, y: 0.774, z: -22.45 }, { yawRadians: Math.PI / 2, moving: false }), null);
+
+  // Walking up onto Step 3 facing +X into the dojo -> approaches Step 3 (0.27, 0.774, -22.45, yaw=PI/2), plays 225D take-off.
+  const entered = runtime.update(world, { x: 0.3, y: 0.774, z: -22.45 }, { yawRadians: Math.PI / 2, moving: true });
+  assert.equal(entered.thresholdId, "jhd0-dojo-footwear-threshold");
   assert.equal(entered.enteredIndoor, true);
   assert.equal(entered.outdoorFootwear, false);
-  assert.equal(entered.motionId, "dojoTakeOffShoes");
+  assert.equal(entered.motionId, "genkanTakeOffShoes");
+  assert.equal(entered.approaching, true);
+
+  await new Promise(resolve => setTimeout(resolve, 0));
   pendingComplete?.({ completed: true });
+  assert.equal(wearingOutdoorShoes, false);
+  assert.equal(runtime.active, false);
+
+  // After cooldown, walking further onto veranda and into dojo (+X) MUST NOT trigger put-on.
   clock += 1000;
+  assert.equal(runtime.update(world, { x: 0.76, y: 1.0, z: -22.45 }, { yawRadians: Math.PI / 2, moving: true }), null);
+  assert.equal(runtime.update(world, { x: 2.5, y: 1.06, z: -22.45 }, { yawRadians: Math.PI / 2, moving: true }), null);
 
-  // Staying inside does not retrigger
-  assert.equal(runtime.update(world, { x: 3.0, y: 1.0, z: -22.0 }), null);
+  // Turning toward stairs on veranda without moving yet MUST NOT trigger prematurely.
+  assert.equal(runtime.update(world, { x: 0.76, y: 1.0, z: -22.45 }, { yawRadians: -Math.PI / 2, moving: false }), null);
 
-  // Step back outside dojo -> plays flat dojoPutOnShoes and swaps to outdoor shoes on completion
-  const exited = runtime.update(world, { x: -1.5, y: 0, z: -22.5 });
+  // Walking back toward the stairs (-X) -> approaches veranda lip (0.68, 1, -22.45, yaw=-PI/2), plays 225D put-on.
+  const exited = runtime.update(world, { x: 0.76, y: 1.0, z: -22.45 }, { yawRadians: -Math.PI / 2, moving: true });
   assert.equal(exited.enteredIndoor, false);
   assert.equal(exited.outdoorFootwear, true);
-  assert.equal(exited.motionId, "dojoPutOnShoes");
+  assert.equal(exited.motionId, "genkanPutOnShoes");
+  assert.equal(exited.approaching, true);
+
+  await new Promise(resolve => setTimeout(resolve, 0));
   pendingComplete?.({ completed: true });
+  assert.equal(wearingOutdoorShoes, true);
+  assert.equal(runtime.active, false);
+
+  // Continuing down the stairs (-X) after cooldown MUST NOT retrigger take-off.
+  clock += 1000;
+  assert.equal(runtime.update(world, { x: 0.29, y: 0.774, z: -22.45 }, { yawRadians: -Math.PI / 2, moving: true }), null);
 
   assert.deepEqual(events, [
-    "emote:dojoTakeOffShoes:AKI_AKI_NUGU_KUTU",
+    "lock:acquire",
+    "approach:0.27,0.774,-22.45:1.57",
+    "emote:genkanTakeOffShoes:AKI_NUGU_KUTU_225D_F",
     "footwear:false",
-    "emote:dojoPutOnShoes:AKI_HAKU_KUTU_F",
+    "floorShoesVisible:true:turn=true",
+    "lock:release",
+    "lock:acquire",
+    "approach:0.68,1,-22.45:-1.57",
+    "emote:genkanPutOnShoes:AKI_HAKU_KUTU_225D_F",
     "footwear:true",
+    "floorShoesVisible:false:turn=false",
+    "lock:release",
   ]);
 });
 

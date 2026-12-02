@@ -132,9 +132,14 @@ export class PlayPresentationRuntime {
       story.runtime.updateAutomatic({
         world: world.runtime.activeWorld,
         roomRunning,
-        // Door travel already owns the player's departure, even before the
-        // world switches. A region scene must not take over in that interval.
-        enabled: roomRunning && !world.travelTransitions.pending && !story.scriptedEvents.busy,
+        // Door travel and footwear-threshold staging own the player's pose;
+        // a region scene must not take over mid-transition or mid-shoe-swap.
+        enabled: (
+          roomRunning
+          && !world.travelTransitions.pending
+          && !world.spatialActionTriggers?.active
+          && !story.scriptedEvents.busy
+        ),
         playerPosition: player.actorRoot.position,
         playerYaw: player.actorRoot.rotation.y,
         deltaSeconds: gameplayDeltaSeconds,

@@ -51,6 +51,7 @@ export class PlayWorldLifecycle {
     interactionManager,
     dobuitaInteractionProps,
     doorInteractions,
+    onPlayerPoseReset = null,
     setInteractionMetadata,
     poolRuntime,
     worldSounds,
@@ -103,6 +104,7 @@ export class PlayWorldLifecycle {
       interactionManager,
       dobuitaInteractionProps,
       doorInteractions,
+      onPlayerPoseReset,
       setInteractionMetadata,
       poolRuntime,
       worldSounds,
@@ -311,6 +313,10 @@ export class PlayWorldLifecycle {
       this.worldRuntime.activeWorld.id,
       controller.collider.position,
     );
+    this.onPlayerPoseReset?.(
+      this.worldRuntime.activeWorld,
+      controller.collider.position,
+    );
     if (persist) this.persistPlayerLocation();
   }
 
@@ -340,6 +346,10 @@ export class PlayWorldLifecycle {
       this.worldRuntime.spawnYaw,
     );
     this.clearActiveEmote();
+    this.onPlayerPoseReset?.(
+      this.worldRuntime.activeWorld,
+      controller.collider.position,
+    );
     this.multiplayerRuntime.markPresenceDirty();
     this.persistPlayerLocation();
     return true;

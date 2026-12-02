@@ -1,8 +1,6 @@
-import { NATIVE_SPATIAL_STAIR_TRIGGERS } from "../data/spatial-stair-triggers.generated.js";
 import { INTERACTION_EMOTES } from "../config/animations.js";
 
 const EMOTE_BY_ID = new Map(INTERACTION_EMOTES.map(emote => [emote.id, emote]));
-const FIXED_TURN_TO_RADIANS = (Math.PI * 2) / 65536;
 const DEFAULT_RETRIGGER_COOLDOWN_MS = 600;
 const FALLBACK_LOCK_TIMEOUT_MS = 8000;
 
@@ -17,26 +15,70 @@ const FALLBACK_LOCK_TIMEOUT_MS = 8000;
 //   * Take off shoes (AKI_NUGU_KUTU_225D_F, dY=+0.216, dZ=-0.486):
 //     Approach lower stone genkan (-14.84, -0.225, 3.35) facing -Z (yaw = PI),
 //     then step up onto the hallway doormat at (-14.84, 0.00, 2.86).
-// - JHD0 Dojo porch (0x039f5e enter / 0x03985a exit):
-//   Flat floor at Y = 1.0 (X >= 0.8), so use the flat MOTION.BIN shoe clips
-//   (AKI_AKI_NUGU_KUTU / AKI_HAKU_KUTU_F) instead of the 225D genkan-riser clips.
+// - JHD0 Dojo top step -> wooden veranda (0x3a000..0x3a3e8 enter, 0x39850..0x39d2c exit):
+//   Step 3 (X = 0.16..0.47, Y = 0.774) rises +0.226 m to the wooden dojo veranda
+//   (X = 0.47..2.28, Y = 1.000) before the open dojo doors DDO1/DDO2 at X = 2.28.
+//   Native JHD0 MAPINFO uses the exact same 225D clips (0x0537 / 0x0536) and LKUT/RKUT:
+//   * Take off shoes (AKI_NUGU_KUTU_225D_F): approach Step 3 (0.27, 0.774, -22.45)
+//     facing +X (yaw = PI/2), leave LKUT/RKUT on Step 3, step up onto veranda (0.76, 1.00).
+//   * Put on shoes (AKI_HAKU_KUTU_225D_F): approach veranda lip (0.68, 1.00, -22.45)
+//     facing -X (yaw = -PI/2), step down into LKUT/RKUT on Step 3 (0.29, 0.774).
 export const FOOTWEAR_THRESHOLDS = Object.freeze([
   Object.freeze({
     id: "jhd0-dojo-footwear-threshold",
     area: "JHD0",
     worldId: "exterior",
-    kind: "box-crossing",
+    kind: "staged-step",
     indoorBounds: Object.freeze({
-      minX: 0.8,
-      maxX: 9.0,
+      minX: 0.47,
+      maxX: 12.5,
       minY: 0.45,
       maxY: 3.0,
-      minZ: -27.0,
-      maxZ: -17.5,
+      minZ: -28.0,
+      maxZ: -16.5,
     }),
-    enterMotionId: "dojoTakeOffShoes",
-    exitMotionId: "dojoPutOnShoes",
-    fallbackDurationMs: 3200,
+    takeOff: Object.freeze({
+      triggerBounds: Object.freeze({
+        minX: 0.12,
+        maxX: 0.90,
+        minY: 0.55,
+        maxY: 2.0,
+        minZ: -23.6,
+        maxZ: -21.3,
+      }),
+      // Facing +X (into the dojo), or already stepped onto veranda X >= 0.52.
+      facingVector: Object.freeze([1, 0]),
+      minFacingDot: 0.25,
+      requireMoving: true,
+      forceTriggerMinX: 0.52,
+      approachPose: Object.freeze({
+        position: Object.freeze([0.27, 0.774, -22.45]),
+        yaw: Math.PI / 2,
+      }),
+      motionId: "genkanTakeOffShoes",
+      fallbackDurationMs: 3200,
+    }),
+    putOn: Object.freeze({
+      triggerBounds: Object.freeze({
+        minX: 0.12,
+        maxX: 0.90,
+        minY: 0.55,
+        maxY: 2.0,
+        minZ: -23.6,
+        maxZ: -21.3,
+      }),
+      // Facing -X (out toward stairs/yard), or already stepped off veranda X <= 0.45.
+      facingVector: Object.freeze([-1, 0]),
+      minFacingDot: 0.25,
+      requireMoving: true,
+      forceTriggerMaxX: 0.45,
+      approachPose: Object.freeze({
+        position: Object.freeze([0.68, 1.0, -22.45]),
+        yaw: -Math.PI / 2,
+      }),
+      motionId: "genkanPutOnShoes",
+      fallbackDurationMs: 4000,
+    }),
   }),
   Object.freeze({
     id: "jomo-genkan-footwear-threshold",
@@ -123,43 +165,40 @@ function facingDot(yawRadians, [fx, fz]) {
   return Math.sin(yawRadians) * fx + Math.cos(yawRadians) * fz;
 }
 
-function angularDifference(a, b) {
-  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+function isForcedByDepth(stage, position) {
+  return Boolean(
+    (Number.isFinite(stage.forceTriggerMinZ) && position.z >= stage.forceTriggerMinZ)
+    || (Number.isFinite(stage.forceTriggerMaxZ) && position.z <= stage.forceTriggerMaxZ)
+    || (Number.isFinite(stage.forceTriggerMinX) && position.x >= stage.forceTriggerMinX)
+    || (Number.isFinite(stage.forceTriggerMaxX) && position.x <= stage.forceTriggerMaxX),
+  );
 }
 
-export function spatialStairTriggersForArea(area) {
-  return NATIVE_SPATIAL_STAIR_TRIGGERS[String(area || "").toUpperCase()] || [];
-}
-
-export function findMatchingStairTrigger(
-  area,
-  position,
-  yawRadians = null,
-  { maxDistance = 1.1, maxFacingRadians = Math.PI / 3 } = {},
-) {
-  if (!position) return null;
-  const triggers = spatialStairTriggersForArea(area);
-  let best = null;
-  let bestDist = Infinity;
-  for (const trigger of triggers) {
-    // Native X is mirrored into browser space (-x).
-    const bx = -trigger.position[0];
-    const by = trigger.position[1];
-    const bz = trigger.position[2];
-    const distXZ = Math.hypot(position.x - bx, position.z - bz);
-    const distY = Math.abs(position.y - by);
-    const radius = Math.max(maxDistance, trigger.lateralHalfWidth);
-    if (distXZ > radius || distY > 0.75) continue;
-    if (Number.isFinite(yawRadians)) {
-      const requiredYaw = trigger.requiredFacingRaw * FIXED_TURN_TO_RADIANS;
-      if (angularDifference(yawRadians, requiredYaw) > maxFacingRadians) continue;
+/**
+ * Returns whether Ryo should default to outdoor shoes at the given world pose
+ * (used on world load, cutscene pose restore, reload, and /stuck resets).
+ * JOMO always defaults to indoor socks (front-door arrival explicitly sets
+ * outdoor shoes via TransitionVignetteRuntime.runPostArrival); exterior areas
+ * default to outdoor shoes everywhere outside indoor footwear thresholds such
+ * as the JHD0 dojo veranda/floor.
+ */
+export function expectedOutdoorFootwearForWorldPosition(world, position = null) {
+  if (!world) return true;
+  const worldId = world.id;
+  const nativeArea = String(world.nativeArea || "").toUpperCase();
+  if (worldId === "interior" || nativeArea === "JOMO") {
+    return false;
+  }
+  if (!position) return true;
+  for (const threshold of FOOTWEAR_THRESHOLDS) {
+    if (threshold.worldId !== worldId && threshold.area !== nativeArea) {
+      continue;
     }
-    if (distXZ < bestDist) {
-      bestDist = distXZ;
-      best = trigger;
+    if (threshold.indoorBounds && insideBox(position, threshold.indoorBounds)) {
+      return false;
     }
   }
-  return best;
+  return true;
 }
 
 export class SpatialActionTriggerRuntime {
@@ -380,11 +419,12 @@ export class SpatialActionTriggerRuntime {
       const stage = threshold.putOn;
       if (!insideBox(position, stage.triggerBounds)) return null;
       const dot = facingDot(yawRadians, stage.facingVector);
-      const forcedByDepth = Number.isFinite(stage.forceTriggerMinZ)
-        && position.z >= stage.forceTriggerMinZ;
+      const forcedByDepth = isForcedByDepth(stage, position);
       if (hasYaw && !forcedByDepth) {
         if (dot < stage.minFacingDot) return null;
         if (stage.requireMoving && !moving) return null;
+      } else if (!hasYaw && !forcedByDepth) {
+        return null;
       }
       const motionId = (
         stage.allowanceMotionId && this.isDailyAllowanceAvailable?.(threshold)
@@ -405,8 +445,7 @@ export class SpatialActionTriggerRuntime {
     const stage = threshold.takeOff;
     if (!insideBox(position, stage.triggerBounds)) return null;
     const dot = facingDot(yawRadians, stage.facingVector);
-    const forcedByDepth = Number.isFinite(stage.forceTriggerMaxZ)
-      && position.z <= stage.forceTriggerMaxZ;
+    const forcedByDepth = isForcedByDepth(stage, position);
     if (hasYaw && !forcedByDepth) {
       if (dot < stage.minFacingDot) return null;
       if (stage.requireMoving && !moving) return null;
