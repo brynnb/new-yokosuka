@@ -1370,24 +1370,28 @@ function createPlayRuntime() {
   const syncJomoGenkanShoes = (outdoorFootwear, details = {}) => {
     genkanShoeChoreography.syncFloorShoes(outdoorFootwear, details);
   };
+  const approachFootwearPose = (pose, signal) => {
+    if (!controller) return Promise.resolve();
+    playerRuntime.clearEmote();
+    return controller.approachTo(
+      new BABYLON.Vector3(pose.position[0], pose.position[1], pose.position[2]),
+      pose.yaw,
+      { signal },
+    );
+  };
   const transitionVignettes = new TransitionVignetteRuntime({
     playEmote,
+    approach: approachFootwearPose,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
     isDailyAllowanceAvailable,
+    showHint: message => inspectableInteractions.showHint(message),
   });
   const spatialActionTriggers = new SpatialActionTriggerRuntime({
     playEmote,
-    approach: (pose, signal) => {
-      if (!controller) return Promise.resolve();
-      playerRuntime.clearEmote();
-      return controller.approachTo(
-        new BABYLON.Vector3(pose.position[0], pose.position[1], pose.position[2]),
-        pose.yaw,
-        { signal },
-      );
-    },
+    approach: approachFootwearPose,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
     isDailyAllowanceAvailable,
@@ -2010,7 +2014,11 @@ function createPlayRuntime() {
       getActorRoot: () => actorRoot,
       getCurrentGameDate: currentServerGameDate,
       getMultiplayerClient: () => multiplayerRuntime.client,
-      getPresentationOwned: () => nativeStoryRuntime.presentationActive || inspectableInteractions.busy,
+      getPresentationOwned: () => (
+        nativeStoryRuntime.presentationActive
+        || inspectableInteractions.busy
+        || spatialActionTriggers.active
+      ),
       getWorld: () => worldRuntime.activeWorld,
       nativeDialogueOverlay,
       nativeDialoguePersistence,

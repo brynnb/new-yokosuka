@@ -1,4 +1,5 @@
 import { INTERACTION_EMOTES } from "../config/animations.js";
+import { JOMO_GENKAN_PUT_ON_STAGE } from "./SpatialActionTriggerRuntime.js";
 
 const EMOTE_BY_ID = new Map(INTERACTION_EMOTES.map(emote => [emote.id, emote]));
 
@@ -10,17 +11,18 @@ const DEFAULT_FADE_IN_MS = 380;
 const DCBN_FADE_OUT_MS = 167;
 
 // Data-driven transition vignettes recovered from Dreamcast SCN3 MAPINFO scripts:
-// - JOMO front-door exit (0x571b6 / 0x57dec / 0x4434a): pre-door fallback if
-//   clicked while still in socks on the flat genkan floor (AKI_HAKU_KUTU_F /
-//   allowance variant) + YKC -> YKB footwear swap before dor0.
+// - JOMO front-door exit (0x571b6 / 0x57dec / 0x4434a): if clicked while still
+//   in socks, walk Ryo to the genkan wooden lip in front of LKUT/RKUT and play
+//   the staged 225D put-on shoe animation (or allowance variant) before dor0.
 // - JHD0 house-door entry (0x397ee -> JOMO entry 0 at Z=5.41 on the stone genkan):
 //   arrive wearing outdoor shoes (YKB) with LKUT/RKUT hidden; walking up to the
 //   hallway step triggers SpatialActionTriggerRuntime's AKI_NUGU_KUTU_225D_F.
 const TRANSITION_VIGNETTE_BY_ID = Object.freeze({
   "jomo-front-door-to-jhd0-entry-2": Object.freeze({
-    preDoorMotionId: "dojoPutOnShoes",
-    preDoorAllowanceMotionId: "genkanPutOnShoesAllowance",
-    preDoorDurationMs: 2800,
+    preDoorApproachPose: JOMO_GENKAN_PUT_ON_STAGE.approachPose,
+    preDoorMotionId: JOMO_GENKAN_PUT_ON_STAGE.motionId,
+    preDoorAllowanceMotionId: JOMO_GENKAN_PUT_ON_STAGE.allowanceMotionId,
+    preDoorDurationMs: JOMO_GENKAN_PUT_ON_STAGE.fallbackDurationMs,
     preDoorFootwearOutdoor: true,
     fadeOutMs: DEFAULT_FADE_OUT_MS,
     fadeInMs: DEFAULT_FADE_IN_MS,
@@ -69,19 +71,26 @@ function waitMs(durationMs, signal) {
 export class TransitionVignetteRuntime {
   constructor({
     playEmote = null,
+    approach = null,
     setOutdoorFootwear = null,
     isOutdoorFootwear = null,
+    onSequenceStart = null,
     onFootwearChanged = null,
     isDailyAllowanceAvailable = null,
+    showHint = null,
     fadeOverlay = null,
     wait = waitMs,
   } = {}) {
     this.playEmote = typeof playEmote === "function" ? playEmote : null;
+    this.approach = typeof approach === "function" ? approach : null;
     this.setOutdoorFootwear = typeof setOutdoorFootwear === "function"
       ? setOutdoorFootwear
       : null;
     this.isOutdoorFootwear = typeof isOutdoorFootwear === "function"
       ? isOutdoorFootwear
+      : null;
+    this.onSequenceStart = typeof onSequenceStart === "function"
+      ? onSequenceStart
       : null;
     this.onFootwearChanged = typeof onFootwearChanged === "function"
       ? onFootwearChanged
@@ -89,6 +98,7 @@ export class TransitionVignetteRuntime {
     this.isDailyAllowanceAvailable = typeof isDailyAllowanceAvailable === "function"
       ? isDailyAllowanceAvailable
       : null;
+    this.showHint = typeof showHint === "function" ? showHint : null;
     this.fadeOverlay = fadeOverlay;
     this.wait = wait;
     this.abortController = null;
@@ -156,19 +166,85 @@ export class TransitionVignetteRuntime {
     )
       ? profile.preDoorAllowanceMotionId
       : profile.preDoorMotionId;
+    const targetOutdoorFootwear = typeof profile.preDoorFootwearOutdoor === "boolean"
+      ? profile.preDoorFootwearOutdoor
+      : null;
+    const initialOutdoorFootwear = targetOutdoorFootwear === null
+      ? null
+      : (this.isOutdoorFootwear ? Boolean(this.isOutdoorFootwear()) : !targetOutdoorFootwear);
+    this.onSequenceStart?.({
+      transition,
+      motionId,
+      outdoorFootwear: targetOutdoorFootwear,
+    });
+
+    if (profile.preDoorApproachPose && this.approach) {
+      try {
+        await this.approach(profile.preDoorApproachPose, signal);
+      } catch (error) {
+        if (!signal.aborted && error?.name !== "AbortError" && error?.message) {
+          this.showHint?.(error.message);
+        }
+        return false;
+      }
+      if (signal.aborted) return false;
+    }
+
     const emote = EMOTE_BY_ID.get(motionId);
-    let played = false;
+    let completed = true;
     if (emote && this.playEmote) {
-      played = Boolean(this.playEmote(emote, null, { transitionVignette: transition.id }));
+      const waitAbort = new AbortController();
+      completed = await new Promise((resolve) => {
+        let settled = false;
+        const settle = (value) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener("abort", onAbort);
+          waitAbort.abort();
+          resolve(value);
+        };
+        const onAbort = () => settle(false);
+        signal.addEventListener("abort", onAbort, { once: true });
+        const played = Boolean(this.playEmote(emote, null, {
+          transitionVignette: transition.id,
+          onComplete: ({ completed: finished = true } = {}) => settle(Boolean(finished)),
+        }));
+        if (!played) {
+          settle(!signal.aborted);
+          return;
+        }
+        if (!settled && profile.preDoorDurationMs > 0) {
+          void Promise.resolve(this.wait(profile.preDoorDurationMs, waitAbort.signal))
+            .then(() => {
+              settle(!signal.aborted);
+            });
+        } else if (!settled) {
+          settle(!signal.aborted);
+        }
+      });
     }
-    if (played && profile.preDoorDurationMs > 0) {
-      await this.wait(profile.preDoorDurationMs, signal);
+
+    if (signal.aborted || !completed) {
+      if (initialOutdoorFootwear !== null) {
+        this.setOutdoorFootwear?.(initialOutdoorFootwear);
+        this.onFootwearChanged?.(initialOutdoorFootwear, {
+          transition,
+          motionId,
+          animateShoeTurn: false,
+        });
+      }
+      return false;
     }
-    if (!signal.aborted && typeof profile.preDoorFootwearOutdoor === "boolean") {
-      this.setOutdoorFootwear?.(profile.preDoorFootwearOutdoor);
-      this.onFootwearChanged?.(profile.preDoorFootwearOutdoor);
+
+    if (targetOutdoorFootwear !== null) {
+      this.setOutdoorFootwear?.(targetOutdoorFootwear);
+      this.onFootwearChanged?.(targetOutdoorFootwear, {
+        transition,
+        motionId,
+        animateShoeTurn: false,
+      });
     }
-    return !signal.aborted;
+    return true;
   }
 
   async runPreWarpFade(transition) {

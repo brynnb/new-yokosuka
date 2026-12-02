@@ -71,7 +71,7 @@ export const FOOTWEAR_THRESHOLDS = Object.freeze([
       }),
       motionId: "genkanPutOnShoes",
       allowanceMotionId: "genkanPutOnShoesAllowance",
-      fallbackDurationMs: 5600,
+      fallbackDurationMs: 6200,
     }),
     takeOff: Object.freeze({
       triggerBounds: Object.freeze({
@@ -96,6 +96,10 @@ export const FOOTWEAR_THRESHOLDS = Object.freeze([
     }),
   }),
 ]);
+
+export const JOMO_GENKAN_PUT_ON_STAGE = FOOTWEAR_THRESHOLDS.find(
+  threshold => threshold.id === "jomo-genkan-footwear-threshold",
+).putOn;
 
 function insideBox(position, box) {
   if (!position || !box) return false;

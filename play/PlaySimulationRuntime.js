@@ -151,14 +151,16 @@ export class PlaySimulationRuntime {
         ?? this.playerRuntime?.actorRoot?.rotation?.y
         ?? controller.yaw
         ?? 0;
-      const spatialAction = this.spatialActionTriggers?.update(
-        this.worldRuntime.activeWorld,
-        controller.collider.position,
-        {
-          yawRadians: actorYaw,
-          moving: Boolean(movement?.moving),
-        },
-      );
+      const spatialAction = (!this.travelTransitions.pending && !controller.approach)
+        ? this.spatialActionTriggers?.update(
+          this.worldRuntime.activeWorld,
+          controller.collider.position,
+          {
+            yawRadians: actorYaw,
+            moving: Boolean(movement?.moving),
+          },
+        )
+        : null;
       if (spatialAction && !spatialAction.approaching) {
         // Stop movement on the trigger tick itself so stateForMovement() does
         // not immediately clear a synchronously started footwear emote.

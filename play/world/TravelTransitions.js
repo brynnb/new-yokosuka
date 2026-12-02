@@ -105,7 +105,8 @@ export class TravelTransitions {
         })
         .catch(() => {
           if (this.pending !== pending) return;
-          this.startDoorAnimation(pending);
+          this.pending = null;
+          this.getController()?.setMovementLocked(false);
         });
       return true;
     }
