@@ -10,6 +10,7 @@ import {
 import { readPlacementModelAssets, createPlacementModelLoader,
   groupWorldPlacements, preparePlacementRoots, placementInitiallyEnabled,
 } from "../../src/rendering/WorldPlacementAssets.js";
+import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
 
 function freezePlacedRoot(root, freezeWorldMatrices = true) {
   for (const node of [root, ...root.getDescendants(false)]) {
@@ -212,6 +213,14 @@ export class PlacementRuntime {
         // its model also participates in an authored cutscene (the harbor bus).
         // Cutscene-only props still follow their native initial visibility.
         if (!placementInitiallyEnabled(placement, worldId, behavior)) root.setEnabled(false);
+        const hasAmbientAnimation = Boolean(
+          behavior.ambientAnimation && behavior.ambientAnimation.autoPlay !== false,
+        );
+        if (hasAmbientAnimation) {
+          for (const node of [root, ...root.getDescendants(false)]) {
+            markWorldMeshDynamic(node);
+          }
+        }
         freezePlacedRoot(
           root,
           (
@@ -220,7 +229,8 @@ export class PlacementRuntime {
             || behavior.kind === "passive-scenery"
             || behavior.kind === "state-dependent-cutscene-prop"
           )
-            && !placement.runtime?.authoredMovementFile,
+            && !placement.runtime?.authoredMovementFile
+            && !hasAmbientAnimation,
         );
       }
       if (prepared) await new Promise(resolve => setTimeout(resolve, 0));

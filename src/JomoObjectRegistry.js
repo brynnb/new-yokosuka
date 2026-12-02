@@ -500,6 +500,16 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
       interactionEmoteId: "jomoDojoBow",
     };
   }
+  if (/^S1_JHD0_KOIR/i.test(model) && /^KOI\d$/i.test(objectTag || "")) {
+    return {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
+    };
+  }
   // Every live JOMO TASK tag identifies an authored scene object even when
   // its exact story-state callback has not yet been decoded. Keep those
   // objects clickable without inventing mechanical motion. This is

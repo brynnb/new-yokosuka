@@ -525,3 +525,32 @@ test("adds the proven native node spin to TKOK and TKOL only", () => {
     true,
   );
 });
+
+test("attaches pond swimming ambient animation to JHD0 koi placements only", () => {
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR101G.MT5", "KOI0"),
+    {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR1Y1G.MT5", "KOI4"),
+    {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR101G.MT5", "PROP"),
+    { kind: "none" },
+  );
+});
