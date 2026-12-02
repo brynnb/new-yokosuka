@@ -16,6 +16,7 @@ import {
   createAtmosphericSkyDome,
   resolveAtmosphericSkyState,
 } from "./rendering/AtmosphericSkyDome.js";
+import { graphicsPreferences } from "./rendering/GraphicsPreferences.js";
 
 // Preserve authored material values across mode, world and cinematic changes.
 const storyAmbientMaterials = new WeakMap();
@@ -93,7 +94,94 @@ export function clearColorForPreset(
     : preset.clearColor;
 }
 
-function disposeSkyDome() {
+const CLASSIC_SKY_VERTEX_SHADER = `
+  precision highp float;
+  attribute vec3 position;
+  attribute vec2 uv;
+  uniform mat4 worldViewProjection;
+  varying vec2 vUV;
+
+  void main(void) {
+    gl_Position = worldViewProjection * vec4(position, 1.0);
+    vUV = uv;
+  }
+`;
+
+const CLASSIC_SKY_FRAGMENT_SHADER = `
+  precision highp float;
+  varying vec2 vUV;
+  uniform sampler2D fromTexture;
+  uniform sampler2D toTexture;
+  uniform float blendAmount;
+  uniform float brightness;
+
+  void main(void) {
+    vec4 fromColor = texture2D(fromTexture, vUV);
+    vec4 toColor = texture2D(toTexture, vUV);
+    vec4 color = mix(fromColor, toColor, blendAmount);
+    gl_FragColor = vec4(color.rgb * brightness, color.a);
+  }
+`;
+
+const classicSkyTextureCache = new Map();
+let lastSkyBlendArgs = null;
+
+function isEnhancedGraphicsMode() {
+  return graphicsPreferences.getState().graphicsMode !== "classic";
+}
+
+function cachedClassicSkyTexture(url) {
+  if (!url) return null;
+  let texture = classicSkyTextureCache.get(url);
+  if (!texture || texture.isDisposed || texture.getScene?.() !== state.scene) {
+    texture = new BABYLON.Texture(url, state.scene);
+    texture.vScale = 1;
+    classicSkyTextureCache.set(url, texture);
+  }
+  return texture;
+}
+
+function createClassicSkyDome(scene) {
+  const skyDome = BABYLON.MeshBuilder.CreateSphere(
+    "skyDome",
+    {
+      diameter: 8000,
+      slice: 0.5,
+      sideOrientation: BABYLON.Mesh.BACKSIDE,
+    },
+    scene,
+  );
+  const material = new BABYLON.ShaderMaterial(
+    "skyBlendMaterial",
+    scene,
+    {
+      vertexSource: CLASSIC_SKY_VERTEX_SHADER,
+      fragmentSource: CLASSIC_SKY_FRAGMENT_SHADER,
+    },
+    {
+      attributes: ["position", "uv"],
+      uniforms: ["worldViewProjection", "blendAmount", "brightness"],
+      samplers: ["fromTexture", "toTexture"],
+    },
+  );
+  material.backFaceCulling = false;
+  material.disableDepthWrite = true;
+  skyDome.material = material;
+  skyDome.renderingGroupId = 0;
+  skyDome.infiniteDistance = true;
+  skyDome.isPickable = false;
+  skyDome.applyFog = false;
+  skyDome.rotation.y = Math.PI;
+  skyDome.metadata = {
+    ...(skyDome.metadata || {}),
+    blendedSkyDome: true,
+    classicSkyDome: true,
+  };
+  return skyDome;
+}
+
+function disposeSkyDome({ clearState = true } = {}) {
+  if (clearState) lastSkyBlendArgs = null;
   if (!state.currentSkybox) return;
   const material = state.currentSkybox.material;
   state.currentSkybox.dispose(false, false);
@@ -101,20 +189,34 @@ function disposeSkyDome() {
   state.currentSkybox = null;
 }
 
-function ensureSkyDome() {
-  if (state.isInteriorScene) {
+function ensureSkyDome(enhanced = isEnhancedGraphicsMode()) {
+  if (state.isInteriorScene || !state.scene) {
     disposeSkyDome();
     return null;
   }
-  if (state.currentSkybox?.metadata?.atmosphericSky && !state.currentSkybox.isDisposed()) {
-    return state.currentSkybox;
+  const existing = state.currentSkybox;
+  if (existing && !existing.isDisposed()) {
+    const matches = enhanced
+      ? Boolean(existing.metadata?.atmosphericSky)
+      : Boolean(existing.metadata?.classicSkyDome);
+    if (matches) return existing;
   }
 
-  if (state.currentSkybox) {
-    state.currentSkybox.dispose(false, true);
-    state.currentSkybox = null;
+  const preservedEnabled = existing && !existing.isDisposed()
+    ? existing.isEnabled()
+    : true;
+  const preservedPosition = existing && !existing.isDisposed()
+    ? existing.position.clone()
+    : state.scene.activeCamera?.position?.clone() || null;
+
+  if (existing) {
+    disposeSkyDome({ clearState: false });
   }
-  const skyDome = createAtmosphericSkyDome(state.scene);
+  const skyDome = enhanced
+    ? createAtmosphericSkyDome(state.scene)
+    : createClassicSkyDome(state.scene);
+  if (preservedPosition) skyDome.position.copyFrom(preservedPosition);
+  skyDome.setEnabled(preservedEnabled);
   state.currentSkybox = skyDome;
   return skyDome;
 }
@@ -126,19 +228,45 @@ function applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl = null, brigh
     disposeSkyDome();
     return;
   }
-  const skyDome = ensureSkyDome();
+  lastSkyBlendArgs = { fromIndex, toIndex, progress, skyTextureUrl, brightness };
+  const enhanced = isEnhancedGraphicsMode();
+  const skyDome = ensureSkyDome(enhanced);
   if (!skyDome) return;
-  const skyState = resolveAtmosphericSkyState({
-    fromIndex,
-    toIndex,
-    progress,
-    seasonIndex: state.currentSeason,
-    weather: state.currentWeather,
-    skyTextureUrl,
-    brightness,
-  });
-  applyAtmosphericSkyUniforms(skyDome, skyState);
+  if (enhanced) {
+    const skyState = resolveAtmosphericSkyState({
+      fromIndex,
+      toIndex,
+      progress,
+      seasonIndex: state.currentSeason,
+      weather: state.currentWeather,
+      skyTextureUrl,
+      brightness,
+    });
+    applyAtmosphericSkyUniforms(skyDome, skyState);
+    return;
+  }
+  const material = skyDome.material;
+  if (!material) return;
+  material.setTexture("fromTexture", cachedClassicSkyTexture(fromUrl));
+  material.setTexture("toTexture", cachedClassicSkyTexture(toUrl));
+  material.setFloat(
+    "blendAmount",
+    Math.min(1, Math.max(0, Number(progress) || 0)),
+  );
+  material.setFloat("brightness", brightness);
 }
+
+export function refreshSkyboxForGraphicsMode() {
+  if (!lastSkyBlendArgs || state.isInteriorScene || !state.scene || state.scene.isDisposed) {
+    return;
+  }
+  const { fromIndex, toIndex, progress, skyTextureUrl, brightness } = lastSkyBlendArgs;
+  applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl, brightness);
+}
+
+graphicsPreferences.subscribe(() => {
+  refreshSkyboxForGraphicsMode();
+});
 
 export function createLights(scene) {
   state.hemiLight = new BABYLON.HemisphericLight(

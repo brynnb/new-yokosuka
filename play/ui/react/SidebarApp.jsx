@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -24,6 +24,7 @@ import {
   useChatUiStore,
 } from "./chatStore.js";
 import { OnlinePlayersDialog } from "./OnlinePlayersDialog.jsx";
+import { graphicsPreferences } from "../../../src/rendering/GraphicsPreferences.js";
 import {
   DEFAULT_APPEARANCE_VALUE,
   focusGameAfterSidebarSelect,
@@ -120,6 +121,13 @@ export function SidebarApp() {
   const playMode = useSidebarStore(state => state.playMode);
   const modeBusy = useSidebarStore(state => state.modeBusy);
   const modeError = useSidebarStore(state => state.modeError);
+  const [graphicsMode, setGraphicsMode] = useState(
+    () => graphicsPreferences.getState().graphicsMode,
+  );
+  useEffect(
+    () => graphicsPreferences.subscribe(({ graphicsMode: next }) => setGraphicsMode(next)),
+    [],
+  );
   const [avatarBrowserOpen, setAvatarBrowserOpen] = useState(false);
   const connectionState = useChatUiStore((state) => state.connectionState);
   const playerCount = useChatUiStore((state) => state.playerCount);
@@ -322,6 +330,25 @@ export function SidebarApp() {
               Collection
             </Button>
           </Grid>
+        </Card>
+        <Card size="1" variant="surface" aria-label="Graphics mode">
+          <Flex direction="column" gap="2">
+            <Text size="1" color="gray" weight="medium">
+              Graphics
+            </Text>
+            <SegmentedControl.Root
+              id="graphics-mode-toggle"
+              value={graphicsMode}
+              onValueChange={(value) => {
+                graphicsPreferences.setGraphicsMode(value);
+                focusGameAfterSidebarSelect();
+              }}
+              aria-label="Graphics mode"
+            >
+              <SegmentedControl.Item value="classic">Classic</SegmentedControl.Item>
+              <SegmentedControl.Item value="enhanced">Enhanced</SegmentedControl.Item>
+            </SegmentedControl.Root>
+          </Flex>
         </Card>
         <Card size="1" variant="surface" aria-label="Session and settings">
           <Grid columns="1fr 1fr" gap="2">

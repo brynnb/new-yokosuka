@@ -320,6 +320,38 @@ export function GraphicsSettings() {
       <Grid gap="2">
         <Flex justify="between" align="center" gap="4" wrap="wrap">
           <Grid gap="1">
+            <Text size="2" weight="medium">Graphics mode</Text>
+            <Text size="1" color="gray">
+              Enhanced uses the atmospheric skybox and full upward look in first
+              person; Classic uses the original sky textures and camera limits.
+            </Text>
+          </Grid>
+          <Select.Root
+            value={state.graphicsMode}
+            onValueChange={(value) => {
+              graphicsPreferences.setGraphicsMode(value);
+              settingsCheckboxChanged();
+            }}
+          >
+            <Select.Trigger aria-label="Graphics mode" style={{ minWidth: 170 }} />
+            <Select.Content position="popper">
+              <Select.Item value="enhanced">Enhanced</Select.Item>
+              <Select.Item value="classic">Classic</Select.Item>
+            </Select.Content>
+          </Select.Root>
+        </Flex>
+        <PreferenceCheckbox
+          label="Remember graphics mode on login"
+          checked={state.rememberGraphicsMode}
+          onCheckedChange={(checked) => {
+            graphicsPreferences.setRememberGraphicsMode(checked);
+          }}
+        />
+      </Grid>
+      <Separator size="4" />
+      <Grid gap="2">
+        <Flex justify="between" align="center" gap="4" wrap="wrap">
+          <Grid gap="1">
             <Text size="2" weight="medium">Anti-aliasing</Text>
             <Text size="1" color="gray">
               Smooths object and transparent texture edges.

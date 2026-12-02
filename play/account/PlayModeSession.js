@@ -1,5 +1,15 @@
-const RESUME_KEY = "new-yokosuka.mode-resume.v1";
+export const MODE_RESUME_STORAGE_KEY = "new-yokosuka.mode-resume.v1";
+const RESUME_KEY = MODE_RESUME_STORAGE_KEY;
 export const PLAY_MODES = Object.freeze(["story", "free_roam"]);
+
+export function hasPendingModeResume(storage = globalThis.sessionStorage) {
+  try {
+    const id = Number(storage?.getItem(RESUME_KEY));
+    return Number.isSafeInteger(id) && id > 0;
+  } catch {
+    return false;
+  }
+}
 
 export function effectiveAvatar(character) {
   return character?.playMode === "story" ? "ryo" : character?.avatarId;

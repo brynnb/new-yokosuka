@@ -22,6 +22,7 @@ import state from "../src/state.js";
 import {scheduledActorStoryVisible} from "../src/ScheduledActorPresentation.js";
 import {
   DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+  ENHANCED_FIRST_PERSON_MIN_PITCH,
 } from "../src/ThirdPersonController.js";
 import { updateModelVisibility } from "../src/variants.js";
 import { GAME_DAY_MS } from "../src/WorldTime.js";
@@ -650,6 +651,22 @@ function createPlayRuntime() {
     setWorldDate: date => worldHud.setWorldDate(date),
     updateDebugClock: ({ serverDate, date, clock }) => {
       if (!LOCAL_DEBUG) return;
+      const isStoryMode = accountSession.character?.playMode === "story";
+      if (isStoryMode) {
+        if (clock.debugHour !== null) clock.setDebugHour(null);
+        dom.debugTimeOfDay.value = String(
+          serverDate.getUTCHours() + serverDate.getUTCMinutes() / 60,
+        );
+        dom.debugTimeOfDay.disabled = true;
+        dom.debugTimeOfDay.title = "Disabled in Story mode; use Wait until in the sidebar.";
+        dom.debugTimeOfDayValue.value = `Story · ${formatGameTime(serverDate)}`;
+        dom.debugLiveClock.disabled = true;
+        return;
+      }
+      dom.debugTimeOfDay.title = "";
+      if (!dom.debugTimeOfDay.dataset.updating) {
+        dom.debugTimeOfDay.disabled = false;
+      }
       if (clock.debugHour === null) {
         dom.debugTimeOfDay.value = String(
           serverDate.getUTCHours() + serverDate.getUTCMinutes() / 60,
@@ -2211,11 +2228,14 @@ function createPlayRuntime() {
     ),
   });
   const unsubscribeDynamicResolutionPreference = graphicsPreferences.subscribe(
-    ({ dynamicResolution, renderResolution }) => {
+    ({ dynamicResolution, renderResolution, graphicsMode }) => {
       playLoop.setMaximumRenderPixelRatio(
         renderPixelRatioCap(renderResolution),
       );
       playLoop.setAdaptiveResolutionEnabled(dynamicResolution);
+      playerRuntime.controller?.setFirstPersonMinPitch(
+        graphicsMode === "enhanced" ? ENHANCED_FIRST_PERSON_MIN_PITCH : null,
+      );
     },
   );
   let playRuntimeStarted = false;

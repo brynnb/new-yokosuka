@@ -463,10 +463,30 @@ export class ThirdPersonController {
         }
         if (!zoom.firstPerson) {
             this.thirdPersonCameraDistance = zoom.cameraDistance;
+            this.cameraPitch = Math.max(
+                this.options.cameraMinPitch,
+                Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+            );
         } else if (!wasFirstPerson) {
             this.thirdPersonCameraDistance = previousDistance;
         }
         return zoom;
+    }
+
+    effectiveMinPitch() {
+        if (this.firstPerson && Number.isFinite(this.options.firstPersonMinPitch)) {
+            return this.options.firstPersonMinPitch;
+        }
+        return this.options.cameraMinPitch;
+    }
+
+    setFirstPersonMinPitch(minPitch) {
+        this.options.firstPersonMinPitch = Number.isFinite(minPitch) ? minPitch : null;
+        this.cameraPitch = Math.max(
+            this.effectiveMinPitch(),
+            Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+        );
+        if (this.firstPerson) this.updateCamera(1);
     }
 
     orbitBy(deltaYaw, deltaPitch) {
@@ -477,7 +497,7 @@ export class ThirdPersonController {
         this.cameraPitch = orbitPitch(
             this.cameraPitch,
             deltaPitch,
-            this.options.cameraMinPitch,
+            this.effectiveMinPitch(),
             this.options.cameraMaxPitch,
         );
     }
@@ -1491,7 +1511,7 @@ export class ThirdPersonController {
                 this.thirdPersonCameraDistance,
             );
         this.cameraPitch = Math.max(
-            this.options.cameraMinPitch,
+            this.effectiveMinPitch(),
             Math.min(
                 this.options.cameraMaxPitch,
                 Number.isFinite(snapshot.cameraPitch)
@@ -1535,6 +1555,11 @@ export class ThirdPersonController {
             if (resetThirdPersonView) {
                 this.cameraYaw = this.actorRoot.rotation.y + Math.PI;
                 this.cameraPitch = this.options.cameraPitch;
+            } else {
+                this.cameraPitch = Math.max(
+                    this.options.cameraMinPitch,
+                    Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+                );
             }
         }
         this.firstPerson = firstPerson;

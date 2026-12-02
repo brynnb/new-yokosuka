@@ -396,12 +396,76 @@ body.account-settings-open #account-ui-root .account-gate {
   min-height: 0;
 }
 
-.character-slot.selected {
+.character-slot.selected,
+.graphics-mode-card.selected {
   background:
     linear-gradient(90deg, rgb(19 143 160 / 0.3), transparent),
     rgb(255 255 255 / 0.07);
   border-color: #67d9e8;
   box-shadow: inset 3px 0 #67d9e8;
+}
+
+.account-shell-graphics-mode {
+  width: min(500px, calc(100vw - 40px));
+}
+
+.graphics-mode-options {
+  display: grid;
+  gap: 10px;
+}
+
+.graphics-mode-card {
+  display: grid;
+  width: 100%;
+  height: auto;
+  min-height: 76px;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.graphics-mode-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.graphics-mode-card strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.graphics-mode-card small {
+  color: #aeb8c0;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+
+.graphics-mode-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(103 217 232 / 0.16);
+  color: #8ee7f2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.graphics-mode-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #dce4ea;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
 }
 
 .character-slot.empty {

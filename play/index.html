@@ -12,6 +12,13 @@
     <link rel="stylesheet" href="./play.css" />
   </head>
   <body class="account-pending">
+    <script>
+      try {
+        if (sessionStorage.getItem("new-yokosuka.mode-resume.v1")) {
+          document.body.classList.remove("account-pending");
+        }
+      } catch {}
+    </script>
     <div id="account-ui-root" class="account-ui-booting">
       <section class="account-gate" aria-live="polite">
         <div class="account-shell account-shell-entry">

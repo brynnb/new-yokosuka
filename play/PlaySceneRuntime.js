@@ -3,6 +3,7 @@ import { createLights } from "../src/lighting.js";
 import { createSceneLoaders } from "../src/rendering/SceneResources.js";
 import state from "../src/state.js";
 import { MenuBackgroundScene } from "./account/MenuBackgroundScene.js";
+import { hasPendingModeResume } from "./account/PlayModeSession.js";
 import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntime.js";
 
 export class PlaySceneRuntime {
@@ -24,7 +25,11 @@ export class PlaySceneRuntime {
       engine: this.engine,
       canvas: dom.canvas,
     });
-    this.menuBackground.start();
+    // Mode-switch reloads go straight into the world loading screen; do not
+    // flash the menu splash scene while resuming the character.
+    if (!hasPendingModeResume()) {
+      this.menuBackground.start();
+    }
 
     this.scene = new BABYLON.Scene(this.engine);
     this.scene.clearColor = new BABYLON.Color4(0.4, 0.6, 0.9, 1);

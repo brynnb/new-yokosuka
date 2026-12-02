@@ -9,6 +9,7 @@ import {
   useAccountStore,
 } from "./react/accountStore.js";
 import { availableCutscene } from "../config/cutscenes.js";
+import { graphicsPreferences } from "../../src/rendering/GraphicsPreferences.js";
 
 export function mostRecentlyPlayedCharacter(characters = []) {
   const playedAt = (character) => {
@@ -194,13 +195,25 @@ export class ReactAccountFlow {
     this.sounds?.changeCharacter();
   }
 
-  enterWorld() {
+  enterWorld({ skipGraphicsPrompt = false } = {}) {
     const selected = useAccountStore.getState().selectedCharacter;
     if (!selected || !this.characterResolve) return;
+    if (
+      !skipGraphicsPrompt
+      && !graphicsPreferences.getState().rememberGraphicsMode
+    ) {
+      useAccountStore.setState({ screen: "graphicsMode", error: "" });
+      return;
+    }
     const resolve = this.characterResolve;
     this.characterResolve = null;
     useAccountStore.setState({ screen: "closed" });
     resolve(selected);
+  }
+
+  confirmGraphicsMode(mode, { remember = false } = {}) {
+    graphicsPreferences.chooseGraphicsMode(mode, { remember });
+    this.enterWorld({ skipGraphicsPrompt: true });
   }
 
   showCharacterCreator() {

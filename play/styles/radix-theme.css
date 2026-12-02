@@ -449,8 +449,22 @@
 }
 
 .account-shell-radix .character-slot-number,
-.account-shell-radix .character-slot small {
-  color: #597179;
+.account-shell-radix .character-slot small,
+.account-shell-radix .graphics-mode-card small {
+  color: #4f6870;
+}
+
+.account-shell-radix .graphics-mode-card strong {
+  color: #152c32;
+}
+
+.account-shell-radix .graphics-mode-badge {
+  background: rgb(8 121 133 / 0.14);
+  color: #087985;
+}
+
+.account-shell-radix .graphics-mode-remember {
+  color: #193239;
 }
 
 .account-shell-radix .character-detail,
@@ -480,6 +494,8 @@
 
 .account-shell-radix .character-slot.selected,
 .account-shell-radix .character-slot.selected:hover:not(:disabled),
+.account-shell-radix .graphics-mode-card.selected,
+.account-shell-radix .graphics-mode-card.selected:hover:not(:disabled),
 .account-shell-radix .cutscene-list-item.selected {
   background:
     linear-gradient(90deg, rgb(103 217 232 / 0.8), rgb(103 217 232 / 0.45)),

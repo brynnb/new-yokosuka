@@ -1,8 +1,9 @@
 import { create } from "zustand";
+import { hasPendingModeResume } from "../PlayModeSession.js";
 
 export const useAccountStore = create(() => ({
   controller: null,
-  screen: "entry",
+  screen: hasPendingModeResume() ? "closed" : "entry",
   connectionStatus: {
     state: "checking",
     text: "Checking Server...",

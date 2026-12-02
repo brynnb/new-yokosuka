@@ -104,6 +104,7 @@ export class AccountSession {
     if (!reviewCutscenes) this.connectionStatus.start((status) => flow.setConnectionStatus(status));
     let authenticationScreen = reviewCutscenes ? "cutscenes" : "entry";
     while (!this.character) {
+      document.body?.classList?.add("account-pending");
       const authenticated = await flow.authenticate({
         screen: authenticationScreen,
       });

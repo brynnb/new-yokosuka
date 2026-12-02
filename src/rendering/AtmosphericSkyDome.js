@@ -43,7 +43,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.30,
     cloudShadowStrength: 1.25,
     cloudSilverLining: 0.46,
-    cloudSpeed: 0.0042,
+    cloudSpeed: 0.00075,
     cloudScale: 0.064,
     cloudDetailContrast: 1.15,
     starIntensity: 0.06,
@@ -74,7 +74,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.38,
     cloudShadowStrength: 1.45,
     cloudSilverLining: 0.38,
-    cloudSpeed: 0.0048,
+    cloudSpeed: 0.00085,
     cloudScale: 0.068,
     cloudDetailContrast: 1.32,
     starIntensity: 0.0,
@@ -105,7 +105,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.34,
     cloudShadowStrength: 1.85,
     cloudSilverLining: 0.68,
-    cloudSpeed: 0.0045,
+    cloudSpeed: 0.00080,
     cloudScale: 0.066,
     cloudDetailContrast: 1.42,
     starIntensity: 0.0,
@@ -136,7 +136,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.28,
     cloudShadowStrength: 1.0,
     cloudSilverLining: 0.26,
-    cloudSpeed: 0.0036,
+    cloudSpeed: 0.00065,
     cloudScale: 0.062,
     cloudDetailContrast: 1.1,
     starIntensity: 0.85,
@@ -167,7 +167,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.26,
     cloudShadowStrength: 0.95,
     cloudSilverLining: 0.30,
-    cloudSpeed: 0.0032,
+    cloudSpeed: 0.00060,
     cloudScale: 0.062,
     cloudDetailContrast: 1.08,
     starIntensity: 1.25,
@@ -198,7 +198,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.22,
     cloudShadowStrength: 0.92,
     cloudSilverLining: 0.18,
-    cloudSpeed: 0.0056,
+    cloudSpeed: 0.0010,
     cloudScale: 0.048,
     cloudDetailContrast: 0.95,
     starIntensity: 0.0,
@@ -229,7 +229,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.24,
     cloudShadowStrength: 1.38,
     cloudSilverLining: 0.12,
-    cloudSpeed: 0.0072,
+    cloudSpeed: 0.00135,
     cloudScale: 0.046,
     cloudDetailContrast: 1.32,
     starIntensity: 0.0,
@@ -260,7 +260,7 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudHorizonBoost: 0.24,
     cloudShadowStrength: 1.12,
     cloudSilverLining: 0.16,
-    cloudSpeed: 0.0058,
+    cloudSpeed: 0.00105,
     cloudScale: 0.048,
     cloudDetailContrast: 1.16,
     starIntensity: 0.0,
@@ -377,17 +377,19 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     float azimuth = atan(dir.z, dir.x) / TWO_PI + 0.5;
     // Clamp V >= 0.065 to skip the dark border row at the bottom of T_Sky_Clouds_M
     float panoV = mix(0.065, 0.94, pow(clampedElev, 0.74));
+    // Both cloud octaves drift in the same wind direction with a small speed
+    // differential so clouds gently billow without shearing past each other.
     vec2 panoUV1 = vec2(azimuth + uTime * uCloudSpeed, panoV);
     vec2 panoUV2 = vec2(
-      azimuth * 1.62 - uTime * uCloudSpeed * 0.58 + 0.37,
+      azimuth * 1.62 + uTime * uCloudSpeed * 1.16 + 0.37,
       clamp(panoV * 0.90 + 0.06, 0.065, 0.94)
     );
     float panoSample1 = texture2D(cloudMaskTex, panoUV1).r;
     float panoSample2 = texture2D(cloudMaskTex, panoUV2).r;
-    float panoDensity = mix(panoSample1, panoSample1 * 0.55 + panoSample2 * 0.55, 0.52);
+    float panoDensity = mix(panoSample1, panoSample1 * 0.62 + panoSample2 * 0.44, 0.45);
 
     // Macro variation from UE VolumetricClouds/CloudWeatherTexture
-    vec2 panoWeatherUV = vec2(azimuth * 1.5 + uTime * uCloudSpeed * 0.35, clamp(clampedElev * 1.15 + 0.08, 0.02, 0.98));
+    vec2 panoWeatherUV = vec2(azimuth * 1.5 + uTime * uCloudSpeed * 0.92, clamp(clampedElev * 1.15 + 0.08, 0.02, 0.98));
     vec3 panoWeather = texture2D(cloudWeatherTex, panoWeatherUV).rgb;
     float macroPano = mix(0.76, 1.18, clamp(panoWeather.b * 0.75 + panoWeather.g * 0.45, 0.0, 1.0));
     panoDensity *= macroPano;
@@ -399,23 +401,24 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     float shellDist = sqrt(b * b + 2.0 * planetR * cloudAlt + cloudAlt * cloudAlt) - b;
     vec2 shellPos = dir.xz * shellDist * uCloudScale;
 
-    vec2 weatherUV = shellPos * 0.24 + vec2(uTime * uCloudSpeed * 0.42, uTime * uCloudSpeed * 0.16);
+    vec2 weatherUV = shellPos * 0.24 + vec2(uTime * uCloudSpeed * 0.42, uTime * uCloudSpeed * 0.14);
     vec3 weatherMap = texture2D(cloudWeatherTex, weatherUV).rgb;
     float weatherFactor = clamp(weatherMap.b * 0.78 + weatherMap.g * 0.52, 0.0, 1.0);
 
     // Correct for T_Sky_Clouds_M's 2:1 aspect ratio and safeCloudPlaneV's [0.16, 0.84]
     // span so overhead clouds sample square texels instead of stretching diagonally.
+    // Keep both overhead octaves aligned with the same wind direction.
     vec2 planeUV1 = vec2(
-      shellPos.x * 0.24 + uTime * uCloudSpeed * 1.45,
-      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.42)
+      shellPos.x * 0.24 + uTime * uCloudSpeed * 0.55,
+      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.18)
     );
     vec2 planeUV2 = vec2(
-      shellPos.x * 0.44 - uTime * uCloudSpeed * 0.82 + 0.29,
-      safeCloudPlaneV(shellPos.y * 1.18 - uTime * uCloudSpeed * 0.30 + 0.61)
+      shellPos.x * 0.44 + uTime * uCloudSpeed * 0.64 + 0.29,
+      safeCloudPlaneV(shellPos.y * 1.18 + uTime * uCloudSpeed * 0.21 + 0.61)
     );
     float planeDetail1 = texture2D(cloudMaskTex, planeUV1).r;
     float planeDetail2 = texture2D(cloudMaskTex, planeUV2).r;
-    float planeDensity = planeDetail1 * 0.72 + planeDetail2 * 0.38;
+    float planeDensity = planeDetail1 * 0.76 + planeDetail2 * 0.32;
     planeDensity *= mix(0.66, 1.26, weatherFactor);
 
     // Blend horizon bank smoothly into curved overhead cloud plane
@@ -448,8 +451,8 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     float shellDist = sqrt(b * b + 2.0 * planetR * cloudAlt + cloudAlt * cloudAlt) - b;
     vec2 shellPos = dir.xz * shellDist * uCloudScale;
     vec2 planeUV = vec2(
-      shellPos.x * 0.24 + uTime * uCloudSpeed * 1.45,
-      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.42)
+      shellPos.x * 0.24 + uTime * uCloudSpeed * 0.55,
+      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.18)
     );
     float planeSample = texture2D(cloudMaskTex, planeUV).r;
 

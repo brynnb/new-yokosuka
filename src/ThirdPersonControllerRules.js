@@ -1,5 +1,9 @@
 import * as BABYLON from "@babylonjs/core";
 
+// Enhanced first-person allows looking nearly straight up (~87 deg) while
+// staying just shy of -PI/2 so the camera view matrix never hits gimbal flip.
+export const ENHANCED_FIRST_PERSON_MIN_PITCH = -1.52;
+
 export const DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS = Object.freeze({
     walkSpeed: 1.55,
     runSpeed: 6.35,
@@ -40,6 +44,7 @@ export const DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS = Object.freeze({
     cameraPitch: 0.24,
     cameraMinPitch: -0.35,
     cameraMaxPitch: 1.05,
+    firstPersonMinPitch: null,
     cameraSensitivity: 0.0025,
     touchCameraSensitivity: 0.004,
     touchPinchStepPixels: 24,

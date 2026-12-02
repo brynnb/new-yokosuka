@@ -1,7 +1,9 @@
 import {
   DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+  ENHANCED_FIRST_PERSON_MIN_PITCH,
   ThirdPersonController,
 } from "../../src/ThirdPersonController.js";
+import { graphicsPreferences } from "../../src/rendering/GraphicsPreferences.js";
 import {
   MARTIAL_ARTS_FOLLOWUP_STAGES,
   MARTIAL_ARTS_MOVES,
@@ -349,6 +351,11 @@ export class PlayerRuntime {
         noClipEnabled: this.noClipEnabled,
         toggleNoClipKey: this.noClipEnabled ? "KeyZ" : null,
         toggleFirstPersonKey: "KeyR",
+        firstPersonMinPitch: (
+          graphicsPreferences.getState().graphicsMode === "enhanced"
+            ? ENHANCED_FIRST_PERSON_MIN_PITCH
+            : null
+        ),
         getKeyBinding: this.getBinding,
         inputContext: "exploration",
         cameraSensitivity: (

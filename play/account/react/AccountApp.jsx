@@ -5,8 +5,10 @@ import {
   Button,
   Callout,
   Card,
+  Checkbox,
   TextField,
 } from "@radix-ui/themes";
+import { graphicsPreferences } from "../../../src/rendering/GraphicsPreferences.js";
 
 import {
   characterSlots,
@@ -824,6 +826,106 @@ function CharacterCreateScreen() {
   );
 }
 
+function GraphicsModeScreen() {
+  const controller = useAccountStore((state) => state.controller);
+  const selectedCharacter = useAccountStore((state) => state.selectedCharacter);
+  const initialPrefs = useMemo(() => graphicsPreferences.getState(), []);
+  const [selectedMode, setSelectedMode] = useState(
+    initialPrefs.graphicsMode || "enhanced",
+  );
+  const [remember, setRemember] = useState(
+    Boolean(initialPrefs.rememberGraphicsMode),
+  );
+
+  return (
+    <AccountShell
+      title="Choose Graphics Mode"
+      copy={selectedCharacter
+        ? `Select how New Yokosuka looks for ${selectedCharacter.name}. You can switch anytime in the sidebar.`
+        : "Select how New Yokosuka looks. You can switch anytime in the sidebar."}
+      className="account-shell-entry account-shell-graphics-mode"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        controller?.sounds?.confirm();
+        controller?.backToCharacterSelect();
+      }}
+    >
+      <div
+        className="graphics-mode-options"
+        role="radiogroup"
+        aria-label="Graphics mode"
+      >
+        <AccountButton
+          role="radio"
+          aria-checked={selectedMode === "enhanced"}
+          className={[
+            "selection-change",
+            "character-slot-button",
+            "graphics-mode-card",
+            selectedMode === "enhanced" ? "selected" : "",
+          ].filter(Boolean).join(" ")}
+          onClick={() => setSelectedMode("enhanced")}
+        >
+          <span className="graphics-mode-card-header">
+            <strong>Enhanced</strong>
+            <span className="graphics-mode-badge">Default</span>
+          </span>
+          <small>
+            Atmospheric skybox with drifting clouds and sun/moon scattering,
+            plus full upward look in first person.
+          </small>
+        </AccountButton>
+        <AccountButton
+          role="radio"
+          aria-checked={selectedMode === "classic"}
+          className={[
+            "selection-change",
+            "character-slot-button",
+            "graphics-mode-card",
+            selectedMode === "classic" ? "selected" : "",
+          ].filter(Boolean).join(" ")}
+          onClick={() => setSelectedMode("classic")}
+        >
+          <span className="graphics-mode-card-header">
+            <strong>Classic</strong>
+          </span>
+          <small>
+            Original Dreamcast-style skybox textures and classic camera look
+            limits.
+          </small>
+        </AccountButton>
+      </div>
+      <label className="graphics-mode-remember">
+        <Checkbox
+          id="remember-graphics-mode"
+          checked={remember}
+          onCheckedChange={(checked) => {
+            setRemember(checked === true);
+            controller?.sounds?.move();
+          }}
+        />
+        <span>Remember my choice</span>
+      </label>
+      <div className="account-footer-actions">
+        <AccountButton
+          className="selection-change ny-button-light"
+          onClick={() => controller.backToCharacterSelect()}
+        >
+          Back
+        </AccountButton>
+        <AccountButton
+          className="ny-button-primary account-button-big"
+          onClick={() => controller.confirmGraphicsMode(selectedMode, { remember })}
+        >
+          Enter World
+        </AccountButton>
+      </div>
+    </AccountShell>
+  );
+}
+
 function DeleteCharacterScreen() {
   const controller = useAccountStore((state) => state.controller);
   const character = useAccountStore((state) => state.deleteTarget);
@@ -912,6 +1014,8 @@ export function AccountApp() {
       return <CharacterSelectScreen />;
     case "characterCreate":
       return <CharacterCreateScreen />;
+    case "graphicsMode":
+      return <GraphicsModeScreen />;
     case "deleteCharacter":
       return <DeleteCharacterScreen />;
     case "sessionEnded":
