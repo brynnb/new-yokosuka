@@ -299,7 +299,6 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
 
   varying vec3 vDir;
 
-  uniform sampler2D cloudMaskTex;
   uniform sampler2D cloudWeatherTex;
   uniform sampler2D starTex;
   uniform sampler2D moonTex;
@@ -364,108 +363,152 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     return fract(52.9829189 * fract(dot(pixelCoord, vec2(0.06711056, 0.00583715))));
   }
 
-  // Seamless triangle-wave wrap keeping V strictly inside [0.16, 0.84] so
-  // planar overhead cloud lookups never hit T_Sky_Clouds_M's bottom black strip.
-  float safeCloudPlaneV(float y) {
-    float tri = abs(fract(y * 0.5) * 2.0 - 1.0);
-    return mix(0.16, 0.84, tri);
+  // Sin-free hashes (Dave Hoskins) prevent GPU precision banding at large coords
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
 
-  // Evaluate combined UE T_Sky_Clouds_M panoramic bank + curved perspective
-  // overhead cloud shell modulated by UE CloudWeatherTexture.
-  float sampleCloudDensity(vec3 dir, float elev) {
-    float clampedElev = max(elev, 0.0);
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
 
-    // 1. Panoramic UE M_Sky_Panning_Clouds2 horizon-to-mid stratocumulus bank
-    float azimuth = atan(dir.z, dir.x) / TWO_PI + 0.5;
-    // Clamp V >= 0.065 to skip the dark border row at the bottom of T_Sky_Clouds_M
-    float panoV = mix(0.065, 0.94, pow(clampedElev, 0.74));
-    // All azimuth multipliers MUST be exact integers (1.0, 2.0) so textures wrap
-    // seamlessly across the atan(-PI -> +PI) branch cut with zero vertical seam.
-    vec2 panoUV1 = vec2(azimuth + uTime * uCloudSpeed, panoV);
-    vec2 panoUV2 = vec2(
-      azimuth * 2.0 + uTime * uCloudSpeed * 1.16 + 0.37,
-      clamp(panoV * 0.90 + 0.06, 0.065, 0.94)
-    );
-    float panoSample1 = texture2D(cloudMaskTex, panoUV1).r;
-    float panoSample2 = texture2D(cloudMaskTex, panoUV2).r;
-    float panoDensity = mix(panoSample1, panoSample1 * 0.62 + panoSample2 * 0.44, 0.45);
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = hash12(i);
+    float b = hash12(i + vec2(1.0, 0.0));
+    float c = hash12(i + vec2(0.0, 1.0));
+    float d = hash12(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
 
-    // Macro variation from UE VolumetricClouds/CloudWeatherTexture (integer wrap)
-    vec2 panoWeatherUV = vec2(azimuth + uTime * uCloudSpeed * 0.92, clamp(clampedElev * 1.15 + 0.08, 0.02, 0.98));
-    vec3 panoWeather = texture2D(cloudWeatherTex, panoWeatherUV).rgb;
-    float macroPano = mix(0.76, 1.18, clamp(panoWeather.b * 0.75 + panoWeather.g * 0.45, 0.0, 1.0));
-    panoDensity *= macroPano;
+  // Cellular Worley billow produces rounded cumulus cauliflower shapes
+  float worleyBillow(vec2 p) {
+    vec2 n = floor(p);
+    vec2 f = fract(p);
+    float minDist = 1.0;
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 g = vec2(float(i), float(j));
+        vec2 o = hash22(n + g);
+        vec2 r = g + o - f;
+        minDist = min(minDist, dot(r, r));
+      }
+    }
+    return clamp(1.0 - sqrt(minDist), 0.0, 1.0);
+  }
 
-    // 2. Curved spherical cloud-shell projection (prevents zenith UV pinching)
+  vec2 rotFbm(vec2 p) {
+    return vec2(0.80 * p.x - 0.60 * p.y, 0.60 * p.x + 0.80 * p.y);
+  }
+
+  // Macro Perlin-Worley cumulus shape (resolution-independent, zero seams)
+  float cloudShapeFbm(vec2 p, float midFade) {
+    float n1 = valueNoise(p);
+    float w1 = worleyBillow(p * 1.15 + vec2(3.7, 1.9));
+    float base = mix(n1, w1, 0.42);
+
+    vec2 p2 = rotFbm(p * 2.04) + vec2(11.3, 5.7);
+    float n2 = valueNoise(p2);
+    float w2 = worleyBillow(p2 * 1.18 + vec2(2.1, 8.4));
+    base += mix(n2, w2, 0.48) * 0.46 * midFade;
+
+    vec2 p3 = rotFbm(p2 * 2.08) + vec2(7.1, 13.9);
+    base += valueNoise(p3) * 0.22 * midFade;
+
+    return base / (1.0 + 0.68 * midFade);
+  }
+
+  // High-frequency wispy cloud edge erosion (UE5 VolumetricCloud style)
+  float cloudDetailFbm(vec2 p, float detailFade) {
+    if (detailFade <= 0.01) return 0.5;
+    float sum = 0.0;
+    float amp = 0.52;
+    float norm = 0.0;
+    vec2 q = p;
+    for (int i = 0; i < 4; i++) {
+      float w = amp * detailFade;
+      sum += valueNoise(q) * w;
+      norm += w;
+      q = rotFbm(q * 2.11) + vec2(17.3, 9.2);
+      amp *= 0.52;
+      detailFade *= 0.86;
+    }
+    return mix(0.5, sum / max(0.001, norm), clamp(norm * 1.6, 0.0, 1.0));
+  }
+
+  // Intersect ray with curved atmospheric cloud layer around Earth (R = 6371 km)
+  float cloudShellDistance(float clampedElev, float cloudAltKm) {
     float planetR = 6371.0;
-    float cloudAlt = 2.6;
-    float b = planetR * max(clampedElev, 0.025);
-    float shellDist = sqrt(b * b + 2.0 * planetR * cloudAlt + cloudAlt * cloudAlt) - b;
-    vec2 shellPos = dir.xz * shellDist * uCloudScale;
+    float b = planetR * clampedElev;
+    return sqrt(b * b + 2.0 * planetR * cloudAltKm + cloudAltKm * cloudAltKm) - b;
+  }
 
-    vec2 weatherUV = shellPos * 0.24 + vec2(uTime * uCloudSpeed * 0.42, uTime * uCloudSpeed * 0.14);
+  // High-resolution UE5-style curved-shell cumulus & stratus cloud density:
+  // - Curved Earth shell naturally transitions from crisp puffy clouds overhead
+  //   to receding horizon cloud banks with zero atan wrap seams and zero pixelation.
+  // - UE CloudWeatherTexture supplies organic macro cloud clusters.
+  // - Multi-octave Perlin-Worley FBM + high-frequency erosion keeps edges crisp at 4K.
+  float sampleCloudDensityFull(vec2 worldKm, float shellDist, float clampedElev, bool includeFineDetail) {
+    // Wind drift (all layers share one coherent wind direction with tiny evolution differential)
+    vec2 wind = vec2(uTime * uCloudSpeed * 28.0, uTime * uCloudSpeed * 9.5);
+    vec2 p = worldKm * (uCloudScale * 4.2) + wind;
+
+    // Anti-aliasing fades for distant horizon clouds so they stay smooth without shimmer
+    float midFade = exp(-shellDist * 0.016);
+    float fineFade = exp(-shellDist * 0.042);
+
+    // Macro weather cluster variation from UE VolumetricClouds/CloudWeatherTexture
+    vec2 weatherUV = p * 0.055 + wind * 0.015;
     vec3 weatherMap = texture2D(cloudWeatherTex, weatherUV).rgb;
-    float weatherFactor = clamp(weatherMap.b * 0.78 + weatherMap.g * 0.52, 0.0, 1.0);
+    float weatherCluster = clamp(weatherMap.b * 0.72 + weatherMap.g * 0.55, 0.0, 1.0);
 
-    // Correct for T_Sky_Clouds_M's 2:1 aspect ratio and safeCloudPlaneV's [0.16, 0.84]
-    // span so overhead clouds sample square texels instead of stretching diagonally.
-    // Keep both overhead octaves aligned with the same wind direction.
-    vec2 planeUV1 = vec2(
-      shellPos.x * 0.24 + uTime * uCloudSpeed * 0.55,
-      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.18)
-    );
-    vec2 planeUV2 = vec2(
-      shellPos.x * 0.44 + uTime * uCloudSpeed * 0.64 + 0.29,
-      safeCloudPlaneV(shellPos.y * 1.18 + uTime * uCloudSpeed * 0.21 + 0.61)
-    );
-    float planeDetail1 = texture2D(cloudMaskTex, planeUV1).r;
-    float planeDetail2 = texture2D(cloudMaskTex, planeUV2).r;
-    float planeDensity = planeDetail1 * 0.76 + planeDetail2 * 0.32;
-    planeDensity *= mix(0.66, 1.26, weatherFactor);
+    // Primary billowy cloud mass
+    float shape = cloudShapeFbm(p * 0.42, midFade);
+    // Subtle large-scale billowing modulation
+    float macro = mix(shape, shape * (0.68 + 0.58 * weatherCluster), 0.55);
 
-    // Blend horizon bank smoothly into curved overhead cloud plane
-    float overheadWeight = smoothstep(0.18, 0.52, clampedElev);
-    float rawDensity = mix(panoDensity, planeDensity, overheadWeight);
-
-    // Cluster clouds slightly thicker toward the lower sky band (matching air00/air18)
-    float horizonCluster = uCloudHorizonBoost * exp(-clampedElev * 4.2);
+    // Cluster slightly denser toward the lower sky band (matching Shenmue's air00/air18 vibe)
+    float horizonCluster = uCloudHorizonBoost * exp(-clampedElev * 4.5);
     float coverage = clamp(uCloudCoverage + horizonCluster, 0.0, 0.995);
 
-    // Remap density by coverage threshold: crisper cumulus puffs at medium coverage,
-    // soft continuous stratus decks at high overcast/storm coverage.
     float threshold = 1.0 - coverage;
-    float softness = mix(0.24, 0.46, smoothstep(0.45, 0.88, uCloudCoverage));
-    float shaped = smoothstep(threshold - softness * 0.38, threshold + softness * 0.68, rawDensity);
-    return pow(clamp(shaped, 0.0, 1.0), 1.0 / max(0.35, uCloudDetailContrast));
+    float softness = mix(0.22, 0.44, smoothstep(0.45, 0.88, uCloudCoverage));
+    float baseDensity = smoothstep(threshold - softness * 0.35, threshold + softness * 0.65, macro);
+
+    if (!includeFineDetail || baseDensity <= 0.001) {
+      return pow(clamp(baseDensity, 0.0, 1.0), 1.0 / max(0.35, uCloudDetailContrast));
+    }
+
+    // UE5 VolumetricCloud edge erosion: carve crisp wispy detail mainly near edges
+    float erosion = cloudDetailFbm(p * 2.15 + wind * 0.14, fineFade);
+    float edgeMask = 1.0 - baseDensity * 0.72;
+    float erosionStrength = mix(0.34, 0.20, smoothstep(0.50, 0.90, uCloudCoverage)) * fineFade;
+    float sculpted = clamp(baseDensity - (1.0 - erosion) * erosionStrength * edgeMask, 0.0, 1.0);
+    // Subtle wispy bright puffs inside thick cloud cores for cauliflower richness
+    sculpted = clamp(sculpted + (erosion - 0.5) * 0.16 * baseDensity * fineFade, 0.0, 1.0);
+
+    return pow(clamp(sculpted, 0.0, 1.0), 1.0 / max(0.35, uCloudDetailContrast));
   }
 
-  // Lightweight 2-tap density lookup used along the sun shadow ray so
-  // directional self-shadowing stays fast on mobile/integrated GPUs.
-  float sampleCloudShadowDensity(vec3 dir, float elev) {
-    float clampedElev = max(elev, 0.0);
-    float azimuth = atan(dir.z, dir.x) / TWO_PI + 0.5;
-    float panoV = mix(0.065, 0.94, pow(clampedElev, 0.74));
-    float panoSample = texture2D(cloudMaskTex, vec2(azimuth + uTime * uCloudSpeed, panoV)).r;
-
-    float planetR = 6371.0;
-    float cloudAlt = 2.6;
-    float b = planetR * max(clampedElev, 0.025);
-    float shellDist = sqrt(b * b + 2.0 * planetR * cloudAlt + cloudAlt * cloudAlt) - b;
-    vec2 shellPos = dir.xz * shellDist * uCloudScale;
-    vec2 planeUV = vec2(
-      shellPos.x * 0.24 + uTime * uCloudSpeed * 0.55,
-      safeCloudPlaneV(shellPos.y * 0.66 + uTime * uCloudSpeed * 0.18)
-    );
-    float planeSample = texture2D(cloudMaskTex, planeUV).r;
-
-    float overheadWeight = smoothstep(0.18, 0.52, clampedElev);
-    float rawDensity = mix(panoSample, planeSample, overheadWeight);
-    float horizonCluster = uCloudHorizonBoost * exp(-clampedElev * 4.2);
-    float coverage = clamp(uCloudCoverage + horizonCluster, 0.0, 0.995);
-    float threshold = 1.0 - coverage;
-    float softness = mix(0.24, 0.46, smoothstep(0.45, 0.88, uCloudCoverage));
-    return smoothstep(threshold - softness * 0.38, threshold + softness * 0.68, rawDensity);
+  // High-altitude delicate cirrus veil for clear / dawn / sunset skies
+  float sampleCirrusDensity(vec3 dir, float clampedElev) {
+    float cirrusDist = cloudShellDistance(clampedElev, 7.8);
+    vec2 wind = vec2(uTime * uCloudSpeed * 38.0, uTime * uCloudSpeed * 12.0);
+    vec2 cp = dir.xz * cirrusDist * 0.085 + wind * 0.32;
+    // Gently elongated high-altitude jet-stream streaks
+    vec2 stretched = vec2(cp.x * 0.55 + cp.y * 0.25, cp.y * 1.45 - cp.x * 0.18);
+    float fade = exp(-cirrusDist * 0.012);
+    float n1 = valueNoise(stretched);
+    float n2 = valueNoise(rotFbm(stretched * 2.4) + vec2(4.2, 7.8));
+    float n3 = valueNoise(rotFbm(stretched * 5.2) + vec2(9.1, 2.6));
+    float wisp = n1 * 0.52 + n2 * 0.32 * fade + n3 * 0.16 * fade;
+    return smoothstep(0.60, 0.86, wisp) * smoothstep(0.06, 0.28, clampedElev) * fade;
   }
 
   void main(void) {
@@ -570,46 +613,61 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
       color = mix(color, moonDiscColor + skyColor * 0.24, moonDiscAlpha);
     }
 
-    // --- 4. Volumetric-Style Multi-Layer Clouds (UE Clouds + Dual-Lobe Lighting) ---
+    // --- 4. High-Resolution Curved-Shell Volumetric Clouds (UE5 Style) ---
     if (uCloudOpacity > 0.001 && elev > -0.01) {
-      float cloudDensity = sampleCloudDensity(dir, elev);
+      float clampedElev = max(elev, 0.005);
 
-      // Light source for clouds: sun in daytime/twilight, moon at night
-      vec3 cloudLightDir = uMoonIntensity > 0.35 && uSunDiscIntensity < 0.05
-        ? normalize(uMoonDirection)
-        : sunDir;
+      // Subtle high-altitude cirrus veil on partly cloudy / clear skies
+      float cirrusStrength = (1.0 - smoothstep(0.55, 0.82, uCloudCoverage)) * 0.26 * uCloudOpacity;
+      if (cirrusStrength > 0.005) {
+        float cirrus = sampleCirrusDensity(dir, clampedElev);
+        vec3 cirrusColor = mix(uCloudLitColor, uHorizonColor, 0.18);
+        color = mix(color, cirrusColor, cirrus * cirrusStrength);
+      }
 
-      // 3-tap directional optical-depth estimate toward light (UE VolumetricCloud self-shadowing)
-      vec3 sDir1 = normalize(dir + (cloudLightDir - dir) * 0.045 + vec3(0.0, 0.015, 0.0));
-      vec3 sDir2 = normalize(dir + (cloudLightDir - dir) * 0.105 + vec3(0.0, 0.035, 0.0));
-      vec3 sDir3 = normalize(dir + (cloudLightDir - dir) * 0.185 + vec3(0.0, 0.060, 0.0));
-      float d1 = sampleCloudShadowDensity(sDir1, max(0.01, sDir1.y));
-      float d2 = sampleCloudShadowDensity(sDir2, max(0.01, sDir2.y));
-      float d3 = sampleCloudShadowDensity(sDir3, max(0.01, sDir3.y));
-      float opticalDepth = (d1 * 0.45 + d2 * 0.35 + d3 * 0.20) * uCloudShadowStrength;
+      // Main cumulus / stratus cloud layer on curved Earth shell (2.8 km altitude)
+      float shellDist = cloudShellDistance(clampedElev, 2.8);
+      vec2 cloudPosKm = dir.xz * shellDist;
+      float cloudDensity = sampleCloudDensityFull(cloudPosKm, shellDist, clampedElev, true);
 
-      // Beer-Lambert transmittance + multi-scattering floor + powder brightening
-      float beer = exp(-opticalDepth * 1.45);
-      float multiScatter = 0.24 * exp(-opticalDepth * 0.32);
-      float directLight = max(beer, multiScatter);
-      float powder = 1.0 - 0.55 * exp(-cloudDensity * 2.6);
+      if (cloudDensity > 0.001) {
+        // Light source for clouds: sun in daytime/twilight, moon at night
+        vec3 cloudLightDir = uMoonIntensity > 0.35 && uSunDiscIntensity < 0.05
+          ? moonDir
+          : sunDir;
 
-      float cloudCosTheta = dot(dir, cloudLightDir);
-      float phase = dualLobeCloudPhase(cloudCosTheta);
-      float silverLining = clamp(phase * 1.55, 0.0, 2.2) * uCloudSilverLining * (0.35 + 0.65 * beer);
+        // 3-tap directional sun-march on the cloud shell for crisp 3D cauliflower
+        // self-shadowing (lit tops & edges, deep sculpted undersides)
+        vec2 lightStepXZ = normalize(cloudLightDir.xz + vec2(1e-4, 0.0));
+        float lightSlope = clamp(1.0 - max(0.15, cloudLightDir.y), 0.25, 1.0);
+        float d1 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (0.45 * lightSlope), shellDist, clampedElev, false);
+        float d2 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (1.25 * lightSlope), shellDist, clampedElev, false);
+        float d3 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (2.60 * lightSlope), shellDist, clampedElev, false);
+        float opticalDepth = (d1 * 0.48 + d2 * 0.34 + d3 * 0.18) * uCloudShadowStrength;
 
-      // Height-based subtle vertical gradient (brighter cloud tops, richer shadowed bases)
-      float litFactor = clamp(directLight * (0.68 + 0.32 * powder) + (1.0 - cloudDensity) * 0.18, 0.0, 1.0);
-      vec3 cloudColor = mix(uCloudShadowColor, uCloudLitColor, litFactor);
-      cloudColor += uCloudRimColor * silverLining * (0.35 + 0.65 * (1.0 - cloudDensity * 0.45));
+        // Beer-Lambert transmittance + multi-scattering floor + powder brightening
+        float beer = exp(-opticalDepth * 1.55);
+        float multiScatter = 0.24 * exp(-opticalDepth * 0.32);
+        float directLight = max(beer, multiScatter);
+        float powder = 1.0 - 0.55 * exp(-cloudDensity * 2.8);
 
-      // Distance aerial-perspective haze fades clouds smoothly into horizon color
-      float cloudHorizonFade = smoothstep(0.0, 0.13, elev);
-      float alpha = clamp(cloudDensity * uCloudOpacity * cloudHorizonFade, 0.0, 1.0);
+        float cloudCosTheta = dot(dir, cloudLightDir);
+        float phase = dualLobeCloudPhase(cloudCosTheta);
+        float silverLining = clamp(phase * 1.55, 0.0, 2.2) * uCloudSilverLining * (0.35 + 0.65 * beer);
 
-      // Clouds softly attenuate the sun/moon/stars behind them
-      vec3 cloudWithHaze = mix(uHorizonColor, cloudColor, smoothstep(0.0, 0.24, elev));
-      color = mix(color, cloudWithHaze, alpha);
+        // Bright sunlit crests + sculpted cool/warm undersides
+        float litFactor = clamp(directLight * (0.66 + 0.34 * powder) + (1.0 - cloudDensity) * 0.16, 0.0, 1.0);
+        vec3 cloudColor = mix(uCloudShadowColor, uCloudLitColor, litFactor);
+        cloudColor += uCloudRimColor * silverLining * (0.35 + 0.65 * (1.0 - cloudDensity * 0.45));
+
+        // Real aerial perspective fades distant horizon clouds smoothly into horizon haze
+        float aerialHaze = exp(-shellDist * 0.014);
+        float cloudHorizonFade = smoothstep(0.0, 0.09, elev);
+        float alpha = clamp(cloudDensity * uCloudOpacity * cloudHorizonFade, 0.0, 1.0);
+
+        vec3 cloudWithHaze = mix(uHorizonColor, cloudColor, mix(0.28, 1.0, aerialHaze));
+        color = mix(color, cloudWithHaze, alpha);
+      }
     }
 
     // --- 5. Seamless Lower Hemisphere / Nadir Ground Haze ---
@@ -810,25 +868,12 @@ function getSceneSkyTextures(scene) {
   let cached = sharedTexturesByScene.get(scene);
   if (
     cached
-    && !cached.clouds.isDisposed
     && !cached.stars.isDisposed
     && !cached.weather.isDisposed
     && !cached.moon.isDisposed
   ) {
     return cached;
   }
-
-  // Disable mipmaps on panoramically sampled cloud/weather maps so GPU LOD
-  // selection never picks a 1x1 mip across the atan(dir.z, dir.x) wrap edge.
-  const clouds = new BABYLON.Texture(
-    UE_SKY_TEXTURES.clouds,
-    scene,
-    true,
-    true,
-    BABYLON.Texture.BILINEAR_SAMPLINGMODE,
-  );
-  clouds.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
-  clouds.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
 
   const weather = new BABYLON.Texture(
     UE_SKY_TEXTURES.weather,
@@ -854,7 +899,7 @@ function getSceneSkyTextures(scene) {
   moon.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
   moon.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
 
-  cached = { clouds, weather, stars, moon };
+  cached = { weather, stars, moon };
   sharedTexturesByScene.set(scene, cached);
   return cached;
 }
@@ -966,12 +1011,11 @@ export function createAtmosphericSkyDome(scene) {
         "uCloudDetailContrast",
         "uStarIntensity",
       ],
-      samplers: ["cloudMaskTex", "cloudWeatherTex", "starTex", "moonTex"],
+      samplers: ["cloudWeatherTex", "starTex", "moonTex"],
     },
   );
 
   const textures = getSceneSkyTextures(scene);
-  material.setTexture("cloudMaskTex", textures.clouds);
   material.setTexture("cloudWeatherTex", textures.weather);
   material.setTexture("starTex", textures.stars);
   material.setTexture("moonTex", textures.moon);
