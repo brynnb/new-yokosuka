@@ -344,9 +344,12 @@ def build_geometry():
     CELL_SPAN = 1.0 - 2.0 * CELL_PAD
 
     def remap_uv_to_cell(uv_x, uv_y, col, row):
-        # Clamp original [0..1] UV and map into padded (col, row) of 4x4 top-down atlas
+        # Sketchfab's external textures/*.png folder is vertically flipped relative
+        # to the embedded PNGs inside shapespark-low-poly-plants-kit.gltf (where
+        # stems are at the top and leafy tips at the bottom). Invert V here so
+        # woody stems attach inward at the core/ground and leafy tips fan outward.
         u_clamped = max(0.0, min(1.0, uv_x))
-        v_clamped = max(0.0, min(1.0, uv_y))
+        v_clamped = 1.0 - max(0.0, min(1.0, uv_y))
         u_inner = CELL_PAD + u_clamped * CELL_SPAN
         v_inner = CELL_PAD + v_clamped * CELL_SPAN
         u_bl = col * 0.25 + u_inner * 0.25
