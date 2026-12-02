@@ -12,7 +12,7 @@ test("transition vignette profiles match Dreamcast fade timings and genkan shoe-
     id: "jomo-front-door-to-jhd0-entry-2",
     source: { area: "JOMO" },
   });
-  assert.equal(jomoExit.preDoorMotionId, "genkanPutOnShoes");
+  assert.equal(jomoExit.preDoorMotionId, "dojoPutOnShoes");
   assert.equal(jomoExit.preDoorFootwearOutdoor, true);
   assert.equal(jomoExit.fadeOutMs, 500);
 
@@ -20,8 +20,8 @@ test("transition vignette profiles match Dreamcast fade timings and genkan shoe-
     id: "jhd0-house-door-to-jomo-entry-0",
     source: { area: "JHD0" },
   });
-  assert.equal(jomoEnter.arrivalMotionId, "genkanTakeOffShoes");
-  assert.equal(jomoEnter.arrivalFootwearOutdoor, false);
+  assert.equal(jomoEnter.arrivalMotionId, undefined);
+  assert.equal(jomoEnter.arrivalFootwearOutdoor, true);
   assert.equal(jomoEnter.fadeOutMs, 500);
 
   const dcbnExit = transitionVignetteProfile({
@@ -92,7 +92,7 @@ test("TravelTransitions runs JOMO genkan shoe-putting-on vignette, swaps footwea
 
   assert.deepEqual(events, [
     "lock:true",
-    "emote:genkanPutOnShoes:AKI_HAKU_KUTU_225D_F",
+    "emote:dojoPutOnShoes:AKI_HAKU_KUTU_F",
     "wait:2800",
     "footwear:true",
     "door:toggle",
@@ -104,7 +104,7 @@ test("TravelTransitions runs JOMO genkan shoe-putting-on vignette, swaps footwea
   assert.equal(overlay.style.opacity, "0");
 });
 
-test("JOMO genkan exit selects allowance shoe motion when daily allowance is ready and JHD0 entry removes shoes", async () => {
+test("JOMO genkan exit selects allowance shoe motion when daily allowance is ready and JHD0 entry arrives in outdoor shoes", async () => {
   const events = [];
   const overlay = { style: { opacity: "0", transition: "" } };
   const vignettes = new TransitionVignetteRuntime({
@@ -124,8 +124,7 @@ test("JOMO genkan exit selects allowance shoe motion when daily allowance is rea
   assert.deepEqual(events, [
     "emote:genkanPutOnShoesAllowance:AKI_HAKU_L_HUUTOU_ETC_OKODUKAI_F",
     "footwear:true",
-    "emote:genkanTakeOffShoes:AKI_NUGU_KUTU_225D_F",
-    "footwear:false",
+    "footwear:true",
   ]);
 });
 

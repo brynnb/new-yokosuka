@@ -147,13 +147,21 @@ export class PlaySimulationRuntime {
         this.worldRuntime.activeWorld.id,
         controller.collider.position,
       );
+      const actorYaw = controller.actorRoot?.rotation?.y
+        ?? this.playerRuntime?.actorRoot?.rotation?.y
+        ?? controller.yaw
+        ?? 0;
       const spatialAction = this.spatialActionTriggers?.update(
         this.worldRuntime.activeWorld,
         controller.collider.position,
+        {
+          yawRadians: actorYaw,
+          moving: Boolean(movement?.moving),
+        },
       );
-      if (spatialAction) {
+      if (spatialAction && !spatialAction.approaching) {
         // Stop movement on the trigger tick itself so stateForMovement() does
-        // not immediately clear the newly started genkan/dojo footwear emote.
+        // not immediately clear a synchronously started footwear emote.
         movement = {
           ...movement,
           moving: false,

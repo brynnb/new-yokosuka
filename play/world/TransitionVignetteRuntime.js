@@ -10,12 +10,15 @@ const DEFAULT_FADE_IN_MS = 380;
 const DCBN_FADE_OUT_MS = 167;
 
 // Data-driven transition vignettes recovered from Dreamcast SCN3 MAPINFO scripts:
-// - JOMO front-door exit (0x571b6 / 0x57dec / 0x4434a): AKI_HAKU_KUTU_225D_F
-//   (or AKI_HAKU_L_HUUTOU_ETC_OKODUKAI_F) + YKC -> YKB footwear swap before dor0.
-// - JHD0 house-door entry (0x397ee -> JOMO 0x58464): AKI_NUGU_KUTU_225D_F + YKB -> YKC.
+// - JOMO front-door exit (0x571b6 / 0x57dec / 0x4434a): pre-door fallback if
+//   clicked while still in socks on the flat genkan floor (AKI_HAKU_KUTU_F /
+//   allowance variant) + YKC -> YKB footwear swap before dor0.
+// - JHD0 house-door entry (0x397ee -> JOMO entry 0 at Z=5.41 on the stone genkan):
+//   arrive wearing outdoor shoes (YKB) with LKUT/RKUT hidden; walking up to the
+//   hallway step triggers SpatialActionTriggerRuntime's AKI_NUGU_KUTU_225D_F.
 const TRANSITION_VIGNETTE_BY_ID = Object.freeze({
   "jomo-front-door-to-jhd0-entry-2": Object.freeze({
-    preDoorMotionId: "genkanPutOnShoes",
+    preDoorMotionId: "dojoPutOnShoes",
     preDoorAllowanceMotionId: "genkanPutOnShoesAllowance",
     preDoorDurationMs: 2800,
     preDoorFootwearOutdoor: true,
@@ -23,9 +26,7 @@ const TRANSITION_VIGNETTE_BY_ID = Object.freeze({
     fadeInMs: DEFAULT_FADE_IN_MS,
   }),
   "jhd0-house-door-to-jomo-entry-0": Object.freeze({
-    arrivalMotionId: "genkanTakeOffShoes",
-    arrivalDurationMs: 2400,
-    arrivalFootwearOutdoor: false,
+    arrivalFootwearOutdoor: true,
     fadeOutMs: DEFAULT_FADE_OUT_MS,
     fadeInMs: DEFAULT_FADE_IN_MS,
   }),

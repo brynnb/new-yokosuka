@@ -163,14 +163,16 @@ export class TravelTransitions {
     };
     if (serverDepartureCommitted) options.serverDepartureCommitted = true;
     const executeWarp = () => Promise.resolve(this.selectWorld(destinationWorld, options))
-      .finally(async () => {
-        try {
-          await this.vignettes?.runPostArrival?.(transition);
-        } finally {
+      .finally(() => {
+        const unlock = () => {
           this.getController()?.setMovementLocked(false);
           this.persistPlayerLocation();
           this.onTransitionArrived?.(transition);
+        };
+        if (this.vignettes?.runPostArrival) {
+          return Promise.resolve(this.vignettes.runPostArrival(transition)).finally(unlock);
         }
+        unlock();
       });
     if (this.vignettes?.runPreWarpFade) {
       void Promise.resolve(this.vignettes.runPreWarpFade(transition))

@@ -41,17 +41,18 @@ test("attachment controllers interpolate and transition on the displayed body cl
 });
 
 test("position-preserving emotes settle at their destination and transfer displacement only on completion", () => {
-  const frame = (x, z) => ({poseMatrices: [[1,0,0,0, 0,1,0,0, 0,0,1,0, x,0,z,1]]});
+  const frame = (x, y, z) => ({poseMatrices: [[1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]]});
   for (const preserveEndPosition of [false, true]) {
-    let actorX = 0, actorZ = 0, cleared = [];
-    const emote = {id: "drink", exit: "drink", preserveEndPosition};
+    let actorX = 0, actorY = 0, actorZ = 0, cleared = [];
+    const emote = {id: "drink", exit: "drink", preserveEndPosition, preserveEndY: preserveEndPosition};
     const animation = machine({renderMatrixByKey: new Map([[0,0]]),
       onEmoteCleared: event => {
         cleared.push(event);
         actorX += event.completionTranslation?.[0] || 0;
+        actorY += event.completionTranslation?.[1] || 0;
         actorZ += event.completionTranslation?.[2] || 0;
       }});
-    animation.clips = {idle: {frames: [frame(0.1, 0.2)]}, "drink:exit": {frames: [frame(0.1, 0.2), frame(1.1, -0.3)]}};
+    animation.clips = {idle: {frames: [frame(0.1, 0.9, 0.2)]}, "drink:exit": {frames: [frame(0.1, 0.9, 0.2), frame(1.1, 0.675, -0.3)]}};
     animation.prepareEmotePhaseClips([emote]);
     animation.playEmote(emote);
     animation.advanceEmotePhase();
@@ -60,17 +61,22 @@ test("position-preserving emotes settle at their destination and transfer displa
     animation.tick = 2;
     const before = animation.currentRoutes(0.9).routedMatrices.get(0);
     assert.ok(Math.abs(before[12] - (preserveEndPosition ? 1.1 : 0.1)) < 1e-6);
+    assert.ok(Math.abs(before[13] - (preserveEndPosition ? 0.675 : 0.9)) < 1e-6);
     animation.advanceEmotePhase();
     const after = animation.currentRoutes(0).routedMatrices.get(0);
     assert.ok(Math.abs(actorX + after[12] - before[12]) < 1e-6);
+    assert.ok(Math.abs(actorY + after[13] - before[13]) < 1e-6);
     assert.ok(Math.abs(actorZ + after[14] - before[14]) < 1e-6);
     assert.equal(cleared.length, 1);
+    assert.equal(cleared[0].completed, true);
     animation.clearEmote();
     assert.equal(cleared.length, 1, "completion cannot move the actor twice");
     animation.playEmote(emote);
     animation.clearEmote();
+    assert.equal(cleared.at(-1).completed, false);
     assert.equal(cleared.at(-1).completionTranslation, undefined, "cancellation must not teleport to the unplayed endpoint");
     assert.equal(animation.clips.idle.frames[0].poseMatrices[0][12], 0.1, "shared idle is never translated");
+    assert.equal(animation.clips.idle.frames[0].poseMatrices[0][13], 0.9, "shared idle y is never translated");
   }
 });
 

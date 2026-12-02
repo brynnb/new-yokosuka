@@ -119,22 +119,40 @@ export const INTERACTION_EMOTES = Object.freeze([
     loop: "AKI_AKI_SIT_CHAIR_DOWN_LP",
     holdLoopUntilMovement: true,
   },
-  // Genkan & Dojo footwear-swap vignettes (MOTION.BIN 0x0536/0x0537, M_JOMO 0x2042).
+  // Genkan & Dojo footwear-swap vignettes (MOTION.BIN 0x0536/0x0537/0x04fd/0x04bf, M_JOMO 0x2042).
+  // The 225D clips author a +/-0.225 m vertical step matching the JOMO genkan riser.
   {
     id: "genkanPutOnShoes",
     label: "Put on shoes",
+    preserveEndPosition: true,
+    preserveEndY: true,
     loop: "AKI_HAKU_KUTU_225D_F",
   },
   {
     id: "genkanPutOnShoesAllowance",
     label: "Take allowance and put on shoes",
     motionFile: "M_JOMO.MOTN",
+    preserveEndPosition: true,
+    preserveEndY: true,
     loop: "AKI_HAKU_L_HUUTOU_ETC_OKODUKAI_F",
   },
   {
     id: "genkanTakeOffShoes",
     label: "Take off shoes",
+    preserveEndPosition: true,
+    preserveEndY: true,
     loop: "AKI_NUGU_KUTU_225D_F",
+  },
+  {
+    id: "dojoPutOnShoes",
+    label: "Put on shoes",
+    preserveEndPosition: true,
+    loop: "AKI_HAKU_KUTU_F",
+  },
+  {
+    id: "dojoTakeOffShoes",
+    label: "Take off shoes",
+    loop: "AKI_AKI_NUGU_KUTU",
   },
   // Hazuki Residence everyday world-action vignettes (M_JOMO.MOTN).
   {

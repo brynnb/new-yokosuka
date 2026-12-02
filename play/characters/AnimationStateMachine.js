@@ -152,7 +152,9 @@ export class AnimationStateMachine {
       });
       shoulderRollRaw = result.shoulderRollRaw;
       const pose = splitRyoActorTranslation(result.matrices, {
-        extractHorizontal: rootMotion.kind === "travel",
+        extractHorizontal: options.keepHorizontalRootMotion
+          ? false
+          : rootMotion.kind === "travel",
       });
       frames.push({
         ...result,
@@ -297,6 +299,7 @@ export class AnimationStateMachine {
           this.clips[clipState] = this.buildClip(emoteMotion, emote[phase], {
             initialShoulderRollRaw: shoulderRollRaw,
             settleLoop: false,
+            keepHorizontalRootMotion: Boolean(emote.preserveEndPosition),
             authoredSoundCues: emote.audioCues?.[phase],
           });
           shoulderRollRaw = this.clips[clipState].shoulderRollRawEnd;
@@ -489,16 +492,18 @@ export class AnimationStateMachine {
       this.clips[blendInState] = this.buildPoseBlendClip(idlePose, firstPose);
       if (emote.preserveEndPosition) {
         const x = finalPose[0][12] - idlePose[0][12];
+        const y = emote.preserveEndY ? finalPose[0][13] - idlePose[0][13] : 0;
         const z = finalPose[0][14] - idlePose[0][14];
         const standingPose = idlePose.map(matrix => {
           const translated = [...matrix];
           translated[12] += x;
+          translated[13] += y;
           translated[14] += z;
           return translated;
         });
         // Settle at the authored destination, not back at the actor origin.
         const blend = this.buildPoseBlendClip(finalPose, standingPose);
-        blend.completionTranslation = [x, 0, z];
+        blend.completionTranslation = [x, y, z];
         this.clips[blendOutState] = blend;
       } else {
         this.clips[blendOutState] = this.buildPoseBlendClip(finalPose, idlePose);
@@ -1050,6 +1055,7 @@ export class AnimationStateMachine {
   clearEmote({ completed = false } = {}) {
     if (!this.activeEmote) return false;
     const previous = this.activeEmote;
+    previous.completed = Boolean(completed);
     if (completed) {
       previous.completionTranslation = this.clips[this.state]?.completionTranslation;
     }

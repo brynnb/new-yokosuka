@@ -168,11 +168,11 @@ export class PlayerRuntime {
         });
       },
       onActionCue,
-      onEmoteCleared: ({ emote, context, completionTranslation }) => {
+      onEmoteCleared: ({ emote, context, completionTranslation, completed }) => {
         if (completionTranslation) this.commitEmoteDisplacement(completionTranslation);
         setActiveEmote(null);
         onEmoteCleared(emote);
-        context?.onComplete?.();
+        context?.onComplete?.({ completed: Boolean(completed) });
       },
       onEmoteStarted: ({ emote }) => onEmoteStarted(emote),
     });
@@ -394,10 +394,14 @@ export class PlayerRuntime {
     const content = this.modelRoot._mt5CharacterContentRoot || this.modelRoot;
     const delta = Vector3.TransformNormal(Vector3.FromArray(translation), content.computeWorldMatrix(true));
     this.actorRoot.position.x += delta.x;
+    this.actorRoot.position.y += delta.y;
     this.actorRoot.position.z += delta.z;
     if (this.controller?.collider) {
       this.controller.collider.position.x = this.actorRoot.position.x;
+      this.controller.collider.position.y = this.actorRoot.position.y;
       this.controller.collider.position.z = this.actorRoot.position.z;
+      this.controller.collider.computeWorldMatrix?.(true);
+      this.controller.snapToTerrain?.(true);
     }
     this.persistLocation();
     this.markPresenceDirty();

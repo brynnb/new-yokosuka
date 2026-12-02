@@ -1368,6 +1368,15 @@ function createPlayRuntime() {
   });
   const spatialActionTriggers = new SpatialActionTriggerRuntime({
     playEmote,
+    approach: (pose, signal) => {
+      if (!controller) return Promise.resolve();
+      playerRuntime.clearEmote();
+      return controller.approachTo(
+        new BABYLON.Vector3(pose.position[0], pose.position[1], pose.position[2]),
+        pose.yaw,
+        { signal },
+      );
+    },
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
     isDailyAllowanceAvailable,
