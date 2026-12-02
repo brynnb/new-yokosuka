@@ -32,6 +32,10 @@ import {
   applyEnhancedHazukiFoliage,
   prefetchEnhancedHazukiFoliage,
 } from "../../src/rendering/EnhancedHazukiFoliageRuntime.js";
+import {
+  applyEnhancedPottedPlants,
+  prefetchEnhancedPottedPlants,
+} from "../../src/rendering/EnhancedPottedPlantsRuntime.js";
 import {PreparedSceneryRuntime} from "./PreparedSceneryRuntime.js";
 
 export class WorldLoadCancelledError extends Error {
@@ -168,6 +172,7 @@ export class WorldLoader {
     const actorData = capture(this.scheduledActors.prefetch?.(scheduledActorDefinitions, world.id, prefetchSignal));
     const collisionData = capture(loadNativeCollisionDefinitionForWorld(world));
     const enhancedFoliagePrefetch = capture(prefetchEnhancedHazukiFoliage(world));
+    const enhancedPlantsPrefetch = capture(prefetchEnhancedPottedPlants(world));
     // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
     // world meshes, placements, actors, and static batches are assembled.
     // Newly created materials start dirty; persistent materials are unaffected.
@@ -341,6 +346,14 @@ export class WorldLoader {
       ensureActive(signal);
       await enhancedFoliagePrefetch;
       await applyEnhancedHazukiFoliage({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
+      ensureActive(signal);
+      await enhancedPlantsPrefetch;
+      await applyEnhancedPottedPlants({
         scene: this.scene,
         state: this.state,
         world,

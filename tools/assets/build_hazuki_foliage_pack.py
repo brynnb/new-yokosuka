@@ -73,21 +73,30 @@ def ensure_cherry_extracted():
             izf.extractall(CHERRY_DIR)
 
 
-def dilate_alpha_rgb(im, iterations=8):
-    """Bleed opaque leaf RGB outward into transparent pixels to prevent mip fringes."""
+def dilate_alpha_rgb(im, iterations=6, clear_outside_rgb=(0, 0, 0)):
+    """Bleed opaque leaf RGB outward into a narrow mip rim, zeroing unused transparent areas for compact WebP streaming."""
     from PIL import Image, ImageFilter
 
     rgba = im.convert("RGBA")
     r, g, b, orig_a = rgba.split()
     cur_rgb = Image.merge("RGB", (r, g, b))
-    cur_mask = orig_a.point(lambda a: 255 if a >= 96 else 0)
+    cur_mask = orig_a.point(lambda a: 255 if a >= 64 else 0)
     for _ in range(iterations):
         blurred_rgb = cur_rgb.filter(ImageFilter.BoxBlur(2))
         expanded_mask = cur_mask.filter(ImageFilter.MaxFilter(5))
         cur_rgb = Image.composite(cur_rgb, blurred_rgb, cur_mask)
         cur_mask = expanded_mask
+    # Zero RGB outside the dilated mip-bleed halo so WebP macroblocks outside leaves compress to near-zero bytes
+    flat_bg = Image.new("RGB", rgba.size, clear_outside_rgb)
+    keep_mask = Image.composite(
+        Image.new("L", rgba.size, 255),
+        cur_mask,
+        orig_a.point(lambda a: 255 if a > 4 else 0),
+    )
+    cur_rgb = Image.composite(cur_rgb, flat_bg, keep_mask)
     cr, cg, cb = cur_rgb.split()
-    return Image.merge("RGBA", (cr, cg, cb, orig_a))
+    clean_a = orig_a.point(lambda a: 0 if a <= 4 else a)
+    return Image.merge("RGBA", (cr, cg, cb, clean_a))
 
 
 def grade_foliage_tile(im, r_gain, g_gain, b_gain, gamma=1.0, contrast=1.05):
@@ -137,7 +146,8 @@ def build_textures():
 
     ensure_sources_extracted()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    atlas = Image.new("RGBA", (2048, 2048), (48, 66, 36, 0))
+    # 1024x1024 power-of-two atlas (4x4 grid of 256x256 padded cards; 16x more pixels per card than 64x64 Dreamcast originals)
+    atlas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 
     # Row 0: Dark Dome Evergreen (matches Shenmue prepared_80 rich deep Japanese evergreen)
     dome_sources = [
@@ -148,7 +158,7 @@ def build_textures():
     ]
     for col, src in enumerate(dome_sources):
         tile = grade_foliage_tile(Image.open(src), r_gain=0.60, g_gain=0.72, b_gain=0.66, gamma=1.08, contrast=1.08)
-        place_padded_tile(atlas, tile, col, 0)
+        place_padded_tile(atlas, tile, col, 0, cell=256, pad=4)
 
     # Row 1: Warm Broadleaf Courtyard Tree (matches Shenmue prepared_77 warm olive-lime)
     broadleaf_sources = [
@@ -159,7 +169,7 @@ def build_textures():
     ]
     for col, src in enumerate(broadleaf_sources):
         tile = grade_foliage_tile(Image.open(src), r_gain=1.06, g_gain=1.10, b_gain=0.84, gamma=0.96, contrast=1.08)
-        place_padded_tile(atlas, tile, col, 1)
+        place_padded_tile(atlas, tile, col, 1, cell=256, pad=4)
 
     # Row 2: Golden-Olive Mounded Garden Bush (matches Shenmue prepared_82 warm golden-olive)
     gold_sources = [
@@ -170,7 +180,7 @@ def build_textures():
     ]
     for col, src in enumerate(gold_sources):
         tile = grade_foliage_tile(Image.open(src), r_gain=1.18, g_gain=1.04, b_gain=0.66, gamma=0.98, contrast=1.12)
-        place_padded_tile(atlas, tile, col, 2)
+        place_padded_tile(atlas, tile, col, 2, cell=256, pad=4)
 
     # Row 3 cols 0..1: Cool Blue-Green Walkway/Gate Bush (matches hash:aeeb7e8e974e)
     cool_sources = [
@@ -179,7 +189,7 @@ def build_textures():
     ]
     for col, src in enumerate(cool_sources):
         tile = grade_foliage_tile(Image.open(src), r_gain=0.66, g_gain=0.88, b_gain=1.12, gamma=1.04, contrast=1.06)
-        place_padded_tile(atlas, tile, col, 3)
+        place_padded_tile(atlas, tile, col, 3, cell=256, pad=4)
 
     # Row 3 cols 2..3: Bright Airy Ornamental Shrub (matches Shenmue prepared_76 layered garden green)
     airy_sources = [
@@ -188,13 +198,13 @@ def build_textures():
     ]
     for idx, src in enumerate(airy_sources):
         tile = grade_foliage_tile(Image.open(src), r_gain=0.86, g_gain=1.04, b_gain=0.66, gamma=1.00, contrast=1.08)
-        place_padded_tile(atlas, tile, 2 + idx, 3)
+        place_padded_tile(atlas, tile, 2 + idx, 3, cell=256, pad=4)
 
     atlas_path = OUT_DIR / "hazuki_foliage_atlas.webp"
-    atlas.save(atlas_path, "WEBP", quality=88, method=6)
+    atlas.save(atlas_path, "WEBP", quality=82, alpha_quality=85, method=6)
 
-    # Shapespark Bark (512x1024 warm Japanese garden bark)
-    bark = Image.open(SHAPESPARK_TEX / "bark_0.jpeg").convert("RGB").resize((512, 1024), Image.Resampling.LANCZOS)
+    # Shapespark Bark (256x512 warm Japanese garden bark; tiles vertically along trunks)
+    bark = Image.open(SHAPESPARK_TEX / "bark_0.jpeg").convert("RGB").resize((256, 512), Image.Resampling.LANCZOS)
     br, bg, bb = bark.split()
     bark = Image.merge(
         "RGB",
@@ -205,21 +215,21 @@ def build_textures():
         ),
     )
     bark_path = OUT_DIR / "hazuki_bark.webp"
-    bark.save(bark_path, "WEBP", quality=86, method=6)
+    bark.save(bark_path, "WEBP", quality=80, method=6)
 
-    # Realistic Fir Needles (4096x4096 -> 1024x1024 Japanese sugi/fir green with dilated alpha edges)
+    # Realistic Fir Needles (4096x4096 -> 512x512 Japanese sugi/fir green with dilated alpha edges)
     fir_needles_raw = Image.open(FIR_TEX / "BrunchesAlbedo.png").convert("RGBA")
-    fir_needles_1k = fir_needles_raw.resize((1024, 1024), Image.Resampling.LANCZOS)
+    fir_needles_512 = fir_needles_raw.resize((512, 512), Image.Resampling.LANCZOS)
     fir_needles = grade_foliage_tile(
-        fir_needles_1k, r_gain=0.90, g_gain=0.96, b_gain=1.08, gamma=1.02, contrast=1.06
+        fir_needles_512, r_gain=0.90, g_gain=0.96, b_gain=1.08, gamma=1.02, contrast=1.06
     )
     fir_needles_path = OUT_DIR / "hazuki_fir_needles.webp"
-    fir_needles.save(fir_needles_path, "WEBP", quality=88, method=6)
+    fir_needles.save(fir_needles_path, "WEBP", quality=82, alpha_quality=85, method=6)
 
-    # Realistic Fir Bark (1024x2048 -> 512x1024)
-    fir_bark = Image.open(FIR_TEX / "BarkAlbedo.png").convert("RGB").resize((512, 1024), Image.Resampling.LANCZOS)
+    # Realistic Fir Bark (1024x2048 -> 256x512)
+    fir_bark = Image.open(FIR_TEX / "BarkAlbedo.png").convert("RGB").resize((256, 512), Image.Resampling.LANCZOS)
     fir_bark_path = OUT_DIR / "hazuki_fir_bark.webp"
-    fir_bark.save(fir_bark_path, "WEBP", quality=86, method=6)
+    fir_bark.save(fir_bark_path, "WEBP", quality=80, method=6)
 
     for p in (atlas_path, bark_path, fir_needles_path, fir_bark_path):
         print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
@@ -232,24 +242,24 @@ def build_cherry_textures():
     ensure_cherry_extracted()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 2048x1024 power-of-two sakura blossom atlas (4x2 grid of 512x512 padded tiles)
+    # 1024x512 power-of-two sakura blossom atlas (4x2 grid of 256x256 padded tiles)
     # Graded to Shenmue's soft Somei-Yoshino pale blush pink-white petals while
     # neutralizing purple-plum burgundy leaf casts on dark twigs/leaves.
-    cherry_atlas = Image.new("RGBA", (2048, 1024), (232, 214, 222, 0))
+    cherry_atlas = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
     for i in range(1, 7):
         rgb = (
             Image.open(CHERRY_DIR / f"nature_blossoms_prunusserrulata_01_m_000{i}.jpg")
             .convert("RGB")
-            .resize((496, 496), Image.Resampling.LANCZOS)
+            .resize((248, 248), Image.Resampling.LANCZOS)
         )
         alp = (
             Image.open(CHERRY_DIR / f"nature_blossoms_prunusserrulata_01_m_000{i}_t.png")
             .convert("L")
-            .resize((496, 496), Image.Resampling.LANCZOS)
+            .resize((248, 248), Image.Resampling.LANCZOS)
         )
         px = rgb.load()
-        for y in range(496):
-            for x in range(496):
+        for y in range(248):
+            for x in range(248):
                 pr, pg, pb = px[x, y]
                 rn, gn, bn = pr / 255.0, pg / 255.0, pb / 255.0
                 luma = 0.299 * rn + 0.587 * gn + 0.114 * bn
@@ -273,19 +283,19 @@ def build_cherry_textures():
                     max(0, min(255, int(round(nb * 255.0)))),
                 )
         r, g, b = rgb.split()
-        merged = dilate_alpha_rgb(Image.merge("RGBA", (r, g, b, alp)), iterations=8)
+        merged = dilate_alpha_rgb(Image.merge("RGBA", (r, g, b, alp)), iterations=5)
         col = (i - 1) % 4
         row = (i - 1) // 4
-        place_padded_tile(cherry_atlas, merged, col, row, cell=512, pad=8)
+        place_padded_tile(cherry_atlas, merged, col, row, cell=256, pad=4)
 
     cherry_blossoms_path = OUT_DIR / "hazuki_cherry_blossoms.webp"
-    cherry_atlas.save(cherry_blossoms_path, "WEBP", quality=89, method=6)
+    cherry_atlas.save(cherry_blossoms_path, "WEBP", quality=84, alpha_quality=86, method=6)
 
-    # Warm dark sakura trunk bark (512x1024 power-of-two)
+    # Warm dark sakura trunk bark (256x512 power-of-two; tiles smoothly along trunk & boughs)
     cbark = (
         Image.open(CHERRY_DIR / "nature_bark_linden_02_m_0001.jpg")
         .convert("RGB")
-        .resize((512, 1024), Image.Resampling.LANCZOS)
+        .resize((256, 512), Image.Resampling.LANCZOS)
     )
     cbr, cbg, cbb = cbark.split()
     cbark = Image.merge(
@@ -297,7 +307,7 @@ def build_cherry_textures():
         ),
     )
     cherry_bark_path = OUT_DIR / "hazuki_cherry_bark.webp"
-    cbark.save(cherry_bark_path, "WEBP", quality=86, method=6)
+    cbark.save(cherry_bark_path, "WEBP", quality=82, method=6)
 
     for p in (cherry_blossoms_path, cherry_bark_path):
         print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
@@ -340,7 +350,7 @@ def build_geometry():
     export_collection = bpy.data.collections.new("HazukiExport")
     bpy.context.scene.collection.children.link(export_collection)
 
-    CELL_PAD = 8.0 / 512.0
+    CELL_PAD = 4.0 / 256.0
     CELL_SPAN = 1.0 - 2.0 * CELL_PAD
 
     def remap_uv_to_cell(uv_x, uv_y, col, row):
@@ -560,8 +570,8 @@ def build_geometry():
 
     templates = {}
 
-    # 1. Realistic Fir Conifers (hybrid: clean LOD2 trunk bark + full lush LOD0 pine needles!)
-    def build_hybrid_fir(out_name, lod2_name, lod0_name):
+    # 1. Realistic Fir Conifers (hybrid: clean LOD2 trunk bark + full lush LOD1 pine needles for compact browser streaming!)
+    def build_hybrid_fir(out_name, lod2_name, needle_lod_name):
         lod2_bark = clone_mesh_baked(fir_objects[lod2_name], f"_{out_name}_bark")
         bm_b = bmesh.new()
         bm_b.from_mesh(lod2_bark.data)
@@ -572,26 +582,25 @@ def build_geometry():
         bm_b.to_mesh(lod2_bark.data)
         bm_b.free()
 
-        lod0_needles = clone_mesh_baked(fir_objects[lod0_name], f"_{out_name}_needles")
+        lod_needles = clone_mesh_baked(fir_objects[needle_lod_name], f"_{out_name}_needles")
         bm_n = bmesh.new()
-        bm_n.from_mesh(lod0_needles.data)
-        n_mats = [m.name if m else "" for m in lod0_needles.data.materials]
+        bm_n.from_mesh(lod_needles.data)
+        n_mats = [m.name if m else "" for m in lod_needles.data.materials]
         for f in list(bm_n.faces):
             if "Bark" in (n_mats[f.material_index] if f.material_index < len(n_mats) else ""):
                 bm_n.faces.remove(f)
-        bm_n.to_mesh(lod0_needles.data)
+        bm_n.to_mesh(lod_needles.data)
         bm_n.free()
 
-        joined = join_cloned_meshes([lod2_bark, lod0_needles], out_name)
+        joined = join_cloned_meshes([lod2_bark, lod_needles], out_name)
         assign_fir_materials(joined)
         return joined
 
     fir_specs = [
-        ("fir_tall_a", "Christmas tree_2_LOD2", "Christmas tree_2_LOD0", 0.45, 0.66),
-        ("fir_tall_b", "Christmas tree_3_LOD2", "Christmas tree_3_LOD0", 0.45, 0.66),
-        ("fir_med", "Christmas tree_6_LOD2", "Christmas tree_6_LOD0", 0.42, 0.66),
-        ("fir_spire", "Christmas tree_5_LOD2", "Christmas tree_5_LOD0", 0.48, 0.68),
-        ("fir_dwarf", "Christmas tree_8_LOD2", "Christmas tree_8_LOD0", 0.40, 0.68),
+        ("fir_tall_a", "Christmas tree_2_LOD2", "Christmas tree_2_LOD1", 0.45, 0.66),
+        ("fir_tall_b", "Christmas tree_3_LOD2", "Christmas tree_3_LOD1", 0.45, 0.66),
+        ("fir_med", "Christmas tree_6_LOD2", "Christmas tree_6_LOD1", 0.42, 0.66),
+        ("fir_spire", "Christmas tree_5_LOD2", "Christmas tree_5_LOD1", 0.48, 0.68),
     ]
     for out_name, lod2_name, lod0_name, cz, ao in fir_specs:
         obj = build_hybrid_fir(out_name, lod2_name, lod0_name)
@@ -831,7 +840,21 @@ def build_geometry():
 
     cherry_obj = bpy.data.objects.new("cherry_tree", cherry_me)
     export_collection.objects.link(cherry_obj)
-    templates["cherry_tree"] = sum(len(p.vertices) - 2 for p in cherry_me.polygons)
+    # Gently decimate only the dense upper-branch bark triangles (preserving 100% of sakura blossom cards!)
+    vg = cherry_obj.vertex_groups.new(name="bark_only")
+    bark_vert_indices = sorted({
+        vi for p in cherry_me.polygons if p.material_index == 0 for vi in p.vertices
+    })
+    blos_vert_indices = {
+        vi for p in cherry_me.polygons if p.material_index == 1 for vi in p.vertices
+    }
+    vg.add([vi for vi in bark_vert_indices if vi not in blos_vert_indices], 1.0, "REPLACE")
+    dec = cherry_obj.modifiers.new(name="DecimateBark", type="DECIMATE")
+    dec.ratio = 0.55
+    dec.vertex_group = "bark_only"
+    bpy.context.view_layer.objects.active = cherry_obj
+    bpy.ops.object.modifier_apply(modifier=dec.name)
+    templates["cherry_tree"] = sum(len(p.vertices) - 2 for p in cherry_obj.data.polygons)
 
     # Remove all imported source objects not in HazukiExport
     keep_objs = set(export_collection.objects)
@@ -852,11 +875,190 @@ def build_geometry():
         export_apply=True,
         export_texcoords=True,
         export_normals=True,
-        export_attributes=True,
+        export_vertex_color="ACTIVE",
+        export_all_vertex_colors=False,
         export_materials="EXPORT",
     )
+    quantize_glb_in_place(glb_path)
     print(f"Wrote {glb_path.name}: {glb_path.stat().st_size / 1024:.1f} KB")
     print("Templates:", json.dumps(templates, indent=2))
+
+
+def quantize_glb_in_place(glb_path):
+    """Apply KHR_mesh_quantization (BYTE normalized normals + USHORT normalized [0..1] UVs + BYTE_COLOR) to cut GLB streaming size."""
+    import struct
+
+    raw = glb_path.read_bytes()
+    magic, version, _total_len = struct.unpack_from("<III", raw, 0)
+    if magic != 0x46546C67:
+        return
+    json_len, json_type = struct.unpack_from("<II", raw, 12)
+    gltf = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
+    bin_offset = 20 + json_len
+    if bin_offset >= len(raw):
+        return
+    bin_len, _bin_type = struct.unpack_from("<II", raw, bin_offset)
+    bin_data = raw[bin_offset + 8 : bin_offset + 8 + bin_len]
+
+    accessors = gltf.get("accessors", [])
+    buffer_views = gltf.get("bufferViews", [])
+
+    # Collect which accessors are used for which semantic
+    pos_accs = set()
+    normal_accs = set()
+    uv_accs = set()
+    color_accs = set()
+    for mesh in gltf.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            attrs = prim.get("attributes", {})
+            if "POSITION" in attrs:
+                pos_accs.add(attrs["POSITION"])
+            if "NORMAL" in attrs:
+                normal_accs.add(attrs["NORMAL"])
+            if "TEXCOORD_0" in attrs:
+                uv_accs.add(attrs["TEXCOORD_0"])
+            if "COLOR_0" in attrs:
+                color_accs.add(attrs["COLOR_0"])
+
+    # Rebuild compact binary buffer view-by-view
+    bv_to_acc = {}
+    for ai, acc in enumerate(accessors):
+        if "bufferView" in acc and acc.get("byteOffset", 0) == 0:
+            bv_to_acc.setdefault(acc["bufferView"], []).append(ai)
+
+    new_bin = bytearray()
+    used_quant = False
+
+    for bvi, bv in enumerate(buffer_views):
+        old_off = bv.get("byteOffset", 0)
+        old_len = bv["byteLength"]
+        chunk = bin_data[old_off : old_off + old_len]
+        ais = bv_to_acc.get(bvi, [])
+        if len(ais) == 1 and bv.get("byteStride") is None:
+            ai = ais[0]
+            acc = accessors[ai]
+            cnt = acc["count"]
+            ctype = acc["componentType"]
+            atype = acc["type"]
+            if ai in pos_accs and ctype == 5126 and atype == "VEC3" and old_len == cnt * 12:
+                pts = [struct.unpack_from("<fff", chunk, i * 12) for i in range(cnt)]
+                min_c = min(min(p) for p in pts)
+                max_c = max(max(p) for p in pts)
+                if min_c >= -1.0001 and max_c <= 1.0001:
+                    # Unit-normalized [-1..1] template: quantize VEC3 float -> 8-byte aligned normalized SHORT (0.03mm precision)
+                    out = bytearray(cnt * 8)
+                    mins = [32767, 32767, 32767]
+                    maxs = [-32767, -32767, -32767]
+                    for i, (px, py, pz) in enumerate(pts):
+                        qx = max(-32767, min(32767, int(round(max(-1.0, min(1.0, px)) * 32767.0))))
+                        qy = max(-32767, min(32767, int(round(max(-1.0, min(1.0, py)) * 32767.0))))
+                        qz = max(-32767, min(32767, int(round(max(-1.0, min(1.0, pz)) * 32767.0))))
+                        struct.pack_into("<hhhh", out, i * 8, qx, qy, qz, 0)
+                        mins = [min(mins[0], qx), min(mins[1], qy), min(mins[2], qz)]
+                        maxs = [max(maxs[0], qx), max(maxs[1], qy), max(maxs[2], qz)]
+                    chunk = bytes(out)
+                    bv["byteStride"] = 8
+                    acc["componentType"] = 5122
+                    acc["normalized"] = True
+                    acc["min"] = mins
+                    acc["max"] = maxs
+                    used_quant = True
+            elif ai in normal_accs and ctype == 5126 and atype == "VEC3" and old_len == cnt * 12:
+                # Quantize VEC3 float normals -> 4-byte aligned normalized BYTE (stride 4)
+                out = bytearray(cnt * 4)
+                mins = [127, 127, 127]
+                maxs = [-127, -127, -127]
+                for i in range(cnt):
+                    nx, ny, nz = struct.unpack_from("<fff", chunk, i * 12)
+                    qx = max(-127, min(127, int(round(nx * 127.0))))
+                    qy = max(-127, min(127, int(round(ny * 127.0))))
+                    qz = max(-127, min(127, int(round(nz * 127.0))))
+                    struct.pack_into("<bbbb", out, i * 4, qx, qy, qz, 0)
+                    mins = [min(mins[0], qx), min(mins[1], qy), min(mins[2], qz)]
+                    maxs = [max(maxs[0], qx), max(maxs[1], qy), max(maxs[2], qz)]
+                chunk = bytes(out)
+                bv["byteStride"] = 4
+                acc["componentType"] = 5120
+                acc["normalized"] = True
+                acc["min"] = mins
+                acc["max"] = maxs
+                used_quant = True
+            elif ai in uv_accs and ctype == 5126 and atype == "VEC2" and old_len == cnt * 8:
+                uv_vals = [struct.unpack_from("<ff", chunk, i * 8) for i in range(cnt)]
+                min_u = min(u for u, _ in uv_vals)
+                max_u = max(u for u, _ in uv_vals)
+                min_v = min(v for _, v in uv_vals)
+                max_v = max(v for _, v in uv_vals)
+                if min_u >= -1e-4 and max_u <= 1.0001 and min_v >= -1e-4 and max_v <= 1.0001:
+                    out = bytearray(cnt * 4)
+                    mins = [65535, 65535]
+                    maxs = [0, 0]
+                    for i, (u, v) in enumerate(uv_vals):
+                        qu = max(0, min(65535, int(round(max(0.0, min(1.0, u)) * 65535.0))))
+                        qv = max(0, min(65535, int(round(max(0.0, min(1.0, v)) * 65535.0))))
+                        struct.pack_into("<HH", out, i * 4, qu, qv)
+                        mins = [min(mins[0], qu), min(mins[1], qv)]
+                        maxs = [max(maxs[0], qu), max(maxs[1], qv)]
+                    chunk = bytes(out)
+                    acc["componentType"] = 5123
+                    acc["normalized"] = True
+                    acc["min"] = mins
+                    acc["max"] = maxs
+                    used_quant = True
+            elif ai in color_accs and ctype in (5123, 5126) and atype == "VEC4":
+                # Convert USHORT/FLOAT VEC4 vertex colors -> 4-byte UNSIGNED_BYTE normalized (standard glTF 2.0!)
+                out = bytearray(cnt * 4)
+                for i in range(cnt):
+                    if ctype == 5126:
+                        r, g, b, a = struct.unpack_from("<ffff", chunk, i * 16)
+                    else:
+                        ru, gu, bu, au = struct.unpack_from("<HHHH", chunk, i * 8)
+                        r, g, b, a = ru / 65535.0, gu / 65535.0, bu / 65535.0, au / 65535.0
+                    struct.pack_into(
+                        "<BBBB",
+                        out,
+                        i * 4,
+                        max(0, min(255, int(round(r * 255.0)))),
+                        max(0, min(255, int(round(g * 255.0)))),
+                        max(0, min(255, int(round(b * 255.0)))),
+                        max(0, min(255, int(round(a * 255.0)))),
+                    )
+                chunk = bytes(out)
+                acc["componentType"] = 5121
+                acc["normalized"] = True
+                acc.pop("min", None)
+                acc.pop("max", None)
+
+        while len(new_bin) % 4 != 0:
+            new_bin.append(0)
+        bv["byteOffset"] = len(new_bin)
+        bv["byteLength"] = len(chunk)
+        new_bin.extend(chunk)
+
+    while len(new_bin) % 4 != 0:
+        new_bin.append(0)
+    gltf["buffers"][0]["byteLength"] = len(new_bin)
+
+    if used_quant:
+        ext_used = gltf.setdefault("extensionsUsed", [])
+        if "KHR_mesh_quantization" not in ext_used:
+            ext_used.append("KHR_mesh_quantization")
+        ext_req = gltf.setdefault("extensionsRequired", [])
+        if "KHR_mesh_quantization" not in ext_req:
+            ext_req.append("KHR_mesh_quantization")
+
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4 != 0:
+        json_bytes += b" "
+
+    total_len = 12 + 8 + len(json_bytes) + 8 + len(new_bin)
+    out_glb = bytearray()
+    out_glb.extend(struct.pack("<III", 0x46546C67, 2, total_len))
+    out_glb.extend(struct.pack("<II", len(json_bytes), 0x4E4F534A))
+    out_glb.extend(json_bytes)
+    out_glb.extend(struct.pack("<II", len(new_bin), 0x004E4942))
+    out_glb.extend(new_bin)
+    glb_path.write_bytes(bytes(out_glb))
 
 
 def main():
