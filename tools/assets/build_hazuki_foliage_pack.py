@@ -27,7 +27,50 @@ SHAPESPARK_GLTF = BUILD_ROOT / "shapespark/source/shapespark-low-poly-plants-kit
 SHAPESPARK_TEX = BUILD_ROOT / "shapespark/textures"
 FIR_FBX = BUILD_ROOT / "realistic-fir/source/Christmass trees pack.fbx"
 FIR_TEX = BUILD_ROOT / "realistic-fir/textures"
+CHERRY_DIR = pathlib.Path("/var/tmp/hazuki-cherry-build")
+CHERRY_ZIP = pathlib.Path("/mnt/data6tb/Downloads/japanese-cherry-tree-low-poly.zip")
 OUT_DIR = REPO_ROOT / "public/assets/enhanced-foliage"
+
+
+SHAPESPARK_ZIP = pathlib.Path("/mnt/data6tb/Downloads/shapespark-low-poly-exterior-plants-kit.zip")
+FIR_ZIP = pathlib.Path("/mnt/data6tb/Downloads/realistic-fir-trees-pack-lods-gameready.zip")
+
+
+def ensure_sources_extracted():
+    import io
+    import zipfile
+
+    if not SHAPESPARK_GLTF.is_file():
+        ss_dir = BUILD_ROOT / "shapespark"
+        ss_dir.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(SHAPESPARK_ZIP) as zf:
+            zf.extractall(ss_dir)
+            inner_ss = ss_dir / "source/shapespark-low-poly-plants-kit.zip"
+            if inner_ss.is_file():
+                with zipfile.ZipFile(inner_ss) as izf:
+                    izf.extractall(ss_dir / "source")
+    if not FIR_FBX.is_file():
+        fir_dir = BUILD_ROOT / "realistic-fir"
+        fir_dir.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(FIR_ZIP) as zf:
+            zf.extractall(fir_dir)
+            inner_fir = fir_dir / "source/Christmass trees pack.zip"
+            if inner_fir.is_file():
+                with zipfile.ZipFile(inner_fir) as izf:
+                    izf.extractall(fir_dir / "source")
+    ensure_cherry_extracted()
+
+
+def ensure_cherry_extracted():
+    if (CHERRY_DIR / "prunusserrulata.obj").is_file():
+        return
+    import io
+    import zipfile
+
+    CHERRY_DIR.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(CHERRY_ZIP) as zf:
+        with zipfile.ZipFile(io.BytesIO(zf.read("source/prunusserrulata.zip"))) as izf:
+            izf.extractall(CHERRY_DIR)
 
 
 def dilate_alpha_rgb(im, iterations=8):
@@ -92,6 +135,7 @@ def place_padded_tile(atlas, tile_im, col, row, cell=512, pad=8):
 def build_textures():
     from PIL import Image
 
+    ensure_sources_extracted()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     atlas = Image.new("RGBA", (2048, 2048), (48, 66, 36, 0))
 
@@ -179,6 +223,84 @@ def build_textures():
 
     for p in (atlas_path, bark_path, fir_needles_path, fir_bark_path):
         print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
+    build_cherry_textures()
+
+
+def build_cherry_textures():
+    from PIL import Image
+
+    ensure_cherry_extracted()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 2048x1024 power-of-two sakura blossom atlas (4x2 grid of 512x512 padded tiles)
+    # Graded to Shenmue's soft Somei-Yoshino pale blush pink-white petals while
+    # neutralizing purple-plum burgundy leaf casts on dark twigs/leaves.
+    cherry_atlas = Image.new("RGBA", (2048, 1024), (232, 214, 222, 0))
+    for i in range(1, 7):
+        rgb = (
+            Image.open(CHERRY_DIR / f"nature_blossoms_prunusserrulata_01_m_000{i}.jpg")
+            .convert("RGB")
+            .resize((496, 496), Image.Resampling.LANCZOS)
+        )
+        alp = (
+            Image.open(CHERRY_DIR / f"nature_blossoms_prunusserrulata_01_m_000{i}_t.png")
+            .convert("L")
+            .resize((496, 496), Image.Resampling.LANCZOS)
+        )
+        px = rgb.load()
+        for y in range(496):
+            for x in range(496):
+                pr, pg, pb = px[x, y]
+                rn, gn, bn = pr / 255.0, pg / 255.0, pb / 255.0
+                luma = 0.299 * rn + 0.587 * gn + 0.114 * bn
+                petal_t = max(0.0, min(1.0, (luma - 0.22) / 0.30))
+                # Soften dark stems/calyces to warm sakura taupe-olive (no harsh black specks)
+                avg_gb = 0.5 * (gn + bn)
+                dark_r = min(1.0, (avg_gb * 1.05 + rn * 0.22) * 0.82 + 0.14)
+                dark_g = min(1.0, (gn * 0.88 + rn * 0.12) * 0.80 + 0.11)
+                dark_b = min(1.0, (bn * 0.84 + gn * 0.12) * 0.78 + 0.12)
+                # Pale pastel Somei-Yoshino sakura blush-white petals matching Classic Shenmue
+                bright_base = luma ** 0.60
+                pet_r = min(1.0, bright_base * 1.09 + 0.12)
+                pet_g = min(1.0, bright_base * 0.95 + 0.05)
+                pet_b = min(1.0, bright_base * 1.01 + 0.08)
+                nr = dark_r * (1.0 - petal_t) + pet_r * petal_t
+                ng = dark_g * (1.0 - petal_t) + pet_g * petal_t
+                nb = dark_b * (1.0 - petal_t) + pet_b * petal_t
+                px[x, y] = (
+                    max(0, min(255, int(round(nr * 255.0)))),
+                    max(0, min(255, int(round(ng * 255.0)))),
+                    max(0, min(255, int(round(nb * 255.0)))),
+                )
+        r, g, b = rgb.split()
+        merged = dilate_alpha_rgb(Image.merge("RGBA", (r, g, b, alp)), iterations=8)
+        col = (i - 1) % 4
+        row = (i - 1) // 4
+        place_padded_tile(cherry_atlas, merged, col, row, cell=512, pad=8)
+
+    cherry_blossoms_path = OUT_DIR / "hazuki_cherry_blossoms.webp"
+    cherry_atlas.save(cherry_blossoms_path, "WEBP", quality=89, method=6)
+
+    # Warm dark sakura trunk bark (512x1024 power-of-two)
+    cbark = (
+        Image.open(CHERRY_DIR / "nature_bark_linden_02_m_0001.jpg")
+        .convert("RGB")
+        .resize((512, 1024), Image.Resampling.LANCZOS)
+    )
+    cbr, cbg, cbb = cbark.split()
+    cbark = Image.merge(
+        "RGB",
+        (
+            cbr.point(lambda x: min(255, int(round(((x / 255.0) ** 1.08) * 195)))),
+            cbg.point(lambda x: min(255, int(round(((x / 255.0) ** 1.10) * 168)))),
+            cbb.point(lambda x: min(255, int(round(((x / 255.0) ** 1.12) * 146)))),
+        ),
+    )
+    cherry_bark_path = OUT_DIR / "hazuki_cherry_bark.webp"
+    cbark.save(cherry_bark_path, "WEBP", quality=86, method=6)
+
+    for p in (cherry_blossoms_path, cherry_bark_path):
+        print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
 
 
 def build_geometry():
@@ -186,6 +308,7 @@ def build_geometry():
     import bmesh
     from mathutils import Matrix, Vector
 
+    ensure_sources_extracted()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -202,6 +325,8 @@ def build_geometry():
     mat_bark = make_mat("hazuki_bark", alpha_clip=False)
     mat_fir_needles = make_mat("hazuki_fir_needles", alpha_clip=True)
     mat_fir_bark = make_mat("hazuki_fir_bark", alpha_clip=False)
+    mat_cherry_blossoms = make_mat("hazuki_cherry_blossoms", alpha_clip=True)
+    mat_cherry_bark = make_mat("hazuki_cherry_bark", alpha_clip=False)
 
     # Import Shapespark kit into temporary collection
     bpy.ops.import_scene.gltf(filepath=str(SHAPESPARK_GLTF))
@@ -556,6 +681,154 @@ def build_geometry():
     assign_shapespark_materials(shrub_airy_b, family_row=3, col_choices=[3, 2, 3, 2, 3])
     finalize_unit_template(shrub_airy_b, canopy_center_z=0.52, ao_floor=0.66)
     templates["shrub_airy_b"] = sum(len(p.vertices) - 2 for p in shrub_airy_b.data.polygons)
+
+    # 7. Courtyard Cherry Tree (prunusserrulata.obj, root-anchored in native meters!)
+    ensure_cherry_extracted()
+    before_cherry = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(
+        filepath=str(CHERRY_DIR / "prunusserrulata.obj"),
+        forward_axis="NEGATIVE_Z",
+        up_axis="Y",
+    )
+    cherry_src = [o for o in (set(bpy.data.objects) - before_cherry) if o.type == "MESH"][0]
+    cherry_me = cherry_src.data.copy()
+    cherry_me.name = "cherry_tree"
+    cherry_me.transform(cherry_src.matrix_world)
+
+    c_orig_mats = [m.name if m else "" for m in cherry_me.materials]
+    c_poly_mats = [
+        c_orig_mats[p.material_index] if p.material_index < len(c_orig_mats) else ""
+        for p in cherry_me.polygons
+    ]
+    bark_vis = {
+        vi
+        for p, mn in zip(cherry_me.polygons, c_poly_mats)
+        if "bark" in mn
+        for vi in p.vertices
+    }
+    min_cz = min(cherry_me.vertices[vi].co.z for vi in bark_vis)
+    base_cvs = [
+        cherry_me.vertices[vi].co
+        for vi in bark_vis
+        if cherry_me.vertices[vi].co.z <= min_cz + 0.45
+    ]
+    root_cx = sum(v.x for v in base_cvs) / len(base_cvs)
+    root_cy = sum(v.y for v in base_cvs) / len(base_cvs)
+    cherry_me.transform(Matrix.Translation(Vector((-root_cx, -root_cy, -min_cz))))
+
+    # Sculpt trunk girth, subtle extra trunk lean, and lower-canopy clearance (~1.9m)
+    # to match Shenmue's mature courtyard cherry tree silhouette
+    trunk_slice_2m = [
+        cherry_me.vertices[vi].co
+        for vi in bark_vis
+        if 1.6 <= cherry_me.vertices[vi].co.z <= 2.4
+    ]
+    lean_dir = Vector((
+        sum(v.x for v in trunk_slice_2m) / len(trunk_slice_2m),
+        sum(v.y for v in trunk_slice_2m) / len(trunk_slice_2m),
+        0.0,
+    ))
+    if lean_dir.length > 1e-4:
+        lean_dir.normalize()
+
+    for vi, v in enumerate(cherry_me.vertices):
+        z = v.co.z
+        # Smooth extra ~0.36m lean along the natural trunk lean axis up to z=3.2m
+        lean_amt = 0.36 * min(1.0, max(0.0, z / 3.2))
+        if vi in bark_vis and z < 3.2:
+            # Thicken mature old-growth lower trunk around its local centerline
+            axis_t = z / 3.2
+            girth = 1.32 - 0.32 * axis_t
+            cx_z = lean_dir.x * (0.42 * axis_t)
+            cy_z = lean_dir.y * (0.42 * axis_t)
+            v.co.x = cx_z + (v.co.x - cx_z) * girth
+            v.co.y = cy_z + (v.co.y - cy_z) * girth
+        v.co.x += lean_dir.x * lean_amt
+        v.co.y += lean_dir.y * lean_amt
+        # Tuck low-hanging blossom sprigs up to ~1.95m so the leaning trunk is clearly visible
+        if vi not in bark_vis and z < 3.0:
+            v.co.z = 1.92 + max(0.0, z - 0.55) * (1.08 / 2.45)
+
+    # Remap 6 blossom materials into 4x2 atlas (2048x1024) and keep bark repeating UVs
+    c_uv = cherry_me.uv_layers.active.data
+    cherry_me.materials.clear()
+    cherry_me.materials.append(mat_cherry_bark)
+    cherry_me.materials.append(mat_cherry_blossoms)
+
+    for poly, mname in zip(cherry_me.polygons, c_poly_mats):
+        if "bark" in mname:
+            poly.material_index = 0
+        else:
+            b_idx = 0
+            for k in range(1, 7):
+                if f"000{k}" in mname:
+                    b_idx = k - 1
+                    break
+            col = b_idx % 4
+            row = b_idx // 4
+            for li in poly.loop_indices:
+                ux, uy = c_uv[li].uv
+                u_inner = CELL_PAD + max(0.0, min(1.0, ux)) * CELL_SPAN
+                v_inner = CELL_PAD + max(0.0, min(1.0, uy)) * CELL_SPAN
+                c_uv[li].uv = (col * 0.25 + u_inner * 0.25, (1 - row) * 0.50 + v_inner * 0.50)
+            poly.material_index = 1
+
+    # Smooth outward sakura canopy normals + airy luminous vertex AO (0.76..1.00)
+    blos_vis = {
+        vi for p in cherry_me.polygons if p.material_index == 1 for vi in p.vertices
+    }
+    b_coords = [cherry_me.vertices[vi].co for vi in blos_vis]
+    canopy_ctr = Vector((
+        sum(v.x for v in b_coords) / len(b_coords),
+        sum(v.y for v in b_coords) / len(b_coords),
+        sum(v.z for v in b_coords) / len(b_coords),
+    ))
+    max_cr = max(math.hypot(v.x - canopy_ctr.x, v.y - canopy_ctr.y) for v in b_coords)
+    max_ch = max(v.co.z for v in cherry_me.vertices)
+
+    cherry_me.polygons.foreach_set("use_smooth", [True] * len(cherry_me.polygons))
+    c_normals = []
+    for poly in cherry_me.polygons:
+        is_blossom = poly.material_index == 1
+        for li in poly.loop_indices:
+            vi = cherry_me.loops[li].vertex_index
+            co = cherry_me.vertices[vi].co
+            if is_blossom:
+                rad_v = Vector((co.x - canopy_ctr.x, co.y - canopy_ctr.y, (co.z - canopy_ctr.z) * 0.85))
+                if rad_v.length < 1e-4:
+                    rad_v = Vector((0.0, 0.0, 1.0))
+                else:
+                    rad_v.normalize()
+                c_normals.append((rad_v * 0.72 + Vector((0.0, 0.0, 1.0)) * 0.28).normalized())
+            else:
+                n = cherry_me.vertices[vi].normal.copy()
+                if n.length < 1e-4:
+                    n = poly.normal.copy()
+                c_normals.append(n.normalized())
+    cherry_me.normals_split_custom_set(c_normals)
+
+    while cherry_me.color_attributes:
+        cherry_me.color_attributes.remove(cherry_me.color_attributes[0])
+    c_col = cherry_me.color_attributes.new(name="COLOR_0", type="BYTE_COLOR", domain="CORNER")
+    for poly in cherry_me.polygons:
+        is_blossom = poly.material_index == 1
+        for li in poly.loop_indices:
+            vi = cherry_me.loops[li].vertex_index
+            co = cherry_me.vertices[vi].co
+            if is_blossom:
+                r_dist = min(1.0, math.hypot(co.x - canopy_ctr.x, co.y - canopy_ctr.y) / max(1e-4, max_cr * 0.85))
+                h_fac = max(0.0, min(1.0, co.z / max(1e-4, max_ch)))
+                exp = 0.55 * r_dist + 0.45 * h_fac
+                sh = 0.76 + 0.24 * (exp ** 0.8)
+                c_col.data[li].color = (min(1.0, sh * 1.02), sh, min(1.0, sh * 1.01), 1.0)
+            else:
+                h_fac = max(0.0, min(1.0, co.z / 3.5))
+                sh = 0.78 + 0.22 * h_fac
+                c_col.data[li].color = (sh, sh, sh, 1.0)
+
+    cherry_obj = bpy.data.objects.new("cherry_tree", cherry_me)
+    export_collection.objects.link(cherry_obj)
+    templates["cherry_tree"] = sum(len(p.vertices) - 2 for p in cherry_me.polygons)
 
     # Remove all imported source objects not in HazukiExport
     keep_objs = set(export_collection.objects)

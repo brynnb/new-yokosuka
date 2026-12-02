@@ -29,6 +29,15 @@ const TEXTURE_SPECS = Object.freeze({
     url: `${ASSET_BASE_URL}/hazuki_fir_bark.webp`,
     alphaTest: false,
   },
+  hazuki_cherry_blossoms: {
+    url: `${ASSET_BASE_URL}/hazuki_cherry_blossoms.webp`,
+    alphaTest: true,
+    alphaCutOff: 0.38,
+  },
+  hazuki_cherry_bark: {
+    url: `${ASSET_BASE_URL}/hazuki_cherry_bark.webp`,
+    alphaTest: false,
+  },
 });
 
 let cachedTemplatePackPromise = null;
@@ -598,12 +607,17 @@ export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }
   freezeStaticMeshBounds(enhancedRoot);
   state.currentMeshes.push(enhancedRoot);
 
+  const classicEntries = classicMeshes.map((mesh) => ({
+    mesh,
+    initialLocalEnabled: mesh.isEnabled(false),
+  }));
+
   const syncMode = (graphicsMode) => {
     const isEnhanced = graphicsMode !== "classic";
     enhancedRoot.setEnabled(isEnhanced);
-    for (const mesh of classicMeshes) {
+    for (const { mesh, initialLocalEnabled } of classicEntries) {
       if (!mesh._isDisposed) {
-        mesh.setEnabled(!isEnhanced);
+        mesh.setEnabled(isEnhanced ? false : initialLocalEnabled);
       }
     }
   };

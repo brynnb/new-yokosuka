@@ -3,7 +3,14 @@
   "worldId": "exterior",
   "replacedMaterialNames": [
     "prepared_80",
-    "prepared_77"
+    "prepared_77",
+    "prepared_99",
+    "prepared_101",
+    "prepared_102",
+    "prepared_103",
+    "prepared_104",
+    "prepared_106",
+    "prepared_107"
   ],
   "replacedLayerHashes": [
     "6bb7bac4aa44",
@@ -14,9 +21,27 @@
     "9f752c4a5601",
     "389594082a9c",
     "aeeb7e8e974e",
-    "d4e2955cbb65"
+    "d4e2955cbb65",
+    "abafc2539968",
+    "828daa64a545"
   ],
   "placements": [
+    {
+      "id": "cherry_00",
+      "category": "cherry_tree",
+      "model": "cherry_tree",
+      "pos": [
+        -8.22,
+        -0.1,
+        -29.18
+      ],
+      "size": [
+        1.09,
+        1.12,
+        1.06
+      ],
+      "rotY": 4.58
+    },
     {
       "id": "conifer_00",
       "category": "conifer",
