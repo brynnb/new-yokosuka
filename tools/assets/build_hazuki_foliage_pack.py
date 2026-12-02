@@ -1,0 +1,598 @@
+#!/usr/bin/env python3
+"""Build the Enhanced-mode Hazuki Residence Grounds 3D foliage asset pack.
+
+Combines selected tree and shrub templates from the Shapespark Low-Poly
+Exterior Plants Kit and the Realistic Fir Trees Pack (LOD2), packs color-graded
+foliage cards into a single 2048x2048 power-of-two WebP atlas plus compact WebP
+bark/needle textures, normalizes every template mesh to unit [1, 1, 1] bounds
+with bottom-center pivot at (0, 0, 0), bakes smooth outward canopy normals and
+subtle core-to-tip vertex ambient occlusion, and writes a lightweight geometry
+GLB to public/assets/enhanced-foliage/hazuki-foliage.glb.
+
+Usage:
+  python3 tools/assets/build_hazuki_foliage_pack.py --stage textures
+  blender --background --python tools/assets/build_hazuki_foliage_pack.py -- --stage geometry
+"""
+
+import argparse
+import json
+import math
+import pathlib
+import sys
+
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+BUILD_ROOT = pathlib.Path("/var/tmp/hazuki-foliage-build")
+SHAPESPARK_GLTF = BUILD_ROOT / "shapespark/source/shapespark-low-poly-plants-kit.gltf"
+SHAPESPARK_TEX = BUILD_ROOT / "shapespark/textures"
+FIR_FBX = BUILD_ROOT / "realistic-fir/source/Christmass trees pack.fbx"
+FIR_TEX = BUILD_ROOT / "realistic-fir/textures"
+OUT_DIR = REPO_ROOT / "public/assets/enhanced-foliage"
+
+
+def dilate_alpha_rgb(im, iterations=8):
+    """Bleed opaque leaf RGB outward into transparent pixels to prevent mip fringes."""
+    from PIL import Image, ImageFilter
+
+    rgba = im.convert("RGBA")
+    r, g, b, orig_a = rgba.split()
+    cur_rgb = Image.merge("RGB", (r, g, b))
+    cur_mask = orig_a.point(lambda a: 255 if a >= 96 else 0)
+    for _ in range(iterations):
+        blurred_rgb = cur_rgb.filter(ImageFilter.BoxBlur(2))
+        expanded_mask = cur_mask.filter(ImageFilter.MaxFilter(5))
+        cur_rgb = Image.composite(cur_rgb, blurred_rgb, cur_mask)
+        cur_mask = expanded_mask
+    cr, cg, cb = cur_rgb.split()
+    return Image.merge("RGBA", (cr, cg, cb, orig_a))
+
+
+def grade_foliage_tile(im, r_gain, g_gain, b_gain, gamma=1.0, contrast=1.05):
+    """Color-grade an RGBA leaf branch card while preserving alpha."""
+    from PIL import Image, ImageEnhance
+
+    rgba = im.convert("RGBA")
+    r, g, b, a = rgba.split()
+
+    def map_ch(gain):
+        lut = []
+        for i in range(256):
+            v = (i / 255.0) ** gamma
+            v = ((v - 0.45) * contrast + 0.45) * gain
+            lut.append(max(0, min(255, int(round(v * 255.0)))))
+        return lut
+
+    r = r.point(map_ch(r_gain))
+    g = g.point(map_ch(g_gain))
+    b = b.point(map_ch(b_gain))
+    graded = Image.merge("RGBA", (r, g, b, a))
+    return dilate_alpha_rgb(graded, iterations=6)
+
+
+def place_padded_tile(atlas, tile_im, col, row, cell=512, pad=8):
+    """Resize tile into inner (cell - 2*pad) box and clamp-extrude edges into pad."""
+    from PIL import Image
+
+    inner = cell - 2 * pad
+    resized = tile_im.resize((inner, inner), Image.Resampling.LANCZOS)
+    cell_im = Image.new("RGBA", (cell, cell), (0, 0, 0, 0))
+    cell_im.paste(resized, (pad, pad))
+    # Clamp edges so UV inset never samples across tile boundaries
+    top_strip = resized.crop((0, 0, inner, 1)).resize((inner, pad), Image.Resampling.NEAREST)
+    bot_strip = resized.crop((0, inner - 1, inner, inner)).resize((inner, pad), Image.Resampling.NEAREST)
+    cell_im.paste(top_strip, (pad, 0))
+    cell_im.paste(bot_strip, (pad, pad + inner))
+    left_strip = cell_im.crop((pad, 0, pad + 1, cell)).resize((pad, cell), Image.Resampling.NEAREST)
+    right_strip = cell_im.crop((pad + inner - 1, 0, pad + inner, cell)).resize((pad, cell), Image.Resampling.NEAREST)
+    cell_im.paste(left_strip, (0, 0))
+    cell_im.paste(right_strip, (pad + inner, 0))
+    atlas.paste(cell_im, (col * cell, row * cell))
+
+
+def build_textures():
+    from PIL import Image
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    atlas = Image.new("RGBA", (2048, 2048), (48, 66, 36, 0))
+
+    # Row 0: Dark Dome Evergreen (matches Shenmue prepared_80 rich deep Japanese evergreen)
+    dome_sources = [
+        SHAPESPARK_TEX / "branch-1-01_7.png",
+        SHAPESPARK_TEX / "branch-1-02_6.png",
+        SHAPESPARK_TEX / "branch-1-03_10.png",
+        SHAPESPARK_TEX / "branch-1-04_8.png",
+    ]
+    for col, src in enumerate(dome_sources):
+        tile = grade_foliage_tile(Image.open(src), r_gain=0.60, g_gain=0.72, b_gain=0.66, gamma=1.08, contrast=1.08)
+        place_padded_tile(atlas, tile, col, 0)
+
+    # Row 1: Warm Broadleaf Courtyard Tree (matches Shenmue prepared_77 warm olive-lime)
+    broadleaf_sources = [
+        SHAPESPARK_TEX / "branch-01_2.png",
+        SHAPESPARK_TEX / "branch-02_1.png",
+        SHAPESPARK_TEX / "branch-03_5.png",
+        SHAPESPARK_TEX / "branch-04_3.png",
+    ]
+    for col, src in enumerate(broadleaf_sources):
+        tile = grade_foliage_tile(Image.open(src), r_gain=1.06, g_gain=1.10, b_gain=0.84, gamma=0.96, contrast=1.08)
+        place_padded_tile(atlas, tile, col, 1)
+
+    # Row 2: Golden-Olive Mounded Garden Bush (matches Shenmue prepared_82 warm golden-olive)
+    gold_sources = [
+        SHAPESPARK_TEX / "branch-01_2.png",
+        SHAPESPARK_TEX / "branch-02_1.png",
+        SHAPESPARK_TEX / "branch-03_5.png",
+        SHAPESPARK_TEX / "branch-05_4.png",
+    ]
+    for col, src in enumerate(gold_sources):
+        tile = grade_foliage_tile(Image.open(src), r_gain=1.18, g_gain=1.04, b_gain=0.66, gamma=0.98, contrast=1.12)
+        place_padded_tile(atlas, tile, col, 2)
+
+    # Row 3 cols 0..1: Cool Blue-Green Walkway/Gate Bush (matches hash:aeeb7e8e974e)
+    cool_sources = [
+        SHAPESPARK_TEX / "branch-01_2.png",
+        SHAPESPARK_TEX / "branch-02_1.png",
+    ]
+    for col, src in enumerate(cool_sources):
+        tile = grade_foliage_tile(Image.open(src), r_gain=0.66, g_gain=0.88, b_gain=1.12, gamma=1.04, contrast=1.06)
+        place_padded_tile(atlas, tile, col, 3)
+
+    # Row 3 cols 2..3: Bright Airy Ornamental Shrub (matches Shenmue prepared_76 layered garden green)
+    airy_sources = [
+        SHAPESPARK_TEX / "branch-01_2.png",
+        SHAPESPARK_TEX / "branch-03_5.png",
+    ]
+    for idx, src in enumerate(airy_sources):
+        tile = grade_foliage_tile(Image.open(src), r_gain=0.86, g_gain=1.04, b_gain=0.66, gamma=1.00, contrast=1.08)
+        place_padded_tile(atlas, tile, 2 + idx, 3)
+
+    atlas_path = OUT_DIR / "hazuki_foliage_atlas.webp"
+    atlas.save(atlas_path, "WEBP", quality=88, method=6)
+
+    # Shapespark Bark (512x1024 warm Japanese garden bark)
+    bark = Image.open(SHAPESPARK_TEX / "bark_0.jpeg").convert("RGB").resize((512, 1024), Image.Resampling.LANCZOS)
+    br, bg, bb = bark.split()
+    bark = Image.merge(
+        "RGB",
+        (
+            br.point(lambda x: min(255, int(x * 1.04))),
+            bg.point(lambda x: min(255, int(x * 0.92))),
+            bb.point(lambda x: min(255, int(x * 0.78))),
+        ),
+    )
+    bark_path = OUT_DIR / "hazuki_bark.webp"
+    bark.save(bark_path, "WEBP", quality=86, method=6)
+
+    # Realistic Fir Needles (4096x4096 -> 1024x1024 Japanese sugi/fir green with dilated alpha edges)
+    fir_needles_raw = Image.open(FIR_TEX / "BrunchesAlbedo.png").convert("RGBA")
+    fir_needles_1k = fir_needles_raw.resize((1024, 1024), Image.Resampling.LANCZOS)
+    fir_needles = grade_foliage_tile(
+        fir_needles_1k, r_gain=0.90, g_gain=0.96, b_gain=1.08, gamma=1.02, contrast=1.06
+    )
+    fir_needles_path = OUT_DIR / "hazuki_fir_needles.webp"
+    fir_needles.save(fir_needles_path, "WEBP", quality=88, method=6)
+
+    # Realistic Fir Bark (1024x2048 -> 512x1024)
+    fir_bark = Image.open(FIR_TEX / "BarkAlbedo.png").convert("RGB").resize((512, 1024), Image.Resampling.LANCZOS)
+    fir_bark_path = OUT_DIR / "hazuki_fir_bark.webp"
+    fir_bark.save(fir_bark_path, "WEBP", quality=86, method=6)
+
+    for p in (atlas_path, bark_path, fir_needles_path, fir_bark_path):
+        print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
+
+
+def build_geometry():
+    import bpy
+    import bmesh
+    from mathutils import Matrix, Vector
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    # Create the 4 clean material placeholders (no embedded textures; bound in Babylon)
+    def make_mat(name, alpha_clip=False):
+        m = bpy.data.materials.new(name=name)
+        m.use_nodes = True
+        m.use_backface_culling = not alpha_clip
+        if alpha_clip and hasattr(m, "blend_method"):
+            m.blend_method = "CLIP"
+        return m
+
+    mat_leaves = make_mat("hazuki_leaves", alpha_clip=True)
+    mat_bark = make_mat("hazuki_bark", alpha_clip=False)
+    mat_fir_needles = make_mat("hazuki_fir_needles", alpha_clip=True)
+    mat_fir_bark = make_mat("hazuki_fir_bark", alpha_clip=False)
+
+    # Import Shapespark kit into temporary collection
+    bpy.ops.import_scene.gltf(filepath=str(SHAPESPARK_GLTF))
+    ss_objects = {o.name: o for o in bpy.data.objects if o.type == "MESH"}
+
+    # Import Realistic Fir FBX
+    before_objs = set(bpy.data.objects)
+    bpy.ops.wm.fbx_import(filepath=str(FIR_FBX))
+    fir_objects = {o.name: o for o in (set(bpy.data.objects) - before_objs) if o.type == "MESH"}
+
+    export_collection = bpy.data.collections.new("HazukiExport")
+    bpy.context.scene.collection.children.link(export_collection)
+
+    CELL_PAD = 8.0 / 512.0
+    CELL_SPAN = 1.0 - 2.0 * CELL_PAD
+
+    def remap_uv_to_cell(uv_x, uv_y, col, row):
+        # Clamp original [0..1] UV and map into padded (col, row) of 4x4 top-down atlas
+        u_clamped = max(0.0, min(1.0, uv_x))
+        v_clamped = max(0.0, min(1.0, uv_y))
+        u_inner = CELL_PAD + u_clamped * CELL_SPAN
+        v_inner = CELL_PAD + v_clamped * CELL_SPAN
+        u_bl = col * 0.25 + u_inner * 0.25
+        v_bl = (3 - row) * 0.25 + v_inner * 0.25
+        return u_bl, v_bl
+
+    def clone_mesh_baked(src_obj, new_name, rot_z=0.0, scale_xyz=(1.0, 1.0, 1.0), offset_xyz=(0.0, 0.0, 0.0)):
+        me = src_obj.data.copy()
+        me.name = new_name
+        # Bake world matrix first so vertices are in world Z-up meters
+        me.transform(src_obj.matrix_world)
+        # Center X/Y and zero min Z before applying extra local transform
+        xs = [v.co.x for v in me.vertices]
+        ys = [v.co.y for v in me.vertices]
+        zs = [v.co.z for v in me.vertices]
+        cx = 0.5 * (min(xs) + max(xs))
+        cy = 0.5 * (min(ys) + max(ys))
+        min_z = min(zs)
+        me.transform(Matrix.Translation(Vector((-cx, -cy, -min_z))))
+        if rot_z != 0.0:
+            me.transform(Matrix.Rotation(rot_z, 4, "Z"))
+        if scale_xyz != (1.0, 1.0, 1.0):
+            sm = Matrix.Identity(4)
+            sm[0][0], sm[1][1], sm[2][2] = scale_xyz
+            me.transform(sm)
+        if offset_xyz != (0.0, 0.0, 0.0):
+            me.transform(Matrix.Translation(Vector(offset_xyz)))
+        obj = bpy.data.objects.new(new_name, me)
+        export_collection.objects.link(obj)
+        return obj
+
+    def join_cloned_meshes(parts, new_name):
+        bm = bmesh.new()
+        mat_list = []
+        mat_map = {}
+        uv_name = "UVMap"
+        for part_obj in parts:
+            me = part_obj.data
+            # Ensure consistent material table
+            part_remap = {}
+            for idx, m in enumerate(me.materials):
+                key = m.name if m else "__none__"
+                if key not in mat_map:
+                    mat_map[key] = len(mat_list)
+                    mat_list.append(m)
+                part_remap[idx] = mat_map[key]
+            temp_bm = bmesh.new()
+            temp_bm.from_mesh(me)
+            for f in temp_bm.faces:
+                f.material_index = part_remap.get(f.material_index, 0)
+            temp_me = bpy.data.meshes.new("_tmp_join")
+            temp_bm.to_mesh(temp_me)
+            temp_bm.free()
+            bm.from_mesh(temp_me)
+            bpy.data.meshes.remove(temp_me)
+            bpy.data.objects.remove(part_obj, do_unlink=True)
+            bpy.data.meshes.remove(me)
+        out_me = bpy.data.meshes.new(new_name)
+        bm.to_mesh(out_me)
+        bm.free()
+        for m in mat_list:
+            out_me.materials.append(m)
+        obj = bpy.data.objects.new(new_name, out_me)
+        export_collection.objects.link(obj)
+        return obj
+
+    def assign_shapespark_materials(obj, family_row, col_choices):
+        me = obj.data
+        orig_mats = [m.name if m else "" for m in me.materials]
+        poly_orig_names = [
+            orig_mats[poly.material_index] if poly.material_index < len(orig_mats) else ""
+            for poly in me.polygons
+        ]
+        has_bark = any("trunk" in n for n in poly_orig_names)
+        uv_layer = me.uv_layers.active.data
+
+        me.materials.clear()
+        if has_bark:
+            me.materials.append(mat_bark)
+            me.materials.append(mat_leaves)
+        else:
+            me.materials.append(mat_leaves)
+
+        for poly, mname in zip(me.polygons, poly_orig_names):
+            if "trunk" in mname:
+                poly.material_index = 0
+            else:
+                slot_idx = 0
+                for tok in ("01", "02", "03", "04", "05"):
+                    if tok in mname:
+                        slot_idx = int(tok) - 1
+                        break
+                col = col_choices[slot_idx % len(col_choices)]
+                for li in poly.loop_indices:
+                    ux, uy = uv_layer[li].uv
+                    nu, nv = remap_uv_to_cell(ux, uy, col, family_row)
+                    uv_layer[li].uv = (nu, nv)
+                poly.material_index = 1 if has_bark else 0
+
+    def assign_fir_materials(obj):
+        me = obj.data
+        orig_mats = [m.name if m else "" for m in me.materials]
+        poly_orig_names = [
+            orig_mats[poly.material_index] if poly.material_index < len(orig_mats) else ""
+            for poly in me.polygons
+        ]
+        me.materials.clear()
+        me.materials.append(mat_fir_bark)
+        me.materials.append(mat_fir_needles)
+        for poly, mname in zip(me.polygons, poly_orig_names):
+            poly.material_index = 0 if "Bark" in mname else 1
+
+    def finalize_unit_template(
+        obj,
+        canopy_center_z=0.55,
+        ao_floor=0.64,
+        leaf_mat_names=("hazuki_leaves", "hazuki_fir_needles"),
+        clamp_ground=False,
+        dome_round=0.0,
+    ):
+        me = obj.data
+        # Optional mound dome shaping & ground tucking for bushes
+        if clamp_ground:
+            zs = [v.co.z for v in me.vertices]
+            max_z = max(zs) if zs else 1.0
+            for v in me.vertices:
+                if v.co.z < 0.0:
+                    v.co.z = 0.0
+            if dome_round > 0.0:
+                rs = [math.hypot(v.co.x, v.co.y) for v in me.vertices]
+                max_r = max(rs) if rs and max(rs) > 1e-4 else 1.0
+                for v in me.vertices:
+                    r_norm = min(1.0, math.hypot(v.co.x, v.co.y) / max_r)
+                    # Gently pull outer upper corners down into a natural rounded garden mound
+                    dome_cap = max_z * math.sqrt(max(0.08, 1.0 - 0.72 * (r_norm ** 2)))
+                    if v.co.z > dome_cap:
+                        v.co.z = v.co.z * (1.0 - dome_round) + dome_cap * dome_round
+
+        # Normalize to exact [1.0, 1.0, 1.0] unit bounds with bottom-center at (0, 0, 0)
+        xs = [v.co.x for v in me.vertices]
+        ys = [v.co.y for v in me.vertices]
+        zs = [v.co.z for v in me.vertices]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        min_z, max_z = min(zs), max(zs)
+        cx = 0.5 * (min_x + max_x)
+        cy = 0.5 * (min_y + max_y)
+        sx = max(1e-4, max_x - min_x)
+        sy = max(1e-4, max_y - min_y)
+        sz = max(1e-4, max_z - min_z)
+        for v in me.vertices:
+            v.co.x = (v.co.x - cx) / sx
+            v.co.y = (v.co.y - cy) / sy
+            v.co.z = (v.co.z - min_z) / sz
+
+        # Identify which material indices are foliage cards vs solid bark
+        leaf_indices = {
+            i for i, m in enumerate(me.materials) if m and m.name in leaf_mat_names
+        }
+
+        # Smooth canopy outward normals for foliage loops (keeps original smooth normals on bark)
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        center = Vector((0.0, 0.0, canopy_center_z))
+        loop_normals = []
+        for poly in me.polygons:
+            is_leaf = poly.material_index in leaf_indices
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                co = me.vertices[vi].co
+                if is_leaf:
+                    radial = Vector((co.x - center.x, co.y - center.y, (co.z - center.z) * 0.85))
+                    if radial.length < 1e-4:
+                        radial = Vector((0.0, 0.0, 1.0))
+                    else:
+                        radial.normalize()
+                    blended = (radial * 0.76 + Vector((0.0, 0.0, 1.0)) * 0.24).normalized()
+                    loop_normals.append(blended)
+                else:
+                    n = me.vertices[vi].normal.copy()
+                    if n.length < 1e-4:
+                        n = poly.normal.copy()
+                    loop_normals.append(n.normalized())
+        me.normals_split_custom_set(loop_normals)
+
+        # Subtle vertex-color AO (darker inner core/underside, bright sun-kissed outer tips)
+        while me.color_attributes:
+            me.color_attributes.remove(me.color_attributes[0])
+        col_attr = me.color_attributes.new(name="COLOR_0", type="BYTE_COLOR", domain="CORNER")
+        for poly in me.polygons:
+            is_leaf = poly.material_index in leaf_indices
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                co = me.vertices[vi].co
+                if is_leaf:
+                    r_dist = min(1.0, math.hypot(co.x, co.y) / 0.45)
+                    h_fac = max(0.0, min(1.0, co.z))
+                    exposure = 0.55 * r_dist + 0.45 * h_fac
+                    shade = ao_floor + (1.0 - ao_floor) * (exposure ** 0.85)
+                    # Slight warm sunlit lift at outer top tips
+                    cr = min(1.0, shade * 1.02)
+                    cg = min(1.0, shade * 1.01)
+                    cb = min(1.0, shade * 0.97)
+                    col_attr.data[li].color = (cr, cg, cb, 1.0)
+                else:
+                    h_fac = max(0.0, min(1.0, co.z / 0.5))
+                    shade = 0.72 + 0.28 * h_fac
+                    col_attr.data[li].color = (shade, shade, shade, 1.0)
+
+    templates = {}
+
+    # 1. Realistic Fir Conifers (hybrid: clean LOD2 trunk bark + full lush LOD0 pine needles!)
+    def build_hybrid_fir(out_name, lod2_name, lod0_name):
+        lod2_bark = clone_mesh_baked(fir_objects[lod2_name], f"_{out_name}_bark")
+        bm_b = bmesh.new()
+        bm_b.from_mesh(lod2_bark.data)
+        b_mats = [m.name if m else "" for m in lod2_bark.data.materials]
+        for f in list(bm_b.faces):
+            if "Bark" not in (b_mats[f.material_index] if f.material_index < len(b_mats) else ""):
+                bm_b.faces.remove(f)
+        bm_b.to_mesh(lod2_bark.data)
+        bm_b.free()
+
+        lod0_needles = clone_mesh_baked(fir_objects[lod0_name], f"_{out_name}_needles")
+        bm_n = bmesh.new()
+        bm_n.from_mesh(lod0_needles.data)
+        n_mats = [m.name if m else "" for m in lod0_needles.data.materials]
+        for f in list(bm_n.faces):
+            if "Bark" in (n_mats[f.material_index] if f.material_index < len(n_mats) else ""):
+                bm_n.faces.remove(f)
+        bm_n.to_mesh(lod0_needles.data)
+        bm_n.free()
+
+        joined = join_cloned_meshes([lod2_bark, lod0_needles], out_name)
+        assign_fir_materials(joined)
+        return joined
+
+    fir_specs = [
+        ("fir_tall_a", "Christmas tree_2_LOD2", "Christmas tree_2_LOD0", 0.45, 0.66),
+        ("fir_tall_b", "Christmas tree_3_LOD2", "Christmas tree_3_LOD0", 0.45, 0.66),
+        ("fir_med", "Christmas tree_6_LOD2", "Christmas tree_6_LOD0", 0.42, 0.66),
+        ("fir_spire", "Christmas tree_5_LOD2", "Christmas tree_5_LOD0", 0.48, 0.68),
+        ("fir_dwarf", "Christmas tree_8_LOD2", "Christmas tree_8_LOD0", 0.40, 0.68),
+    ]
+    for out_name, lod2_name, lod0_name, cz, ao in fir_specs:
+        obj = build_hybrid_fir(out_name, lod2_name, lod0_name)
+        finalize_unit_template(obj, canopy_center_z=cz, ao_floor=ao)
+        templates[out_name] = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+
+    # 2. Dark Dome Evergreens (Shapespark Tree-02-1..3, Row 0)
+    dome_specs = [
+        ("dome_tree_a", "Tree-02-1"),
+        ("dome_tree_b", "Tree-02-2"),
+        ("dome_tree_c", "Tree-02-3"),
+    ]
+    for out_name, src_name in dome_specs:
+        obj = clone_mesh_baked(ss_objects[src_name], out_name)
+        # Lower foliage skirt slightly so dark evergreen domes match Shenmue's lush low dome silhouette
+        orig_mats = [m.name if m else "" for m in obj.data.materials]
+        leaf_verts = set()
+        for p in obj.data.polygons:
+            if "trunk" not in orig_mats[p.material_index]:
+                leaf_verts.update(p.vertices)
+        for vi in leaf_verts:
+            v = obj.data.vertices[vi]
+            v.co.z = max(0.25, v.co.z * 0.90 - 0.35)
+        assign_shapespark_materials(obj, family_row=0, col_choices=[0, 1, 2, 3, 1])
+        finalize_unit_template(obj, canopy_center_z=0.56, ao_floor=0.62)
+        templates[out_name] = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+
+    # 3. Warm Broadleaf Courtyard Trees (Shapespark Tree-01-2, Tree-01-3, Tree-03-2 + fuller rounded crown, Row 1)
+    broadleaf_specs = [
+        ("broadleaf_a", "Tree-01-2"),
+        ("broadleaf_b", "Tree-01-3"),
+        ("broadleaf_c", "Tree-03-2"),
+    ]
+    for out_name, src_name in broadleaf_specs:
+        base_t = clone_mesh_baked(ss_objects[src_name], f"_{out_name}_base")
+        # Gently round protruding top twigs into a sculpted Japanese courtyard canopy
+        zs = [v.co.z for v in base_t.data.vertices]
+        max_z = max(zs)
+        rs = [math.hypot(v.co.x, v.co.y) for v in base_t.data.vertices]
+        max_r = max(rs) if rs else 1.0
+        orig_mats = [m.name if m else "" for m in base_t.data.materials]
+        leaf_verts = set()
+        for p in base_t.data.polygons:
+            if "trunk" not in orig_mats[p.material_index]:
+                leaf_verts.update(p.vertices)
+        for vi in leaf_verts:
+            v = base_t.data.vertices[vi]
+            r_norm = min(1.0, math.hypot(v.co.x, v.co.y) / max(1e-4, max_r))
+            cap_z = max_z * (0.91 - 0.16 * (r_norm ** 2))
+            if v.co.z > cap_z:
+                v.co.z = cap_z + (v.co.z - cap_z) * 0.28
+            v.co.x *= 1.08
+            v.co.y *= 1.08
+        base_t.name = out_name
+        base_t.data.name = out_name
+        assign_shapespark_materials(base_t, family_row=1, col_choices=[0, 1, 2, 3, 2])
+        finalize_unit_template(base_t, canopy_center_z=0.64, ao_floor=0.66)
+        templates[out_name] = sum(len(p.vertices) - 2 for p in base_t.data.polygons)
+
+    # 4. Golden-Olive Mounded Garden Bushes (lush crossed Bush-01/02 mounds, Row 2)
+    p1 = clone_mesh_baked(ss_objects["Bush-01"], "_mg1a", rot_z=0.0, offset_xyz=(0.0, 0.0, -0.10))
+    p2 = clone_mesh_baked(ss_objects["Bush-02"], "_mg1b", rot_z=1.57, scale_xyz=(0.94, 0.94, 0.92), offset_xyz=(0.0, 0.0, -0.12))
+    mound_gold_a = join_cloned_meshes([p1, p2], "mound_gold_a")
+    assign_shapespark_materials(mound_gold_a, family_row=2, col_choices=[0, 1, 2, 3, 0])
+    finalize_unit_template(mound_gold_a, canopy_center_z=0.38, ao_floor=0.62, clamp_ground=True, dome_round=0.45)
+    templates["mound_gold_a"] = sum(len(p.vertices) - 2 for p in mound_gold_a.data.polygons)
+
+    p3 = clone_mesh_baked(ss_objects["Bush-02"], "_mg2a", rot_z=0.5, offset_xyz=(0.0, 0.0, -0.10))
+    p4 = clone_mesh_baked(ss_objects["Bush-01"], "_mg2b", rot_z=2.45, scale_xyz=(0.96, 0.92, 0.88), offset_xyz=(0.0, 0.0, -0.12))
+    mound_gold_b = join_cloned_meshes([p3, p4], "mound_gold_b")
+    assign_shapespark_materials(mound_gold_b, family_row=2, col_choices=[1, 2, 3, 0, 2])
+    finalize_unit_template(mound_gold_b, canopy_center_z=0.36, ao_floor=0.62, clamp_ground=True, dome_round=0.50)
+    templates["mound_gold_b"] = sum(len(p.vertices) - 2 for p in mound_gold_b.data.polygons)
+
+    # 5. Cool Blue-Green Walkway/Gate Mounded Bush (Row 3 cols 0..1)
+    p5 = clone_mesh_baked(ss_objects["Bush-02"], "_mc1a", rot_z=0.2, offset_xyz=(0.0, 0.0, -0.10))
+    p6 = clone_mesh_baked(ss_objects["Bush-01"], "_mc1b", rot_z=1.85, scale_xyz=(0.95, 0.95, 0.92), offset_xyz=(0.0, 0.0, -0.12))
+    mound_cool_a = join_cloned_meshes([p5, p6], "mound_cool_a")
+    assign_shapespark_materials(mound_cool_a, family_row=3, col_choices=[0, 1, 0, 1, 1])
+    finalize_unit_template(mound_cool_a, canopy_center_z=0.38, ao_floor=0.64, clamp_ground=True, dome_round=0.48)
+    templates["mound_cool_a"] = sum(len(p.vertices) - 2 for p in mound_cool_a.data.polygons)
+
+    # 6. Bright Airy Ornamental Shrubs (multi-stem layered Japanese garden shrubs from Bush-05, Row 3 cols 2..3)
+    shrub_airy_a = clone_mesh_baked(ss_objects["Bush-05"], "shrub_airy_a")
+    assign_shapespark_materials(shrub_airy_a, family_row=3, col_choices=[2, 3, 2, 3, 2])
+    finalize_unit_template(shrub_airy_a, canopy_center_z=0.55, ao_floor=0.66)
+    templates["shrub_airy_a"] = sum(len(p.vertices) - 2 for p in shrub_airy_a.data.polygons)
+
+    shrub_airy_b = clone_mesh_baked(ss_objects["Bush-05"], "shrub_airy_b", rot_z=2.1, scale_xyz=(0.92, 1.08, 0.94))
+    assign_shapespark_materials(shrub_airy_b, family_row=3, col_choices=[3, 2, 3, 2, 3])
+    finalize_unit_template(shrub_airy_b, canopy_center_z=0.52, ao_floor=0.66)
+    templates["shrub_airy_b"] = sum(len(p.vertices) - 2 for p in shrub_airy_b.data.polygons)
+
+    # Remove all imported source objects not in HazukiExport
+    keep_objs = set(export_collection.objects)
+    for obj in list(bpy.data.objects):
+        if obj not in keep_objs:
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in keep_objs:
+        obj.select_set(True)
+
+    glb_path = OUT_DIR / "hazuki-foliage.glb"
+    bpy.ops.export_scene.gltf(
+        filepath=str(glb_path),
+        export_format="GLB",
+        use_selection=True,
+        export_yup=True,
+        export_apply=True,
+        export_texcoords=True,
+        export_normals=True,
+        export_attributes=True,
+        export_materials="EXPORT",
+    )
+    print(f"Wrote {glb_path.name}: {glb_path.stat().st_size / 1024:.1f} KB")
+    print("Templates:", json.dumps(templates, indent=2))
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--stage", choices=("textures", "geometry"), required=True)
+    args = parser.parse_args(argv)
+    if args.stage == "textures":
+        build_textures()
+    else:
+        build_geometry()
+
+
+if __name__ == "__main__":
+    main()

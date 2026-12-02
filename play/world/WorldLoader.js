@@ -28,6 +28,10 @@ import { shenmue2WorldSceneRecords } from "./Shenmue2SceneRecords.js";
 import { worldLoadWorkCount } from "./WorldLoadProgress.js";
 import { assetContainerTopLevelNodes } from "./GlbWorld.js";
 import { clearWorldSceneAssets, freezeSceneRoots } from "../../src/rendering/SceneResources.js";
+import {
+  applyEnhancedHazukiFoliage,
+  prefetchEnhancedHazukiFoliage,
+} from "../../src/rendering/EnhancedHazukiFoliageRuntime.js";
 import {PreparedSceneryRuntime} from "./PreparedSceneryRuntime.js";
 
 export class WorldLoadCancelledError extends Error {
@@ -163,6 +167,7 @@ export class WorldLoader {
       preparedPlan ? placements.filter(row => !preparedPlan.models.has(row.model)) : placements, prefetchSignal));
     const actorData = capture(this.scheduledActors.prefetch?.(scheduledActorDefinitions, world.id, prefetchSignal));
     const collisionData = capture(loadNativeCollisionDefinitionForWorld(world));
+    const enhancedFoliagePrefetch = capture(prefetchEnhancedHazukiFoliage(world));
     // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
     // world meshes, placements, actors, and static batches are assembled.
     // Newly created materials start dirty; persistent materials are unaffected.
@@ -333,6 +338,14 @@ export class WorldLoader {
       // Compact multi-texture child meshes inside frozen rigid placements
       // (such as Dobuita's DBN99* shop signs) and rigid scheduled shutters.
       await batchRigidPlacementRoots(this.scene, this.state.currentMeshes, {signal});
+      ensureActive(signal);
+      await enhancedFoliagePrefetch;
+      await applyEnhancedHazukiFoliage({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
       ensureActive(signal);
       let nativeCollisionMeshes = [];
       if (nativeCollisionDefinition) {

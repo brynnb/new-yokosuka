@@ -1,0 +1,2325 @@
+{
+  "schema": "new-yokosuka-enhanced-foliage-v1",
+  "worldId": "exterior",
+  "replacedMaterialNames": [
+    "prepared_80",
+    "prepared_77"
+  ],
+  "replacedLayerHashes": [
+    "6bb7bac4aa44",
+    "54a053d7713b",
+    "63665a9363b5",
+    "7312377c5106",
+    "46dc2973e43b",
+    "9f752c4a5601",
+    "389594082a9c",
+    "aeeb7e8e974e",
+    "d4e2955cbb65"
+  ],
+  "placements": [
+    {
+      "id": "conifer_00",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -1.31,
+        0.84,
+        -41.89
+      ],
+      "size": [
+        4.85,
+        8.32,
+        4.85
+      ],
+      "rotY": 1.17
+    },
+    {
+      "id": "conifer_01",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -9.7,
+        0.78,
+        -41.82
+      ],
+      "size": [
+        4.35,
+        7.53,
+        4.35
+      ],
+      "rotY": 3.57
+    },
+    {
+      "id": "conifer_02",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -15.83,
+        0.67,
+        -39.46
+      ],
+      "size": [
+        3.82,
+        7.53,
+        3.82
+      ],
+      "rotY": 5.97
+    },
+    {
+      "id": "conifer_03",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -18.87,
+        0.67,
+        -34.75
+      ],
+      "size": [
+        4.02,
+        7.7,
+        4.02
+      ],
+      "rotY": 2.087
+    },
+    {
+      "id": "conifer_04",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -17.78,
+        0.2,
+        -30.32
+      ],
+      "size": [
+        4.2,
+        7.53,
+        4.2
+      ],
+      "rotY": 4.487
+    },
+    {
+      "id": "conifer_05",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -22.93,
+        0.03,
+        -28.59
+      ],
+      "size": [
+        4.29,
+        7.53,
+        4.29
+      ],
+      "rotY": 0.603
+    },
+    {
+      "id": "conifer_06",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -21.56,
+        -0.39,
+        -24
+      ],
+      "size": [
+        4.36,
+        7.53,
+        4.36
+      ],
+      "rotY": 3.003
+    },
+    {
+      "id": "conifer_07",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        18.73,
+        -0.38,
+        -22.01
+      ],
+      "size": [
+        4.74,
+        10.08,
+        4.74
+      ],
+      "rotY": 5.403
+    },
+    {
+      "id": "conifer_08",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -19.24,
+        -0.74,
+        -20.71
+      ],
+      "size": [
+        4.01,
+        6.95,
+        4.01
+      ],
+      "rotY": 1.52
+    },
+    {
+      "id": "conifer_09",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        23.46,
+        0.26,
+        -19.98
+      ],
+      "size": [
+        4.48,
+        10.08,
+        4.48
+      ],
+      "rotY": 3.92
+    },
+    {
+      "id": "conifer_10",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -21.97,
+        -0.11,
+        -17.82
+      ],
+      "size": [
+        5.19,
+        8.8,
+        5.19
+      ],
+      "rotY": 0.037
+    },
+    {
+      "id": "conifer_11",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        22.72,
+        0.16,
+        -17.09
+      ],
+      "size": [
+        3.46,
+        6.35,
+        3.46
+      ],
+      "rotY": 2.437
+    },
+    {
+      "id": "conifer_12",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        24.37,
+        0.26,
+        -13.33
+      ],
+      "size": [
+        6.0,
+        10.08,
+        6.0
+      ],
+      "rotY": 4.837
+    },
+    {
+      "id": "conifer_13",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -22.28,
+        -0.3,
+        -10.92
+      ],
+      "size": [
+        4.75,
+        7.72,
+        4.75
+      ],
+      "rotY": 0.954
+    },
+    {
+      "id": "conifer_14",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        23.81,
+        0.6,
+        -7.61
+      ],
+      "size": [
+        6.0,
+        10.08,
+        6.0
+      ],
+      "rotY": 3.354
+    },
+    {
+      "id": "conifer_15",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        22.22,
+        0.46,
+        -1.95
+      ],
+      "size": [
+        6.0,
+        10.08,
+        6.0
+      ],
+      "rotY": 5.754
+    },
+    {
+      "id": "conifer_16",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -20.44,
+        -0.22,
+        0
+      ],
+      "size": [
+        3.19,
+        5.76,
+        3.19
+      ],
+      "rotY": 1.87
+    },
+    {
+      "id": "conifer_17",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        22.36,
+        0.15,
+        3.26
+      ],
+      "size": [
+        4.3,
+        7.53,
+        4.3
+      ],
+      "rotY": 4.27
+    },
+    {
+      "id": "conifer_18",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -21.65,
+        0.22,
+        4.88
+      ],
+      "size": [
+        4.3,
+        7.53,
+        4.3
+      ],
+      "rotY": 0.387
+    },
+    {
+      "id": "conifer_19",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        19.55,
+        -0.26,
+        7.76
+      ],
+      "size": [
+        2.88,
+        10.08,
+        2.88
+      ],
+      "rotY": 2.787
+    },
+    {
+      "id": "conifer_20",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -15.5,
+        -1.09,
+        15.2
+      ],
+      "size": [
+        2.99,
+        6.35,
+        2.99
+      ],
+      "rotY": 5.187
+    },
+    {
+      "id": "conifer_21",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -11.66,
+        -0.9,
+        18.87
+      ],
+      "size": [
+        3.55,
+        6.35,
+        3.55
+      ],
+      "rotY": 1.304
+    },
+    {
+      "id": "dome_00",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        -5.29,
+        -0.04,
+        -32.56
+      ],
+      "size": [
+        3.42,
+        3.55,
+        3.1
+      ],
+      "rotY": 2.34
+    },
+    {
+      "id": "dome_01",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        -9.73,
+        -0.03,
+        -32.12
+      ],
+      "size": [
+        3.33,
+        3.45,
+        3.01
+      ],
+      "rotY": 4.74
+    },
+    {
+      "id": "dome_02",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        -12.4,
+        0.03,
+        -28.05
+      ],
+      "size": [
+        3.1,
+        2.62,
+        3.44
+      ],
+      "rotY": 0.857
+    },
+    {
+      "id": "dome_03",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        -11.69,
+        -0.02,
+        -25.98
+      ],
+      "size": [
+        2.91,
+        3.34,
+        3.23
+      ],
+      "rotY": 3.257
+    },
+    {
+      "id": "dome_04",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        -12.59,
+        -0.1,
+        -17.45
+      ],
+      "size": [
+        3.82,
+        4.46,
+        4.24
+      ],
+      "rotY": 5.657
+    },
+    {
+      "id": "dome_05",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        -11.94,
+        -0.1,
+        -11.19
+      ],
+      "size": [
+        3.84,
+        4.46,
+        4.24
+      ],
+      "rotY": 1.773
+    },
+    {
+      "id": "dome_06",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        -11.64,
+        -0.1,
+        -1.0
+      ],
+      "size": [
+        3.82,
+        4.46,
+        4.23
+      ],
+      "rotY": 4.173
+    },
+    {
+      "id": "dome_07",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        13.38,
+        -0.12,
+        6.97
+      ],
+      "size": [
+        4.65,
+        5.21,
+        4.32
+      ],
+      "rotY": 0.29
+    },
+    {
+      "id": "dome_08",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        14.89,
+        -0.1,
+        8.2
+      ],
+      "size": [
+        4.23,
+        4.46,
+        3.81
+      ],
+      "rotY": 2.69
+    },
+    {
+      "id": "dome_09",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        -12.63,
+        -0.1,
+        8.96
+      ],
+      "size": [
+        3.46,
+        4.46,
+        3.67
+      ],
+      "rotY": 5.09
+    },
+    {
+      "id": "dome_10",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        13.63,
+        -0.12,
+        10.35
+      ],
+      "size": [
+        4.06,
+        5.35,
+        4.06
+      ],
+      "rotY": 1.207
+    },
+    {
+      "id": "dome_11",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        -3.43,
+        -0.12,
+        10.63
+      ],
+      "size": [
+        5.24,
+        5.52,
+        4.71
+      ],
+      "rotY": 3.607
+    },
+    {
+      "id": "dome_12",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        10.48,
+        -0.1,
+        11.26
+      ],
+      "size": [
+        3.35,
+        4.46,
+        3.39
+      ],
+      "rotY": 6.007
+    },
+    {
+      "id": "dome_13",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        4.2,
+        -0.1,
+        12.94
+      ],
+      "size": [
+        3.64,
+        4.46,
+        3.98
+      ],
+      "rotY": 2.124
+    },
+    {
+      "id": "dome_14",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        -10.12,
+        -0.12,
+        13.0
+      ],
+      "size": [
+        4.89,
+        5.16,
+        4.4
+      ],
+      "rotY": 4.524
+    },
+    {
+      "id": "dome_15",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        7.12,
+        -0.12,
+        13.04
+      ],
+      "size": [
+        5.5,
+        5.78,
+        4.94
+      ],
+      "rotY": 0.64
+    },
+    {
+      "id": "dome_16",
+      "category": "dome_evergreen",
+      "model": "dome_tree_b",
+      "pos": [
+        -2.18,
+        -0.1,
+        12.96
+      ],
+      "size": [
+        3.35,
+        4.46,
+        3.41
+      ],
+      "rotY": 3.04
+    },
+    {
+      "id": "dome_17",
+      "category": "dome_evergreen",
+      "model": "dome_tree_c",
+      "pos": [
+        14.55,
+        -0.12,
+        13.97
+      ],
+      "size": [
+        4.7,
+        6.24,
+        5.05
+      ],
+      "rotY": 5.44
+    },
+    {
+      "id": "dome_18",
+      "category": "dome_evergreen",
+      "model": "dome_tree_a",
+      "pos": [
+        -4.01,
+        -0.12,
+        14.0
+      ],
+      "size": [
+        3.74,
+        4.89,
+        3.62
+      ],
+      "rotY": 1.557
+    },
+    {
+      "id": "broadleaf_00",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_a",
+      "pos": [
+        -3.58,
+        -0.06,
+        -32.21
+      ],
+      "size": [
+        3.0,
+        3.85,
+        3.19
+      ],
+      "rotY": 3.51
+    },
+    {
+      "id": "broadleaf_01",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_b",
+      "pos": [
+        -11.88,
+        -0.06,
+        -29.86
+      ],
+      "size": [
+        2.91,
+        3.61,
+        2.74
+      ],
+      "rotY": 5.91
+    },
+    {
+      "id": "broadleaf_02",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_c",
+      "pos": [
+        -0.59,
+        -0.06,
+        -29.46
+      ],
+      "size": [
+        4.09,
+        4.94,
+        3.81
+      ],
+      "rotY": 2.027
+    },
+    {
+      "id": "broadleaf_03",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_a",
+      "pos": [
+        -11.59,
+        -0.06,
+        -19.66
+      ],
+      "size": [
+        4.1,
+        4.94,
+        3.85
+      ],
+      "rotY": 4.427
+    },
+    {
+      "id": "broadleaf_04",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_b",
+      "pos": [
+        0.57,
+        -0.06,
+        -13.77
+      ],
+      "size": [
+        2.8,
+        3.48,
+        2.61
+      ],
+      "rotY": 0.543
+    },
+    {
+      "id": "broadleaf_05",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_c",
+      "pos": [
+        -12.41,
+        -0.06,
+        -12.76
+      ],
+      "size": [
+        3.42,
+        4.25,
+        3.14
+      ],
+      "rotY": 2.943
+    },
+    {
+      "id": "broadleaf_06",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_a",
+      "pos": [
+        -10.99,
+        -0.06,
+        -3.12
+      ],
+      "size": [
+        4.11,
+        4.94,
+        3.85
+      ],
+      "rotY": 5.343
+    },
+    {
+      "id": "broadleaf_07",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_b",
+      "pos": [
+        -12.02,
+        -0.06,
+        4.66
+      ],
+      "size": [
+        4.05,
+        4.94,
+        3.89
+      ],
+      "rotY": 1.46
+    },
+    {
+      "id": "broadleaf_08",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_c",
+      "pos": [
+        8.05,
+        -0.06,
+        8.64
+      ],
+      "size": [
+        4.27,
+        4.45,
+        4.45
+      ],
+      "rotY": 3.86
+    },
+    {
+      "id": "broadleaf_09",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_a",
+      "pos": [
+        4.98,
+        -0.06,
+        9.1
+      ],
+      "size": [
+        3.08,
+        3.96,
+        3.3
+      ],
+      "rotY": 6.26
+    },
+    {
+      "id": "broadleaf_10",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_b",
+      "pos": [
+        -11.76,
+        -0.09,
+        10.97
+      ],
+      "size": [
+        3.71,
+        4.48,
+        3.46
+      ],
+      "rotY": 2.377
+    },
+    {
+      "id": "broadleaf_11",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_c",
+      "pos": [
+        -6.88,
+        -0.06,
+        13.47
+      ],
+      "size": [
+        4.15,
+        5.3,
+        4.44
+      ],
+      "rotY": 4.777
+    },
+    {
+      "id": "broadleaf_12",
+      "category": "broadleaf_tree",
+      "model": "broadleaf_a",
+      "pos": [
+        11.26,
+        -0.06,
+        13.37
+      ],
+      "size": [
+        3.86,
+        4.94,
+        4.14
+      ],
+      "rotY": 0.894
+    },
+    {
+      "id": "bush_gold_00",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -6.42,
+        0.0,
+        -31.23
+      ],
+      "size": [
+        1.47,
+        0.99,
+        1.47
+      ],
+      "rotY": 4.68
+    },
+    {
+      "id": "bush_gold_01",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -10.76,
+        -0.09,
+        -31.2
+      ],
+      "size": [
+        1.6,
+        1.16,
+        1.57
+      ],
+      "rotY": 0.797
+    },
+    {
+      "id": "bush_gold_02",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -7.88,
+        -0.14,
+        -31.17
+      ],
+      "size": [
+        1.58,
+        1.21,
+        1.51
+      ],
+      "rotY": 3.197
+    },
+    {
+      "id": "bush_gold_03",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -1.51,
+        0.15,
+        -30.23
+      ],
+      "size": [
+        1.62,
+        0.97,
+        1.63
+      ],
+      "rotY": 5.597
+    },
+    {
+      "id": "bush_gold_04",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -11.61,
+        0.0,
+        -29.78
+      ],
+      "size": [
+        1.53,
+        1.06,
+        1.66
+      ],
+      "rotY": 1.713
+    },
+    {
+      "id": "bush_gold_05",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.68,
+        0.15,
+        -27.81
+      ],
+      "size": [
+        1.61,
+        0.97,
+        1.59
+      ],
+      "rotY": 4.113
+    },
+    {
+      "id": "bush_gold_06",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -11.45,
+        -0.23,
+        -26.48
+      ],
+      "size": [
+        1.43,
+        1.28,
+        1.56
+      ],
+      "rotY": 0.23
+    },
+    {
+      "id": "bush_gold_07",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.27,
+        -0.16,
+        -25.05
+      ],
+      "size": [
+        1.49,
+        1.24,
+        1.62
+      ],
+      "rotY": 2.63
+    },
+    {
+      "id": "bush_gold_08",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -11.24,
+        0.15,
+        -21.79
+      ],
+      "size": [
+        1.63,
+        0.97,
+        1.58
+      ],
+      "rotY": 5.03
+    },
+    {
+      "id": "bush_gold_09",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.04,
+        0.02,
+        -19.81
+      ],
+      "size": [
+        1.61,
+        1.04,
+        1.58
+      ],
+      "rotY": 1.147
+    },
+    {
+      "id": "bush_gold_10",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -11.2,
+        -0.03,
+        -18.4
+      ],
+      "size": [
+        1.77,
+        1.24,
+        1.8
+      ],
+      "rotY": 3.547
+    },
+    {
+      "id": "bush_gold_11",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.86,
+        -0.13,
+        -17.06
+      ],
+      "size": [
+        1.31,
+        1.03,
+        1.41
+      ],
+      "rotY": 5.947
+    },
+    {
+      "id": "bush_gold_12",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -0.96,
+        0.21,
+        -15.26
+      ],
+      "size": [
+        1.44,
+        0.79,
+        1.41
+      ],
+      "rotY": 2.064
+    },
+    {
+      "id": "bush_gold_13",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.83,
+        0.15,
+        -14.18
+      ],
+      "size": [
+        1.58,
+        0.97,
+        1.64
+      ],
+      "rotY": 4.464
+    },
+    {
+      "id": "bush_gold_14",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -10.81,
+        0.0,
+        -13.27
+      ],
+      "size": [
+        1.26,
+        0.9,
+        1.35
+      ],
+      "rotY": 0.58
+    },
+    {
+      "id": "bush_gold_15",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -2.06,
+        -0.06,
+        -11.65
+      ],
+      "size": [
+        1.56,
+        1.14,
+        1.56
+      ],
+      "rotY": 2.98
+    },
+    {
+      "id": "bush_gold_16",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -10.44,
+        -0.11,
+        -10.62
+      ],
+      "size": [
+        1.85,
+        1.42,
+        1.93
+      ],
+      "rotY": 5.38
+    },
+    {
+      "id": "bush_gold_17",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -4.02,
+        0.25,
+        -9.39
+      ],
+      "size": [
+        1.58,
+        0.9,
+        1.66
+      ],
+      "rotY": 1.497
+    },
+    {
+      "id": "bush_gold_18",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -4.57,
+        0.02,
+        -7.14
+      ],
+      "size": [
+        1.34,
+        0.87,
+        1.32
+      ],
+      "rotY": 3.897
+    },
+    {
+      "id": "bush_gold_19",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -10.63,
+        -0.14,
+        -5.82
+      ],
+      "size": [
+        1.51,
+        1.22,
+        1.59
+      ],
+      "rotY": 0.014
+    },
+    {
+      "id": "bush_gold_20",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -8.88,
+        -0.27,
+        -4.93
+      ],
+      "size": [
+        1.53,
+        1.44,
+        1.79
+      ],
+      "rotY": 2.414
+    },
+    {
+      "id": "bush_gold_21",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -5.11,
+        0.15,
+        -3.93
+      ],
+      "size": [
+        1.6,
+        0.97,
+        1.64
+      ],
+      "rotY": 4.814
+    },
+    {
+      "id": "bush_gold_22",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -4.69,
+        0.12,
+        -1.95
+      ],
+      "size": [
+        1.4,
+        0.83,
+        1.34
+      ],
+      "rotY": 0.931
+    },
+    {
+      "id": "bush_gold_23",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -9.4,
+        -0.1,
+        -1.62
+      ],
+      "size": [
+        1.51,
+        1.17,
+        1.61
+      ],
+      "rotY": 3.33
+    },
+    {
+      "id": "bush_gold_24",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -3.55,
+        -0.24,
+        -1.19
+      ],
+      "size": [
+        1.38,
+        1.19,
+        1.46
+      ],
+      "rotY": 5.73
+    },
+    {
+      "id": "bush_gold_25",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -8.95,
+        0.15,
+        -0.25
+      ],
+      "size": [
+        1.61,
+        0.97,
+        1.59
+      ],
+      "rotY": 1.847
+    },
+    {
+      "id": "bush_gold_26",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -9.58,
+        0.0,
+        1.92
+      ],
+      "size": [
+        1.54,
+        1.07,
+        1.64
+      ],
+      "rotY": 4.247
+    },
+    {
+      "id": "bush_gold_27",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -10.7,
+        -0.12,
+        3.49
+      ],
+      "size": [
+        1.83,
+        1.42,
+        1.92
+      ],
+      "rotY": 0.364
+    },
+    {
+      "id": "bush_gold_28",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -9.36,
+        0.07,
+        4.69
+      ],
+      "size": [
+        1.62,
+        1.01,
+        1.59
+      ],
+      "rotY": 2.764
+    },
+    {
+      "id": "bush_gold_29",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        14.96,
+        0.15,
+        5.01
+      ],
+      "size": [
+        1.58,
+        0.97,
+        1.63
+      ],
+      "rotY": 5.164
+    },
+    {
+      "id": "bush_gold_30",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        13.22,
+        0.15,
+        5.41
+      ],
+      "size": [
+        1.58,
+        0.97,
+        1.61
+      ],
+      "rotY": 1.281
+    },
+    {
+      "id": "bush_gold_31",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.55,
+        -0.05,
+        6.16
+      ],
+      "size": [
+        1.54,
+        1.13,
+        1.61
+      ],
+      "rotY": 3.681
+    },
+    {
+      "id": "bush_gold_32",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        15.8,
+        0.15,
+        6.49
+      ],
+      "size": [
+        1.59,
+        0.97,
+        1.62
+      ],
+      "rotY": 6.081
+    },
+    {
+      "id": "bush_gold_33",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        11.46,
+        0.14,
+        6.96
+      ],
+      "size": [
+        1.39,
+        0.85,
+        1.44
+      ],
+      "rotY": 2.197
+    },
+    {
+      "id": "bush_gold_34",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        9.73,
+        0.15,
+        7.44
+      ],
+      "size": [
+        1.44,
+        0.89,
+        1.48
+      ],
+      "rotY": 4.597
+    },
+    {
+      "id": "bush_gold_35",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        5.83,
+        0.13,
+        7.34
+      ],
+      "size": [
+        1.45,
+        0.89,
+        1.48
+      ],
+      "rotY": 0.714
+    },
+    {
+      "id": "bush_gold_36",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        7.23,
+        0.15,
+        7.48
+      ],
+      "size": [
+        1.62,
+        0.97,
+        1.59
+      ],
+      "rotY": 3.114
+    },
+    {
+      "id": "bush_gold_37",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        12.68,
+        0.25,
+        7.58
+      ],
+      "size": [
+        1.59,
+        0.9,
+        1.61
+      ],
+      "rotY": 5.514
+    },
+    {
+      "id": "bush_gold_38",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        4.61,
+        0.15,
+        7.61
+      ],
+      "size": [
+        1.64,
+        0.97,
+        1.59
+      ],
+      "rotY": 1.631
+    },
+    {
+      "id": "bush_gold_39",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -12.35,
+        -0.04,
+        7.81
+      ],
+      "size": [
+        1.44,
+        1.02,
+        1.45
+      ],
+      "rotY": 4.031
+    },
+    {
+      "id": "bush_gold_40",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        10.93,
+        -0.04,
+        8.11
+      ],
+      "size": [
+        1.88,
+        1.29,
+        1.93
+      ],
+      "rotY": 0.148
+    },
+    {
+      "id": "bush_gold_41",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        3.5,
+        0.15,
+        8.7
+      ],
+      "size": [
+        1.59,
+        0.97,
+        1.64
+      ],
+      "rotY": 2.548
+    },
+    {
+      "id": "bush_gold_42",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        9.39,
+        0.15,
+        9.98
+      ],
+      "size": [
+        1.59,
+        0.97,
+        1.61
+      ],
+      "rotY": 4.947
+    },
+    {
+      "id": "bush_gold_43",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -11.31,
+        0.13,
+        10.1
+      ],
+      "size": [
+        1.52,
+        0.9,
+        1.46
+      ],
+      "rotY": 1.064
+    },
+    {
+      "id": "bush_gold_44",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -3.36,
+        0.19,
+        10.2
+      ],
+      "size": [
+        1.97,
+        1.13,
+        1.89
+      ],
+      "rotY": 3.464
+    },
+    {
+      "id": "bush_gold_45",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        3.45,
+        0.2,
+        10.24
+      ],
+      "size": [
+        1.98,
+        1.17,
+        1.91
+      ],
+      "rotY": 5.864
+    },
+    {
+      "id": "bush_gold_46",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -5.69,
+        -0.05,
+        10.33
+      ],
+      "size": [
+        1.83,
+        1.16,
+        1.78
+      ],
+      "rotY": 1.981
+    },
+    {
+      "id": "bush_gold_47",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        8.26,
+        0.15,
+        10.86
+      ],
+      "size": [
+        1.62,
+        0.97,
+        1.59
+      ],
+      "rotY": 4.381
+    },
+    {
+      "id": "bush_gold_48",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -10.23,
+        0.12,
+        10.97
+      ],
+      "size": [
+        1.48,
+        0.91,
+        1.45
+      ],
+      "rotY": 0.498
+    },
+    {
+      "id": "bush_gold_49",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -8.59,
+        -0.02,
+        10.99
+      ],
+      "size": [
+        1.27,
+        0.88,
+        1.28
+      ],
+      "rotY": 2.898
+    },
+    {
+      "id": "bush_gold_50",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        -1.99,
+        0.2,
+        11.26
+      ],
+      "size": [
+        1.96,
+        1.16,
+        1.97
+      ],
+      "rotY": 5.298
+    },
+    {
+      "id": "bush_gold_51",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -5.36,
+        0.25,
+        11.46
+      ],
+      "size": [
+        1.6,
+        1.41,
+        1.64
+      ],
+      "rotY": 1.414
+    },
+    {
+      "id": "bush_gold_52",
+      "category": "mound_gold",
+      "model": "mound_gold_a",
+      "pos": [
+        3.99,
+        0.15,
+        11.59
+      ],
+      "size": [
+        1.59,
+        0.97,
+        1.6
+      ],
+      "rotY": 3.814
+    },
+    {
+      "id": "bush_gold_53",
+      "category": "mound_gold",
+      "model": "mound_gold_b",
+      "pos": [
+        -6.43,
+        0.15,
+        12.45
+      ],
+      "size": [
+        1.63,
+        0.97,
+        1.58
+      ],
+      "rotY": 6.214
+    },
+    {
+      "id": "bush_cool_00",
+      "category": "mound_cool",
+      "model": "mound_cool_a",
+      "pos": [
+        -4.59,
+        -0.12,
+        -8.1
+      ],
+      "size": [
+        1.54,
+        1.1,
+        1.69
+      ],
+      "rotY": 5.85
+    },
+    {
+      "id": "bush_cool_01",
+      "category": "mound_cool",
+      "model": "mound_cool_a",
+      "pos": [
+        -4.94,
+        -0.12,
+        -5.73
+      ],
+      "size": [
+        1.54,
+        1.1,
+        1.69
+      ],
+      "rotY": 1.967
+    },
+    {
+      "id": "bush_cool_02",
+      "category": "mound_cool",
+      "model": "mound_cool_a",
+      "pos": [
+        -3.71,
+        -0.12,
+        -2.8
+      ],
+      "size": [
+        1.53,
+        1.1,
+        1.69
+      ],
+      "rotY": 4.367
+    },
+    {
+      "id": "bush_cool_03",
+      "category": "mound_cool",
+      "model": "mound_cool_a",
+      "pos": [
+        6.09,
+        -0.12,
+        11.88
+      ],
+      "size": [
+        1.68,
+        1.1,
+        1.53
+      ],
+      "rotY": 0.484
+    },
+    {
+      "id": "shrub_airy_00",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -9.34,
+        -0.11,
+        -31.64
+      ],
+      "size": [
+        1.88,
+        1.73,
+        1.35
+      ],
+      "rotY": 0.737
+    },
+    {
+      "id": "shrub_airy_01",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -4.96,
+        -0.11,
+        -31.49
+      ],
+      "size": [
+        1.88,
+        1.73,
+        1.35
+      ],
+      "rotY": 3.137
+    },
+    {
+      "id": "shrub_airy_02",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -0.69,
+        -0.09,
+        -28.53
+      ],
+      "size": [
+        1.49,
+        1.39,
+        1.84
+      ],
+      "rotY": 5.537
+    },
+    {
+      "id": "shrub_airy_03",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -0.41,
+        -0.11,
+        -28.46
+      ],
+      "size": [
+        1.5,
+        1.73,
+        1.87
+      ],
+      "rotY": 1.654
+    },
+    {
+      "id": "shrub_airy_04",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -11.63,
+        -0.11,
+        -24.54
+      ],
+      "size": [
+        1.36,
+        1.73,
+        1.88
+      ],
+      "rotY": 4.053
+    },
+    {
+      "id": "shrub_airy_05",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -11.94,
+        -0.07,
+        -16.5
+      ],
+      "size": [
+        1.43,
+        1.76,
+        1.82
+      ],
+      "rotY": 0.17
+    },
+    {
+      "id": "shrub_airy_06",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -0.98,
+        -0.15,
+        -15.79
+      ],
+      "size": [
+        1.51,
+        1.46,
+        1.27
+      ],
+      "rotY": 2.57
+    },
+    {
+      "id": "shrub_airy_07",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -11.66,
+        -0.02,
+        -14.71
+      ],
+      "size": [
+        1.16,
+        1.38,
+        1.51
+      ],
+      "rotY": 4.97
+    },
+    {
+      "id": "shrub_airy_08",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -11.39,
+        -0.08,
+        -13.6
+      ],
+      "size": [
+        1.4,
+        1.72,
+        1.85
+      ],
+      "rotY": 1.087
+    },
+    {
+      "id": "shrub_airy_09",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -10.21,
+        -0.01,
+        -12.03
+      ],
+      "size": [
+        1.43,
+        1.69,
+        1.87
+      ],
+      "rotY": 3.487
+    },
+    {
+      "id": "shrub_airy_10",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -9.38,
+        -0.17,
+        -8.44
+      ],
+      "size": [
+        1.44,
+        1.71,
+        1.92
+      ],
+      "rotY": 5.887
+    },
+    {
+      "id": "shrub_airy_11",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -11.84,
+        0.04,
+        -8.39
+      ],
+      "size": [
+        1.79,
+        2.05,
+        2.41
+      ],
+      "rotY": 2.004
+    },
+    {
+      "id": "shrub_airy_12",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -3.91,
+        -0.11,
+        -7.88
+      ],
+      "size": [
+        1.35,
+        1.42,
+        1.58
+      ],
+      "rotY": 4.404
+    },
+    {
+      "id": "shrub_airy_13",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -4.35,
+        -0.11,
+        -4.95
+      ],
+      "size": [
+        1.44,
+        1.42,
+        1.58
+      ],
+      "rotY": 0.52
+    },
+    {
+      "id": "shrub_airy_14",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -9.62,
+        -0.08,
+        -4.11
+      ],
+      "size": [
+        1.78,
+        1.97,
+        2.08
+      ],
+      "rotY": 2.92
+    },
+    {
+      "id": "shrub_airy_15",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -8.57,
+        -0.03,
+        -3.37
+      ],
+      "size": [
+        1.44,
+        1.72,
+        1.85
+      ],
+      "rotY": 5.32
+    },
+    {
+      "id": "shrub_airy_16",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -4.14,
+        -0.11,
+        -2.62
+      ],
+      "size": [
+        1.48,
+        1.42,
+        1.58
+      ],
+      "rotY": 1.437
+    },
+    {
+      "id": "shrub_airy_17",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -9.2,
+        -0.08,
+        0.75
+      ],
+      "size": [
+        1.29,
+        1.6,
+        1.74
+      ],
+      "rotY": 3.837
+    },
+    {
+      "id": "shrub_airy_18",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -10.95,
+        -0.11,
+        2.37
+      ],
+      "size": [
+        1.51,
+        1.73,
+        1.85
+      ],
+      "rotY": 6.237
+    },
+    {
+      "id": "shrub_airy_19",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        13.69,
+        -0.12,
+        4.69
+      ],
+      "size": [
+        1.95,
+        1.96,
+        1.97
+      ],
+      "rotY": 2.354
+    },
+    {
+      "id": "shrub_airy_20",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -11.0,
+        -0.08,
+        5.02
+      ],
+      "size": [
+        1.4,
+        1.38,
+        1.2
+      ],
+      "rotY": 4.754
+    },
+    {
+      "id": "shrub_airy_21",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -10.54,
+        -0.1,
+        5.18
+      ],
+      "size": [
+        1.58,
+        1.93,
+        1.8
+      ],
+      "rotY": 0.871
+    },
+    {
+      "id": "shrub_airy_22",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -12.59,
+        -0.13,
+        6.4
+      ],
+      "size": [
+        1.8,
+        2.08,
+        2.26
+      ],
+      "rotY": 3.271
+    },
+    {
+      "id": "shrub_airy_23",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        13.12,
+        -0.11,
+        6.83
+      ],
+      "size": [
+        1.56,
+        1.73,
+        1.84
+      ],
+      "rotY": 5.67
+    },
+    {
+      "id": "shrub_airy_24",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        6.61,
+        -0.08,
+        7.1
+      ],
+      "size": [
+        1.31,
+        1.39,
+        1.45
+      ],
+      "rotY": 1.787
+    },
+    {
+      "id": "shrub_airy_25",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        8.76,
+        -0.1,
+        7.67
+      ],
+      "size": [
+        1.32,
+        1.4,
+        1.45
+      ],
+      "rotY": 4.187
+    },
+    {
+      "id": "shrub_airy_26",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        10.41,
+        -0.17,
+        7.95
+      ],
+      "size": [
+        1.82,
+        1.76,
+        1.68
+      ],
+      "rotY": 0.304
+    },
+    {
+      "id": "shrub_airy_27",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -4.33,
+        -0.2,
+        8.8
+      ],
+      "size": [
+        1.38,
+        1.53,
+        1.56
+      ],
+      "rotY": 2.704
+    },
+    {
+      "id": "shrub_airy_28",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        3.03,
+        -0.05,
+        9.71
+      ],
+      "size": [
+        1.7,
+        1.68,
+        1.83
+      ],
+      "rotY": 5.104
+    },
+    {
+      "id": "shrub_airy_29",
+      "category": "shrub_airy",
+      "model": "shrub_airy_b",
+      "pos": [
+        -6.92,
+        -0.05,
+        10.88
+      ],
+      "size": [
+        1.4,
+        1.43,
+        1.19
+      ],
+      "rotY": 1.221
+    },
+    {
+      "id": "shrub_airy_30",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -5.06,
+        -0.33,
+        11.16
+      ],
+      "size": [
+        1.61,
+        1.76,
+        1.49
+      ],
+      "rotY": 3.621
+    },
+    {
+      "id": "shrub_airy_31",
+      "category": "shrub_airy",
+      "model": "shrub_airy_a",
+      "pos": [
+        -9.73,
+        -0.05,
+        11.5
+      ],
+      "size": [
+        1.42,
+        1.73,
+        1.89
+      ],
+      "rotY": 6.021
+    }
+  ]
+}
