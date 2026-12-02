@@ -313,3 +313,81 @@ test("attract-screen disposal detaches texture listeners before media", async ()
     globalThis.window = originalWindow;
   }
 });
+
+test("HLS media sync does not interrupt in-flight seeks or buffering and tolerates segment jitter", () => {
+  const originalWindow = globalThis.window;
+  let nowWallMs = 100_000;
+  try {
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    const runtime = new ArcadeAttractScreens({
+      scene: {},
+      definitions: {
+        hazukiTv: {
+          worldId: "interior",
+          attractUrl: "https://example.invalid/media/japanese-tv/v1/index.m3u8",
+        },
+      },
+      defaultWorldId: "arcade",
+      syncEpochMs: 0,
+      syncIntervalMs: 0,
+      maxDriftSeconds: 0.35,
+      getServerWallTimeMs: () => nowWallMs,
+      storage: null,
+    });
+    const seeks = [];
+    let currentTime = 0;
+    const video = {
+      duration: 22000,
+      HAVE_CURRENT_DATA: 2,
+      readyState: 1,
+      seeking: false,
+      get currentTime() { return currentTime; },
+      set currentTime(value) {
+        seeks.push(value);
+        currentTime = value;
+        this.seeking = true;
+      },
+    };
+    const entry = {
+      gameId: "hazukiTv",
+      video,
+      hls: {},
+      lastMediaSyncMs: 0,
+      mediaTimeSynchronized: false,
+    };
+
+    // Initial sync seeks once to the synchronized schedule position.
+    runtime.synchronizeMediaTime(entry);
+    assert.deepEqual(seeks, [100]);
+
+    // While the HLS segment is still seeking/buffering, subsequent sync ticks
+    // must NOT abort the in-flight seek.
+    nowWallMs = 102_000;
+    runtime.synchronizeMediaTime(entry);
+    assert.deepEqual(seeks, [100]);
+
+    // Even after seeking finishes with readyState >= HAVE_CURRENT_DATA, small
+    // HLS segment jitter (< 3s) does not trigger a disruptive re-seek.
+    video.seeking = false;
+    video.readyState = 4;
+    nowWallMs = 101_500;
+    runtime.synchronizeMediaTime(entry);
+    assert.deepEqual(seeks, [100]);
+
+    // Periodic server world-state heartbeats call markClockChanged(); they must
+    // check drift immediately without forcing an unconditional seek when within
+    // tolerance or while seeking.
+    runtime.entries.set("hazukiTv", entry);
+    runtime.markClockChanged();
+    nowWallMs = 101_500;
+    runtime.synchronizeMediaTime(entry);
+    assert.deepEqual(seeks, [100]);
+
+    // Large drift (> 3s) does resync once playback is ready.
+    nowWallMs = 105_000;
+    runtime.synchronizeMediaTime(entry);
+    assert.deepEqual(seeks, [100, 105]);
+  } finally {
+    globalThis.window = originalWindow;
+  }
+});

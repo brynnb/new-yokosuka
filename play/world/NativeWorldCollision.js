@@ -400,27 +400,32 @@ function collisionGroups(definition) {
         record,
       });
       if (adjustment?.action === "exclude") continue;
+      const effectiveRecord = (
+        adjustment?.action === "replace-geometry" && adjustment.geometry
+      )
+        ? { ...record, geometry: adjustment.geometry }
+        : record;
       const isDoorSegment = (
-        record.code >= NATIVE_DOOR_CODE_MIN
-        && record.code <= NATIVE_DOOR_CODE_MAX
-        && record.geometry?.kind === "segment"
+        effectiveRecord.code >= NATIVE_DOOR_CODE_MIN
+        && effectiveRecord.code <= NATIVE_DOOR_CODE_MAX
+        && effectiveRecord.geometry?.kind === "segment"
       );
       // A collision code is a behavior/classification, not a physical object
       // identifier. Several independent door leaves can therefore share one
       // code. Keep authored door segments independently transformable so
       // opening one leaf cannot remove every leaf carrying the same code.
       const key = isDoorSegment
-        ? `${sectionIndex}:${record.code}:${record.recordOffset}`
-        : `${sectionIndex}:${record.code}`;
+        ? `${sectionIndex}:${effectiveRecord.code}:${effectiveRecord.recordOffset}`
+        : `${sectionIndex}:${effectiveRecord.code}`;
       if (!groups.has(key)) {
         groups.set(key, {
           sectionIndex,
-          code: record.code,
+          code: effectiveRecord.code,
           section,
           records: [],
         });
       }
-      groups.get(key).records.push(record);
+      groups.get(key).records.push(effectiveRecord);
     }
   }
   return [...groups.values()];

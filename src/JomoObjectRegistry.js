@@ -221,6 +221,20 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
     };
   }
   if (
+    model === "S1_JOMO_FUTS301G.MT5"
+    && objectTag === "FUT1"
+  ) {
+    // Dreamcast JOMO room initialization and wakeup routines (0x5992c, 0x5cc74,
+    // 0x5d7e0, 0x5de54, 0x5e468) call op 0x001f("FUT1", 2) to hide the lumpy
+    // occupied-bed blanket while op 0x001f("FUT2", 1) keeps the flat made cover
+    // visible. Only the sleeping/dreaming branch (0x78ab4) swaps FUT1 on.
+    return {
+      kind: "state-dependent-cutscene-prop",
+      initiallyEnabled: false,
+      evidence: "jomo-object-operation-trace.json",
+    };
+  }
+  if (
     model === "S1_D000_OMG_WAGS500G.MT5"
     && objectTag === "WAGK"
   ) {

@@ -638,6 +638,12 @@ export class CharacterRuntime {
     return true;
   }
 
+  isOutdoorFootwear(root) {
+    const footwear = root?._mt5OutdoorFootwear;
+    if (!footwear) return false;
+    return Boolean(footwear.root?.isEnabled?.());
+  }
+
   applyHumanoidAnimationPose(loader, root, routedMatrices, sourceControllerMatrices) {
     if (sourceControllerMatrices?.length !== RYO_RUNTIME_RIG.length) {
       throw new Error("humanoid animation requires its complete controller pose");

@@ -907,3 +907,19 @@ test("each Warehouse No. 8 upper hinge opens its own source threshold and closes
     }
   } finally {engine.dispose();}
 });
+
+test("JOMO hallway phone/shoe cabinet collision trims the 26 cm hallway overhang to match the visible cabinet face", () => {
+  const data = JSON.parse(fs.readFileSync(new URL("../public/data/native-collisions/JOMO.json", import.meta.url)));
+  const definition = nativeCollisionDefinitionForWorld({ nativeArea: "JOMO", prefix: "S1_JOMO" }, data);
+  const engine = new BABYLON.NullEngine(), scene = new BABYLON.Scene(engine);
+  try {
+    const meshes = createNativeWorldCollision({ scene, currentMeshes: [], definition });
+    const code9 = meshes.find(mesh => mesh.metadata.nativeCollisionCode === 9);
+    assert.ok(code9, "expected JOMO code 9 furniture collision mesh");
+    const offsets = code9.metadata.nativeCollisionSegmentRecordOffsets || [];
+    const cabinetSegments = code9.metadata.nativeCollisionSegments.filter((_seg, index) => offsets[index] === 3080);
+    assert.equal(cabinetSegments.length, 4, "expected 4 edges for the trimmed cabinet polygon");
+    const eastEdgeX = Math.max(...cabinetSegments.flatMap(([[ax], [bx]]) => [ax, bx]));
+    assert.ok(Math.abs(eastEdgeX - (-15.55)) < 1e-4, `expected east edge at -15.55, got ${eastEdgeX}`);
+  } finally { engine.dispose(); }
+});

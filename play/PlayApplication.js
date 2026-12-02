@@ -1330,22 +1330,38 @@ function createPlayRuntime() {
     minimumDistance: 0.5,
     minimumVisibleSeconds: 0.5,
   });
+  const isDailyAllowanceAvailable = () => {
+    const character = accountSession.character;
+    if (character?.playMode !== "story") return false;
+    if (character.storyFlags?.["story.s1.first-allowance.completed"] !== true) return false;
+    const day = Math.floor((currentServerGameDate?.()?.getTime() ?? NaN) / GAME_DAY_MS);
+    if (!Number.isSafeInteger(day)) return false;
+    const receipt = character.allowanceLastPaidDay;
+    return !(Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day);
+  };
+  const syncJomoGenkanShoes = (outdoorFootwear) => {
+    if (worldRuntime.activeWorld?.nativeArea !== "JOMO") return;
+    for (const root of state.currentMeshes || []) {
+      const tag = root?.metadata?.runtimeObject?.objectTag;
+      if (tag === "LKUT" || tag === "RKUT") {
+        root.setEnabled(!outdoorFootwear);
+      }
+    }
+  };
   const transitionVignettes = new TransitionVignetteRuntime({
     playEmote,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
-    isDailyAllowanceAvailable: () => {
-      const character = accountSession.character;
-      if (character?.playMode !== "story") return false;
-      if (character.storyFlags?.["story.s1.first-allowance.completed"] !== true) return false;
-      const day = Math.floor((currentServerGameDate?.()?.getTime() ?? NaN) / GAME_DAY_MS);
-      if (!Number.isSafeInteger(day)) return false;
-      const receipt = character.allowanceLastPaidDay;
-      return !(Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day);
-    },
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    onFootwearChanged: syncJomoGenkanShoes,
+    isDailyAllowanceAvailable,
   });
   const spatialActionTriggers = new SpatialActionTriggerRuntime({
     playEmote,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    isDailyAllowanceAvailable,
+    acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
+    onFootwearChanged: syncJomoGenkanShoes,
   });
   const spatialStairTriggers = new SpatialStairTriggerRuntime({
     acquireMovementLock: () => controller?.acquireMovementLock?.() || null,

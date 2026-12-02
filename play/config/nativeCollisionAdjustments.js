@@ -25,6 +25,31 @@ export const NATIVE_COLLISION_ADJUSTMENTS = Object.freeze([
       + "Fuku-san sparring mode is active."
     ),
   })),
+  Object.freeze({
+    area: "JOMO",
+    fieldId: "0000",
+    sectionIndex: 0,
+    recordOffset: 3080,
+    code: 9,
+    action: "replace-geometry",
+    browserLocation: Object.freeze([-15.55, 0, 2.35]),
+    feature: "jomo-hallway-phone-and-shoe-cabinet",
+    reason: (
+      "Native COLI polygon extends to browser X=-15.30 (26 cm past the visible "
+      + "phone stand and shoe cabinet front at X=-15.56); combined with the "
+      + "controller radius (0.24 m), it creates a half-meter invisible blocker "
+      + "across the clear hallway corner leading into the genkan."
+    ),
+    geometry: Object.freeze({
+      kind: "polygon",
+      vertices: Object.freeze([
+        Object.freeze([15.55, -1.8037625551223755]),
+        Object.freeze([16.21053695678711, -1.8037625551223755]),
+        Object.freeze([16.21053695678711, -4.481721878051758]),
+        Object.freeze([15.55, -4.481721878051758]),
+      ]),
+    }),
+  }),
 ]);
 
 export function nativeCollisionAdjustmentForRecord({

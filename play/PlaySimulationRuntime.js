@@ -107,7 +107,7 @@ export class PlaySimulationRuntime {
     const combatTargetYaw = combatControlsActive
       ? this.playerRuntime.combat.playerTargetYaw()
       : null;
-    const movement = vehicleActive
+    let movement = vehicleActive
       ? this.forkliftModeRuntime.update(deltaSeconds)
       : controller.update(deltaSeconds, {
         lockMovement: this.playerRuntime.combat?.playerMovementLocked,
@@ -147,10 +147,22 @@ export class PlaySimulationRuntime {
         this.worldRuntime.activeWorld.id,
         controller.collider.position,
       );
-      this.spatialActionTriggers?.update(
+      const spatialAction = this.spatialActionTriggers?.update(
         this.worldRuntime.activeWorld,
         controller.collider.position,
       );
+      if (spatialAction) {
+        // Stop movement on the trigger tick itself so stateForMovement() does
+        // not immediately clear the newly started genkan/dojo footwear emote.
+        movement = {
+          ...movement,
+          moving: false,
+          turning: false,
+          running: false,
+          horizontalSpeed: 0,
+        };
+        this.lastMovement = movement;
+      }
       this.spatialStairTriggers?.update({
         area: this.worldRuntime.activeWorld.nativeArea,
         position: controller.collider.position,

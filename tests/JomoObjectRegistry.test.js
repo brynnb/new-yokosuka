@@ -193,6 +193,14 @@ test("uses the offline selector-10 trace for all paired position-X panels", () =
 test("does not infer mechanical animation from the shared task callback alone", () => {
   assert.deepEqual(
     jomoObjectBehavior("S1_JOMO_FUTS301G.MT5", "FUT1"),
+    {
+      kind: "state-dependent-cutscene-prop",
+      initiallyEnabled: false,
+      evidence: "jomo-object-operation-trace.json",
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JOMO_FUTS302G.MT5", "FUT2"),
     { kind: "inspect", label: "Examine" },
   );
   assert.deepEqual(

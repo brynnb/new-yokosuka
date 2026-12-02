@@ -210,3 +210,21 @@ test("warehouse documents share one room-local nonrepeating reply with the envel
   assert.equal(await pick("SHO1"), "SHO1.1");
   assert.equal(h.fallbackCount(), 0);
 });
+
+test("startNativeObject skips ordinary objects that have no native scripted route without warning", (t) => {
+  const h = createHarness({ area: "JOMO" });
+  const warnings = [];
+  t.mock.method(console, "warn", (...args) => warnings.push(args));
+  let evaluated = 0;
+  h.runtime.nativeScriptedEventRuntime = {
+    hasObjectInteraction: () => false,
+    evaluateObjectInteraction: () => {
+      evaluated += 1;
+      return { status: "stopped", reason: { kind: "scripted-object-interaction-route-missing" } };
+    },
+  };
+  assert.equal(h.runtime.startNativeObject({ root: {} }, "TEL_"), false);
+  assert.equal(evaluated, 0);
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(h.notices, []);
+});

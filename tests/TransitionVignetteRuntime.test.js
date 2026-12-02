@@ -128,3 +128,13 @@ test("JOMO genkan exit selects allowance shoe motion when daily allowance is rea
     "footwear:false",
   ]);
 });
+
+test("JOMO front door skips duplicate pre-door shoe emote when outdoor shoes are already on", () => {
+  const vignettes = new TransitionVignetteRuntime({
+    isOutdoorFootwear: () => true,
+  });
+  assert.equal(
+    vignettes.hasPreDoor({ id: "jomo-front-door-to-jhd0-entry-2" }),
+    false,
+  );
+});

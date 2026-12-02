@@ -63,3 +63,59 @@ test("SpatialActionTriggerRuntime swaps footwear and plays shoe animations at JH
     "emote:genkanPutOnShoes:AKI_HAKU_KUTU_225D_F",
   ]);
 });
+
+test("SpatialActionTriggerRuntime stops Ryo for JOMO genkan shoe-putting-on and removal vignettes", () => {
+  const events = [];
+  let wearingOutdoorShoes = false;
+  const runtime = new SpatialActionTriggerRuntime({
+    playEmote: (emote) => {
+      events.push(`emote:${emote.id}:${emote.loop}`);
+      return true;
+    },
+    setOutdoorFootwear: (enabled) => {
+      wearingOutdoorShoes = enabled;
+      events.push(`footwear:${enabled}`);
+    },
+    isOutdoorFootwear: () => wearingOutdoorShoes,
+    acquireMovementLock: () => {
+      events.push("lock:acquire");
+      return () => events.push("lock:release");
+    },
+    onFootwearChanged: (outdoor) => {
+      events.push(`floorShoesVisible:${!outdoor}`);
+    },
+  });
+  const world = { id: "interior", nativeArea: "JOMO" };
+
+  // Start in bedroom/hallway -> indoor baseline, no trigger.
+  assert.equal(runtime.update(world, { x: -14.8, y: 0, z: 2.5 }), null);
+  assert.deepEqual(events, []);
+
+  // Walk past genkan step toward front door dor0 -> locks movement, puts on shoes, hides floor shoes.
+  const putOn = runtime.update(world, { x: -14.8, y: -0.22, z: 3.3 });
+  assert.equal(putOn.thresholdId, "jomo-genkan-footwear-threshold");
+  assert.equal(putOn.enteredIndoor, false);
+  assert.equal(putOn.outdoorFootwear, true);
+  assert.equal(putOn.motionId, "genkanPutOnShoes");
+
+  // Step back onto wooden hallway -> removes shoes and restores floor shoes.
+  const takeOff = runtime.update(world, { x: -14.8, y: 0, z: 2.6 });
+  assert.equal(takeOff.enteredIndoor, true);
+  assert.equal(takeOff.outdoorFootwear, false);
+  assert.equal(takeOff.motionId, "genkanTakeOffShoes");
+
+  runtime.releaseActiveLock();
+
+  assert.deepEqual(events, [
+    "footwear:true",
+    "floorShoesVisible:false",
+    "emote:genkanPutOnShoes:AKI_HAKU_KUTU_225D_F",
+    "lock:acquire",
+    "footwear:false",
+    "floorShoesVisible:true",
+    "emote:genkanTakeOffShoes:AKI_NUGU_KUTU_225D_F",
+    "lock:release",
+    "lock:acquire",
+    "lock:release",
+  ]);
+});

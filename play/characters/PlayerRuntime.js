@@ -414,6 +414,10 @@ export class PlayerRuntime {
     return this.characterRuntime.setOutdoorFootwear(this.modelRoot, Boolean(enabled));
   }
 
+  isOutdoorFootwear() {
+    return this.characterRuntime.isOutdoorFootwear(this.modelRoot);
+  }
+
   groundModel(character) {
     this.modelOffset.position.y = character.groundOffset ?? 0;
     this.applyAnimationFrame();

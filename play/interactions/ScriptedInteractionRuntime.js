@@ -208,6 +208,15 @@ export class ScriptedInteractionRuntime {
   startNativeObject(inspectable, objectTag) {
     if (!this.canStart()) return false;
     const world = this.getWorld();
+    if (
+      typeof this.nativeScriptedEventRuntime.hasObjectInteraction === "function"
+      && !this.nativeScriptedEventRuntime.hasObjectInteraction(
+        world.nativeArea,
+        objectTag,
+      )
+    ) {
+      return false;
+    }
     const context = {
       selectedObjectTag: objectTag,
       selectedObjectAction: 1,

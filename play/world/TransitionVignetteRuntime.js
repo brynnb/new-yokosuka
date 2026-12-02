@@ -69,6 +69,8 @@ export class TransitionVignetteRuntime {
   constructor({
     playEmote = null,
     setOutdoorFootwear = null,
+    isOutdoorFootwear = null,
+    onFootwearChanged = null,
     isDailyAllowanceAvailable = null,
     fadeOverlay = null,
     wait = waitMs,
@@ -76,6 +78,12 @@ export class TransitionVignetteRuntime {
     this.playEmote = typeof playEmote === "function" ? playEmote : null;
     this.setOutdoorFootwear = typeof setOutdoorFootwear === "function"
       ? setOutdoorFootwear
+      : null;
+    this.isOutdoorFootwear = typeof isOutdoorFootwear === "function"
+      ? isOutdoorFootwear
+      : null;
+    this.onFootwearChanged = typeof onFootwearChanged === "function"
+      ? onFootwearChanged
       : null;
     this.isDailyAllowanceAvailable = typeof isDailyAllowanceAvailable === "function"
       ? isDailyAllowanceAvailable
@@ -86,7 +94,16 @@ export class TransitionVignetteRuntime {
   }
 
   hasPreDoor(transition) {
-    return Boolean(transitionVignetteProfile(transition)?.preDoorMotionId);
+    const profile = transitionVignetteProfile(transition);
+    if (!profile?.preDoorMotionId) return false;
+    if (
+      typeof profile.preDoorFootwearOutdoor === "boolean"
+      && this.isOutdoorFootwear
+      && Boolean(this.isOutdoorFootwear()) === profile.preDoorFootwearOutdoor
+    ) {
+      return false;
+    }
+    return true;
   }
 
   #ensureOverlay() {
@@ -148,6 +165,7 @@ export class TransitionVignetteRuntime {
     }
     if (!signal.aborted && typeof profile.preDoorFootwearOutdoor === "boolean") {
       this.setOutdoorFootwear?.(profile.preDoorFootwearOutdoor);
+      this.onFootwearChanged?.(profile.preDoorFootwearOutdoor);
     }
     return !signal.aborted;
   }
@@ -188,6 +206,7 @@ export class TransitionVignetteRuntime {
     }
     if (!signal.aborted && profile && typeof profile.arrivalFootwearOutdoor === "boolean") {
       this.setOutdoorFootwear?.(profile.arrivalFootwearOutdoor);
+      this.onFootwearChanged?.(profile.arrivalFootwearOutdoor);
     }
     this.abortController = null;
   }
