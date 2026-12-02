@@ -145,6 +145,7 @@ export class MultiplayerSession {
         inventory,
         dialogueState,
         chatHistory,
+        serverContract,
       ) => {
         const reconnected = this.hasConnected;
         this.hasConnected = true;
@@ -153,6 +154,7 @@ export class MultiplayerSession {
         this.chat.setPlayerCount(connectedClients);
         this.chat.setConnected(true);
         this.chat.beginWorldSession(chatHistory);
+        game.onServerContract?.(serverContract, character);
         game.onCharacterState?.(character, inventory, dialogueState);
         return game.onConnected?.(reconnected);
       },

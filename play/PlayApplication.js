@@ -157,6 +157,8 @@ import {
 import {
   PlayMultiplayerAdapter,
 } from "./multiplayer/PlayMultiplayerAdapter.js";
+import { ContractMismatchMonitor } from "./multiplayer/ContractMismatchBanner.js";
+import { CLIENT_SERVER_CONTRACT } from "virtual:new-yokosuka-contract";
 import {
   SCRIPT_DEBUG_SCENARIOS,
   scriptDebugScenarioById,
@@ -199,6 +201,13 @@ function createPlayRuntime() {
     "localhost",
     "::1",
   ].includes(window.location.hostname);
+  const contractMonitor = new ContractMismatchMonitor({
+    clientContract: CLIENT_SERVER_CONTRACT,
+    localDebug: LOCAL_DEBUG,
+  });
+  if (LOCAL_DEBUG) {
+    void contractMonitor.checkLocalDevServer();
+  }
   const MOBILE_UI_QUERY = window.matchMedia("(max-width: 850px)");
   const lifetime = new AbortController();
   let disposed = false;
@@ -1988,6 +1997,9 @@ function createPlayRuntime() {
     applyWorldState: setServerWorldState,
     synchronizeWorldTime,
     refreshLoadingDateTime,
+    onServerContract: (serverContract, character) => {
+      contractMonitor.checkWelcome(serverContract, character);
+    },
     vectorFromArray: values => BABYLON.Vector3.FromArray(values),
     arcadeWorldId: WORLDS.arcade.id,
   });

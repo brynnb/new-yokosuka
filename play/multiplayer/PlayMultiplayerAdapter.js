@@ -26,6 +26,7 @@ export class PlayMultiplayerAdapter {
     applyWorldState,
     synchronizeWorldTime,
     refreshLoadingDateTime,
+    onServerContract = null,
     vectorFromArray,
     arcadeWorldId,
     worlds,
@@ -50,6 +51,7 @@ export class PlayMultiplayerAdapter {
       applyWorldState,
       synchronizeWorldTime,
       refreshLoadingDateTime,
+      onServerContract,
       vectorFromArray,
       arcadeWorldId,
       worlds,
@@ -101,6 +103,9 @@ export class PlayMultiplayerAdapter {
         this.applyWorldState(worldState);
         this.synchronizeWorldTime();
         this.refreshLoadingDateTime();
+      },
+      onServerContract: (serverContract, character) => {
+        this.onServerContract?.(serverContract, character);
       },
       onCharacterState: (character, inventory, dialogueState) => {
         this.accountSession.applyWelcome(character, inventory);

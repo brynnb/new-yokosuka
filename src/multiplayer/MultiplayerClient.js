@@ -755,6 +755,7 @@ export class MultiplayerClient {
               message.inventory || [],
               message.dialogueState || null,
               message.chatHistory || [],
+              message.serverContract || null,
             );
             // Restoring a different world can be asynchronous. Hold all sends,
             // not just forcePresence, until the saved pose has been applied.

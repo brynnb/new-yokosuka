@@ -16,6 +16,11 @@ import {
   EMULATORJS_FILES,
   emulatorJsCacheRoot,
 } from "./scripts/emulatorjs-assets.mjs";
+import {
+  computeClientContract,
+  readLocalServerRepoState,
+} from "./scripts/server-contract-fingerprint.mjs";
+import { evaluateServerContract } from "./src/multiplayer/ServerContract.js";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 const assetDevTarget = "https://pub-c3aa1dfd53424ee9af1b87ad19954589.r2.dev";
@@ -390,6 +395,82 @@ const multiplayerDevPort = Number.parseInt(
 const multiplayerDevTarget =
   `http://127.0.0.1:${Number.isInteger(multiplayerDevPort) ? multiplayerDevPort : 8080}`;
 
+const VIRTUAL_SERVER_CONTRACT_ID = "virtual:new-yokosuka-contract";
+const RESOLVED_VIRTUAL_SERVER_CONTRACT_ID = `\0${VIRTUAL_SERVER_CONTRACT_ID}`;
+
+async function inspectLiveLocalServerContract() {
+  const clientContract = computeClientContract(projectRoot);
+  const localRepoState = readLocalServerRepoState({ projectRoot });
+  try {
+    const response = await fetch(`${multiplayerDevTarget}/healthz`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) {
+      return { unreachable: true, status: response.status, clientContract, localRepoState };
+    }
+    const health = await response.json();
+    const serverContract = health?.serverContract || null;
+    const evaluation = evaluateServerContract({
+      clientContract,
+      serverContract,
+      localRepoState,
+      checkLocalStaleness: true,
+    });
+    return {
+      unreachable: false,
+      ...evaluation,
+      clientContract,
+      serverContract,
+      localRepoState,
+    };
+  } catch (error) {
+    return {
+      unreachable: true,
+      error: error?.message || "server unreachable",
+      clientContract,
+      localRepoState,
+    };
+  }
+}
+
+function serverContractPlugin() {
+  return {
+    name: "new-yokosuka-server-contract",
+    resolveId(id) {
+      if (id === VIRTUAL_SERVER_CONTRACT_ID) return RESOLVED_VIRTUAL_SERVER_CONTRACT_ID;
+      return null;
+    },
+    load(id) {
+      if (id !== RESOLVED_VIRTUAL_SERVER_CONTRACT_ID) return null;
+      const clientContract = computeClientContract(projectRoot);
+      return `export const CLIENT_SERVER_CONTRACT = Object.freeze(${JSON.stringify(clientContract)});\n`;
+    },
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        if (pathname !== "/__dev/server-contract-status" || request.method !== "GET") {
+          return next();
+        }
+        const status = await inspectLiveLocalServerContract();
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(JSON.stringify(status));
+      });
+      server.httpServer?.once("listening", () => {
+        void inspectLiveLocalServerContract().then((status) => {
+          if (status.unreachable || status.ok) return;
+          console.warn("\n[ServerContract] CLIENT / SERVER MISMATCH DETECTED:");
+          for (const issue of status.issues) {
+            console.warn(`  - ${issue.summary}${issue.detail ? ` (${issue.detail})` : ""}`);
+          }
+          console.warn("");
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // This package is produced from the sibling Lucky Break worktree and its
   // vendored tarball changes during normal local development. Prebundling it
@@ -400,6 +481,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    serverContractPlugin(),
     productionPublicAssets(),
     cutsceneReviewPage(),
     {
