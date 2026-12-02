@@ -24,18 +24,15 @@ export class GraphicsSettingsRuntime {
     this.preferences = preferences;
     this.maximumAnisotropy = engine.getCaps().maxAnisotropy || 1;
     this.mipmapSamplingModes = new WeakMap();
-    this.pipeline = new BABYLON.DefaultRenderingPipeline(
-      "game_graphics_pipeline",
-      false,
-      scene,
-      [camera],
-    );
+    this.pipeline = null;
     this.camera = camera;
     this.cameraObserver = scene.onActiveCameraChanged.add(() => {
       const next = scene.activeCamera;
       if (!next || next === this.camera) return;
-      this.pipeline.removeCamera(this.camera);
-      this.pipeline.addCamera(next);
+      if (this.pipeline) {
+        this.pipeline.removeCamera(this.camera);
+        this.pipeline.addCamera(next);
+      }
       this.camera = next;
     });
     this.textureFiltering = preferences.getState().textureFiltering;
@@ -48,13 +45,38 @@ export class GraphicsSettingsRuntime {
     this.apply(preferences.getState());
   }
 
+  #syncPipeline(antiAliasing) {
+    const nativeSamples = this.engine._mainPassSampleCount || 1;
+    // Only allocate an offscreen DefaultRenderingPipeline render target when
+    // FXAA post-processing is requested or the user enables MSAA on a canvas
+    // whose back-buffer does not already provide enough hardware samples.
+    const needsPipeline = antiAliasing.fxaa
+      || (antiAliasing.samples > 1 && nativeSamples < antiAliasing.samples);
+    if (!needsPipeline) {
+      if (this.pipeline) {
+        this.pipeline.dispose();
+        this.pipeline = null;
+      }
+      return;
+    }
+    if (!this.pipeline) {
+      this.pipeline = new BABYLON.DefaultRenderingPipeline(
+        "game_graphics_pipeline",
+        false,
+        this.scene,
+        [this.camera],
+      );
+    }
+    this.pipeline.samples = antiAliasing.samples;
+    this.pipeline.fxaaEnabled = antiAliasing.fxaa;
+  }
+
   apply(state) {
     const antiAliasing = antiAliasingConfiguration(
       state.antiAliasing,
       this.engine.getCaps().maxMSAASamples,
     );
-    this.pipeline.samples = antiAliasing.samples;
-    this.pipeline.fxaaEnabled = antiAliasing.fxaa;
+    this.#syncPipeline(antiAliasing);
     this.textureFiltering = state.textureFiltering;
     this.mipmaps = state.mipmaps;
     for (const texture of this.scene.textures) {
@@ -69,7 +91,10 @@ export class GraphicsSettingsRuntime {
     if (this.textureObserver) {
       this.scene.onNewTextureAddedObservable.remove(this.textureObserver);
     }
-    this.pipeline.dispose();
+    if (this.pipeline) {
+      this.pipeline.dispose();
+      this.pipeline = null;
+    }
   }
 
   #applyTextureFiltering(texture) {

@@ -7,6 +7,7 @@ import {
 } from "./NativeClothModel.js";
 import { characterModelBindScaleCorrection } from "./CharacterModelCorrections.js";
 import { prepareNativeSecondaryMotionSurfaces } from "./NativeSecondaryMotionSurface.js";
+import { freezeCharacterBodyMaterials } from "../../src/rendering/SceneResources.js";
 
 function suppressRootRenderKeys(root, renderKeys) {
   const hidden = new Set(renderKeys);
@@ -116,5 +117,6 @@ export async function loadNativeCharacterModel({
       ],
     });
   }
+  freezeCharacterBodyMaterials(renderRoot);
   return Object.freeze({ loader, renderRoot, clothSurfaces });
 }

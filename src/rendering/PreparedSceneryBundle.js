@@ -3,7 +3,12 @@ import { Mt5Loader, Mt5AlphaToCoverageMaterial } from "../Mt5Loader.js";
 import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { SceneryTextureArrayMaterial } from "./SceneryTextureArrayMaterial.js";
-import { batchStaticWorldRoots, batchStaticSceneryLayer, immutableMt5Mesh } from "./StaticWorldBatching.js";
+import {
+  batchStaticWorldRoots,
+  batchStaticSceneryLayer,
+  immutableMt5Mesh,
+  resampleRgbaWrapAware,
+} from "./StaticWorldBatching.js";
 import { isWorldMapFile } from "../WorldMapFiles.js";
 import {encodeModelTemplate, instantiateModelTemplate} from "./PreparedModelTemplates.js";
 import {installWorldMt7MapEffect} from "./MapEffects.js";
@@ -431,6 +436,13 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       for (const key of COLORS) material[key] = B.Color3.FromArray(record[key]);
       material._mt5AlphaMode = record.alphaMode;
       material._mt5PreservesAlphaForCoverage = useCoverage;
+      // Static scenery and architectural glass/decals in prepared bundles do
+      // not need Babylon's two-pass back+front culling (meant for curved 3D
+      // character hair/clothing volumes). Disabling it halves static blend
+      // draw calls and enables cross-root spatial batching of same-material glass.
+      if (record.alphaMode === "blend") {
+        material.separateCullingPass = false;
+      }
       if (record.alphaMode === "alphatest") {
         material.transparencyMode = useCoverage ? B.Material.MATERIAL_ALPHABLEND : B.Material.MATERIAL_ALPHATEST;
       }
@@ -440,23 +452,263 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       } else if (record.texture !== null) material.diffuseTexture = textureFor(record.texture);
       return material;
     };
+    const isIdentityTransform = node => (
+      node.position[0] === 0 && node.position[1] === 0 && node.position[2] === 0
+      && node.rotation[0] === 0 && node.rotation[1] === 0 && node.rotation[2] === 0
+      && node.scaling[0] === 1 && node.scaling[1] === 1 && node.scaling[2] === 1
+      && !node.quaternion
+    );
+    const canUseWebGL2Arrays = scene.getEngine().webGLVersion >= 2 && !scene.getEngine().isWebGPU;
+    const compactTemplateRecord = template => {
+      if (!canUseWebGL2Arrays) return template;
+      const compactedRoots = template.roots.map(record => {
+        const protectedIndices = new Set();
+        for (const s of record.sourceNodes || []) protectedIndices.add(s.mesh);
+        for (const n of record.mt7Nodes || []) protectedIndices.add(n.transform);
+        for (const n of record.nodes) {
+          if (n.parent !== null) protectedIndices.add(n.parent);
+        }
+        const groups = new Map();
+        const nodeToGroup = new Map();
+        for (let idx = 0; idx < record.nodes.length; idx += 1) {
+          const node = record.nodes[idx];
+          const part = node.mesh;
+          if (
+            !part || !node.enabled || protectedIndices.has(idx)
+            || !isIdentityTransform(node)
+            || part.nonUniformScaling || part.metadata?.runtimeSurface
+            || (part.properties?.visibility ?? 1) !== 1
+            || part.vertices.uv2 || !part.vertices.uv
+          ) continue;
+          const matRec = manifest.materials[part.material];
+          if (!matRec || matRec.array !== undefined || matRec.texture === null) continue;
+          const isOpaque = matRec.alphaMode === "opaque";
+          const isAlphaTest = matRec.alphaMode === "alphatest";
+          if (!isOpaque && !isAlphaTest) continue;
+          if (matRec.alpha !== 1) continue;
+          const texRec = manifest.textures[matRec.texture];
+          if (
+            !texRec || texRec.animationOwner || (isOpaque && texRec.hasAlpha)
+            || texRec.level !== 1 || texRec.coordinatesIndex !== 0
+            || texRec.uScale !== 1 || texRec.vScale !== 1
+            || texRec.uOffset !== 0 || texRec.vOffset !== 0
+            || texRec.uAng !== 0 || texRec.vAng !== 0 || texRec.wAng !== 0
+          ) continue;
+          const canResize = isOpaque && texRec.width <= 256 && texRec.height <= 256;
+          const matProps = { ...matRec, texture: null };
+          const key = JSON.stringify([
+            node.parent,
+            matProps,
+            canResize ? "resized" : `${texRec.width}x${texRec.height}`,
+            texRec.wrapU, texRec.wrapV, texRec.samplingMode,
+            texRec.generateMipMaps, texRec.invertY, texRec.gammaSpace,
+            part.properties,
+            Object.keys(part.vertices).sort(),
+          ]);
+          let group = groups.get(key);
+          if (!group) {
+            group = {
+              parent: node.parent,
+              matRec,
+              texRec,
+              isAlphaTest,
+              indices: [],
+              texIds: new Map(),
+            };
+            groups.set(key, group);
+          }
+          if (!group.texIds.has(matRec.texture)) {
+            group.texIds.set(matRec.texture, group.texIds.size);
+          }
+          group.indices.push(idx);
+          nodeToGroup.set(idx, group);
+        }
+
+        const mergedByFirstIdx = new Map();
+        const droppedIndices = new Set();
+        for (const group of groups.values()) {
+          if (group.indices.length < 2) continue;
+          const texIdList = [...group.texIds.keys()];
+          if (texIdList.length > 64) continue;
+          let materialObj = null;
+          const needsArray = texIdList.length >= 2;
+          if (needsArray) {
+            let dstW = 0;
+            let dstH = 0;
+            for (const tid of texIdList) {
+              const t = manifest.textures[tid];
+              if (t.width > dstW) dstW = t.width;
+              if (t.height > dstH) dstH = t.height;
+            }
+            const layerBytes = dstW * dstH * 4;
+            const packedPixels = new Uint8Array(layerBytes * texIdList.length);
+            const layerHashes = [];
+            texIdList.forEach((tid, layerIdx) => {
+              const t = manifest.textures[tid];
+              const srcPixels = readSpan(binary, t.pixels);
+              const layerData = (t.width === dstW && t.height === dstH)
+                ? srcPixels
+                : resampleRgbaWrapAware(srcPixels, t.width, t.height, dstW, dstH, group.texRec.wrapU, group.texRec.wrapV);
+              packedPixels.set(layerData, layerIdx * layerBytes);
+              layerHashes.push(t.hash || null);
+            });
+            const arrayTex = new B.RawTexture2DArray(
+              packedPixels, dstW, dstH, texIdList.length,
+              B.Constants.TEXTUREFORMAT_RGBA, scene,
+              group.texRec.generateMipMaps, group.texRec.invertY, group.texRec.samplingMode,
+            );
+            ownedTextures.push(arrayTex);
+            Object.assign(arrayTex, fields(group.texRec, SAMPLER));
+            const internal = arrayTex.getInternalTexture?.();
+            if (internal) internal._bufferView = null;
+
+            const useCoverage = group.isAlphaTest && supportsCoverage;
+            materialObj = useCoverage
+              ? new Mt5AlphaToCoverageMaterial(`prepared_tpl_arr_${ownedMaterials.length}`, scene)
+              : new SceneStandardMaterial(`prepared_tpl_arr_${ownedMaterials.length}`, scene);
+            ownedMaterials.push(materialObj);
+            Object.assign(materialObj, fields(group.matRec, MATERIAL));
+            if ((materialObj.maxSimultaneousLights || 4) < requiredLights) {
+              materialObj.maxSimultaneousLights = requiredLights;
+            }
+            for (const key of COLORS) materialObj[key] = B.Color3.FromArray(group.matRec[key]);
+            materialObj._mt5AlphaMode = group.matRec.alphaMode;
+            materialObj._mt5PreservesAlphaForCoverage = useCoverage;
+            if (group.isAlphaTest) {
+              materialObj.transparencyMode = useCoverage
+                ? B.Material.MATERIAL_ALPHABLEND
+                : B.Material.MATERIAL_ALPHATEST;
+            }
+            new SceneryTextureArrayMaterial(materialObj, arrayTex, {
+              layerHashes,
+              arraySettings: {
+                width: dstW, height: dstH,
+                samplingMode: group.texRec.samplingMode,
+                generateMipMaps: group.texRec.generateMipMaps,
+                invertY: group.texRec.invertY,
+                ...fields(group.texRec, SAMPLER),
+              },
+              useAlphaFromArray: group.isAlphaTest,
+              alphaTestDiscard: group.isAlphaTest && !useCoverage,
+            });
+          }
+
+          const firstNode = record.nodes[group.indices[0]];
+          const firstPart = firstNode.mesh;
+          const attrKinds = Object.keys(firstPart.vertices);
+          let totalVerts = 0;
+          let totalIndices = 0;
+          const partData = group.indices.map(idx => {
+            const p = record.nodes[idx].mesh;
+            const pos = readSpan(binary, p.vertices.position);
+            const inds = readSpan(binary, p.indices);
+            const vCount = pos.length / 3;
+            const matRec = manifest.materials[p.material];
+            const layer = group.texIds.get(matRec.texture);
+            totalVerts += vCount;
+            totalIndices += inds.length;
+            return { part: p, vCount, inds, layer };
+          });
+          const mergedVertices = {};
+          for (const kind of attrKinds) {
+            const stride = readSpan(binary, partData[0].part.vertices[kind]).length / partData[0].vCount;
+            const out = new Float32Array(totalVerts * stride);
+            let off = 0;
+            for (const item of partData) {
+              const src = readSpan(binary, item.part.vertices[kind]);
+              out.set(src, off);
+              off += src.length;
+            }
+            mergedVertices[kind] = out;
+          }
+          if (needsArray) {
+            const uv2 = new Float32Array(totalVerts * 2);
+            let vOff = 0;
+            for (const item of partData) {
+              for (let v = 0; v < item.vCount; v += 1) {
+                uv2[(vOff + v) * 2] = item.layer;
+              }
+              vOff += item.vCount;
+            }
+            mergedVertices.uv2 = uv2;
+          }
+          const mergedIndices = new Uint32Array(totalIndices);
+          let iOff = 0;
+          let vBase = 0;
+          for (const item of partData) {
+            for (let k = 0; k < item.inds.length; k += 1) {
+              mergedIndices[iOff + k] = item.inds[k] + vBase;
+            }
+            iOff += item.inds.length;
+            vBase += item.vCount;
+          }
+          const mergedPart = {
+            name: `${firstPart.name}_merged`,
+            properties: firstPart.properties,
+            nonUniformScaling: false,
+            material: firstPart.material,
+            _material: materialObj,
+            nodeAddress: firstPart.nodeAddress,
+            originalFaceIds: null,
+            metadata: firstPart.metadata,
+            alphaToCoverage: firstPart.alphaToCoverage,
+            _vertices: mergedVertices,
+            _indices: mergedIndices,
+          };
+          mergedByFirstIdx.set(group.indices[0], { ...firstNode, mesh: mergedPart });
+          for (let g = 1; g < group.indices.length; g += 1) {
+            droppedIndices.add(group.indices[g]);
+          }
+        }
+
+        if (droppedIndices.size === 0) return record;
+        const remap = new Map();
+        const nextNodes = [];
+        for (let idx = 0; idx < record.nodes.length; idx += 1) {
+          if (droppedIndices.has(idx)) continue;
+          const node = mergedByFirstIdx.get(idx) || record.nodes[idx];
+          remap.set(idx, nextNodes.length);
+          nextNodes.push({
+            ...node,
+            parent: node.parent === null ? null : remap.get(node.parent),
+          });
+        }
+        return {
+          ...record,
+          nodes: nextNodes,
+          sourceNodes: (record.sourceNodes || []).map(s => ({ ...s, mesh: remap.get(s.mesh) })),
+          mt7Nodes: (record.mt7Nodes || []).map(n => ({ ...n, transform: remap.get(n.transform) })),
+        };
+      });
+      return { ...template, roots: compactedRoots };
+    };
     const createMesh = (part, shared = false) => {
-      const material = materialFor(part.material);
+      const material = part._material || materialFor(part.material);
       const canInstance = shared
         && !part.nonUniformScaling
         && !part.metadata?.runtimeSurface
         && material._mt5AlphaMode !== "blend"
         && !material.separateCullingPass
         && (part.properties?.visibility ?? 1) === 1;
+      const applyGeometry = target => {
+        if (part._vertices) {
+          for (const [kind, data] of Object.entries(part._vertices)) {
+            target.setVerticesData(kind, data, false);
+          }
+          target.setIndices(part._indices);
+        } else {
+          for (const [kind, span] of Object.entries(part.vertices)) {
+            target.setVerticesData(kind, readSpan(binary, span), false);
+          }
+          target.setIndices(readSpan(binary, part.indices));
+        }
+      };
       if (canInstance) {
         let master = templateMasterByPart.get(part);
         if (!master || master.isDisposed()) {
           master = new B.Mesh(`${part.name}_master`, scene);
           try {
-            for (const [kind, span] of Object.entries(part.vertices)) {
-              master.setVerticesData(kind, readSpan(binary, span), false);
-            }
-            master.setIndices(readSpan(binary, part.indices));
+            applyGeometry(master);
             Object.assign(master, part.properties);
             master.material = material;
             coverage.configureAlphaToCoverage(master, material._mt5AlphaMode);
@@ -488,8 +740,7 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
         const geometry = shared && templateGeometries.get(part);
         if (geometry && !geometry.isDisposed()) geometry.applyToMesh(mesh);
         else {
-          for (const [kind, span] of Object.entries(part.vertices)) mesh.setVerticesData(kind, readSpan(binary, span), false);
-          mesh.setIndices(readSpan(binary, part.indices));
+          applyGeometry(mesh);
           if (shared) templateGeometries.set(part, mesh.geometry);
         }
         Object.assign(mesh, part.properties);
@@ -536,10 +787,16 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
     }
     signal?.throwIfAborted();
     const templates = new Map(manifest.templates.map(template => [template.model, template]));
+    const compactedTemplates = new Map();
     return {roots, hasModel: model => templates.has(model), instantiate(model) {
       if (disposed) throw new Error("Prepared bundle is disposed");
-      const template = templates.get(model);
-      if (!template) throw new Error(`Missing prepared model: ${model}`);
+      const rawTemplate = templates.get(model);
+      if (!rawTemplate) throw new Error(`Missing prepared model: ${model}`);
+      let template = compactedTemplates.get(model);
+      if (!template) {
+        template = compactTemplateRecord(rawTemplate);
+        compactedTemplates.set(model, template);
+      }
       const instances = instantiateModelTemplate(scene, template, part => createMesh(part, true), signal);
       instanceRoots.push(...instances);
       return instances;

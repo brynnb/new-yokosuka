@@ -1,5 +1,6 @@
 import { Mt5Loader } from "../Mt5Loader.js";
 import { Mt7Loader } from "../Mt7Loader.js";
+import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import overlayManifest from "../../play/data/mt5-overlay-manifest.json" with { type: "json" };
 
 // Material/texture policy is shared by full worlds and individual inspection.
@@ -23,6 +24,119 @@ export function freezeSceneRoots(roots) {
       node.freezeWorldMatrix?.();
     }
   }
+}
+
+/**
+ * Freeze static Shenmue I scenery materials after native clustered lights and
+ * initial world lighting have settled. Avoids per-frame UBO bufferSubData
+ * uploads and repeated light/fog rebinding on consecutive same-material draws.
+ * Mutators (applyLightingPreset, NativeSceneLighting, EnhancedTextureRuntime,
+ * NativeMapRenderPreparationState) unfreeze and re-freeze cleanly when needed.
+ */
+export function freezeStaticWorldMaterials(scene, roots) {
+  if (!scene || !roots?.length) return 0;
+  const disqualified = new Set();
+  const candidates = new Set();
+
+  for (const mesh of scene.meshes) {
+    const mat = mesh?.material;
+    if (!mat) continue;
+    let isCharacterOrDynamic = Boolean(
+      mesh.skeleton
+      || mesh.morphTargetManager
+      || mesh.visibility !== 1
+      || mesh.metadata?.runtimeSurface
+      || mesh.metadata?.localEffect
+    );
+    if (!isCharacterOrDynamic) {
+      for (let node = mesh; node; node = node.parent) {
+        if (
+          node._mt5CharacterRig
+          || node._mt7CharacterGpuRig
+          || node._mt7MapEffectDefinition
+          || node.animations?.length
+        ) {
+          isCharacterOrDynamic = true;
+          break;
+        }
+      }
+    }
+    if (isCharacterOrDynamic) {
+      disqualified.add(mat);
+    }
+  }
+
+  for (const root of roots) {
+    if (
+      !root
+      || root._mt5CharacterRig
+      || root._mt7CharacterGpuRig
+      || root._mt7MapEffectDefinition
+      || root.animations?.length
+    ) continue;
+    for (const node of [root, ...root.getDescendants(false)]) {
+      const mat = node?.material;
+      if (
+        mat
+        && mat instanceof SceneStandardMaterial
+        && !mat.isFrozen
+        && !disqualified.has(mat)
+      ) {
+        candidates.add(mat);
+      }
+    }
+  }
+
+  let frozenCount = 0;
+  for (const mat of candidates) {
+    mat.freeze();
+    frozenCount += 1;
+  }
+  return frozenCount;
+}
+
+const CHARACTER_FACE_RENDER_KEYS = new Set([-0x44, -0x43, -0x42, -0x41]);
+
+/**
+ * Freeze static body/clothing materials on skinned characters (skipping face
+ * and morph-target surfaces). Babylon's StandardMaterial.bindForSubMesh still
+ * binds bone matrices unconditionally when frozen while skipping per-frame UBO
+ * bufferSubData uploads and redundant isReadyForSubMesh checks.
+ */
+export function freezeCharacterBodyMaterials(root) {
+  if (!root) return 0;
+  const faceAddresses = new Set();
+  for (const node of root._mt5Nodes || []) {
+    const low16 = node.flag & 0xffff;
+    const renderKey = low16 >= 0x8000 ? low16 - 0x10000 : low16;
+    if (CHARACTER_FACE_RENDER_KEYS.has(renderKey)) {
+      faceAddresses.add(node.addr);
+    }
+  }
+  const disqualified = new Set();
+  const candidates = new Set();
+  for (const node of [root, ...(root.getDescendants?.(false) || [])]) {
+    const mat = node?.material;
+    if (!mat) continue;
+    if (
+      node.morphTargetManager
+      || node.visibility !== 1
+      || (node._mt5NodeAddress != null && faceAddresses.has(node._mt5NodeAddress))
+      || (Array.isArray(node._mt5SourceNodeAddresses)
+        && node._mt5SourceNodeAddresses.some(addr => faceAddresses.has(addr)))
+    ) {
+      disqualified.add(mat);
+    } else if (mat instanceof SceneStandardMaterial && !mat.isFrozen) {
+      candidates.add(mat);
+    }
+  }
+  let frozen = 0;
+  for (const mat of candidates) {
+    if (disqualified.has(mat)) continue;
+    mat.freeze();
+    frozen += 1;
+  }
+  return frozen;
 }
 
 export function clearWorldSceneAssets(state) {

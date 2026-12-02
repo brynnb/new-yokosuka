@@ -526,6 +526,7 @@ export class ThirdPersonController {
 
     setRaycastIndex(raycastIndex) {
         this.raycastIndex = raycastIndex || null;
+        this._cameraBlockerCache = null;
         this.nativeCollisionHandoffs = this.raycastIndex?.nativeCollisionHandoffs
             || this.scene?.meshes?.find(mesh => mesh.metadata?.nativeCollisionHandoffs?.length)
                 ?.metadata.nativeCollisionHandoffs || [];
@@ -1087,6 +1088,21 @@ export class ThirdPersonController {
     }
 
     resolveCameraPosition(target, desired) {
+        const cache = this._cameraBlockerCache;
+        const now = performance.now();
+        if (
+            cache
+            && (now - cache.timestamp) < 120
+            && Math.abs(target.x - cache.tx) < 1e-4
+            && Math.abs(target.y - cache.ty) < 1e-4
+            && Math.abs(target.z - cache.tz) < 1e-4
+            && Math.abs(desired.x - cache.dx) < 1e-4
+            && Math.abs(desired.y - cache.dy) < 1e-4
+            && Math.abs(desired.z - cache.dz) < 1e-4
+        ) {
+            this.cameraResolvedDistance = cache.distance;
+            return cache.position.clone();
+        }
         const resolved = resolveThirdPersonCameraPosition({
             scene: this.scene,
             pickWithRay: (ray, predicate) => this.pickWithRay(ray, predicate),
@@ -1096,6 +1112,17 @@ export class ThirdPersonController {
             desired,
         });
         this.cameraResolvedDistance = resolved.distance;
+        this._cameraBlockerCache = {
+            timestamp: now,
+            tx: target.x,
+            ty: target.y,
+            tz: target.z,
+            dx: desired.x,
+            dy: desired.y,
+            dz: desired.z,
+            distance: resolved.distance,
+            position: resolved.position.clone(),
+        };
         return resolved.position;
     }
 
@@ -1621,6 +1648,7 @@ export class ThirdPersonController {
         yaw = 0,
         { snapToTerrain = true } = {},
     ) {
+        this._cameraBlockerCache = null;
         this.cancelApproach();
         this.runToggled = false;
         this.autoRun = false;

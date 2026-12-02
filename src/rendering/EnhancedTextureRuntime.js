@@ -31,6 +31,14 @@ const SAMPLER_COPY_KEYS = [
 ];
 
 const MAX_CONCURRENT_FETCHES = 6;
+const MAX_CONCURRENT_ARRAY_BUILDS = 1;
+const MAIN_THREAD_UPLOAD_BUDGET_MS = 4;
+
+function yieldToNextFrame() {
+  return typeof requestAnimationFrame === "function"
+    ? new Promise((resolve) => requestAnimationFrame(resolve))
+    : new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 let manifestPromise = null;
 let cachedManifest = undefined;
@@ -286,8 +294,11 @@ export class EnhancedTextureRuntime {
     // cacheKey -> { baseTexture, promise, failed, refCount }
     this.hdCache = new Map();
     this.pendingQueue = [];
+    this.pendingArrayQueue = [];
     this.activeFetches = 0;
     this.activeArrayBuilds = 0;
+    this.uploadChain = Promise.resolve();
+    this.lastUploadTimestamp = 0;
     this.waiters = [];
     this._suppressTextureScan = false;
 
@@ -389,17 +400,31 @@ export class EnhancedTextureRuntime {
       return this.trackedArrayMaterials.get(material);
     }
     const plugin = material._sceneryTextureArrayPlugin;
-    if (!plugin?.layerHashes?.length || !this.manifest?.pixelHashes) return null;
+    const layerCount = Math.max(
+      plugin?.layerHashes?.length || 0,
+      plugin?.layerTextureIds?.length || 0,
+    );
+    if (!layerCount || !this.manifest) return null;
 
     const hdLayers = [];
     const layerMapBytes = new Uint8Array(plugin.maxLayers * 4);
-    for (let baseLayer = 0; baseLayer < plugin.layerHashes.length; baseLayer += 1) {
-      const hash = plugin.layerHashes[baseLayer];
-      if (!hash) continue;
-      const entry = this.manifest.pixelHashes[hash];
-      if (!entry) continue;
-      const hdFile = Array.isArray(entry) ? entry[0] : entry;
-      const transpose = Array.isArray(entry) ? Boolean(entry[1]) : true;
+    for (let baseLayer = 0; baseLayer < layerCount; baseLayer += 1) {
+      let hdFile = null;
+      let transpose = true;
+      const texId = plugin.layerTextureIds?.[baseLayer];
+      if (texId && this.manifest.textures?.[texId]) {
+        hdFile = this.manifest.textures[texId];
+        transpose = plugin.layerTransposeFlags?.[baseLayer] !== undefined
+          ? Boolean(plugin.layerTransposeFlags[baseLayer])
+          : true;
+      } else {
+        const hash = plugin.layerHashes?.[baseLayer];
+        const entry = hash ? this.manifest.pixelHashes?.[hash] : null;
+        if (entry) {
+          hdFile = Array.isArray(entry) ? entry[0] : entry;
+          transpose = Array.isArray(entry) ? Boolean(entry[1]) : true;
+        }
+      }
       if (typeof hdFile !== "string" || !hdFile) continue;
       const hdIndex = hdLayers.length;
       if (hdIndex >= 254) break;
@@ -451,19 +476,53 @@ export class EnhancedTextureRuntime {
   #applyArrayRecord(record) {
     if (this.disposed || !record || record.material.isDisposed?.()) return;
     if (!this.enabled) {
+      const wasFrozen = record.material.isFrozen === true;
+      if (wasFrozen) record.material.unfreeze();
       record.plugin.setHdEnabled(false);
+      if (wasFrozen) record.material.freeze();
       return;
     }
     if (record.hdTexture && !record.hdTexture.isDisposed) {
+      const wasFrozen = record.material.isFrozen === true;
+      if (wasFrozen) record.material.unfreeze();
       record.plugin.setHdEnabled(true);
+      if (wasFrozen) record.material.freeze();
       return;
     }
     if (record.loading || record.failed) return;
-    this.#loadArrayOverlay(record);
+    this.#enqueueArrayOverlay(record);
+  }
+
+  #enqueueArrayOverlay(record) {
+    record.loading = true;
+    this.pendingArrayQueue.push(record);
+    this.#pumpArrayQueue();
+  }
+
+  #pumpArrayQueue() {
+    while (
+      !this.disposed
+      && this.activeArrayBuilds < MAX_CONCURRENT_ARRAY_BUILDS
+      && this.pendingArrayQueue.length > 0
+    ) {
+      const record = this.pendingArrayQueue.shift();
+      if (!record || record.failed || record.material.isDisposed?.()) {
+        if (record) record.loading = false;
+        continue;
+      }
+      this.#loadArrayOverlay(record);
+    }
+    if (
+      this.activeFetches === 0
+      && this.pendingQueue.length === 0
+      && this.activeArrayBuilds === 0
+      && this.pendingArrayQueue.length === 0
+    ) {
+      this.#resolveWaiters();
+    }
   }
 
   #loadArrayOverlay(record) {
-    record.loading = true;
     this.activeArrayBuilds += 1;
     (async () => {
       const bitmaps = new Array(record.hdLayers.length).fill(null);
@@ -526,7 +585,13 @@ export class EnhancedTextureRuntime {
           record.failed = true;
           return;
         }
+        let sliceStarted = performance.now();
         for (let i = 0; i < record.hdLayers.length; i += 1) {
+          if (this.disposed || record.material.isDisposed?.()) {
+            canvas.width = 0;
+            canvas.height = 0;
+            return;
+          }
           const bmp = bitmaps[i];
           if (!bmp) {
             record.layerMapBytes[record.hdLayers[i].baseLayer * 4] = 0;
@@ -542,9 +607,14 @@ export class EnhancedTextureRuntime {
           }
           const img = ctx.getImageData(0, 0, width, height);
           pixels.set(img.data, i * layerByteSize);
+          if (i + 1 < record.hdLayers.length && performance.now() - sliceStarted >= MAIN_THREAD_UPLOAD_BUDGET_MS) {
+            await yieldToNextFrame();
+            sliceStarted = performance.now();
+          }
         }
         canvas.width = 0;
         canvas.height = 0;
+        await yieldToNextFrame();
 
         if (this.disposed || record.material.isDisposed?.()) return;
         const settings = record.plugin.arraySettings || {};
@@ -616,13 +686,7 @@ export class EnhancedTextureRuntime {
         for (const bmp of bitmaps) bmp?.close?.();
         record.loading = false;
         this.activeArrayBuilds = Math.max(0, this.activeArrayBuilds - 1);
-        if (
-          this.activeFetches === 0
-          && this.pendingQueue.length === 0
-          && this.activeArrayBuilds === 0
-        ) {
-          this.#resolveWaiters();
-        }
+        this.#pumpArrayQueue();
       }
     })();
   }
@@ -739,6 +803,7 @@ export class EnhancedTextureRuntime {
           this.activeFetches === 0
           && this.pendingQueue.length === 0
           && this.activeArrayBuilds === 0
+          && this.pendingArrayQueue.length === 0
         ) {
           this.#resolveWaiters();
         }
@@ -760,21 +825,37 @@ export class EnhancedTextureRuntime {
         bitmap?.close?.();
         return;
       }
+      // Serialize main-thread canvas readback + mipmap generation across frames
+      // so concurrent HD texture completions do not cause >100ms frame hitches.
+      const runUpload = async () => {
+        if (this.disposed) return null;
+        if (performance.now() - this.lastUploadTimestamp < MAIN_THREAD_UPLOAD_BUDGET_MS) {
+          await yieldToNextFrame();
+        }
+        if (this.disposed) return null;
+        this._suppressTextureScan = true;
+        try {
+          return createEnhancedBabylonTexture(this.scene, bitmap, {
+            transpose: entry.transpose,
+            hasAlpha: entry.policy.hasAlpha,
+            gradientAlpha: entry.policy.gradientAlpha,
+            alphaAware: entry.policy.alphaAware,
+            preserveCoverage: entry.policy.preserveCoverage,
+            generateMipMaps: entry.mipmaps,
+            anisotropy: this.#resolveAnisotropy(),
+            name: `hd_${entry.hdFile}`,
+          });
+        } finally {
+          this._suppressTextureScan = false;
+          this.lastUploadTimestamp = performance.now();
+        }
+      };
+      const uploadPromise = this.uploadChain.then(runUpload, runUpload);
+      this.uploadChain = uploadPromise.then(() => {}, () => {});
       let baseTexture = null;
-      this._suppressTextureScan = true;
       try {
-        baseTexture = createEnhancedBabylonTexture(this.scene, bitmap, {
-          transpose: entry.transpose,
-          hasAlpha: entry.policy.hasAlpha,
-          gradientAlpha: entry.policy.gradientAlpha,
-          alphaAware: entry.policy.alphaAware,
-          preserveCoverage: entry.policy.preserveCoverage,
-          generateMipMaps: entry.mipmaps,
-          anisotropy: this.#resolveAnisotropy(),
-          name: `hd_${entry.hdFile}`,
-        });
+        baseTexture = await uploadPromise;
       } finally {
-        this._suppressTextureScan = false;
         bitmap?.close?.();
       }
       if (!baseTexture) {
@@ -849,6 +930,7 @@ export class EnhancedTextureRuntime {
       this.activeFetches === 0
       && this.pendingQueue.length === 0
       && this.activeArrayBuilds === 0
+      && this.pendingArrayQueue.length === 0
     ) return;
     await new Promise((resolve) => this.waiters.push(resolve));
   }
@@ -893,7 +975,7 @@ export class EnhancedTextureRuntime {
       trackedArrays: this.trackedArrayMaterials.size,
       appliedArrays: appliedArrayCount,
       cachedTextures: this.hdCache.size,
-      pending: this.pendingQueue.length + this.activeFetches + this.activeArrayBuilds,
+      pending: this.pendingQueue.length + this.activeFetches + this.activeArrayBuilds + this.pendingArrayQueue.length,
     };
   }
 
@@ -924,6 +1006,8 @@ export class EnhancedTextureRuntime {
       }
     }
     this.hdCache.clear();
+    this.pendingQueue.length = 0;
+    this.pendingArrayQueue.length = 0;
     this.#resolveWaiters();
   }
 }

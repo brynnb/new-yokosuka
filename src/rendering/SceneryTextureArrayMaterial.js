@@ -13,21 +13,43 @@ import { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase
  * Preserves 1 draw call per cell and instant live Classic <-> Enhanced toggling.
  */
 export class SceneryTextureArrayMaterial extends MaterialPluginBase {
-  constructor(material, texture, { layerHashes = null, arraySettings = null } = {}) {
+  constructor(
+    material,
+    texture,
+    {
+      layerHashes = null,
+      layerTextureIds = null,
+      layerTransposeFlags = null,
+      arraySettings = null,
+      useAlphaFromArray = false,
+      alphaTestDiscard = false,
+    } = {},
+  ) {
     super(
       material,
       "SceneryTextureArray",
       200,
-      { SCENERY_HD_OVERLAY: false },
+      {
+        SCENERY_HD_OVERLAY: false,
+        SCENERY_ALPHA_FROM_ARRAY: false,
+        SCENERY_ALPHA_TEST: false,
+      },
       true,
       true,
     );
     this.texture = texture;
     this.layerHashes = Array.isArray(layerHashes) ? layerHashes : null;
+    this.layerTextureIds = Array.isArray(layerTextureIds) ? layerTextureIds : null;
+    this.layerTransposeFlags = Array.isArray(layerTransposeFlags) ? layerTransposeFlags : null;
     this.arraySettings = arraySettings || null;
+    this.useAlphaFromArray = Boolean(useAlphaFromArray);
+    this.alphaTestDiscard = Boolean(alphaTestDiscard);
     this.maxLayers = Math.max(
       1,
-      this.layerHashes?.length || texture?.getSize?.()?.depth || 64,
+      this.layerHashes?.length
+        || this.layerTextureIds?.length
+        || texture?.getSize?.()?.depth
+        || 64,
     );
     this.hdTexture = null;
     this.hdMapTexture = null;
@@ -55,6 +77,8 @@ export class SceneryTextureArrayMaterial extends MaterialPluginBase {
     defines.SCENERY_HD_OVERLAY = Boolean(
       this.hdEnabled && this.hdTexture && this.hdMapTexture,
     );
+    defines.SCENERY_ALPHA_FROM_ARRAY = this.useAlphaFromArray;
+    defines.SCENERY_ALPHA_TEST = this.useAlphaFromArray && this.alphaTestDiscard;
   }
 
   isReadyForSubMesh() {
@@ -132,6 +156,13 @@ export class SceneryTextureArrayMaterial extends MaterialPluginBase {
           : texture(scenerySampler, vec3(vSceneryUV, vSceneryLayer));
         #else
         vec4 baseColor = texture(scenerySampler, vec3(vSceneryUV, vSceneryLayer));
+        #endif`,
+      CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
+        #ifdef SCENERY_ALPHA_FROM_ARRAY
+        alpha *= baseColor.a;
+        #ifdef SCENERY_ALPHA_TEST
+        if (alpha < 0.5) discard;
+        #endif
         #endif`,
     };
   }

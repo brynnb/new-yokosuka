@@ -137,6 +137,13 @@ export class NativeSceneLighting {
         continue;
       }
       if (material.maxSimultaneousLights >= required) {
+        if (material.isFrozen === true) {
+          // Adding clustered lights changes light defines even when the light
+          // budget already met `required`. Re-sync frozen materials cleanly.
+          material.unfreeze();
+          material.markAsDirty?.(BABYLON.Material.LightDirtyFlag);
+          material.freeze();
+        }
         this.configuredMaterials.add(material);
         continue;
       }
@@ -190,6 +197,7 @@ export class NativeSceneLighting {
   clear() {
     this.generation++;
     this.preparing = false;
+    const hadCluster = Boolean(this.cluster);
     if (this.cluster) this.cluster.dispose(false, true);
     else for (const light of this.lights) light.dispose();
     this.cluster = null;
@@ -202,13 +210,26 @@ export class NativeSceneLighting {
     if (this.scene) this.scene._requiredMaxSimultaneousLights = 4;
 
     const remainingMaterials = new Set(this.scene.materials);
+    const touchedByState = new Set();
     for (const [material, previous] of this.materialState) {
       if (!remainingMaterials.has(material)) continue;
+      touchedByState.add(material);
       if (material.isFrozen) material.unfreeze();
       material.maxSimultaneousLights = previous.maxSimultaneousLights;
       if (previous.frozen) material.freeze?.();
     }
     this.materialState.clear();
+    if (hadCluster) {
+      // Frozen persistent materials (such as the player avatar) that already
+      // started with maxSimultaneousLights >= 5 still need light defines
+      // refreshed when leaving a clustered-lighting world.
+      for (const material of remainingMaterials) {
+        if (touchedByState.has(material) || material.isFrozen !== true) continue;
+        material.unfreeze();
+        material.markAsDirty?.(BABYLON.Material.LightDirtyFlag);
+        material.freeze();
+      }
+    }
   }
 
   dispose() {

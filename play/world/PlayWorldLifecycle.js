@@ -19,7 +19,11 @@ import {
   createMapTransitionInteractionAnchors,
   createPoolInteractionAnchor,
 } from "./WorldCollision.js";
-import { clearWorldSceneAssets, clearWorldSceneBeforeLighting } from "../../src/rendering/SceneResources.js";
+import {
+  clearWorldSceneAssets,
+  clearWorldSceneBeforeLighting,
+  freezeStaticWorldMaterials,
+} from "../../src/rendering/SceneResources.js";
 
 export class PlayWorldLifecycle {
   constructor({
@@ -232,6 +236,9 @@ export class PlayWorldLifecycle {
       world, this.sceneState.currentMeshes, signal, { nativeArrival },
     );
     this.worldRuntime.ensureLoadActive(signal);
+    if (world.assetFormat !== "MT7") {
+      freezeStaticWorldMaterials(this.scene, this.sceneState.currentMeshes);
+    }
     this.playerRuntime.syncFootwear();
     applyGlobalWaterTimeOfDay(
       this.worldRuntime.water,

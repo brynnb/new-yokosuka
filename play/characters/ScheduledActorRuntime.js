@@ -1865,8 +1865,13 @@ export class ScheduledActorRuntime {
     const source = this.prefetchModel(entry.definition, code, entry.signal, 1)
       .then(() => null, error => error);
     const pending = this.modelQueue.then(async () => {
-      // Even cached assets must not rebuild every NPC in one microtask burst.
-      await new Promise(resolve => setTimeout(resolve, 0));
+      // Spread live-streamed NPC assembly across animation frames so entering a
+      // dense street like Dobuita does not burst dozens of model builds into one frame.
+      await new Promise(resolve => (
+        typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame(resolve)
+          : setTimeout(resolve, 0)
+      ));
       entry.signal.throwIfAborted();
       const error = await source;
       if (error) throw error;

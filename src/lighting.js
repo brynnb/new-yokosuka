@@ -366,7 +366,13 @@ export function applyLightingPreset(L, storyAmbientFill = 0) {
       && m.metadata?.preserveEmissive !== true
       && !m.emissiveColor.equalsFloats(er, eg, eb)
     );
-    if (!needsAmbient && !needsEmissive) continue;
+    const needsSceneAmbientResync = Boolean(
+      wasFrozen
+      && valuesChanged
+      && m.ambientColor
+      && !m.ambientColor.equalsFloats(0, 0, 0)
+    );
+    if (!needsAmbient && !needsEmissive && !needsSceneAmbientResync) continue;
     if (wasFrozen) m.unfreeze();
     if (needsAmbient) updateStoryAmbient(m, L.ambientColor, storyAmbientFill);
     if (needsEmissive) m.emissiveColor.copyFromFloats(er, eg, eb);

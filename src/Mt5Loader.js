@@ -240,6 +240,12 @@ export class Mt5Loader {
         const engine = this.scene?.getEngine?.();
         return Boolean(
             this.alphaToCoverage
+            // Character hair/eyelash textures (and HD character overlays) carry
+            // bright anti-aliased fringe RGB below alpha 0.5 that turns into a
+            // visible halo at night under alpha-to-coverage; keep sharp cutout
+            // alpha-test for characters and hardware alpha-to-coverage for world
+            // foliage, fences, and props.
+            && !this.mirrorCharacterX
             && (engine?.currentSampleCount || 1) > 1
             && typeof engine?.setAlphaToCoverage === "function"
         );
@@ -1608,6 +1614,7 @@ export class Mt5Loader {
         // skeleton once after the complete pose is installed so prepare()
         // uploads every subsequent frame instead of retaining the first one.
         rig.skeleton._markAsDirty();
+        rig.skeleton._poseRevision = (rig.skeleton._poseRevision || 0) + 1;
         this.updateCharacterGpuBoundingInfo(
             modelRoot,
             this.characterRigBoundsForMatrices(
@@ -2994,7 +3001,10 @@ export class Mt5Loader {
                         mat.useAlphaFromDiffuseTexture = Boolean(tex?.hasAlpha);
                         mat.transparencyMode = BABYLON.StandardMaterial.MATERIAL_ALPHABLEND;
                         mat.needDepthPrePass = false;
-                        mat.separateCullingPass = true;
+                        // Two-pass back+front culling is needed for curved 3D
+                        // character hair/clothing shells, not flat architectural
+                        // windows/decals/shop signs.
+                        mat.separateCullingPass = Boolean(this.mirrorCharacterX);
                         mat.backFaceCulling = false;
                         mat.twoSidedLighting = true;
                         // ARGB4444 already contains the authored opacity for

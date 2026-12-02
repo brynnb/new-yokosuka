@@ -13,10 +13,15 @@ export class PlaySceneRuntime {
     this.graphicsPreferences = graphicsPreferences;
     this.menuBackgroundDisposed = false;
 
-    // Selectable anti-aliasing is applied to the render target. Keeping the
-    // canvas single-sampled lets Off and FXAA also remove the back-buffer cost.
-    this.engine = new BABYLON.Engine(dom.canvas, false, {
-      preserveDrawingBuffer: true,
+    const initialAa = graphicsPreferences.getState().antiAliasing;
+    const nativeAntialias = initialAa === "msaa4" || initialAa === "msaa2";
+    // Request hardware MSAA directly on the canvas when MSAA is selected so
+    // GraphicsSettingsRuntime can render straight to the back-buffer without
+    // a full-resolution offscreen DefaultRenderingPipeline FBO copy. Avoid
+    // preserveDrawingBuffer so the compositor does not copy the framebuffer
+    // every frame.
+    this.engine = new BABYLON.Engine(dom.canvas, nativeAntialias, {
+      preserveDrawingBuffer: false,
       stencil: true,
       deterministicLockstep: true,
       lockstepMaxSteps: 3,

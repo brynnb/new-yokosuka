@@ -81,8 +81,11 @@ export class WorldRaycastIndex {
       !this.staticMeshes.has(mesh)
       && mesh.getTotalVertices?.() > 0
     )));
+    this.dynamicListDirty = true;
+    this.dynamicRenderList = [];
     this.interactiveDynamicMeshes = [];
     this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.selectionOctree = null;
     this.renderSelectionObserver = null;
     this.newMeshObserver = scene.onNewMeshAddedObservable.add((mesh) => {
@@ -139,7 +142,9 @@ export class WorldRaycastIndex {
     // back into the selection octree's render candidates.
     if (this.staticMeshes.has(mesh) || !this.scene.meshes.includes(mesh)) return;
     this.dynamicMeshes.add(mesh);
+    this.dynamicListDirty = true;
     this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
     if (
       this.selectionOctree
@@ -152,7 +157,9 @@ export class WorldRaycastIndex {
   #removeMesh(mesh) {
     this.dynamicMeshes.delete(mesh);
     this.staticMeshes.delete(mesh);
+    this.dynamicListDirty = true;
     this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
     if (this.selectionOctree) {
       this.selectionOctree.removeMesh(mesh);
@@ -193,30 +200,40 @@ export class WorldRaycastIndex {
     octree.dynamicContent = [...this.dynamicMeshes];
     this.selectionOctree = octree;
     this.renderSelectionObserver = this.scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
-      // NPC occlusion/schedule ownership disables whole body hierarchies, and
-      // MT5 loaders create thousands of empty 0-vertex transform-like Mesh
-      // containers plus invisible collision/debug meshes. Filter cheaply here
-      // before Babylon's _evaluateActiveMeshes visits them, and collect the
-      // much smaller pickable/collidable subset for raycasts in the same pass.
-      octree.dynamicContent.length = 0;
-      const interactive = this.interactiveDynamicMeshes;
-      interactive.length = 0;
-      for (const mesh of this.dynamicMeshes) {
-        if (mesh._isDisposed) continue;
-        const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
-        const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
-        if (!hasVerts) continue;
-        const isNativeColi = mesh.metadata?.nativeCollision === true;
-        if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
-          interactive.push(mesh);
+      // Rebuild cached renderable and interactive dynamic arrays only when
+      // dynamic meshes were added or removed (allowing 2 frames for callers to
+      // finish attaching vertex data/pickable/collision flags after construction).
+      if (this.dynamicListDirty || this.interactiveDynamicSyncFrames > 0) {
+        this.dynamicListDirty = false;
+        if (this.interactiveDynamicSyncFrames > 0) {
+          this.interactiveDynamicSyncFrames -= 1;
         }
-        if (isNativeColi) continue;
-        if (!mesh.isVisible && !hasInstances) continue;
-        if (!mesh.isEnabled(false)) continue;
-        if (mesh.parent && !mesh.parent.isEnabled(false)) continue;
-        if (mesh.isEnabled()) octree.dynamicContent.push(mesh);
+        const renderList = this.dynamicRenderList;
+        renderList.length = 0;
+        const interactive = this.interactiveDynamicMeshes;
+        interactive.length = 0;
+        for (const mesh of this.dynamicMeshes) {
+          if (mesh._isDisposed) continue;
+          const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
+          const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
+          if (!hasVerts) continue;
+          const isNativeColi = mesh.metadata?.nativeCollision === true;
+          if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
+            interactive.push(mesh);
+          }
+          if (!isNativeColi) renderList.push(mesh);
+        }
+        this.interactiveDynamicDirty = false;
       }
-      this.interactiveDynamicDirty = false;
+      const dst = octree.dynamicContent;
+      dst.length = 0;
+      const list = this.dynamicRenderList;
+      for (let i = 0; i < list.length; i += 1) {
+        const mesh = list[i];
+        if (mesh._isDisposed || !mesh.isEnabled()) continue;
+        if (!mesh.isVisible && !(mesh.instances && mesh.instances.length > 0)) continue;
+        dst.push(mesh);
+      }
     });
   }
 

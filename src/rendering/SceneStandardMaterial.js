@@ -14,8 +14,16 @@ import { MaterialHelperGeometryRendering } from "@babylonjs/core/Materials/mater
  */
 export class SceneStandardMaterial extends StandardMaterial {
   isReadyForSubMesh(mesh, subMesh, useInstances = false) {
-    const defines = subMesh.materialDefines;
     const wrapper = subMesh._drawWrapper;
+    if (
+      this.isFrozen
+      && wrapper?.effect
+      && wrapper._wasPreviouslyReady
+      && wrapper._wasPreviouslyUsingInstances === useInstances
+    ) {
+      return true;
+    }
+    const defines = subMesh.materialDefines;
     const scene = this.getScene();
     const engine = scene.getEngine();
     if (

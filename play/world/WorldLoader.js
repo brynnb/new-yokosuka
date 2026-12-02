@@ -6,7 +6,12 @@ import {
   LoadAssetContainerAsync,
 } from "@babylonjs/core/Loading/sceneLoader.js";
 import { loadMt5Scene, loadMt7Scene } from "../../src/rendering/SceneAssets.js";
-import { batchStaticWorldRoots } from "../../src/rendering/StaticWorldBatching.js";
+import {
+  batchControlledStaticMapRoots,
+  batchPermanentStaticWorldRoots,
+  batchRigidPlacementRoots,
+  batchStaticWorldRoots,
+} from "../../src/rendering/StaticWorldBatching.js";
 import { createGlobalWater } from "../../src/GlobalWater.js";
 import { resolveSceneComposition } from "../../src/SceneCompositions.js";
 import {
@@ -287,6 +292,42 @@ export class WorldLoader {
       // Surface edits, cutscene ownership and collision metadata must settle
       // first. Merge only immutable resident geometry before indexing it.
       await batchStaticWorldRoots(this.state.currentMeshes, {signal});
+      ensureActive(signal);
+      // Merge compatible static meshes across permanent always-on map roots
+      // (and pack permanent alphatest cutouts into 2D texture arrays) to cut
+      // draw calls on dense street maps like Dobuita without touching toggled
+      // time/season/native-layer roots or collision geometry.
+      const activeVariantProfile = this.state.currentVariantProfile
+        || composition?.variantProfile
+        || world.variantProfile;
+      const permanentBatch = await batchPermanentStaticWorldRoots(
+        this.scene,
+        this.state.currentMeshes,
+        {
+          world,
+          variantProfile: activeVariantProfile,
+          signal,
+        },
+      );
+      if (permanentBatch?.mergedRoot) {
+        this.state.currentMeshes.push(permanentBatch.mergedRoot);
+      }
+      ensureActive(signal);
+      // Pack and merge alphatest/blend meshes within toggled map layers too
+      // (without crossing root boundaries so seasonal/timed toggles stay exact).
+      await batchControlledStaticMapRoots(
+        this.scene,
+        this.state.currentMeshes,
+        {
+          world,
+          variantProfile: activeVariantProfile,
+          signal,
+        },
+      );
+      ensureActive(signal);
+      // Compact multi-texture child meshes inside frozen rigid placements
+      // (such as Dobuita's DBN99* shop signs) and rigid scheduled shutters.
+      await batchRigidPlacementRoots(this.scene, this.state.currentMeshes, {signal});
       ensureActive(signal);
       let nativeCollisionMeshes = [];
       if (nativeCollisionDefinition) {

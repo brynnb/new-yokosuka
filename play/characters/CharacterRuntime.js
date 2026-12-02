@@ -20,6 +20,7 @@ import {
   releaseNativeCharacterSecondaryMotion,
 } from "./NativeCharacterSecondaryMotion.js";
 import { prepareNativeSecondaryMotionSurfaces } from "./NativeSecondaryMotionSurface.js";
+import { freezeCharacterBodyMaterials } from "../../src/rendering/SceneResources.js";
 
 const FORKLIFT_ARM_RENDER_KEYS = Object.freeze([4, 5, 6, 9, 10, 11]);
 const HUMANOID_ROOT_RENDER_KEY = 1;
@@ -778,7 +779,7 @@ export class CharacterRuntime {
     signal?.throwIfAborted();
   }
 
-  async createModel(character, { staticPose = false } = {}) {
+  async createModel(character, { staticPose = false, mergeRigMeshes = true } = {}) {
     const [modelBuffer, texturePack] = await Promise.all([
       character.modelUrl
         ? this.fetchArrayBuffer(character.modelUrl)
@@ -817,8 +818,8 @@ export class CharacterRuntime {
         `${character.label} did not produce a renderable character model.`,
       );
     }
-    prepareNativeClothModelSurfaces(root);
-    prepareNativeSecondaryMotionSurfaces(root);
+    const clothSurfaces = prepareNativeClothModelSurfaces(root);
+    const secondarySurfaces = prepareNativeSecondaryMotionSurfaces(root);
     try {
       // Static poses use the model's native routes instead of requiring the
       // complete set of Ryo gameplay render keys.
@@ -830,7 +831,10 @@ export class CharacterRuntime {
           ...character.outdoorFootwear,
           outdoorFootwear: null,
         };
-        const outdoor = await this.createModel(outdoorCharacter, { staticPose });
+        const outdoor = await this.createModel(outdoorCharacter, {
+          staticPose,
+          mergeRigMeshes: false,
+        });
         this.isolateRenderKeys(
           outdoor.root,
           character.outdoorFootwear.renderKeys,
@@ -843,6 +847,21 @@ export class CharacterRuntime {
           rightRenderKeys: [...(character.outdoorFootwear.rightRenderKeys || [18, 19])],
         };
         this.setOutdoorFootwear(root, false);
+      }
+      if (!staticPose && mergeRigMeshes) {
+        loader.mergeCharacterGpuRigMeshes(root, {
+          preserveRenderKeySubtrees: [
+            -0x43,
+            -0x42,
+            -0x41,
+            ...(character.outdoorFootwear?.renderKeys || []),
+            ...(clothSurfaces?.preservedRenderKeys || []),
+            ...(secondarySurfaces?.preservedRenderKeys || []),
+          ],
+        });
+      }
+      if (!staticPose) {
+        freezeCharacterBodyMaterials(root);
       }
     } catch (error) {
       root.dispose(false, true);
