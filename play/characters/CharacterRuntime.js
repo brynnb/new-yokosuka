@@ -622,25 +622,56 @@ export class CharacterRuntime {
     this.presentationModels.get(root)?.loader.invalidateCharacterRigSourceBounds(root);
   }
 
-  setOutdoorFootwear(root, enabled) {
+  setOutdoorFootwearState(root, { left = false, right = false } = {}) {
     const footwear = root?._mt5OutdoorFootwear;
     if (!footwear) return false;
-    const footwearKeys = new Set(footwear.renderKeys);
+    const leftOutdoor = Boolean(left);
+    const rightOutdoor = Boolean(right);
+    const leftKeys = new Set(footwear.leftRenderKeys || [23, 24]);
+    const rightKeys = new Set(footwear.rightRenderKeys || [18, 19]);
+    const allKeys = new Set(footwear.renderKeys);
     for (const node of root._mt5Nodes || []) {
-      if (footwearKeys.has(this.signedRenderKey(node))) {
-        node.mesh?.setEnabled(!enabled);
-      }
+      const key = this.signedRenderKey(node);
+      if (!allKeys.has(key)) continue;
+      const isOutdoor = leftKeys.has(key)
+        ? leftOutdoor
+        : rightKeys.has(key)
+          ? rightOutdoor
+          : (leftOutdoor && rightOutdoor);
+      node.mesh?.setEnabled(!isOutdoor);
     }
-    footwear.root.setEnabled(enabled);
+    footwear.root.setEnabled(leftOutdoor || rightOutdoor);
+    for (const node of footwear.root._mt5Nodes || []) {
+      const key = this.signedRenderKey(node);
+      if (!allKeys.has(key)) {
+        node.mesh?.setEnabled(false);
+        continue;
+      }
+      const isOutdoor = leftKeys.has(key)
+        ? leftOutdoor
+        : rightKeys.has(key)
+          ? rightOutdoor
+          : (leftOutdoor && rightOutdoor);
+      node.mesh?.setEnabled(isOutdoor);
+    }
+    footwear.state = { left: leftOutdoor, right: rightOutdoor };
     // GPU bounds cache only the enabled body parts. Shoes and sock feet must
     // change that cache as well as visibility before the next pose is applied.
     this.presentationModels.get(root)?.loader.invalidateCharacterRigSourceBounds(root);
     return true;
   }
 
+  setOutdoorFootwear(root, enabled) {
+    const outdoor = Boolean(enabled);
+    return this.setOutdoorFootwearState(root, { left: outdoor, right: outdoor });
+  }
+
   isOutdoorFootwear(root) {
     const footwear = root?._mt5OutdoorFootwear;
     if (!footwear) return false;
+    if (footwear.state) {
+      return Boolean(footwear.state.left && footwear.state.right);
+    }
     return Boolean(footwear.root?.isEnabled?.());
   }
 
@@ -808,6 +839,8 @@ export class CharacterRuntime {
         root._mt5OutdoorFootwear = {
           ...outdoor,
           renderKeys: [...character.outdoorFootwear.renderKeys],
+          leftRenderKeys: [...(character.outdoorFootwear.leftRenderKeys || [23, 24])],
+          rightRenderKeys: [...(character.outdoorFootwear.rightRenderKeys || [18, 19])],
         };
         this.setOutdoorFootwear(root, false);
       }

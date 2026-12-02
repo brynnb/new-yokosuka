@@ -71,6 +71,7 @@ import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js"
 import { EverydayAuthVignetteRuntime } from "./world/EverydayAuthVignetteRuntime.js";
 import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
 import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
+import { GenkanShoeChoreography } from "./world/GenkanShoeChoreography.js";
 import { SpatialStairTriggerRuntime } from "./world/SpatialStairTriggerRuntime.js";
 import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
@@ -711,6 +712,7 @@ function createPlayRuntime() {
     locomotionRuntime: playableLocomotionRuntime,
     scheduledActors,
   } = characterAssembly;
+  let genkanShoeChoreography = null;
   // Player construction must precede menus and story adapters that read its
   // initial character and animation state synchronously.
   const playerRuntime = characterAssembly.createPlayer({
@@ -729,9 +731,10 @@ function createPlayRuntime() {
     getBinding: action => generalPreferences.binding(action),
     noClipEnabled: LOCAL_DEBUG,
     presentationMotionDefinitions: scriptEventPlayerMotionDefinitions,
-    applySupplementalPose: ({ frame, nextFrame, amount, state }) => {
+    applySupplementalPose: ({ frame, nextFrame, amount, state, tick }) => {
       dobuitaInteractionProps.update(frame, nextFrame, amount);
       vendingInteractions.updateProp(frame, nextFrame, amount, state);
+      genkanShoeChoreography?.updatePose({ state, tick });
     },
     onActionCue: event => worldSounds.handleActionCue(event),
     onEmoteCleared: (emote) => {
@@ -1350,14 +1353,13 @@ function createPlayRuntime() {
     const receipt = character.allowanceLastPaidDay;
     return !(Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day);
   };
-  const syncJomoGenkanShoes = (outdoorFootwear) => {
-    if (worldRuntime.activeWorld?.nativeArea !== "JOMO") return;
-    for (const root of state.currentMeshes || []) {
-      const tag = root?.metadata?.runtimeObject?.objectTag;
-      if (tag === "LKUT" || tag === "RKUT") {
-        root.setEnabled(!outdoorFootwear);
-      }
-    }
+  genkanShoeChoreography = new GenkanShoeChoreography({
+    getWorld: () => worldRuntime.activeWorld,
+    getMeshes: () => state.currentMeshes,
+    setFootwearState: footwearState => playerRuntime.setOutdoorFootwearState(footwearState),
+  });
+  const syncJomoGenkanShoes = (outdoorFootwear, details = {}) => {
+    genkanShoeChoreography.syncFloorShoes(outdoorFootwear, details);
   };
   const transitionVignettes = new TransitionVignetteRuntime({
     playEmote,
@@ -1381,6 +1383,7 @@ function createPlayRuntime() {
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
     isDailyAllowanceAvailable,
     acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
+    onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
   });
   const spatialStairTriggers = new SpatialStairTriggerRuntime({
@@ -2163,6 +2166,7 @@ function createPlayRuntime() {
 
   function updateRenderFrame(timing) {
     presentationRuntime.update(timing);
+    genkanShoeChoreography?.update(timing.deltaSeconds);
     if (reviewControls && performance.now() - lastReviewClockUpdate >= 100) {
       lastReviewClockUpdate = performance.now();
       updateCutsceneReviewTransport(reviewControls.readTransport());

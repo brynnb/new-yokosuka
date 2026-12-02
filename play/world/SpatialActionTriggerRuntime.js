@@ -167,6 +167,7 @@ export class SpatialActionTriggerRuntime {
     isDailyAllowanceAvailable = null,
     acquireMovementLock = null,
     onFootwearChanged = null,
+    onSequenceStart = null,
     now = Date.now,
     retriggerCooldownMs = DEFAULT_RETRIGGER_COOLDOWN_MS,
   } = {}) {
@@ -186,6 +187,9 @@ export class SpatialActionTriggerRuntime {
       : null;
     this.onFootwearChanged = typeof onFootwearChanged === "function"
       ? onFootwearChanged
+      : null;
+    this.onSequenceStart = typeof onSequenceStart === "function"
+      ? onSequenceStart
       : null;
     this.now = now;
     this.retriggerCooldownMs = retriggerCooldownMs;
@@ -248,8 +252,10 @@ export class SpatialActionTriggerRuntime {
   }) {
     const emote = EMOTE_BY_ID.get(motionId);
     const generation = ++this.generation;
+    const initialOutdoorFootwear = !outdoorFootwear;
     const abortController = new AbortController();
     const releaseLock = this.acquireMovementLock?.() || null;
+    this.onSequenceStart?.({ world, threshold, motionId, outdoorFootwear });
     const sequence = {
       generation,
       thresholdId: threshold.id,
@@ -271,10 +277,27 @@ export class SpatialActionTriggerRuntime {
       if (this.activeSequence === sequence) {
         this.activeSequence = null;
       }
-      if (applyFootwear && this.generation === generation) {
-        this.insideThresholdById.set(threshold.id, enteredIndoor);
-        this.setOutdoorFootwear?.(outdoorFootwear);
-        this.onFootwearChanged?.(outdoorFootwear, { world, threshold });
+      if (this.generation === generation) {
+        if (applyFootwear) {
+          this.insideThresholdById.set(threshold.id, enteredIndoor);
+          this.setOutdoorFootwear?.(outdoorFootwear);
+          this.onFootwearChanged?.(outdoorFootwear, {
+            world,
+            threshold,
+            motionId,
+            animateShoeTurn: motionId === "genkanTakeOffShoes",
+          });
+        } else {
+          // Restore initial footwear so mid-animation cancellation never leaves
+          // one shoe on and one shoe off.
+          this.setOutdoorFootwear?.(initialOutdoorFootwear);
+          this.onFootwearChanged?.(initialOutdoorFootwear, {
+            world,
+            threshold,
+            motionId,
+            animateShoeTurn: false,
+          });
+        }
       }
       if (sequence.releaseLock) {
         const release = sequence.releaseLock;

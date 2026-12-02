@@ -3,6 +3,13 @@ import { storyWeatherClassAt } from "../world/StoryWeatherClass.js";
 import {NATIVE_DIALOGUE_PREDICATE_DATA} from "../data/dialogue/nativePredicateValues.generated.js";
 import catalog from "../data/story-regions.json" with { type: "json" };
 
+// Repeatable daily regions whose server-side Yarn scripts skip once today's
+// receipt is already recorded on the character profile (matching
+// authored-story-objects.json's paidDayField rule).
+const PAID_DAY_FIELD_BY_REGION_ID = Object.freeze({
+  "s1.jomo.daily-allowance": "allowanceLastPaidDay",
+});
+
 // Order of 0x26b84 modes 1, 2 and 3 in the MS8S room director.
 const warehouseInspectionSlugs = new Map([
   ["MS8S.empty-floor", "story-s1-warehouse-eight-empty-floor"],
@@ -177,6 +184,22 @@ export class StoryRegionRuntime {
       if (this.inside.has(region.id) || (!region.repeatable && character.storyFlags?.[region.completedFlag])
         || (region.requiredFlags || []).some(flag => character.storyFlags?.[flag] !== true)
         || (region.excludedFlags || []).some(flag => character.storyFlags?.[flag] === true)) continue;
+      // Suppress daily-allowance dispatch locally once today's paid-day receipt
+      // is already recorded; otherwise crossing Z=3.5 or entering JOMO from
+      // outside acquires a movement lock waiting on a server pass_trigger.
+      const paidDayField = region.paidDayField || PAID_DAY_FIELD_BY_REGION_ID[region.id];
+      if (paidDayField) {
+        const receipt = character[paidDayField];
+        if (
+          calendarDay !== "unknown"
+          && Number.isSafeInteger(receipt)
+          && receipt > 0
+          && receipt >= calendarDay
+        ) {
+          this.inside.delete(region.id);
+          continue;
+        }
+      }
       // New saves and imported native saves may encode the same earned
       // milestone differently. Suppress ineligible foyer visits locally
       // before acquiring the movement lock or publishing an enter request.

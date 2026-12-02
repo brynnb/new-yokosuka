@@ -165,6 +165,7 @@ export class PlayerRuntime {
           nextFrame,
           amount,
           state: this.animation.state,
+          tick: this.animation.tick,
         });
       },
       onActionCue,
@@ -416,6 +417,10 @@ export class PlayerRuntime {
 
   setOutdoorFootwear(enabled) {
     return this.characterRuntime.setOutdoorFootwear(this.modelRoot, Boolean(enabled));
+  }
+
+  setOutdoorFootwearState(state) {
+    return this.characterRuntime.setOutdoorFootwearState(this.modelRoot, state);
   }
 
   isOutdoorFootwear() {

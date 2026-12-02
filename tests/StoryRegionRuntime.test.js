@@ -470,3 +470,46 @@ test("the two park entrances check original heading, STEP, street encounter, wea
     runtime.reset(); assert.equal(enter(start), false, "later native STEP outranks the ambush receipt");
   }
 });
+
+test("JOMO daily allowance suppresses movement locks and server dispatch once today's allowance is already paid", () => {
+  const region = storyRegions.regions.find(row => row.id === "s1.jomo.daily-allowance");
+  assert.ok(region);
+  const dec3 = new Date(Date.UTC(1986, 11, 3, 9, 0));
+  const dec4 = new Date(Date.UTC(1986, 11, 4, 9, 0));
+  const dec3Day = Math.floor(dec3.getTime() / 86_400_000);
+  let currentDate = dec3;
+  let locks = 0;
+  let starts = 0;
+  const character = {
+    id: 5,
+    modeRevision: 0,
+    playMode: "story",
+    openingCompleted: true,
+    storyFlags: { "story.s1.first-allowance.completed": true },
+    allowanceLastPaidDay: dec3Day,
+  };
+  const runtime = new StoryRegionRuntime({
+    regions: [region],
+    controller: { status: "idle", start: async () => { starts += 1; } },
+    acquireMovementLock: () => {
+      locks += 1;
+      return () => {};
+    },
+    getCharacter: () => character,
+    getGameDate: () => currentDate,
+    publishPresence: () => true,
+  });
+
+  // Walking past Z=3.5 after putting on shoes or entering from outside at Z=5.41
+  // must not lock movement or query the server on the same day.
+  assert.equal(runtime.update({ area: "JOMO", worldId: "interior", enabled: true, playerPosition: [-14.8, -0.225, 3.6] }), false);
+  assert.equal(runtime.update({ area: "JOMO", worldId: "interior", enabled: true, playerPosition: [-14.72, -0.225, 5.41] }), false);
+  assert.equal(locks, 0);
+  assert.equal(starts, 0);
+
+  // On the next personal calendar day, entering the foyer dispatches daily allowance again.
+  currentDate = dec4;
+  assert.equal(runtime.update({ area: "JOMO", worldId: "interior", enabled: true, playerPosition: [-14.8, -0.225, 3.6] }), true);
+  assert.equal(locks, 1);
+  assert.equal(starts, 1);
+});
