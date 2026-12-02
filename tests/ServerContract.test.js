@@ -64,11 +64,22 @@ test("evaluateServerContract catches missing serverContract, missing character f
   assert.equal(driftedCatalog.issues[0].code, "contract_hash_mismatch");
   assert.match(driftedCatalog.issues[0].summary, /story-regions/);
 
-  // Stale local Go binary (different git HEAD) is caught in dev mode.
+  // Docs-only commits on top of the built server revision do not false-alarm when codeRevision still matches.
+  assert.deepEqual(
+    evaluateServerContract({
+      clientContract,
+      serverContract: matchingServer,
+      localRepoState: { headRevision: "docs12345678", codeRevision: "abc1234567890", branch: "codex/test", hasDirtyGoFiles: false },
+      checkLocalStaleness: true,
+    }),
+    { ok: true, issues: [] },
+  );
+
+  // Stale local Go binary (different git code revision) is caught in dev mode.
   const staleBinary = evaluateServerContract({
     clientContract,
     serverContract: matchingServer,
-    localRepoState: { headRevision: "deadbeef12345", branch: "codex/test", hasDirtyGoFiles: false },
+    localRepoState: { headRevision: "deadbeef12345", codeRevision: "deadbeef12345", branch: "codex/test", hasDirtyGoFiles: false },
     checkLocalStaleness: true,
   });
   assert.equal(staleBinary.ok, false);

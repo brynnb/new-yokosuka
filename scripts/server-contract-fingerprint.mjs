@@ -99,12 +99,14 @@ export function readLocalServerRepoState({
   };
   const headRevision = git(["rev-parse", "HEAD"]);
   if (!headRevision) return null;
+  const codeRevision = git(["log", "-1", "--format=%H", "--", "cmd/", "internal/", "go.mod", "go.sum"]) || headRevision;
   const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
-  const dirtyStatus = git(["status", "--porcelain", "--", "cmd/", "internal/"]);
+  const dirtyStatus = git(["status", "--porcelain", "--", "cmd/", "internal/", "go.mod", "go.sum"]);
   return {
     serverRoot,
     branch,
     headRevision,
+    codeRevision,
     hasDirtyGoFiles: dirtyStatus.length > 0,
   };
 }

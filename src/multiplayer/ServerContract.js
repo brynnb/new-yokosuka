@@ -106,6 +106,10 @@ export function evaluateServerContract({
   }
 
   if (checkLocalStaleness && localRepoState?.headRevision) {
+    const matchesCurrentCode = (
+      revisionsMatch(serverContract.vcsRevision, localRepoState.headRevision)
+      || (localRepoState.codeRevision && revisionsMatch(serverContract.vcsRevision, localRepoState.codeRevision))
+    );
     if (!serverContract.vcsRevision) {
       issues.push({
         code: "stale_local_server_binary",
@@ -113,11 +117,11 @@ export function evaluateServerContract({
         summary: "Running local server binary has no embedded Git revision.",
         detail: `Rebuild new-yokosuka-server from ${localRepoState.branch || "HEAD"} (${shortRevision(localRepoState.headRevision)}).`,
       });
-    } else if (!revisionsMatch(serverContract.vcsRevision, localRepoState.headRevision)) {
+    } else if (!matchesCurrentCode) {
       issues.push({
         code: "stale_local_server_binary",
         severity: "error",
-        summary: `Running local server (${shortRevision(serverContract.vcsRevision)}) is behind/different from new-yokosuka-server HEAD (${shortRevision(localRepoState.headRevision)} on ${localRepoState.branch || "detached"}).`,
+        summary: `Running local server (${shortRevision(serverContract.vcsRevision)}) is behind/different from new-yokosuka-server HEAD (${shortRevision(localRepoState.codeRevision || localRepoState.headRevision)} on ${localRepoState.branch || "detached"}).`,
         detail: "Rebuild and restart .build/new-yokosuka-server.",
       });
     } else if (localRepoState.hasDirtyGoFiles && !serverContract.vcsModified) {
