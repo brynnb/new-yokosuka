@@ -1614,8 +1614,30 @@ export class Mt5Loader {
         if (modelRoot?._mt5CharacterRigSourceBoundsByNode) {
             return modelRoot._mt5CharacterRigSourceBoundsByNode;
         }
-        const boundsByNode = new Map();
-        for (const node of modelRoot?._mt5Nodes || []) {
+        const nodes = modelRoot?._mt5Nodes || [];
+        const sourceOwners = this.characterRigSeamMode === "weld"
+            ? (modelRoot._mt5SourceVertexOwners
+                || (modelRoot._mt5SourceVertexOwners = Mt5CharacterRig.buildMt5SourceVertexOwners(nodes)))
+            : null;
+        const useSourceOwnership = Boolean(sourceOwners && sourceOwners.size > 0);
+        const rangesByNode = new Map();
+        const includePoint = (nodeAddress, x, y, z) => {
+            let range = rangesByNode.get(nodeAddress);
+            if (!range) {
+                range = {
+                    minimum: [Infinity, Infinity, Infinity],
+                    maximum: [-Infinity, -Infinity, -Infinity],
+                };
+                rangesByNode.set(nodeAddress, range);
+            }
+            if (x < range.minimum[0]) range.minimum[0] = x;
+            if (y < range.minimum[1]) range.minimum[1] = y;
+            if (z < range.minimum[2]) range.minimum[2] = z;
+            if (x > range.maximum[0]) range.maximum[0] = x;
+            if (y > range.maximum[1]) range.maximum[1] = y;
+            if (z > range.maximum[2]) range.maximum[2] = z;
+        };
+        for (const node of nodes) {
             if (
                 !node.mesh
                 || node.mesh.isEnabled?.() === false
@@ -1623,42 +1645,64 @@ export class Mt5Loader {
             ) {
                 continue;
             }
-            const minimum = [Infinity, Infinity, Infinity];
-            const maximum = [-Infinity, -Infinity, -Infinity];
             for (const child of node.mesh.getChildren()) {
                 const positions = child._mt5SourcePositions;
                 if (!(child instanceof BABYLON.Mesh) || !positions) continue;
+                const sourceIds = useSourceOwnership ? child._mt5SourceVertexIndices : null;
+                const externalOffsets = child._mt5ExternalParentVertexOffsets;
                 for (let offset = 0; offset < positions.length; offset += 3) {
-                    for (let axis = 0; axis < 3; axis += 1) {
-                        minimum[axis] = Math.min(
-                            minimum[axis],
-                            positions[offset + axis],
-                        );
-                        maximum[axis] = Math.max(
-                            maximum[axis],
-                            positions[offset + axis],
-                        );
+                    const vertexIndex = offset / 3;
+                    const borrowedOwner = (
+                        sourceIds
+                        && !(externalOffsets && externalOffsets[vertexIndex] < 0)
+                    )
+                        ? sourceOwners.get(sourceIds[vertexIndex])
+                        : null;
+                    if (borrowedOwner && borrowedOwner.node.addr !== node.addr) {
+                        // Borrowed negative-index seam vertices are skinned to their
+                        // owner node, not the child node referencing them. Attributing
+                        // them to the child node bloats its rotated AABB during deep
+                        // bends such as seiza or squatting.
+                        if (borrowedOwner.node.mesh?.isEnabled?.() === false) continue;
+                        const ownerPos = this.globalVertices?.[sourceIds[vertexIndex]]?.sourcePos;
+                        if (ownerPos?.length >= 3) {
+                            includePoint(
+                                borrowedOwner.node.addr,
+                                ownerPos[0],
+                                ownerPos[1],
+                                ownerPos[2],
+                            );
+                        }
+                        continue;
                     }
+                    includePoint(
+                        node.addr,
+                        positions[offset],
+                        positions[offset + 1],
+                        positions[offset + 2],
+                    );
                 }
             }
-            if ([...minimum, ...maximum].every(Number.isFinite)) {
-                const xs = minimum[0] === maximum[0]
-                    ? [minimum[0]]
-                    : [minimum[0], maximum[0]];
-                const ys = minimum[1] === maximum[1]
-                    ? [minimum[1]]
-                    : [minimum[1], maximum[1]];
-                const zs = minimum[2] === maximum[2]
-                    ? [minimum[2]]
-                    : [minimum[2], maximum[2]];
-                const corners = [];
-                for (const x of xs) {
-                    for (const y of ys) {
-                        for (const z of zs) corners.push([x, y, z]);
-                    }
+        }
+        const boundsByNode = new Map();
+        for (const [nodeAddress, { minimum, maximum }] of rangesByNode) {
+            if (![...minimum, ...maximum].every(Number.isFinite)) continue;
+            const xs = minimum[0] === maximum[0]
+                ? [minimum[0]]
+                : [minimum[0], maximum[0]];
+            const ys = minimum[1] === maximum[1]
+                ? [minimum[1]]
+                : [minimum[1], maximum[1]];
+            const zs = minimum[2] === maximum[2]
+                ? [minimum[2]]
+                : [minimum[2], maximum[2]];
+            const corners = [];
+            for (const x of xs) {
+                for (const y of ys) {
+                    for (const z of zs) corners.push([x, y, z]);
                 }
-                boundsByNode.set(node.addr, { corners });
             }
+            boundsByNode.set(nodeAddress, { corners });
         }
         modelRoot._mt5CharacterRigSourceBoundsByNode = boundsByNode;
         return boundsByNode;
@@ -1810,6 +1854,85 @@ export class Mt5Loader {
         }
         rig.bounds = bounds;
         return true;
+    }
+
+    characterRigPoseMinimumY(modelRoot, { includeCloth = false } = {}) {
+        const rig = modelRoot?._mt5CharacterGpuRig;
+        if (!rig || !Array.isArray(rig.skinnedMeshes) || !rig.skeleton) {
+            return Infinity;
+        }
+        let transformMatrices = null;
+        let minimumY = Infinity;
+        for (const mesh of rig.skinnedMeshes) {
+            if (!mesh || (!includeCloth && mesh._mt5NativeClothOutput === true)) {
+                continue;
+            }
+            // Check local enabledness only up to modelRoot so temporarily
+            // occlusion-culled renderRoots still compute exact pose grounding,
+            // while suppressed internal subtrees (e.g. detached -0x44 morph
+            // sources or hidden bare feet) stay excluded.
+            let enabledWithinRoot = true;
+            for (
+                let current = mesh;
+                current && current !== modelRoot;
+                current = current.parent
+            ) {
+                if (current.isEnabled?.(false) === false) {
+                    enabledWithinRoot = false;
+                    break;
+                }
+            }
+            if (!enabledWithinRoot) continue;
+            const positions = mesh.getVerticesData?.(
+                BABYLON.VertexBuffer.PositionKind,
+            );
+            if (!positions || positions.length < 3) continue;
+            const skinned = (
+                mesh.skeleton === rig.skeleton
+                && mesh.computeBonesUsingShaders !== false
+            );
+            if (skinned) {
+                const indices = mesh.getVerticesData?.(
+                    BABYLON.VertexBuffer.MatricesIndicesKind,
+                );
+                const weights = mesh.getVerticesData?.(
+                    BABYLON.VertexBuffer.MatricesWeightsKind,
+                );
+                if (!indices || !weights) continue;
+                if (!transformMatrices) {
+                    rig.skeleton.prepare(true);
+                    transformMatrices = rig.skeleton.getTransformMatrices(mesh);
+                }
+                if (!transformMatrices) continue;
+                const vertexCount = positions.length / 3;
+                for (let vertexIndex = 0; vertexIndex < vertexCount; vertexIndex += 1) {
+                    const po = vertexIndex * 3;
+                    const wo = vertexIndex * 4;
+                    const px = positions[po];
+                    const py = positions[po + 1];
+                    const pz = positions[po + 2];
+                    let sy = 0;
+                    for (let k = 0; k < 4; k += 1) {
+                        const weight = weights[wo + k];
+                        if (weight === 0) continue;
+                        const mo = indices[wo + k] * 16;
+                        sy += weight * (
+                            px * transformMatrices[mo + 1]
+                            + py * transformMatrices[mo + 5]
+                            + pz * transformMatrices[mo + 9]
+                            + transformMatrices[mo + 13]
+                        );
+                    }
+                    if (sy < minimumY) minimumY = sy;
+                }
+            } else {
+                for (let po = 1; po < positions.length; po += 3) {
+                    const py = positions[po];
+                    if (py < minimumY) minimumY = py;
+                }
+            }
+        }
+        return minimumY;
     }
 
     characterRigMinimumYForWorldMatrices(

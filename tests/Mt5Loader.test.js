@@ -819,3 +819,156 @@ test("does not collapse intentionally separated facade layers", () => {
 
     assert.equal(ranks.size, 0);
 });
+
+test("characterRigSourceBoundsByNode attributes borrowed seam vertices to their owning node", () => {
+    const engine = new BABYLON.NullEngine();
+    const scene = new BABYLON.Scene(engine);
+    try {
+        const loader = new Mt5Loader(scene, {
+            characterRigMode: "gpu",
+            characterRigSeamMode: "weld",
+        });
+        // Vertex 0 is owned by parent shin (0x10) high above the ankle, and
+        // borrowed by child foot (0x20). When the foot rotates upside-down in
+        // seiza, vertex 0 remains skinned to the shin and must not swing below
+        // the floor in the foot's source bounds.
+        loader.globalVertices = [
+            { sourcePos: [0, 0.25, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [0, 0, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [0.1, 0, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [0, -0.05, 0], sourceNorm: [0, 0, 1] },
+            { sourcePos: [0.1, -0.05, 0], sourceNorm: [0, 0, 1] },
+        ];
+        const modelRoot = new BABYLON.TransformNode("character", scene);
+        const makePiece = (name, addr, parentAddr, flag, positions, indices, vertexBase, nbVertex) => {
+            const nodeRoot = new BABYLON.TransformNode(name, scene);
+            const mesh = new BABYLON.Mesh(`${name}_mesh`, scene);
+            mesh.parent = nodeRoot;
+            mesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+            mesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, [0, 0, 1, 0, 0, 1, 0, 0, 1]);
+            mesh.setIndices([0, 1, 2]);
+            mesh._mt5SourcePositions = positions;
+            mesh._mt5SourceNormals = [0, 0, 1, 0, 0, 1, 0, 0, 1];
+            mesh._mt5SourceVertexIndices = indices;
+            mesh._mt5NodeAddress = addr;
+            return {
+                addr,
+                parentAddr,
+                flag,
+                rot: { x: 0, y: 0, z: 0 },
+                scl: { x: 1, y: 1, z: 1 },
+                pos: { x: 0, y: 0, z: 0 },
+                model: { vertexBase, nbVertex },
+                mesh: nodeRoot,
+            };
+        };
+        const shin = makePiece("shin", 0x10, 0, 17, [0, 0.25, 0, 0, 0, 0, 0.1, 0, 0], [0, 1, 2], 0, 3);
+        const foot = makePiece("foot", 0x20, 0x10, 18, [0, 0.25, 0, 0, -0.05, 0, 0.1, -0.05, 0], [0, 3, 4], 3, 2);
+        modelRoot._mt5Nodes = [shin, foot];
+
+        loader.bakeCharacterRigSourceTransforms(modelRoot, [shin, foot]);
+        loader.createCharacterGpuRig(modelRoot, [shin, foot]);
+
+        // Rotate foot 180 degrees around X (as in seiza) at Y = 0.10 while shin stays at Y = 0.10.
+        const shinWorld = Mt5Loader.rowTranslation(0, 0.1, 0);
+        const footWorld = [
+            1, 0, 0, 0,
+            0, -1, 0, 0,
+            0, 0, -1, 0,
+            0, 0.1, 0, 1,
+        ];
+        const worldMats = new Map([[0x10, shinWorld], [0x20, footWorld]]);
+        const bounds = loader.characterRigBoundsForMatrices(modelRoot, worldMats);
+        // Without ownership attribution, foot would transform vertex 0 (y=0.25)
+        // to 0.1 - 0.25 = -0.15; with ownership attribution, lowest Y is +0.10.
+        assert.ok(bounds.minimum[1] >= 0.099, `expected minimumY >= 0.10, got ${bounds.minimum[1]}`);
+    } finally {
+        scene.dispose();
+        engine.dispose();
+    }
+});
+
+test("characterRigPoseMinimumY measures exact non-cloth GPU-skinned vertices even when modelRoot is occlusion-culled", () => {
+    const engine = new BABYLON.NullEngine();
+    const scene = new BABYLON.Scene(engine);
+    try {
+        const loader = new Mt5Loader(scene, {
+            characterRigMode: "gpu",
+            characterRigSeamMode: "weld",
+        });
+        const modelRoot = new BABYLON.TransformNode("character", scene);
+        const bodyRoot = new BABYLON.TransformNode("body_node", scene);
+        const bodyMesh = new BABYLON.Mesh("body_mesh", scene);
+        bodyMesh.parent = bodyRoot;
+        // Diagonal triangle whose 8-corner AABB reaches y=-0.10 when rotated 45 deg,
+        // while actual vertices stay >= 0.0.
+        const bodyPositions = [0, 0, 0, 0.2, 0.2, 0, 0.2, 0.2, 0.1];
+        bodyMesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, bodyPositions);
+        bodyMesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, [0, 0, 1, 0, 0, 1, 0, 0, 1]);
+        bodyMesh.setIndices([0, 1, 2]);
+        bodyMesh._mt5SourcePositions = bodyPositions;
+        bodyMesh._mt5SourceNormals = [0, 0, 1, 0, 0, 1, 0, 0, 1];
+        bodyMesh._mt5SourceVertexIndices = [0, 1, 2];
+        bodyMesh._mt5NodeAddress = 0x10;
+
+        const clothRoot = new BABYLON.TransformNode("cloth_node", scene);
+        const clothMesh = new BABYLON.Mesh("cloth_mesh", scene);
+        clothMesh.parent = clothRoot;
+        const clothPositions = [0, -0.5, 0, 0.1, -0.5, 0, 0, 0, 0];
+        clothMesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, clothPositions);
+        clothMesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, [0, 0, 1, 0, 0, 1, 0, 0, 1]);
+        clothMesh.setIndices([0, 1, 2]);
+        clothMesh._mt5SourcePositions = clothPositions;
+        clothMesh._mt5SourceNormals = [0, 0, 1, 0, 0, 1, 0, 0, 1];
+        clothMesh._mt5SourceVertexIndices = [3, 4, 5];
+        clothMesh._mt5NodeAddress = 0x20;
+        clothMesh._mt5NativeClothOutput = true;
+
+        const hiddenRoot = new BABYLON.TransformNode("hidden_node", scene);
+        const hiddenMesh = new BABYLON.Mesh("hidden_mesh", scene);
+        hiddenMesh.parent = hiddenRoot;
+        const hiddenPositions = [0, -5, 0, 0.1, -5, 0, 0, -4, 0];
+        hiddenMesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, hiddenPositions);
+        hiddenMesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, [0, 0, 1, 0, 0, 1, 0, 0, 1]);
+        hiddenMesh.setIndices([0, 1, 2]);
+        hiddenMesh._mt5SourcePositions = hiddenPositions;
+        hiddenMesh._mt5SourceNormals = [0, 0, 1, 0, 0, 1, 0, 0, 1];
+        hiddenMesh._mt5SourceVertexIndices = [6, 7, 8];
+        hiddenMesh._mt5NodeAddress = 0x30;
+
+        const nodes = [
+            { addr: 0x10, parentAddr: 0, flag: 1, rot: { x: 0, y: 0, z: 0 }, scl: { x: 1, y: 1, z: 1 }, pos: { x: 0, y: 0, z: 0 }, mesh: bodyRoot },
+            { addr: 0x20, parentAddr: 0x10, flag: 0x56, rot: { x: 0, y: 0, z: 0 }, scl: { x: 1, y: 1, z: 1 }, pos: { x: 0, y: 0, z: 0 }, mesh: clothRoot },
+            { addr: 0x30, parentAddr: 0, flag: 0xffbc, rot: { x: 0, y: 0, z: 0 }, scl: { x: 1, y: 1, z: 1 }, pos: { x: 0, y: 0, z: 0 }, mesh: hiddenRoot },
+        ];
+        modelRoot._mt5Nodes = nodes;
+        loader.bakeCharacterRigSourceTransforms(modelRoot, nodes);
+        loader.createCharacterGpuRig(modelRoot, nodes);
+        hiddenRoot.setEnabled(false);
+
+        const c = Math.SQRT1_2;
+        const rot45 = [
+            c, c, 0, 0,
+            -c, c, 0, 0,
+            0, 0, 1, 0,
+            0, 0.05, 0, 1,
+        ];
+        const worldMats = new Map([
+            [0x10, rot45],
+            [0x20, Mt5Loader.rowTranslation(0, 0.05, 0)],
+            [0x30, Mt5Loader.rowTranslation(0, 0, 0)],
+        ]);
+        loader.applyCharacterGpuResolvedWorldMatrices(modelRoot, worldMats);
+
+        // Temporarily disable modelRoot (matching occlusion culling) to verify
+        // internal enabledness is still evaluated cleanly.
+        modelRoot.setEnabled(false);
+        const bodyMinY = loader.characterRigPoseMinimumY(modelRoot, { includeCloth: false });
+        const withClothMinY = loader.characterRigPoseMinimumY(modelRoot, { includeCloth: true });
+        assert.ok(Math.abs(bodyMinY - 0.05) < 1e-5, `expected exact body minY 0.05, got ${bodyMinY}`);
+        assert.ok(Math.abs(withClothMinY - (-0.45)) < 1e-5, `expected cloth-included minY -0.45, got ${withClothMinY}`);
+    } finally {
+        scene.dispose();
+        engine.dispose();
+    }
+});

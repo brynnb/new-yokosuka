@@ -372,6 +372,28 @@ export function scheduledActorGroundOffset(root, clearance = 0.003) {
   return nativeCharacterGroundOffset(root, clearance);
 }
 
+const SCHEDULED_ACTOR_SEATED_PELVIS_RATIO = 0.8;
+
+export function scheduledActorPoseUsesNativeFloorBaseline(model) {
+  const standingPelvisY = (
+    model?.latestControllerFamily?.nodes?.[0]?.defaultPosition?.[1]
+  );
+  const posedPelvisY = model?.latestControllerMatrices?.[0]?.[13];
+  if (
+    !Number.isFinite(standingPelvisY)
+    || standingPelvisY <= 0.1
+    || !Number.isFinite(posedPelvisY)
+  ) {
+    return false;
+  }
+  // Native MOTN sequences already author Y = 0 as the floor. When the actor is
+  // kneeling, squatting, sitting, or lying down (pelvis well below standing
+  // height), re-grounding to the lowest vertex lifts stiff garment hems like
+  // Fuku-san's hakama cuffs onto stilts and pulls chair-seated actors (such as
+  // Nagai with feet on his desk) straight down through their seats.
+  return (posedPelvisY / standingPelvisY) < SCHEDULED_ACTOR_SEATED_PELVIS_RATIO;
+}
+
 export function scheduledActorDebugIdentity(node) {
   const selection = scheduledActorSelection(node);
   return selection
@@ -2738,19 +2760,46 @@ export class ScheduledActorRuntime {
       // doing this every frame would erase authored body motion and add
       // unnecessary bounding work.
       root.computeWorldMatrix(true);
-      const gpuPoseMinimumY = animatedBounds?.minimum?.[1] ?? Infinity;
-      const minimumY = Number.isFinite(gpuPoseMinimumY)
-        ? root.position.y + gpuPoseMinimumY * root.scaling.y
-        : scheduledActorMinimumWorldY(root, {
-          refresh: false,
-        });
-      if (Number.isFinite(minimumY)) {
-        const groundY = routeState?.position?.[1] ?? definition.position?.[1];
-        if (!Number.isFinite(groundY)) throw new Error(`Missing ground position for animated actor ${definition.actorCode}`);
-        const correction = groundY + 0.003 - minimumY;
-        root.metadata.scheduledActorGroundOffset += correction;
-        root.position.y += correction;
+      const groundY = routeState?.position?.[1] ?? definition.position?.[1];
+      if (scheduledActorPoseUsesNativeFloorBaseline(model)) {
+        if (!Number.isFinite(groundY)) {
+          throw new Error(
+            `Missing ground position for animated actor ${definition.actorCode}`,
+          );
+        }
+        root.metadata.scheduledActorGroundOffset = 0;
+        root.position.y = groundY;
         root.computeWorldMatrix(true);
+      } else {
+        // Upright poses align the actor's standing soles to the authored floor
+        // using exact non-cloth GPU-skinned vertices instead of the fast
+        // 8-corner frustum AABB or unsimulated dynamic cloth skirts.
+        const exactPoseMinimumY = typeof model?.loader?.characterRigPoseMinimumY === "function"
+          ? model.loader.characterRigPoseMinimumY(model.renderRoot, {
+            includeCloth: false,
+          })
+          : Infinity;
+        const gpuPoseMinimumY = Number.isFinite(exactPoseMinimumY)
+          ? exactPoseMinimumY
+          : (animatedBounds?.minimum?.[1] ?? Infinity);
+        const minimumY = Number.isFinite(gpuPoseMinimumY)
+          ? root.position.y + (
+            (model?.renderRoot?.position?.y || 0) + gpuPoseMinimumY
+          ) * root.scaling.y
+          : scheduledActorMinimumWorldY(root, {
+            refresh: false,
+          });
+        if (Number.isFinite(minimumY)) {
+          if (!Number.isFinite(groundY)) {
+            throw new Error(
+              `Missing ground position for animated actor ${definition.actorCode}`,
+            );
+          }
+          const correction = groundY + 0.003 - minimumY;
+          root.metadata.scheduledActorGroundOffset += correction;
+          root.position.y += correction;
+          root.computeWorldMatrix(true);
+        }
       }
       entry.groundedMotionKey = motionKey;
     }

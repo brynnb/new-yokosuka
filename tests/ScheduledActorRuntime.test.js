@@ -14,6 +14,7 @@ import {
   scheduledActorDebugIdentity,
   scheduledActorSelection,
   scheduledActorGroundOffset,
+  scheduledActorPoseUsesNativeFloorBaseline,
   scheduledActorFacingYaw,
   scheduledActorInterpolatedYaw,
   scheduledActorLocalObjectModel,
@@ -1530,4 +1531,91 @@ test("scheduled actors apply only activated dialogue FACE targets", () => {
   ), true);
   runtime.update(0);
   assert.equal(root.rotation.y, 3 * Math.PI / 2);
+});
+
+test("seated and kneeling poses preserve native MOTN floor baseline while upright poses calibrate from exact non-cloth vertices", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+
+  const root = new BABYLON.TransformNode("actor_fuku", scene);
+  root.metadata = { scheduledActorGroundOffset: 1.196 };
+  const renderRoot = new BABYLON.TransformNode("body_fuku", scene);
+  renderRoot.parent = root;
+  renderRoot._mt5CharacterGpuRig = {
+    bounds: { minimum: [-0.4, -0.1943, -0.5], maximum: [0.4, 1.16, 0.2] },
+  };
+  let activePoseMinY = -0.0379;
+  let activePelvisY = 0.4961;
+  const controllerFamily = { nodes: [{ defaultPosition: [0, 1.18, 0] }] };
+  const model = {
+    root,
+    renderRoot,
+    modelCode: "FUK_M",
+    standingRenderPosition: renderRoot.position.clone(),
+    loader: {
+      characterRigPoseMinimumY: (_root, { includeCloth = false } = {}) => (
+        includeCloth ? -0.5 : activePoseMinY
+      ),
+      characterRigWorldMatrices: () => new Map(),
+    },
+    latestControllerFamily: controllerFamily,
+    latestControllerMatrices: [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, activePelvisY, 0, 1]],
+  };
+
+  // Start in OTH_SEIZA_LP_F (state 33110) on the JHD0 dojo floor at Y = 0.9594.
+  const snapshot = {
+    worldId: "exterior",
+    x: 6.85,
+    y: 0.9594,
+    z: -20.44,
+    yaw: 0,
+    mode: "idle",
+    operation: 2,
+    motionStateId: 33110,
+  };
+  const runtime = new ScheduledActorRuntime({
+    scene,
+    state: { currentMeshes: [root] },
+    getActiveWorldId: () => "exterior",
+    networkState: { stateFor: () => snapshot },
+    motionRuntime: {
+      apply: () => {
+        model.latestControllerMatrices[0][13] = activePelvisY;
+        return true;
+      },
+    },
+  });
+  const entry = {
+    definition: { actorCode: "FUKU", modelCode: "FUK_M", authoritative: true },
+    root,
+    defaultModel: model,
+    models: new Map([[null, model]]),
+    modelRoots: new Map([[null, root]]),
+  };
+  runtime.entries = [entry];
+
+  assert.equal(scheduledActorPoseUsesNativeFloorBaseline(model), true);
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(root.metadata.scheduledActorGroundOffset, 0);
+  assert.ok(Math.abs(root.position.y - 0.9594) < 1e-6);
+
+  // Switch to an upright standing pose (state 33091, OTH_TATI_2_LP_F) where
+  // the conservative AABB/cloth minimum would be -0.1943, while exact
+  // non-cloth soles sit at +0.0336 (as on INE_M in an OTH motion).
+  activePelvisY = 1.1719;
+  activePoseMinY = 0.0336;
+  snapshot.motionStateId = 33091;
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(scheduledActorPoseUsesNativeFloorBaseline(model), false);
+  assert.ok(Math.abs(root.metadata.scheduledActorGroundOffset - (-0.0306)) < 1e-6);
+  assert.ok(Math.abs(root.position.y - (0.9594 - 0.0306)) < 1e-6);
+
+  // Returning to seiza cleanly restores the native zero baseline.
+  activePelvisY = 0.4961;
+  activePoseMinY = -0.0379;
+  snapshot.motionStateId = 33110;
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(root.metadata.scheduledActorGroundOffset, 0);
+  assert.ok(Math.abs(root.position.y - 0.9594) < 1e-6);
 });
