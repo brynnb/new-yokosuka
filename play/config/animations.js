@@ -219,8 +219,7 @@ export const INTERACTION_EMOTES = Object.freeze([
   {
     id: "checkWatch",
     label: "Check wristwatch",
-    motionFile: "M_FREE.BIN",
-    loop: "AKI_MIRU_TOKEI_TIMEX",
+    loop: "AKI_AKI_MIRU_TOKEI",
   },
   {
     id: "jukeboxUse",

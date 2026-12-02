@@ -3197,6 +3197,58 @@
       "sha256": "3cdbf9d545ebd4145ffa0a63c4d2fac3f4e9cdec7385078260d344d8e4da1ce8",
       "size": 845
     },
+    "play/assets/everyday/dobuita-nightfall/SEQDATA3.AUTH": {
+      "sha256": "cc3c06ebdbdf5ab78425506a82a58c1a35c4d2142a8af61a97ef77b8554884f3",
+      "size": 996
+    },
+    "play/assets/everyday/dobuita-nightfall/SEQDATA4.AUTH": {
+      "sha256": "897bfcddb180e98b48e67b8594bd1f2fbea25ab52f8418526582f4bb055dcfc2",
+      "size": 996
+    },
+    "play/assets/everyday/dobuita-nightfall/SEQDATA5.AUTH": {
+      "sha256": "b0427f8f9de28e9d0c13cc4bd76d04567e3cc2e7557a541ad01bf862380284c2",
+      "size": 996
+    },
+    "play/assets/everyday/dobuita-vending-encounter/M_JUCE1.MOTN": {
+      "sha256": "0778f6f26328c593f4c34909c518df92b18e6d4281cdd9bc780bc438d9cc8b45",
+      "size": 35340
+    },
+    "play/assets/everyday/dobuita-vending-encounter/SEQDATA1.AUTH": {
+      "sha256": "6aa1575f7d01fd8070d32ff9acedc2ed17d13728917aa5fd85d10e6e4bdb4e5d",
+      "size": 3860
+    },
+    "play/assets/everyday/harbor-bus-boarding/M_01BUS.MOTN": {
+      "sha256": "697c48d9e46dd09c3d9932756aab77a53aca9f1bb83e3e6fe06ff2d148289e51",
+      "size": 79568
+    },
+    "play/assets/everyday/harbor-bus-boarding/SEQDATA7.AUTH": {
+      "sha256": "f4a20ed153f94962b31d64490652eccfc0c53ee346ec996d3f88a02c492c60bc",
+      "size": 3864
+    },
+    "play/assets/everyday/harbor-bus-boarding/SEQDATA8.AUTH": {
+      "sha256": "545993d18c8b987ec9190ef58d482474d0fc416e4d2c2567c0dadd0c213bc765",
+      "size": 3336
+    },
+    "play/assets/everyday/harbor-bus-boarding/SEQDATA9.AUTH": {
+      "sha256": "280c2467dbb2719a84312388c82c7d390f4c68fac151e9ded6e821b15879a007",
+      "size": 4124
+    },
+    "play/assets/everyday/harbor-bus-boarding/SEQDATAA.AUTH": {
+      "sha256": "f60f6c1618be6de639a6af84c8617569f685aeaf2407b90c22f764c1dbaa2b43",
+      "size": 3648
+    },
+    "play/assets/everyday/harbor-bus-boarding/SEQDATAB.AUTH": {
+      "sha256": "e2993f0d8e49285479467ac722aa68b95fc7c5f2bb9159dc9c9817a4d78e5c61",
+      "size": 4216
+    },
+    "play/assets/everyday/sakuragaoka-nightfall/SEQDATA2.AUTH": {
+      "sha256": "9455b5b8e916d0ea17b14a232bb65a2ae4dfa4617aecb80e672010fdb1bbde60",
+      "size": 1308
+    },
+    "play/assets/everyday/sakuragaoka-nightfall/SEQDATA3.AUTH": {
+      "sha256": "7590e37cf15cf19b6b8784f2639e1ea4a55aa9216065e5525a9f0f7d02dea7c7",
+      "size": 1308
+    },
     "play/assets/harbor/after-work-goro/M_01GOJ.MOTN": {
       "sha256": "001493ff57658802cc9b97f5499921ad3e50ba17ce9d3e305734d42649e729b3",
       "size": 104532

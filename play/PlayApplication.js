@@ -68,6 +68,7 @@ import {
 } from "./ui/react/poolStore.js";
 import { TravelTransitions } from "./world/TravelTransitions.js";
 import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
+import { EverydayAuthVignetteRuntime } from "./world/EverydayAuthVignetteRuntime.js";
 import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
 import { SpatialActionTriggerRuntime } from "./world/SpatialActionTriggerRuntime.js";
 import { SpatialStairTriggerRuntime } from "./world/SpatialStairTriggerRuntime.js";
@@ -399,6 +400,7 @@ function createPlayRuntime() {
     collisionPicker,
     panel: debugPanel,
   } = debugAssembly;
+  let everydayAuthVignettes = null;
   const interactionAssembly = new PlayInteractionAssembly({
     scene,
     sceneState: state,
@@ -429,6 +431,12 @@ function createPlayRuntime() {
     arcadeCoordinator,
     getPoolRuntime: () => poolRuntime,
     transientNotice,
+    onVendingPurchaseComplete: purchase => {
+      everydayAuthVignettes?.onVendingPurchaseCompleted({
+        worldId: worldRuntime.activeWorld?.id,
+        ...purchase,
+      });
+    },
     localDebug: LOCAL_DEBUG,
   });
   const {
@@ -624,6 +632,9 @@ function createPlayRuntime() {
     getCutscenePrecipitation: () => nativeCutsceneDirector?.activePrecipitation ?? null,
     getCutsceneLightingOverride: () => nativeCutsceneDirector?.activeLightingOverride ?? null,
     dailyMusicCue: explorationMusic,
+    onGameDateTick: (date, worldId) => {
+      everydayAuthVignettes?.updateGameDate(date, worldId);
+    },
     setWorldDate: date => worldHud.setWorldDate(date),
     updateDebugClock: ({ serverDate, date, clock }) => {
       if (!LOCAL_DEBUG) return;
@@ -1381,6 +1392,33 @@ function createPlayRuntime() {
     playEmote,
     showHint: message => inspectableInteractions.showHint(message),
   });
+  everydayAuthVignettes = new EverydayAuthVignetteRuntime({
+    startCutscene: cutscene => nativeCutsceneDirector.start(cutscene),
+    canPlay: () => Boolean(
+      accountSession.character
+      && worldRuntime.ready
+      && !worldRuntime.switching
+      && !openingSequenceActive
+      && !controller?.movementLocked
+      && !nativeCutsceneDirector?.active
+      && !cutscenePreviewRuntime?.active
+      && !cutscenePreviewRuntime?.starting
+      && !playModeSession?.pending
+      && scriptEventController?.status === "idle"
+      && !scriptEvents?.combatRuntime?.encounter
+      && !playerRuntime.combat?.encounter
+      && !arcadeGames?.active
+      && !poolRuntime?.active
+      && !forkliftModeRuntime?.driving
+      && dialogueControlModes.size === 0,
+    ),
+    getGameDate: currentServerGameDate,
+    getCharacter: () => accountSession.character,
+    getWorldId: () => worldRuntime.activeWorld?.id,
+    onError: error => {
+      if (LOCAL_DEBUG) console.warn("Everyday AUTH vignette skipped:", error);
+    },
+  });
   const travelTransitions = new TravelTransitions({
     worlds: WORLDS,
     doorInteractions,
@@ -1389,6 +1427,9 @@ function createPlayRuntime() {
     selectWorld: (...args) => selectWorld(...args),
     persistPlayerLocation,
     vignettes: transitionVignettes,
+    onTransitionArrived: transition => {
+      everydayAuthVignettes?.onTransitionArrived(transition);
+    },
     getTransitionRestriction: transition => storyTravelRestriction(transition, accountSession.character),
     authorizeTransition: (transition) => {
       if (!multiplayerRuntime.client) {
@@ -1818,6 +1859,36 @@ function createPlayRuntime() {
       if (cinemaSeatInteractions.exit() || forkliftModeRuntime.exit()) {
         event.preventDefault();
       }
+    }
+    if (
+      event.code === "KeyT"
+      && !event.repeat
+      && !event.ctrlKey
+      && !event.metaKey
+      && !event.altKey
+      && tag !== "INPUT"
+      && tag !== "TEXTAREA"
+      && tag !== "SELECT"
+      && tag !== "BUTTON"
+      && worldRuntime.ready
+      && !worldRuntime.switching
+      && !controller?.movementLocked
+      && !arcadeGames?.active
+      && !poolRuntime?.active
+      && !forkliftModeRuntime?.driving
+      && !nativeCutsceneDirector?.active
+      && !cutscenePreviewRuntime?.active
+      && playUi.lockOwners.size === 0
+      && dialogueControlModes.size === 0
+      && scriptEventController?.status === "idle"
+      && !playerRuntime.combat?.encounter
+    ) {
+      const nowDate = currentServerGameDate();
+      const timeLabel = nowDate ? formatGameTime(nowDate) : null;
+      const result = worldActionVignettes.triggerById("check-watch", {
+        hint: timeLabel ? `Watch · ${timeLabel}` : undefined,
+      });
+      if (result?.played) event.preventDefault();
     }
   }, { signal: lifetime.signal });
 

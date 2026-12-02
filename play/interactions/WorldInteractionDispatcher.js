@@ -407,6 +407,7 @@ export class WorldInteractionDispatcher {
           const area = this.getWorld?.()?.nativeArea;
           const result = this.worldActionVignettes?.triggerForTarget(area, {
             objectTag,
+            model: inspectable.root?._filename || "",
             root: inspectable.root,
             label: inspectable.label || inspectable.hint || "",
           });

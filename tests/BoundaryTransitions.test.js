@@ -43,6 +43,30 @@ function portalCrossingPositions(transition) {
   };
 }
 
+test("D000 event 4 You Arcade volume transitions into arcade using reverse-matched interior spawn", () => {
+  const arcadeVolume = OUTDOOR_BOUNDARY_TRANSITIONS.find(
+    (transition) => transition.id === "s1-d000-event-4-to-dgct-entry-0",
+  );
+  assert.ok(arcadeVolume, "expected s1-d000-event-4-to-dgct-entry-0 in OUTDOOR_BOUNDARY_TRANSITIONS");
+  assert.equal(arcadeVolume.source.worldId, "dobuita");
+  assert.equal(arcadeVolume.source.eventId, 4);
+  assert.equal(arcadeVolume.destination.worldId, "arcade");
+  assert.equal(arcadeVolume.destination.area, "DGCT");
+  assert.deepEqual(arcadeVolume.destination.browserSpawn.position, [
+    -2.700000047683716,
+    0,
+    -0.846999999973923,
+  ]);
+
+  const detector = new BoundaryTransitionDetector();
+  // Spawning at DGCT return exit (-22.25, 0, 31.72) is outside the volume.
+  detector.reset("dobuita", [-22.25, 0, 31.72]);
+  assert.equal(detector.update("dobuita", [-22.25, 0, 32.0]), null);
+  // Stepping north through the arcade doorway crosses into event 4.
+  const triggered = detector.update("dobuita", [-22.25, 0, 34.0]);
+  assert.equal(triggered?.id, "s1-d000-event-4-to-dgct-entry-0");
+});
+
 test("the manifest maps all three native EVNT IDs through their selector callbacks", () => {
   assert.deepEqual(
     boundaryEvidence.routes.map((route) => ({
@@ -391,7 +415,7 @@ test("decoded volumes are inactive in every other world", () => {
   }
 });
 
-test("the runtime uses all seven exact Disc 1 volumes with known entries", () => {
+test("the runtime uses all eight Disc 1 volumes including the You Arcade doorway", () => {
   assert.deepEqual(
     OUTDOOR_BOUNDARY_TRANSITIONS
       .filter((transition) => (
@@ -417,6 +441,13 @@ test("the runtime uses all seven exact Disc 1 volumes with known entries", () =>
         eventId: 3,
         to: "sakuragaoka",
         entry: 1,
+        kind: "parallelogram",
+      },
+      {
+        from: "dobuita",
+        eventId: 4,
+        to: "arcade",
+        entry: 0,
         kind: "parallelogram",
       },
       {

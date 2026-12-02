@@ -79,6 +79,9 @@
   "activities": [
     {
       "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YORU/SEQDATA3.AUTH",
       "archiveMember": "SEQDATA3.AUTH",
       "byteLength": 996,
@@ -97,6 +100,9 @@
     },
     {
       "slot": 1,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YORU/SEQDATA4.AUTH",
       "archiveMember": "SEQDATA4.AUTH",
       "byteLength": 996,
@@ -115,6 +121,9 @@
     },
     {
       "slot": 2,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YORU/SEQDATA5.AUTH",
       "archiveMember": "SEQDATA5.AUTH",
       "byteLength": 996,

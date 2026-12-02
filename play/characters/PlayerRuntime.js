@@ -492,8 +492,32 @@ export class PlayerRuntime {
   applyAnimationFrame(amount = 0) { this.animation.apply(amount); }
   updateAnimation(deltaSeconds, state) { this.animation.update(deltaSeconds, state); }
   stateForMovement(movement) { return this.animation.stateForMovement(movement); }
-  clearEmote() { this.emotes.clear(); }
+  clearEmote() {
+    this.emoteLoadGeneration = (this.emoteLoadGeneration || 0) + 1;
+    this.emotes.clear();
+  }
   playEmote(emote, option, context = null) {
+    const generation = (this.emoteLoadGeneration || 0) + 1;
+    this.emoteLoadGeneration = generation;
+    const motionFile = emote?.motionFile;
+    const bank = motionFile
+      ? this.motionLibrary?.supplementalMotions?.get(motionFile)
+      : null;
+    if (bank && !bank.buffer) {
+      void bank.ensureLoaded()
+        .then(() => {
+          if (this.disposed || this.emoteLoadGeneration !== generation) return;
+          if (
+            ["walk", "run", "backpedal", "turnLeft", "turnRight"]
+              .includes(this.animation?.state)
+          ) {
+            return;
+          }
+          this.emotes.play(emote, option, context);
+        })
+        .catch(() => {});
+      return true;
+    }
     return this.emotes.play(emote, option, context);
   }
   setRaycastIndex(index) { this.controller?.setRaycastIndex(index); }

@@ -52,6 +52,9 @@
   "activities": [
     {
       "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "DJHN_01/SEQDATA1.AUTH",
       "archiveMember": "SEQDATA1.AUTH",
       "byteLength": 3860,

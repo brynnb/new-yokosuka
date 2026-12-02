@@ -474,6 +474,32 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
       initiallyEnabled: evidence.initiallyEnabled, evidence: "authored-story-objects.json"};
   }
   if(storyLabel)return {kind:"inspect",label:storyLabel,evidence:"authored-story-talks.json"};
+  if (
+    model === "S3_JD00_TELM404G.MT5"
+    || model === "S3_JD00_TELM405G.MT5"
+    || model === "S2_MFSY_TELM404G.MT5"
+    || model === "S2_MFSY_TELM405G.MT5"
+  ) {
+    return {
+      kind: "inspect",
+      label: "Telephone booth",
+      interactionEmoteId: "streetPhoneBooth",
+    };
+  }
+  if (model === "S2_MFSY_B05K201G.MT5" && objectTag === "ISU_") {
+    return {
+      kind: "inspect",
+      label: "Chair",
+      interactionEmoteId: "jomoChairSit",
+    };
+  }
+  if (model === "S1_JHD0_KAKS5ORG.MT5" && /^KAK\d$/i.test(objectTag || "")) {
+    return {
+      kind: "inspect",
+      label: "Dojo scroll",
+      interactionEmoteId: "jomoDojoBow",
+    };
+  }
   // Every live JOMO TASK tag identifies an authored scene object even when
   // its exact story-state callback has not yet been decoded. Keep those
   // objects clickable without inventing mechanical motion. This is

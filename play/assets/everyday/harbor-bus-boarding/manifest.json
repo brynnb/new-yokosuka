@@ -104,6 +104,9 @@
   "activities": [
     {
       "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YBUS/SEQDATA7.AUTH",
       "archiveMember": "SEQDATA7.AUTH",
       "byteLength": 3864,
@@ -144,6 +147,9 @@
     },
     {
       "slot": 1,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YBUS/SEQDATA8.AUTH",
       "archiveMember": "SEQDATA8.AUTH",
       "byteLength": 3336,
@@ -184,6 +190,9 @@
     },
     {
       "slot": 2,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YBUS/SEQDATA9.AUTH",
       "archiveMember": "SEQDATA9.AUTH",
       "byteLength": 4124,
@@ -260,6 +269,9 @@
     },
     {
       "slot": 3,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YBUS/SEQDATAA.AUTH",
       "archiveMember": "SEQDATAA.AUTH",
       "byteLength": 3648,
@@ -300,6 +312,9 @@
     },
     {
       "slot": 4,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "YBUS/SEQDATAB.AUTH",
       "archiveMember": "SEQDATAB.AUTH",
       "byteLength": 4216,

@@ -12,6 +12,7 @@ export class TravelTransitions {
     commitTransition = null,
     getTransitionRestriction = () => null,
     onTransitionDenied = () => {},
+    onTransitionArrived = null,
     vignettes = null,
   }) {
     this.worlds = worlds;
@@ -24,6 +25,9 @@ export class TravelTransitions {
     this.commitTransition = commitTransition;
     this.getTransitionRestriction = getTransitionRestriction;
     this.onTransitionDenied = onTransitionDenied;
+    this.onTransitionArrived = typeof onTransitionArrived === "function"
+      ? onTransitionArrived
+      : null;
     this.vignettes = vignettes;
     this.boundaryDetector = new BoundaryTransitionDetector();
     this.pending = null;
@@ -165,6 +169,7 @@ export class TravelTransitions {
         } finally {
           this.getController()?.setMovementLocked(false);
           this.persistPlayerLocation();
+          this.onTransitionArrived?.(transition);
         }
       });
     if (this.vignettes?.runPreWarpFade) {
@@ -228,10 +233,14 @@ export class TravelTransitions {
     const executeWarp = () => Promise.resolve(this.selectWorld(destinationWorld, {
       transition,
       controllerState,
-    })).finally(() => {
-      void this.vignettes?.runPostArrival?.(transition);
-      this.getController()?.setMovementLocked(false);
-      this.persistPlayerLocation();
+    })).finally(async () => {
+      try {
+        await this.vignettes?.runPostArrival?.(transition);
+      } finally {
+        this.getController()?.setMovementLocked(false);
+        this.persistPlayerLocation();
+        this.onTransitionArrived?.(transition);
+      }
     });
     if (this.vignettes?.runPreWarpFade) {
       void Promise.resolve(this.vignettes.runPreWarpFade(transition))

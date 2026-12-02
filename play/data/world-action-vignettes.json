@@ -1,33 +1,51 @@
 {
-  "version": 1,
+  "version": 2,
   "vignettes": [
     {
       "id": "jomo-light-cord",
       "areas": ["JOMO"],
-      "tagPatterns": ["DENTOU", "LIGHT", "CORD", "HIMO", "LAMP_CEIL"],
+      "objectTags": ["HIM1", "HIM2", "HIM3", "HIM4"],
+      "modelPatterns": ["S1_JOMO_HIMT203G", "S1_JOMO_HIMT204G"],
+      "tagPatterns": ["DENTOU", "HIMO", "LAMP_CEIL"],
       "labelPatterns": ["light cord", "ceiling light", "pull cord"],
       "emoteId": "jomoLightCord",
       "hint": "Toggled the room light."
     },
     {
+      "id": "jomo-desk-lamp",
+      "areas": ["JOMO"],
+      "objectTags": ["WSTN", "RSTN", "FSTN", "DSTN", "IDEN"],
+      "modelPatterns": ["S1_JOMO_LGWS267G", "S1_JOMO_SUTS503G", "S1_JOMO_DENK304G"],
+      "tagPatterns": ["DESKLAMP"],
+      "labelPatterns": ["desk lamp", "floor lamp", "lamp"],
+      "emoteId": "jomoDeskLamp",
+      "hint": "Switched the lamp."
+    },
+    {
       "id": "jomo-wall-switch",
       "areas": ["JOMO", "JHD0"],
+      "objectTags": [
+        "FDEN", "LDEN", "RDEN", "BDEN", "KDEN", "EDEN",
+        "LDN1", "LDN2", "LDN3", "WDEN", "GDEN", "TDEN"
+      ],
+      "modelPatterns": [
+        "S1_JOMO_LGWS201G", "S1_JOMO_LGWS202G", "S1_JOMO_LGWS203G",
+        "S1_JOMO_LGWS204G", "S1_JOMO_LGWS261G", "S1_JOMO_LGWS263G",
+        "S1_JOMO_LGWS266G"
+      ],
       "tagPatterns": ["SWIT", "KABE", "WALL_SW"],
       "labelPatterns": ["light switch", "wall switch"],
       "emoteId": "jomoWallSwitch",
       "hint": "Flipped the light switch."
     },
     {
-      "id": "jomo-desk-lamp",
-      "areas": ["JOMO"],
-      "tagPatterns": ["STAND", "DESKLAMP", "LAMP"],
-      "labelPatterns": ["desk lamp", "lamp"],
-      "emoteId": "jomoDeskLamp",
-      "hint": "Switched the desk lamp."
-    },
-    {
       "id": "jomo-altar-pray",
       "areas": ["JOMO"],
+      "objectTags": ["FBUT", "BMBO", "HANA", "BROU", "BMMC", "BMKJ"],
+      "modelPatterns": [
+        "S1_JOMO_BTAS500G", "S1_JOMO_BUTK300G", "S1_JOMO_BUTM408G",
+        "S1_JOMO_ROUM400G", "S1_JOMO_MATM400G"
+      ],
       "tagPatterns": ["BUTU", "ALTAR", "KAMIDANA", "IHAI"],
       "labelPatterns": ["altar", "family altar", "buddhist altar", "shrine"],
       "emoteId": "jomoAltarPray",
@@ -35,29 +53,40 @@
     },
     {
       "id": "jomo-dojo-bow",
-      "areas": ["JHD0"],
-      "tagPatterns": ["KAMIDANA", "DOJO", "SYOUMEN", "SCROLL", "KAKJ"],
-      "labelPatterns": ["dojo", "scroll", "shrine", "kamidana"],
+      "areas": ["JHD0", "BETD"],
+      "objectTags": ["KAK1", "KAK2", "KAK3", "KAK4"],
+      "modelPatterns": [
+        "S1_BETD_DKTR101G",
+        "S1_JHD0_KAKS505G", "S1_JHD0_KAKS509G", "S1_JHD0_KAKS5ORG"
+      ],
+      "tagPatterns": ["KAMIDANA", "DOJO", "SYOUMEN"],
+      "labelPatterns": ["dojo", "dojo scroll", "dojo entrance", "kamidana"],
       "emoteId": "jomoDojoBow",
       "hint": "Bowed respectfully to the dojo."
     },
     {
       "id": "jomo-bed-sleep",
       "areas": ["JOMO"],
-      "tagPatterns": ["BED", "FUTON"],
+      "objectTags": ["FUT2", "FUT1", "KAWA"],
+      "modelPatterns": ["S1_JOMO_FUTS302G", "S1_JOMO_FUTS301G", "S1_JOMO_MJAS500G"],
+      "tagPatterns": ["FUTON"],
       "labelPatterns": ["bed", "futon"],
       "emoteId": "jomoBedSleep"
     },
     {
       "id": "jomo-chair-sit",
-      "areas": ["JOMO", "DBYO", "DBAR", "DRME", "DSBA"],
-      "tagPatterns": ["ISU", "CHAIR", "STOOL"],
+      "areas": ["JOMO", "MKSG", "DBYO", "DBAR", "DRME", "DSBA"],
+      "objectTags": ["ISU_"],
+      "modelPatterns": ["S2_MFSY_B05K201G"],
+      "tagPatterns": ["CHAIR", "STOOL"],
       "labelPatterns": ["chair", "stool", "seat"],
       "emoteId": "jomoChairSit"
     },
     {
       "id": "jomo-phone-book",
       "areas": ["JOMO"],
+      "objectTags": ["TLBK"],
+      "modelPatterns": ["S1_JOMO_DENS501G"],
       "tagPatterns": ["TELB", "PHONEBOOK", "DENWACHO"],
       "labelPatterns": ["phone book", "telephone book", "directory"],
       "emoteId": "jomoPhoneBook"
@@ -65,35 +94,45 @@
     {
       "id": "jomo-look-dougi",
       "areas": ["JOMO", "JHD0"],
-      "tagPatterns": ["DOUGI", "GI"],
+      "objectTags": ["AKDG"],
+      "modelPatterns": ["S1_JOMO_DOUK300G"],
+      "tagPatterns": ["DOUGI"],
       "labelPatterns": ["training gi", "dougi", "karate"],
       "emoteId": "jomoLookDougi"
     },
     {
       "id": "jomo-pickup-low",
       "areas": ["JOMO"],
-      "tagPatterns": ["BOX", "TANSU", "KAGI", "PHOTO", "LETTER"],
-      "labelPatterns": ["examine", "inspect", "cassette", "photo"],
+      "objectTags": [
+        "KAGI", "RRAD", "PTPM", "PTPF", "TEGA",
+        "KMIL", "KNIB", "KFUT", "DDFP", "DDYK", "DDZ1"
+      ],
+      "modelPatterns": [
+        "S1_JOMO_KGTS500G", "S1_JOMO_CASS500G", "S1_JOMO_MTPK6",
+        "S1_JOMO_MALS530G", "S1_JOMO_MLKS301G", "S1_JOMO_NIPK302G",
+        "S1_JOMO_FUTS5OKG"
+      ],
+      "tagPatterns": ["TANSU", "PHOTO", "LETTER"],
+      "labelPatterns": ["cassette", "photo", "photograph", "letter", "key"],
       "emoteId": "jomoPickupLow"
     },
     {
       "id": "dobuita-door-knock",
-      "areas": ["D000", "JD00", "JU00", "MFSY"],
-      "tagPatterns": ["DOR", "DOOR", "KNOCK"],
-      "labelPatterns": ["locked", "closed", "knock"],
+      "areas": ["D000", "JD00", "JU00", "MFSY", "MKSG"],
       "emoteId": "dobuitaDoorKnock",
       "onLockedDoor": true
     },
     {
       "id": "check-watch",
       "areas": ["*"],
+      "objectTags": ["TIMX"],
       "tagPatterns": ["WATCH", "TIMEX"],
       "labelPatterns": ["watch", "check time"],
       "emoteId": "checkWatch"
     },
     {
       "id": "jukebox-use",
-      "areas": ["D000", "DBAR", "DMJS", "DRME", "DJAZ"],
+      "areas": ["D000", "DBAR", "DBHB", "DBYO", "DMJS", "DRME", "DJAZ"],
       "tagPatterns": ["JUKE", "JBOX"],
       "labelPatterns": ["jukebox"],
       "emoteId": "jukeboxUse",
@@ -101,7 +140,7 @@
     },
     {
       "id": "bunkado-gong",
-      "areas": ["DKOT", "DBNK", "D000"],
+      "areas": ["DKOT", "DKTY", "DBNK", "D000"],
       "tagPatterns": ["DORA", "GONG"],
       "labelPatterns": ["gong", "dora"],
       "emoteId": "bunkadoGong",
@@ -117,8 +156,14 @@
     {
       "id": "street-phone-booth",
       "areas": ["D000", "JD00", "JU00", "MFSY"],
-      "tagPatterns": ["TELBOX", "DENWABOX", "PAYPHONE", "TEL"],
-      "labelPatterns": ["phone booth", "telephone booth", "payphone"],
+      "objectTags": ["TEL0", "TBOX", "BTEL"],
+      "modelPatterns": [
+        "S1_D000_OMG_TELM402G",
+        "S3_JD00_TELM404G", "S3_JD00_TELM405G",
+        "S2_MFSY_TELM404G", "S2_MFSY_TELM405G"
+      ],
+      "tagPatterns": ["TELBOX", "DENWABOX", "PAYPHONE"],
+      "labelPatterns": ["phone booth", "telephone booth", "payphone", "harbor telephone"],
       "emoteId": "streetPhoneBooth"
     }
   ]

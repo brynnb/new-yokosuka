@@ -213,6 +213,10 @@ import jimmyInterrogationManifest from "../assets/dobuita/jimmy-interrogation/ma
 import jimmyInterrogationAudio from "../../public/audio/world/jimmy-interrogation/manifest.json";
 import familyFukuManifest from "../assets/hazuki/family-fuku/manifest.json";
 import familyFukuAudio from "../../public/audio/world/family-fuku/manifest.json";
+import dobuitaNightfallManifest from "../assets/everyday/dobuita-nightfall/manifest.json";
+import sakuragaokaNightfallManifest from "../assets/everyday/sakuragaoka-nightfall/manifest.json";
+import dobuitaVendingEncounterManifest from "../assets/everyday/dobuita-vending-encounter/manifest.json";
+import harborBusBoardingManifest from "../assets/everyday/harbor-bus-boarding/manifest.json";
 import familyIneManifest from "../assets/hazuki/family-ine/manifest.json";
 import familyIneAudio from "../../public/audio/world/family-ine/manifest.json";
 import bunkadoHandguardManifest from "../assets/dobuita/bunkado-handguard/manifest.json";
@@ -1558,10 +1562,122 @@ function normalizeCutscenePackageManifestBindings(definition) {
   });
 }
 
+const EVERYDAY_CUTSCENE_PACKAGES = Object.freeze([
+  Object.freeze({
+    id: "everyday-dobuita-nightfall",
+    worldId: "dobuita",
+    actorDefinitions: Object.freeze([]),
+    actorTags: Object.freeze(dobuitaNightfallManifest.actorTags),
+    actors: Object.freeze({
+      requirePlayer: false,
+      ignoredActorTags: Object.freeze(["LUV2"]),
+    }),
+    assets: Object.freeze(
+      Object.fromEntries(
+        dobuitaNightfallManifest.outputs
+          .filter(asset => asset.path.startsWith("play/assets/"))
+          .map(asset => [asset.path, runtimeAssetUrl(asset.path)]),
+      ),
+    ),
+    playback: Object.freeze({ manifest: dobuitaNightfallManifest }),
+  }),
+  Object.freeze({
+    id: "everyday-sakuragaoka-nightfall",
+    worldId: "sakuragaoka",
+    actorDefinitions: Object.freeze([]),
+    actorTags: Object.freeze(sakuragaokaNightfallManifest.actorTags),
+    actors: Object.freeze({
+      requirePlayer: true,
+      preservePlayerOnComplete: false,
+    }),
+    assets: Object.freeze({
+      ...Object.fromEntries(
+        sakuragaokaNightfallManifest.outputs
+          .filter(asset => asset.path.startsWith("play/assets/"))
+          .map(asset => [asset.path, runtimeAssetUrl(asset.path)]),
+      ),
+      "/motion/MOTION.BIN": "/motion/MOTION.BIN",
+      ...sourceAssetMap(bundledNativeFacialAssets),
+      ...op00FaceAssets,
+    }),
+    presentation: Object.freeze({
+      facialAssets: Object.freeze({
+        AKIR: nativeFaceManifest.facialAssets.AKIR,
+      }),
+    }),
+    playback: Object.freeze({ manifest: sakuragaokaNightfallManifest }),
+  }),
+  Object.freeze({
+    id: "everyday-dobuita-vending-encounter",
+    worldId: "dobuita",
+    actorDefinitions: nativeActors.forWorld("dobuita").filter(
+      definition => definition.actorCode === "YKHI",
+    ),
+    actorTags: Object.freeze(dobuitaVendingEncounterManifest.actorTags),
+    actors: Object.freeze({
+      requirePlayer: true,
+      preservePlayerOnComplete: false,
+    }),
+    assets: Object.freeze({
+      ...Object.fromEntries(
+        dobuitaVendingEncounterManifest.outputs
+          .filter(asset => asset.path.startsWith("play/assets/"))
+          .map(asset => [asset.path, runtimeAssetUrl(asset.path)]),
+      ),
+      ...sourceAssetMap(bundledNativeFacialAssets),
+      ...op00FaceAssets,
+    }),
+    presentation: Object.freeze({
+      facialAssets: Object.freeze({
+        AKIR: nativeFaceManifest.facialAssets.AKIR,
+      }),
+    }),
+    playback: Object.freeze({ manifest: dobuitaVendingEncounterManifest }),
+  }),
+  Object.freeze({
+    id: "everyday-harbor-bus-boarding",
+    worldId: "mfsy",
+    actorDefinitions: Object.freeze([]),
+    actorTags: Object.freeze(harborBusBoardingManifest.actorTags),
+    actors: Object.freeze({
+      requirePlayer: true,
+      preservePlayerOnComplete: true,
+    }),
+    environment: Object.freeze({
+      sceneObjects: Object.freeze({
+        BUS_: Object.freeze({
+          model: "BUSS530G",
+          browserFilename: "BUSS530G.CHRM",
+          assetPath: "play/assets/dobuita/BUSS530G.CHRM",
+          textureAssetPath: "play/assets/dobuita/BUSS530G_textures.bin",
+        }),
+      }),
+    }),
+    assets: Object.freeze({
+      ...Object.fromEntries(
+        harborBusBoardingManifest.outputs
+          .filter(asset => asset.path.startsWith("play/assets/"))
+          .map(asset => [asset.path, runtimeAssetUrl(asset.path)]),
+      ),
+      "play/assets/dobuita/BUSS530G.CHRM": runtimeAssetUrl("play/assets/dobuita/BUSS530G.CHRM"),
+      "play/assets/dobuita/BUSS530G_textures.bin": runtimeAssetUrl("play/assets/dobuita/BUSS530G_textures.bin"),
+      "/motion/MOTION.BIN": "/motion/MOTION.BIN",
+      ...sourceAssetMap(bundledNativeFacialAssets),
+      ...op00FaceAssets,
+    }),
+    presentation: Object.freeze({
+      facialAssets: Object.freeze({
+        AKIR: nativeFaceManifest.facialAssets.AKIR,
+      }),
+    }),
+    playback: Object.freeze({ manifest: harborBusBoardingManifest }),
+  }),
+]);
+
 // Keep the original MSKA preview untouched. Story mode adds the preceding
 // SA1116 conversation uses the room director's camera sequence in Story.
 const firstDojoBase = SOURCE_CUTSCENE_PACKAGES.find(definition => definition.id === "mska");
-export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAGES, Object.freeze({
+export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAGES, ...EVERYDAY_CUTSCENE_PACKAGES, Object.freeze({
   // YQ14 uses Dobuita's original global coordinates. Story encounters reuse
   // this package in the live street; the isolated viewer preview stays intact.
   ...SOURCE_CUTSCENE_PACKAGES.find(definition=>definition.id==="yq14"),

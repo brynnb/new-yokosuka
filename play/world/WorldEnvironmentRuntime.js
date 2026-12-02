@@ -14,6 +14,7 @@ export class WorldEnvironmentRuntime {
     getCutsceneLightingOverride = () => null,
     getCutscenePrecipitation = () => null,
     dailyMusicCue,
+    onGameDateTick = null,
     setWorldDate,
     updateDebugClock,
     showDayRollover,
@@ -40,6 +41,9 @@ export class WorldEnvironmentRuntime {
     this.getCutsceneLightingOverride = getCutsceneLightingOverride;
     this.getCutscenePrecipitation = getCutscenePrecipitation;
     this.dailyMusicCue = dailyMusicCue;
+    this.onGameDateTick = typeof onGameDateTick === "function"
+      ? onGameDateTick
+      : null;
     this.setWorldDate = setWorldDate;
     this.updateDebugClock = updateDebugClock;
     this.showDayRolloverOverlay = showDayRollover;
@@ -177,6 +181,7 @@ export class WorldEnvironmentRuntime {
       };
     this.detectDayRollover(serverDate);
     this.dailyMusicCue.update(date, world.id);
+    this.onGameDateTick?.(date, world.id);
     this.setWorldDate(date);
     this.updateDebugClock({ serverDate, date, clock: this.clock });
 

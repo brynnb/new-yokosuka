@@ -12,6 +12,12 @@ function matchesArea(vignette, area) {
   return Boolean(normalized) && vignette.areas.includes(normalized);
 }
 
+function matchesExactTag(value, tags) {
+  if (!value || !Array.isArray(tags) || tags.length === 0) return false;
+  const upper = String(value).trim().toUpperCase();
+  return tags.some(tag => upper === String(tag).trim().toUpperCase());
+}
+
 function matchesAnyPattern(value, patterns) {
   if (!value || !Array.isArray(patterns) || patterns.length === 0) return false;
   const upper = String(value).toUpperCase();
@@ -27,8 +33,11 @@ export function resolveWorldActionVignette(area, target = {}) {
   for (const vignette of VIGNETTES) {
     if (!matchesArea(vignette, area)) continue;
     if (isLockedDoor && vignette.onLockedDoor) return vignette;
+    if (vignette.onLockedDoor) continue;
     if (
-      matchesAnyPattern(objectTag, vignette.tagPatterns)
+      matchesExactTag(objectTag, vignette.objectTags)
+      || matchesAnyPattern(modelName, vignette.modelPatterns)
+      || matchesAnyPattern(objectTag, vignette.tagPatterns)
       || matchesAnyPattern(modelName, vignette.tagPatterns)
       || matchesAnyPattern(label, vignette.labelPatterns)
     ) {
@@ -81,8 +90,9 @@ export class WorldActionVignetteRuntime {
         }),
       );
     }
-    if (vignette.hint && this.showHint) {
-      this.showHint(vignette.hint);
+    const hintText = context?.hint ?? vignette.hint;
+    if (hintText && this.showHint) {
+      this.showHint(hintText);
     }
     this.lastTriggered = {
       id: vignette.id,

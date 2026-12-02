@@ -122,6 +122,7 @@ for (const spec of PACK_SPECS) {
       activityId: `${spec.resourceName}/${member.name}`,
       file: member.name,
       slot: idx,
+      binding: { kind: "map-embedded-slot" },
       durationFrames: auth.durationFrames,
       actors: [...actors],
     };

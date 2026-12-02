@@ -38,6 +38,21 @@ test("reviewed authored props retain declared initial visibility while native me
 import { DRAWER_OPEN_DISTANCE } from "../src/RuntimeObjectAnimation.js";
 import { jomoObjectBehavior } from "../src/JomoObjectRegistry.js";
 
+test("classifies JD00/MFSY phone booths, MKSG chair, and JHD0 dojo scrolls as inspectable", () => {
+  assert.deepEqual(
+    jomoObjectBehavior("S3_JD00_TELM404G.MT5", "TBOX"),
+    { kind: "inspect", label: "Telephone booth", interactionEmoteId: "streetPhoneBooth" },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S2_MFSY_B05K201G.MT5", "ISU_"),
+    { kind: "inspect", label: "Chair", interactionEmoteId: "jomoChairSit" },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KAKS5ORG.MT5", "KAK3"),
+    { kind: "inspect", label: "Dojo scroll", interactionEmoteId: "jomoDojoBow" },
+  );
+});
+
 test("classifies the recovered JOMO drawer families", () => {
   assert.deepEqual(
     jomoObjectBehavior("S1_JOMO_TANM4W3G.MT5", "ATS1"),

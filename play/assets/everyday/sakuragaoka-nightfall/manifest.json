@@ -61,6 +61,9 @@
   "activities": [
     {
       "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "JDYA/SEQDATA2.AUTH",
       "archiveMember": "SEQDATA2.AUTH",
       "byteLength": 1308,
@@ -117,6 +120,9 @@
     },
     {
       "slot": 1,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
       "activityId": "JDYA/SEQDATA3.AUTH",
       "archiveMember": "SEQDATA3.AUTH",
       "byteLength": 1308,

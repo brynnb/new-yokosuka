@@ -47,6 +47,7 @@ export class PlayInteractionAssembly {
     arcadeCoordinator,
     getPoolRuntime,
     transientNotice,
+    onVendingPurchaseComplete = null,
     localDebug,
   }) {
     this.clock = new ClockInteractions({ signedRenderKey });
@@ -117,6 +118,7 @@ export class PlayInteractionAssembly {
       playEmote,
       runtimeEmotes,
       drinkProp: this.vendingProp,
+      onPurchaseComplete: onVendingPurchaseComplete,
       approach: (entry, signal) => {
         getAnimation().clearEmote();
         const {position, yaw} = vendingInteractionPose(entry.root);
