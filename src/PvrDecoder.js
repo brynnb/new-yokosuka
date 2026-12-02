@@ -266,11 +266,15 @@ export class PvrDecoder {
             : false;
         // Sampler wrappers clone the texture while sharing its GPU resource.
         // Keep the pixel-upload policy with that resource for prepared exports.
-        if (texture.getInternalTexture()) texture.getInternalTexture()._pvrUploadPolicy = {
-            alphaAware: texture._alphaAwareMipmaps,
-            gradientAlpha: hasGradientAlpha,
-            preserveCoverage: !hasGradientAlpha && preserveAlphaTestCoverage,
-        };
+        if (texture.getInternalTexture()) {
+            const internal = texture.getInternalTexture();
+            internal._pvrDataFormat = dataFormat;
+            internal._pvrUploadPolicy = {
+                alphaAware: texture._alphaAwareMipmaps,
+                gradientAlpha: hasGradientAlpha,
+                preserveCoverage: !hasGradientAlpha && preserveAlphaTestCoverage,
+            };
+        }
         // When enabled, the GPU builds a complete mip chain even when the
         // source PVR stores only its largest level. Anisotropy keeps thin,
         // angled billboard textures from collapsing into jagged texel rows.

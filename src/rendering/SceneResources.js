@@ -75,6 +75,7 @@ export function clearWorldSceneAssets(state) {
   for (const material of materials) material.dispose(false, false);
   for (const texture of textures) texture.dispose();
   preparedSceneryResources?.dispose();
+  state.enhancedTextures?.pruneUnused?.();
   state.loader?.textureCache?.clear?.();
   state.loader?.materialCache?.clear?.();
   state.mt7Loader?.clearCaches();

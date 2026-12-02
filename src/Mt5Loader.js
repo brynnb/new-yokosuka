@@ -229,11 +229,11 @@ export class Mt5Loader {
         );
     }
 
-    decodePvrTexture(decoder) {
+    decodePvrTexture(decoder, textureIdBytes = null) {
         const generateMipMaps = typeof this.generateMipMaps === "function"
             ? this.generateMipMaps()
             : this.generateMipMaps;
-        return decoder.decode(this.scene, {
+        const tex = decoder.decode(this.scene, {
             // Alpha-test coverage scaling deliberately changes fractional
             // alpha to keep a binary cutoff's visible pixel count stable.
             // Real alpha-to-coverage consumes fractional alpha directly, so
@@ -241,6 +241,15 @@ export class Mt5Loader {
             preserveAlphaTestCoverage: !this.supportsAlphaToCoverage(),
             generateMipMaps: generateMipMaps !== false,
         });
+        if (tex && textureIdBytes) {
+            const hex = Mt5Loader.textureIdHex(textureIdBytes).toLowerCase();
+            if (hex) {
+                tex._shenmueTextureIdHex = hex;
+                const internal = tex.getInternalTexture?.();
+                if (internal) internal._shenmueTextureIdHex = hex;
+            }
+        }
+        return tex;
     }
 
     configureAlphaToCoverage(mesh, alphaMode) {
@@ -3055,7 +3064,7 @@ export class Mt5Loader {
                     if (reader.readString(4) === "PVRT") {
                         const pvrLen = reader.readUInt32();
                         const decoder = new PvrDecoder(reader.buffer, reader.tell(), pvrLen);
-                        const tex = this.decodePvrTexture(decoder);
+                        const tex = this.decodePvrTexture(decoder, id);
                         if (tex) this.textureCache.set(texCounter, tex);
                         break;
                     }
@@ -3118,7 +3127,7 @@ export class Mt5Loader {
                     }
                     if (entry && packBuffer) {
                         const decoder = new PvrDecoder(packBuffer, entry.offset, entry.length);
-                        const tex = this.decodePvrTexture(decoder);
+                        const tex = this.decodePvrTexture(decoder, req.id);
                         if (tex) {
                             this.textureCache.set(req.index, tex);
                         }
@@ -3146,7 +3155,7 @@ export class Mt5Loader {
                         if (entryHi === reqHi && entryLo === reqLo) {
                             const start = secondaryReader.tell();
                             const decoder = new PvrDecoder(secondaryReader.buffer, start, entryLen);
-                            const tex = this.decodePvrTexture(decoder);
+                            const tex = this.decodePvrTexture(decoder, req.id);
                             if (tex) {
                                 this.textureCache.set(req.index, tex);
                             }

@@ -5,6 +5,7 @@ import state from "../src/state.js";
 import { MenuBackgroundScene } from "./account/MenuBackgroundScene.js";
 import { hasPendingModeResume } from "./account/PlayModeSession.js";
 import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntime.js";
+import { EnhancedTextureRuntime } from "../src/rendering/EnhancedTextureRuntime.js";
 
 export class PlaySceneRuntime {
   constructor({ dom, graphicsPreferences }) {
@@ -50,10 +51,15 @@ export class PlaySceneRuntime {
       camera: this.camera,
       preferences: graphicsPreferences,
     });
+    this.enhancedTextures = new EnhancedTextureRuntime({
+      scene: this.scene,
+      preferences: graphicsPreferences,
+    });
 
     state.canvas = dom.canvas;
     state.engine = this.engine;
     state.scene = this.scene;
+    state.enhancedTextures = this.enhancedTextures;
     Object.assign(state, createSceneLoaders(this.scene, {
       generateMipMaps: () => graphicsPreferences.getState().mipmaps,
     }));
@@ -107,6 +113,7 @@ export class PlaySceneRuntime {
   }
 
   dispose() {
+    this.enhancedTextures?.dispose();
     this.graphics.dispose();
   }
 }

@@ -136,7 +136,13 @@ export class WorldLoader {
     signal = null,
   }) {
     ensureActive(signal);
-    const preparedPlan = this.preparedScenery?.supports(world)
+    const usePreparedScenery = this.preparedScenery?.supports(world)
+      && !(
+        this.state.enhancedTextures?.enabled
+        && world.assetFormat !== "MT7"
+        && world.assetFormat !== "GLB"
+      );
+    const preparedPlan = usePreparedScenery
       ? await this.preparedScenery.plan(world, signal) : null;
     ensureActive(signal);
     const placements = preparedPlan?.placements || world.placements;

@@ -82,7 +82,7 @@ function copyDirectoryContents(sourceRoot, targetRoot, {
     // Keep authored JSON manifests and other public resources in the build.
     if (runtimeManifest.assets[`public/${relativePath}`]
       && !relativePath.endsWith(".json")) continue;
-    if (/^(audio|music)\//.test(relativePath) && !relativePath.endsWith(".json")) continue;
+    if (/^(audio|music|textures\/hd)\//.test(relativePath) && !relativePath.endsWith(".json")) continue;
     const targetPath = resolve(targetRoot, relativePath);
     mkdirSync(resolve(targetPath, ".."), { recursive: true });
     copyFileSync(resolve(sourceRoot, relativePath), targetPath);

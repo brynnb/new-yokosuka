@@ -516,6 +516,10 @@ export class Mt7Loader {
         texture = this.decodeTexture(external.buffer, packed.offset, packed.length);
       }
       if (texture && textureIdentity) {
+        const hex = String(textureIdentity).toLowerCase();
+        texture._shenmueTextureIdHex = hex;
+        const internal = texture.getInternalTexture?.();
+        if (internal) internal._shenmueTextureIdHex = hex;
         this.textureSourceCache.set(textureIdentity, texture);
       }
       textureCache.set(textureIndex, texture);

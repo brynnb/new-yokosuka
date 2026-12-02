@@ -59,6 +59,8 @@ play/assets/**
 public/audio/**
 !public/audio/**/
 !public/audio/**/*.json
+# Enhanced HD textures are large compressed WebPs served locally/R2; keep manifest tracked.
+public/textures/hd/*.webp
 tools/extracted_tex/
 .notes
 # Local emulator profile and frame captures
