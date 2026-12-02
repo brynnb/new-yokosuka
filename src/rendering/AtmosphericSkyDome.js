@@ -1,14 +1,16 @@
 import * as BABYLON from "@babylonjs/core";
 import { seasonPresets } from "../constants.js";
 
-// Extracted directly from Unreal Engine 5.8.4 Engine/Content/EngineSky:
-// - ue-sky-clouds.webp: T_Sky_Clouds_M (2048x1024 seamless panoramic cloud mask)
-// - ue-sky-stars.png:   T_Sky_Stars (512x512 seamless starfield)
-// - ue-cloud-weather.webp: VolumetricClouds/CloudWeatherTexture (512x512 macro weather map)
+// Sky textures:
+// - ue-sky-clouds.webp:    UE 5.8.4 T_Sky_Clouds_M (2048x1024 panoramic cloud mask)
+// - ue-sky-stars.png:      UE 5.8.4 T_Sky_Stars (512x512 seamless starfield)
+// - ue-cloud-weather.webp: UE 5.8.4 VolumetricClouds/CloudWeatherTexture (512x512)
+// - moon-disc.webp:        Eternal Sagas / Vanguard MoonColor (512x512 textured lunar disc)
 export const UE_SKY_TEXTURES = Object.freeze({
   clouds: "/textures/sky/ue/ue-sky-clouds.webp",
   stars: "/textures/sky/ue/ue-sky-stars.png",
   weather: "/textures/sky/ue/ue-cloud-weather.webp",
+  moon: "/textures/sky/ue/moon-disc.webp",
 });
 
 // Calibrated to closely match the visual vibe of every existing Shenmue sky
@@ -300,6 +302,7 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
   uniform sampler2D cloudMaskTex;
   uniform sampler2D cloudWeatherTex;
   uniform sampler2D starTex;
+  uniform sampler2D moonTex;
 
   uniform float uTime;
   uniform float uBrightness;
@@ -377,19 +380,19 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     float azimuth = atan(dir.z, dir.x) / TWO_PI + 0.5;
     // Clamp V >= 0.065 to skip the dark border row at the bottom of T_Sky_Clouds_M
     float panoV = mix(0.065, 0.94, pow(clampedElev, 0.74));
-    // Both cloud octaves drift in the same wind direction with a small speed
-    // differential so clouds gently billow without shearing past each other.
+    // All azimuth multipliers MUST be exact integers (1.0, 2.0) so textures wrap
+    // seamlessly across the atan(-PI -> +PI) branch cut with zero vertical seam.
     vec2 panoUV1 = vec2(azimuth + uTime * uCloudSpeed, panoV);
     vec2 panoUV2 = vec2(
-      azimuth * 1.62 + uTime * uCloudSpeed * 1.16 + 0.37,
+      azimuth * 2.0 + uTime * uCloudSpeed * 1.16 + 0.37,
       clamp(panoV * 0.90 + 0.06, 0.065, 0.94)
     );
     float panoSample1 = texture2D(cloudMaskTex, panoUV1).r;
     float panoSample2 = texture2D(cloudMaskTex, panoUV2).r;
     float panoDensity = mix(panoSample1, panoSample1 * 0.62 + panoSample2 * 0.44, 0.45);
 
-    // Macro variation from UE VolumetricClouds/CloudWeatherTexture
-    vec2 panoWeatherUV = vec2(azimuth * 1.5 + uTime * uCloudSpeed * 0.92, clamp(clampedElev * 1.15 + 0.08, 0.02, 0.98));
+    // Macro variation from UE VolumetricClouds/CloudWeatherTexture (integer wrap)
+    vec2 panoWeatherUV = vec2(azimuth + uTime * uCloudSpeed * 0.92, clamp(clampedElev * 1.15 + 0.08, 0.02, 0.98));
     vec3 panoWeather = texture2D(cloudWeatherTex, panoWeatherUV).rgb;
     float macroPano = mix(0.76, 1.18, clamp(panoWeather.b * 0.75 + panoWeather.g * 0.45, 0.0, 1.0));
     panoDensity *= macroPano;
@@ -505,7 +508,7 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     );
     vec3 sunDisc = uSunDiscColor * sunDiscMask * uSunDiscIntensity * smoothstep(-0.02, 0.05, elev);
 
-    // --- 3. Night Starfield (UE T_Sky_Stars) + Soft Moon ---
+    // --- 3. Night Starfield (UE T_Sky_Stars) + Textured Moon ---
     vec3 celestialColor = sunDisc;
     vec3 moonDir = normalize(uMoonDirection);
     float viewDotMoon = dot(dir, moonDir);
@@ -526,27 +529,46 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
       float twinkle = 0.82 + 0.18 * sin(uTime * (1.2 + starHash * 1.4) + starHash * TWO_PI);
       vec3 starTint = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.94, 0.82), starHash);
       float starHorizonFade = smoothstep(0.03, 0.28, h);
-      // Suppress stars inside the bright moon disc and immediate lunar glare
-      float moonGlareSuppress = 1.0 - smoothstep(0.992, 0.9992, viewDotMoon) * clamp(uMoonIntensity, 0.0, 1.0);
+      // Suppress stars behind the moon disc and immediate lunar glare
+      float moonGlareSuppress = 1.0 - smoothstep(0.992, 0.9988, viewDotMoon) * clamp(uMoonIntensity, 0.0, 1.0);
       celestialColor += starTint * stars * twinkle * uStarIntensity * starHorizonFade * moonGlareSuppress;
     }
 
+    vec3 moonDiscColor = vec3(0.0);
+    float moonDiscAlpha = 0.0;
     if (uMoonIntensity > 0.001 && elev > -0.02) {
-      float moonCosApex = 0.99958;
-      float moonDisc = clamp(
-        2.0 * (viewDotMoon - moonCosApex) / max(1e-5, 1.0 - moonCosApex),
-        0.0,
-        1.0
-      );
-      float rawMoonAura = pow(max(0.0, viewDotMoon), 260.0) * 0.42
-        + pow(max(0.0, viewDotMoon), 36.0) * 0.14
-        + pow(max(0.0, viewDotMoon), 8.0) * 0.04;
-      float moonAura = rawMoonAura / (1.0 + rawMoonAura * 1.2);
       float moonVis = smoothstep(-0.02, 0.06, elev);
-      celestialColor += uMoonColor * (moonDisc * 1.15 + moonAura) * uMoonIntensity * moonVis;
+      float rawMoonAura = pow(max(0.0, viewDotMoon), 220.0) * 0.32
+        + pow(max(0.0, viewDotMoon), 34.0) * 0.12
+        + pow(max(0.0, viewDotMoon), 8.0) * 0.035;
+      float moonAura = rawMoonAura / (1.0 + rawMoonAura * 1.2);
+      celestialColor += uMoonColor * moonAura * uMoonIntensity * moonVis;
+
+      // Project textured moon billboard around moonDir (~2.4 deg angular radius)
+      if (viewDotMoon > 0.985) {
+        vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
+        vec3 moonUp = cross(moonDir, moonRight);
+        float moonAngularRadius = 0.042;
+        vec2 moonLocal = vec2(dot(dir, moonRight), dot(dir, moonUp)) / moonAngularRadius;
+        float r2 = dot(moonLocal, moonLocal);
+        if (r2 < 1.04) {
+          vec2 moonUV = moonLocal * 0.48 + 0.5;
+          vec4 moonSample = texture2D(moonTex, moonUV);
+          float r = sqrt(clamp(r2, 0.0, 1.0));
+          float limb = mix(0.74, 1.12, sqrt(max(0.0, 1.0 - r * r)));
+          vec3 moonAlbedo = pow(clamp(moonSample.rgb, 0.0, 1.0), vec3(0.86)) * 1.24 * limb;
+          moonDiscColor = moonAlbedo * uMoonColor * uMoonIntensity;
+          moonDiscAlpha = moonSample.a * smoothstep(1.01, 0.92, r) * moonVis;
+        }
+      }
     }
 
     vec3 color = skyColor + celestialColor;
+    if (moonDiscAlpha > 0.001) {
+      // Blend textured lunar surface over night sky while preserving subtle
+      // atmospheric foreground scattering over darker maria.
+      color = mix(color, moonDiscColor + skyColor * 0.24, moonDiscAlpha);
+    }
 
     // --- 4. Volumetric-Style Multi-Layer Clouds (UE Clouds + Dual-Lobe Lighting) ---
     if (uCloudOpacity > 0.001 && elev > -0.01) {
@@ -786,15 +808,35 @@ const sharedTexturesByScene = new WeakMap();
 
 function getSceneSkyTextures(scene) {
   let cached = sharedTexturesByScene.get(scene);
-  if (cached && !cached.clouds.isDisposed && !cached.stars.isDisposed && !cached.weather.isDisposed) {
+  if (
+    cached
+    && !cached.clouds.isDisposed
+    && !cached.stars.isDisposed
+    && !cached.weather.isDisposed
+    && !cached.moon.isDisposed
+  ) {
     return cached;
   }
 
-  const clouds = new BABYLON.Texture(UE_SKY_TEXTURES.clouds, scene, false, true);
+  // Disable mipmaps on panoramically sampled cloud/weather maps so GPU LOD
+  // selection never picks a 1x1 mip across the atan(dir.z, dir.x) wrap edge.
+  const clouds = new BABYLON.Texture(
+    UE_SKY_TEXTURES.clouds,
+    scene,
+    true,
+    true,
+    BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+  );
   clouds.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
   clouds.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
 
-  const weather = new BABYLON.Texture(UE_SKY_TEXTURES.weather, scene, false, true);
+  const weather = new BABYLON.Texture(
+    UE_SKY_TEXTURES.weather,
+    scene,
+    true,
+    true,
+    BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+  );
   weather.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
   weather.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
 
@@ -802,7 +844,17 @@ function getSceneSkyTextures(scene) {
   stars.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
   stars.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
 
-  cached = { clouds, weather, stars };
+  const moon = new BABYLON.Texture(
+    UE_SKY_TEXTURES.moon,
+    scene,
+    false,
+    true,
+    BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+  );
+  moon.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
+  moon.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+
+  cached = { clouds, weather, stars, moon };
   sharedTexturesByScene.set(scene, cached);
   return cached;
 }
@@ -914,7 +966,7 @@ export function createAtmosphericSkyDome(scene) {
         "uCloudDetailContrast",
         "uStarIntensity",
       ],
-      samplers: ["cloudMaskTex", "cloudWeatherTex", "starTex"],
+      samplers: ["cloudMaskTex", "cloudWeatherTex", "starTex", "moonTex"],
     },
   );
 
@@ -922,6 +974,7 @@ export function createAtmosphericSkyDome(scene) {
   material.setTexture("cloudMaskTex", textures.clouds);
   material.setTexture("cloudWeatherTex", textures.weather);
   material.setTexture("starTex", textures.stars);
+  material.setTexture("moonTex", textures.moon);
   material.setFloat("uTime", 0);
   material.backFaceCulling = false;
   material.disableDepthWrite = true;
