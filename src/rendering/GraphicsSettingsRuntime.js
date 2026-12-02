@@ -76,6 +76,8 @@ export class GraphicsSettingsRuntime {
     if (
       !texture
       || texture.isRenderTarget
+      || texture.is3D
+      || texture.metadata?.preserveSampling
       || !("anisotropicFilteringLevel" in texture)
     ) {
       return;
@@ -87,7 +89,14 @@ export class GraphicsSettingsRuntime {
   }
 
   #applyMipmaps(texture) {
-    if (!texture || typeof texture.updateSamplingMode !== "function") return;
+    if (
+      !texture
+      || texture.is3D
+      || texture.metadata?.preserveSampling
+      || typeof texture.updateSamplingMode !== "function"
+    ) {
+      return;
+    }
     if (!this.mipmaps) {
       if (!this.mipmapSamplingModes.has(texture)) {
         this.mipmapSamplingModes.set(texture, texture.samplingMode);

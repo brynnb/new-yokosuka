@@ -2,14 +2,18 @@ import * as BABYLON from "@babylonjs/core";
 import { seasonPresets } from "../constants.js";
 
 // Sky textures:
-// - ue-sky-clouds.webp:    UE 5.8.4 T_Sky_Clouds_M (2048x1024 panoramic cloud mask)
-// - ue-sky-stars.png:      UE 5.8.4 T_Sky_Stars (512x512 seamless starfield)
-// - ue-cloud-weather.webp: UE 5.8.4 VolumetricClouds/CloudWeatherTexture (512x512)
-// - moon-disc.webp:        Eternal Sagas / Vanguard MoonColor (512x512 textured lunar disc)
+// - ue-sky-clouds.webp:     UE 5.8.4 T_Sky_Clouds_M (kept for compatibility)
+// - ue-sky-stars.png:       UE 5.8.4 T_Sky_Stars (512x512 seamless starfield)
+// - ue-cloud-weather.webp:  UE 5.8.4 VolumetricClouds/CloudWeatherTexture (512x512)
+// - ue-cloud-shape-3d.webp: UE 5.8.4 VolumetricClouds/T_NoiseShape64 (64^3 8x8 atlas)
+// - ue-cloud-erosion-3d.webp: UE 5.8.4 VolumetricClouds/T_NoiseErosion (32^3 8x4 atlas)
+// - moon-disc.webp:         Eternal Sagas / Vanguard MoonColor (256x256 softened disc)
 export const UE_SKY_TEXTURES = Object.freeze({
   clouds: "/textures/sky/ue/ue-sky-clouds.webp",
   stars: "/textures/sky/ue/ue-sky-stars.png",
   weather: "/textures/sky/ue/ue-cloud-weather.webp",
+  cloudShape3D: "/textures/sky/ue/ue-cloud-shape-3d.webp",
+  cloudErosion3D: "/textures/sky/ue/ue-cloud-erosion-3d.webp",
   moon: "/textures/sky/ue/moon-disc.webp",
 });
 
@@ -283,15 +287,63 @@ const ATMOSPHERIC_SKY_VERTEX_SHADER = `
   }
 `;
 
-// Hybrid Unreal Engine 5.8.4 SkyAtmosphere + M_Sky_Panning_Clouds2 +
-// VolumetricCloud shading:
+// Hybrid Unreal Engine 5.8.4 SkyAtmosphere + VolumetricCloud shading:
 // - Rayleigh & Henyey-Greenstein phase functions from ParticipatingMediaCommon.ush
 // - Soft-edged solar disc from SkyAtmosphereCommon.ush (GetLightDiskLuminance)
-// - Dual-lobe HG forward/back cloud scattering from VolumetricCloud.usf
-// - Panning two-octave horizon clouds from T_Sky_Clouds_M + curved perspective
-//   overhead cloud plane modulated by VolumetricClouds/CloudWeatherTexture
-// - Pole-free starfield from T_Sky_Stars occluded naturally by drifting clouds
-const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
+// - Dual-lobe HG forward/back cloud scattering & 2-octave multi-scattering
+//   from VolumetricCloud.usf
+// - True 3D volumetric cloud raymarching using UE 5.8.4 CloudWeatherTexture +
+//   T_NoiseShape64 (64^3) + T_NoiseErosion (32^3) on native WebGL2 sampler3D
+//   (with automatic 2D atlas fallback on WebGL1)
+// - Pole-free starfield from T_Sky_Stars + softly lit spherical moon disc
+function buildAtmosphericSkyFragmentShader(useNative3DTextures) {
+  const volumeSamplerDecls = useNative3DTextures
+    ? `
+  uniform highp sampler3D cloudShape3DTex;
+  uniform highp sampler3D cloudErosion3DTex;
+`
+    : `
+  uniform sampler2D cloudShape3DTex;
+  uniform sampler2D cloudErosion3DTex;
+`;
+
+  const volumeSamplerFns = useNative3DTextures
+    ? `
+  float sampleCloudShape(vec3 uvw) {
+    return texture(cloudShape3DTex, uvw).r;
+  }
+
+  float sampleCloudErosion(vec3 uvw) {
+    return texture(cloudErosion3DTex, uvw).r;
+  }
+`
+    : `
+  float sampleCloudShape(vec3 uvw) {
+    vec3 w = fract(uvw);
+    float z = w.z * 64.0;
+    float z0 = mod(floor(z), 64.0);
+    float z1 = mod(z0 + 1.0, 64.0);
+    float zf = fract(z);
+    vec2 local = (0.5 + w.xy * 63.0) / 64.0;
+    vec2 uv0 = (vec2(mod(z0, 8.0), floor(z0 / 8.0)) + local) / 8.0;
+    vec2 uv1 = (vec2(mod(z1, 8.0), floor(z1 / 8.0)) + local) / 8.0;
+    return mix(texture2D(cloudShape3DTex, uv0).r, texture2D(cloudShape3DTex, uv1).r, zf);
+  }
+
+  float sampleCloudErosion(vec3 uvw) {
+    vec3 w = fract(uvw);
+    float z = w.z * 32.0;
+    float z0 = mod(floor(z), 32.0);
+    float z1 = mod(z0 + 1.0, 32.0);
+    float zf = fract(z);
+    vec2 local = (0.5 + w.xy * 31.0) / 32.0;
+    vec2 uv0 = (vec2(mod(z0, 8.0), floor(z0 / 8.0)) + local) / vec2(8.0, 4.0);
+    vec2 uv1 = (vec2(mod(z1, 8.0), floor(z1 / 8.0)) + local) / vec2(8.0, 4.0);
+    return mix(texture2D(cloudErosion3DTex, uv0).r, texture2D(cloudErosion3DTex, uv1).r, zf);
+  }
+`;
+
+  return `
   precision highp float;
 
   const float PI = 3.14159265359;
@@ -300,6 +352,7 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
   varying vec3 vDir;
 
   uniform sampler2D cloudWeatherTex;
+${volumeSamplerDecls}
   uniform sampler2D starTex;
   uniform sampler2D moonTex;
 
@@ -358,157 +411,99 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     return mix(backLobe, forwardLobe, 0.72);
   }
 
-  // Interleaved gradient noise for banding-free smooth sky gradients
-  float interleavedGradientNoise(vec2 pixelCoord) {
-    return fract(52.9829189 * fract(dot(pixelCoord, vec2(0.06711056, 0.00583715))));
-  }
-
-  // Sin-free hashes (Dave Hoskins) prevent GPU precision banding at large coords
-  float hash12(vec2 p) {
+  // Isotropic per-pixel hash for jittered raymarching without diagonal stripe moire
+  float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
   }
 
-  vec2 hash22(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.xx + p3.yz) * p3.zy);
+${volumeSamplerFns}
+
+  // Ray-sphere outer intersection from inside a concentric planet atmosphere shell
+  // (UE 5.8.4 VolumetricCloud.usf RayIntersectSphereSolution)
+  float intersectAtmosphereShell(float camR, float dirY, float shellR) {
+    float b = camR * dirY;
+    float c = camR * camR - shellR * shellR;
+    return -b + sqrt(max(0.0, b * b - c));
   }
 
-  float valueNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    float a = hash12(i);
-    float b = hash12(i + vec2(1.0, 0.0));
-    float c = hash12(i + vec2(0.0, 1.0));
-    float d = hash12(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  // UE5-style remap helper
+  float remap01(float val, float lowIn, float highIn) {
+    return clamp((val - lowIn) / max(1e-4, highIn - lowIn), 0.0, 1.0);
   }
 
-  // Cellular Worley billow produces rounded cumulus cauliflower shapes
-  float worleyBillow(vec2 p) {
-    vec2 n = floor(p);
-    vec2 f = fract(p);
-    float minDist = 1.0;
-    for (int j = -1; j <= 1; j++) {
-      for (int i = -1; i <= 1; i++) {
-        vec2 g = vec2(float(i), float(j));
-        vec2 o = hash22(n + g);
-        vec2 r = g + o - f;
-        minDist = min(minDist, dot(r, r));
-      }
-    }
-    return clamp(1.0 - sqrt(minDist), 0.0, 1.0);
+  const float PLANET_RADIUS_KM = 6371.0;
+  const float CLOUD_BOTTOM_KM = 2.05;
+  const float CLOUD_TOP_KM = 3.35;
+
+  // Wide regional UE5 CloudWeatherTexture field (sweeping sky systems, no cookie-cutter blocks)
+  float sampleWeatherField(vec2 xzKm, vec2 windXZ) {
+    vec2 uv1 = (xzKm + windXZ * 0.55) * 0.028 + vec2(0.22, 0.44);
+    vec2 rotXZ = vec2(xzKm.x * 0.80 - xzKm.y * 0.60, xzKm.x * 0.60 + xzKm.y * 0.80);
+    vec2 uv2 = (rotXZ + windXZ * 0.40) * 0.064 + vec2(0.61, 0.19);
+    vec3 t1 = texture2D(cloudWeatherTex, uv1).rgb;
+    vec3 t2 = texture2D(cloudWeatherTex, uv2).rgb;
+    float w1 = clamp(t1.b * 0.92 + t1.g * 0.48, 0.0, 1.0);
+    float w2 = clamp(t2.b * 0.92 + t2.g * 0.48, 0.0, 1.0);
+    return mix(w1, w2, 0.38);
   }
 
-  vec2 rotFbm(vec2 p) {
-    return vec2(0.80 * p.x - 0.60 * p.y, 0.60 * p.x + 0.80 * p.y);
-  }
+  // Sample UE5 volumetric cloud density at 3D world position relative to planet surface (km)
+  float sampleVolumetricCloudDensity(vec3 posKm, float hFrac, float elev, bool withErosion) {
+    // Graceful rounded cumulus/stratocumulus vertical profile (wide base, tapered billowy top)
+    float heightProfile = smoothstep(0.0, 0.18, hFrac) * pow(1.0 - smoothstep(0.26, 1.0, hFrac), 0.78);
+    if (heightProfile <= 0.002) return 0.0;
 
-  // Macro Perlin-Worley cumulus shape (resolution-independent, zero seams)
-  float cloudShapeFbm(vec2 p, float midFade) {
-    float n1 = valueNoise(p);
-    float w1 = worleyBillow(p * 1.15 + vec2(3.7, 1.9));
-    float base = mix(n1, w1, 0.42);
+    // Coherent single-direction wind drift + subtle upper-altitude wind shear
+    vec3 wind = vec3(uTime * uCloudSpeed * 10.0, 0.0, uTime * uCloudSpeed * 3.5);
+    vec3 shearPos = posKm + vec3(hFrac * 0.62, 0.0, hFrac * 0.24);
 
-    vec2 p2 = rotFbm(p * 2.04) + vec2(11.3, 5.7);
-    float n2 = valueNoise(p2);
-    float w2 = worleyBillow(p2 * 1.18 + vec2(2.1, 8.4));
-    base += mix(n2, w2, 0.48) * 0.46 * midFade;
+    // 1. Regional sky coverage variation + gentle horizon clustering
+    float weatherRegional = sampleWeatherField(shearPos.xz, wind.xz);
+    float horizonBoost = uCloudHorizonBoost * exp(-max(elev, 0.0) * 4.8) * 0.24;
+    float spread = mix(0.56, 0.22, smoothstep(0.55, 0.90, uCloudCoverage));
+    float localCoverage = clamp(
+      uCloudCoverage + (weatherRegional - 0.34) * spread + horizonBoost,
+      0.0,
+      0.98
+    );
+    if (localCoverage <= 0.04) return 0.0;
 
-    vec2 p3 = rotFbm(p2 * 2.08) + vec2(7.1, 13.9);
-    base += valueNoise(p3) * 0.22 * midFade;
+    // 2. Primary 3D organic cloud banks + cumulus lobes from UE5 T_NoiseShape64 (64^3)
+    float scaleRatio = clamp(uCloudScale / 0.068, 0.65, 1.25);
+    vec3 shapePos = shearPos + wind;
+    float sLow = remap01(
+      sampleCloudShape(shapePos * vec3(0.068 * scaleRatio, 0.24, 0.068 * scaleRatio)),
+      0.28,
+      0.90
+    );
+    float sMid = remap01(
+      sampleCloudShape(shapePos * vec3(0.185 * scaleRatio, 0.44, 0.185 * scaleRatio) + vec3(0.37, 0.19, 0.61)),
+      0.26,
+      0.90
+    );
+    float shape3D = sLow * 0.60 + sMid * 0.40;
 
-    return base / (1.0 + 0.68 * midFade);
-  }
+    // Carve bold separated clouds out of the 3D field so silhouettes are naturally multi-lobed
+    // without crushing overhead peak density
+    float threshold = 1.0 - localCoverage * 0.85;
+    float baseCloud = remap01(shape3D * mix(0.55, 1.0, heightProfile), threshold, 1.0);
+    baseCloud *= smoothstep(0.0, 0.14, hFrac) * smoothstep(1.0, 0.82, hFrac);
+    if (baseCloud <= 0.002) return 0.0;
+    if (!withErosion) return baseCloud;
 
-  // High-frequency wispy cloud edge erosion (UE5 VolumetricCloud style)
-  float cloudDetailFbm(vec2 p, float detailFade) {
-    if (detailFade <= 0.01) return 0.5;
-    float sum = 0.0;
-    float amp = 0.52;
-    float norm = 0.0;
-    vec2 q = p;
-    for (int i = 0; i < 4; i++) {
-      float w = amp * detailFade;
-      sum += valueNoise(q) * w;
-      norm += w;
-      q = rotFbm(q * 2.11) + vec2(17.3, 9.2);
-      amp *= 0.52;
-      detailFade *= 0.86;
-    }
-    return mix(0.5, sum / max(0.001, norm), clamp(norm * 1.6, 0.0, 1.0));
-  }
+    // 3. Crisp multi-scale 3D cauliflower puffs & fine wisps (64^3 billow + 32^3 erosion)
+    vec3 ePos = shearPos + wind * 1.05;
+    float billowFine = remap01(sampleCloudShape(ePos * 0.54 + vec3(0.13, 0.47, 0.29)), 0.24, 0.92);
+    float e1 = remap01(sampleCloudErosion(ePos * 0.82), 0.16, 0.88);
+    float e2 = remap01(sampleCloudErosion(ePos * 1.95 + vec3(0.41, 0.23, 0.71)), 0.16, 0.88);
+    float e3 = remap01(sampleCloudErosion(ePos * 4.10 + vec3(0.17, 0.63, 0.29)), 0.16, 0.88);
+    float erosion = billowFine * 0.34 + e1 * 0.28 + e2 * 0.24 + e3 * 0.14;
 
-  // Intersect ray with curved atmospheric cloud layer around Earth (R = 6371 km)
-  float cloudShellDistance(float clampedElev, float cloudAltKm) {
-    float planetR = 6371.0;
-    float b = planetR * clampedElev;
-    return sqrt(b * b + 2.0 * planetR * cloudAltKm + cloudAltKm * cloudAltKm) - b;
-  }
-
-  // High-resolution UE5-style curved-shell cumulus & stratus cloud density:
-  // - Curved Earth shell naturally transitions from crisp puffy clouds overhead
-  //   to receding horizon cloud banks with zero atan wrap seams and zero pixelation.
-  // - UE CloudWeatherTexture supplies organic macro cloud clusters.
-  // - Multi-octave Perlin-Worley FBM + high-frequency erosion keeps edges crisp at 4K.
-  float sampleCloudDensityFull(vec2 worldKm, float shellDist, float clampedElev, bool includeFineDetail) {
-    // Wind drift (all layers share one coherent wind direction with tiny evolution differential)
-    vec2 wind = vec2(uTime * uCloudSpeed * 28.0, uTime * uCloudSpeed * 9.5);
-    vec2 p = worldKm * (uCloudScale * 4.2) + wind;
-
-    // Anti-aliasing fades for distant horizon clouds so they stay smooth without shimmer
-    float midFade = exp(-shellDist * 0.016);
-    float fineFade = exp(-shellDist * 0.042);
-
-    // Macro weather cluster variation from UE VolumetricClouds/CloudWeatherTexture
-    vec2 weatherUV = p * 0.055 + wind * 0.015;
-    vec3 weatherMap = texture2D(cloudWeatherTex, weatherUV).rgb;
-    float weatherCluster = clamp(weatherMap.b * 0.72 + weatherMap.g * 0.55, 0.0, 1.0);
-
-    // Primary billowy cloud mass
-    float shape = cloudShapeFbm(p * 0.42, midFade);
-    // Subtle large-scale billowing modulation
-    float macro = mix(shape, shape * (0.68 + 0.58 * weatherCluster), 0.55);
-
-    // Cluster slightly denser toward the lower sky band (matching Shenmue's air00/air18 vibe)
-    float horizonCluster = uCloudHorizonBoost * exp(-clampedElev * 4.5);
-    float coverage = clamp(uCloudCoverage + horizonCluster, 0.0, 0.995);
-
-    float threshold = 1.0 - coverage;
-    float softness = mix(0.22, 0.44, smoothstep(0.45, 0.88, uCloudCoverage));
-    float baseDensity = smoothstep(threshold - softness * 0.35, threshold + softness * 0.65, macro);
-
-    if (!includeFineDetail || baseDensity <= 0.001) {
-      return pow(clamp(baseDensity, 0.0, 1.0), 1.0 / max(0.35, uCloudDetailContrast));
-    }
-
-    // UE5 VolumetricCloud edge erosion: carve crisp wispy detail mainly near edges
-    float erosion = cloudDetailFbm(p * 2.15 + wind * 0.14, fineFade);
-    float edgeMask = 1.0 - baseDensity * 0.72;
-    float erosionStrength = mix(0.34, 0.20, smoothstep(0.50, 0.90, uCloudCoverage)) * fineFade;
-    float sculpted = clamp(baseDensity - (1.0 - erosion) * erosionStrength * edgeMask, 0.0, 1.0);
-    // Subtle wispy bright puffs inside thick cloud cores for cauliflower richness
-    sculpted = clamp(sculpted + (erosion - 0.5) * 0.16 * baseDensity * fineFade, 0.0, 1.0);
-
-    return pow(clamp(sculpted, 0.0, 1.0), 1.0 / max(0.35, uCloudDetailContrast));
-  }
-
-  // High-altitude delicate cirrus veil for clear / dawn / sunset skies
-  float sampleCirrusDensity(vec3 dir, float clampedElev) {
-    float cirrusDist = cloudShellDistance(clampedElev, 7.8);
-    vec2 wind = vec2(uTime * uCloudSpeed * 38.0, uTime * uCloudSpeed * 12.0);
-    vec2 cp = dir.xz * cirrusDist * 0.085 + wind * 0.32;
-    // Gently elongated high-altitude jet-stream streaks
-    vec2 stretched = vec2(cp.x * 0.55 + cp.y * 0.25, cp.y * 1.45 - cp.x * 0.18);
-    float fade = exp(-cirrusDist * 0.012);
-    float n1 = valueNoise(stretched);
-    float n2 = valueNoise(rotFbm(stretched * 2.4) + vec2(4.2, 7.8));
-    float n3 = valueNoise(rotFbm(stretched * 5.2) + vec2(9.1, 2.6));
-    float wisp = n1 * 0.52 + n2 * 0.32 * fade + n3 * 0.16 * fade;
-    return smoothstep(0.60, 0.86, wisp) * smoothstep(0.06, 0.28, clampedElev) * fade;
+    float erodeWeight = mix(0.76, 0.36, smoothstep(0.55, 0.90, uCloudCoverage));
+    float erodeAmt = (1.0 - erosion) * erodeWeight * (1.0 - baseCloud * 0.28);
+    return remap01(baseCloud, erodeAmt, 1.0);
   }
 
   void main(void) {
@@ -551,7 +546,7 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     );
     vec3 sunDisc = uSunDiscColor * sunDiscMask * uSunDiscIntensity * smoothstep(-0.02, 0.05, elev);
 
-    // --- 3. Night Starfield (UE T_Sky_Stars) + Textured Moon ---
+    // --- 3. Night Starfield (UE T_Sky_Stars) + Luminous Soft-Edged Moon ---
     vec3 celestialColor = sunDisc;
     vec3 moonDir = normalize(uMoonDirection);
     float viewDotMoon = dot(dir, moonDir);
@@ -579,94 +574,143 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
 
     vec3 moonDiscColor = vec3(0.0);
     float moonDiscAlpha = 0.0;
+    float moonRimGlow = 0.0;
     if (uMoonIntensity > 0.001 && elev > -0.02) {
       float moonVis = smoothstep(-0.02, 0.06, elev);
-      float rawMoonAura = pow(max(0.0, viewDotMoon), 220.0) * 0.32
-        + pow(max(0.0, viewDotMoon), 34.0) * 0.12
-        + pow(max(0.0, viewDotMoon), 8.0) * 0.035;
-      float moonAura = rawMoonAura / (1.0 + rawMoonAura * 1.2);
+      // Soft atmospheric lunar bloom wrapping smoothly around the moon disc
+      float rawMoonAura = pow(max(0.0, viewDotMoon), 700.0) * 0.58
+        + pow(max(0.0, viewDotMoon), 105.0) * 0.20
+        + pow(max(0.0, viewDotMoon), 18.0) * 0.055;
+      float moonAura = rawMoonAura / (1.0 + rawMoonAura * 0.9);
       celestialColor += uMoonColor * moonAura * uMoonIntensity * moonVis;
 
-      // Project textured moon billboard around moonDir (~2.4 deg angular radius)
-      if (viewDotMoon > 0.985) {
+      // Project softly lit spherical moon disc (~1.6 deg cinematic angular radius)
+      if (viewDotMoon > 0.993) {
         vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
         vec3 moonUp = cross(moonDir, moonRight);
-        float moonAngularRadius = 0.042;
+        float moonAngularRadius = 0.028;
         vec2 moonLocal = vec2(dot(dir, moonRight), dot(dir, moonUp)) / moonAngularRadius;
         float r2 = dot(moonLocal, moonLocal);
-        if (r2 < 1.04) {
-          vec2 moonUV = moonLocal * 0.48 + 0.5;
+        if (r2 < 1.05) {
+          vec2 moonUV = moonLocal * 0.47 + 0.5;
           vec4 moonSample = texture2D(moonTex, moonUV);
           float r = sqrt(clamp(r2, 0.0, 1.0));
-          float limb = mix(0.74, 1.12, sqrt(max(0.0, 1.0 - r * r)));
-          vec3 moonAlbedo = pow(clamp(moonSample.rgb, 0.0, 1.0), vec3(0.86)) * 1.24 * limb;
-          moonDiscColor = moonAlbedo * uMoonColor * uMoonIntensity;
-          moonDiscAlpha = moonSample.a * smoothstep(1.01, 0.92, r) * moonVis;
+          // Spherical 3D lunar lighting (brightly sunlit full glow, gentle limb rolloff)
+          vec3 moonNormal = vec3(moonLocal.x, moonLocal.y, sqrt(max(0.0, 1.0 - r * r)));
+          vec3 moonLight = normalize(vec3(0.32, 0.22, 0.92));
+          float nDotL = clamp(dot(moonNormal, moonLight), 0.0, 1.0);
+          float sphereShade = mix(0.74, 1.08, pow(nDotL, 0.55));
+
+          // Keep lunar maria subtle and luminous instead of dark noisy rock
+          float mariaLuma = dot(moonSample.rgb, vec3(0.299, 0.587, 0.114));
+          float softSurface = mix(0.78, 1.12, smoothstep(0.18, 0.78, mariaLuma));
+          vec3 luminousTint = mix(vec3(0.92, 0.95, 1.0), vec3(1.0, 0.99, 0.94), 0.35);
+          moonDiscColor = luminousTint * uMoonColor * softSurface * sphereShade * 1.18 * uMoonIntensity;
+          // Feathered atmospheric edge avoids a harsh cutout rim
+          moonDiscAlpha = moonSample.a * smoothstep(1.0, 0.76, r) * moonVis;
+          moonRimGlow = smoothstep(0.64, 0.97, r) * smoothstep(1.05, 0.84, r) * 0.28 * uMoonIntensity * moonVis;
         }
       }
     }
 
     vec3 color = skyColor + celestialColor;
     if (moonDiscAlpha > 0.001) {
-      // Blend textured lunar surface over night sky while preserving subtle
-      // atmospheric foreground scattering over darker maria.
-      color = mix(color, moonDiscColor + skyColor * 0.24, moonDiscAlpha);
+      color = mix(color, moonDiscColor, moonDiscAlpha);
     }
+    color += uMoonColor * moonRimGlow;
 
-    // --- 4. High-Resolution Curved-Shell Volumetric Clouds (UE5 Style) ---
-    if (uCloudOpacity > 0.001 && elev > -0.01) {
-      float clampedElev = max(elev, 0.005);
+    // --- 4. Real UE5 3D Volumetric Cloud Raymarching ---
+    if (uCloudOpacity > 0.001 && elev > 0.012) {
+      float clampedElev = max(elev, 0.012);
+      float camR = PLANET_RADIUS_KM + 0.05;
+      float tStart = intersectAtmosphereShell(camR, clampedElev, PLANET_RADIUS_KM + CLOUD_BOTTOM_KM);
+      float tEnd = intersectAtmosphereShell(camR, clampedElev, PLANET_RADIUS_KM + CLOUD_TOP_KM);
 
-      // Subtle high-altitude cirrus veil on partly cloudy / clear skies
-      float cirrusStrength = (1.0 - smoothstep(0.55, 0.82, uCloudCoverage)) * 0.26 * uCloudOpacity;
-      if (cirrusStrength > 0.005) {
-        float cirrus = sampleCirrusDensity(dir, clampedElev);
-        vec3 cirrusColor = mix(uCloudLitColor, uHorizonColor, 0.18);
-        color = mix(color, cirrusColor, cirrus * cirrusStrength);
-      }
+      if (tStart < 65.0) {
+        float marchDist = min(tEnd - tStart, 22.0);
+        const int RAY_STEPS = 56;
+        float stepLen = marchDist / float(RAY_STEPS);
 
-      // Main cumulus / stratus cloud layer on curved Earth shell (2.8 km altitude)
-      float shellDist = cloudShellDistance(clampedElev, 2.8);
-      vec2 cloudPosKm = dir.xz * shellDist;
-      float cloudDensity = sampleCloudDensityFull(cloudPosKm, shellDist, clampedElev, true);
+        // Soft jitter scaled gently near the horizon prevents both banding and edge grain
+        float jitter = hash21(gl_FragCoord.xy) * mix(0.32, 0.85, smoothstep(0.04, 0.28, elev));
+        float t = tStart + stepLen * jitter;
 
-      if (cloudDensity > 0.001) {
-        // Light source for clouds: sun in daytime/twilight, moon at night
         vec3 cloudLightDir = uMoonIntensity > 0.35 && uSunDiscIntensity < 0.05
           ? moonDir
           : sunDir;
-
-        // 3-tap directional sun-march on the cloud shell for crisp 3D cauliflower
-        // self-shadowing (lit tops & edges, deep sculpted undersides)
-        vec2 lightStepXZ = normalize(cloudLightDir.xz + vec2(1e-4, 0.0));
-        float lightSlope = clamp(1.0 - max(0.15, cloudLightDir.y), 0.25, 1.0);
-        float d1 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (0.45 * lightSlope), shellDist, clampedElev, false);
-        float d2 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (1.25 * lightSlope), shellDist, clampedElev, false);
-        float d3 = sampleCloudDensityFull(cloudPosKm + lightStepXZ * (2.60 * lightSlope), shellDist, clampedElev, false);
-        float opticalDepth = (d1 * 0.48 + d2 * 0.34 + d3 * 0.18) * uCloudShadowStrength;
-
-        // Beer-Lambert transmittance + multi-scattering floor + powder brightening
-        float beer = exp(-opticalDepth * 1.55);
-        float multiScatter = 0.24 * exp(-opticalDepth * 0.32);
-        float directLight = max(beer, multiScatter);
-        float powder = 1.0 - 0.55 * exp(-cloudDensity * 2.8);
-
         float cloudCosTheta = dot(dir, cloudLightDir);
         float phase = dualLobeCloudPhase(cloudCosTheta);
-        float silverLining = clamp(phase * 1.55, 0.0, 2.2) * uCloudSilverLining * (0.35 + 0.65 * beer);
+        float silverBase = clamp(phase * 1.45, 0.0, 2.1) * uCloudSilverLining;
 
-        // Bright sunlit crests + sculpted cool/warm undersides
-        float litFactor = clamp(directLight * (0.66 + 0.34 * powder) + (1.0 - cloudDensity) * 0.16, 0.0, 1.0);
-        vec3 cloudColor = mix(uCloudShadowColor, uCloudLitColor, litFactor);
-        cloudColor += uCloudRimColor * silverLining * (0.35 + 0.65 * (1.0 - cloudDensity * 0.45));
+        // Crisp cumulus optical extinction gives solid sunlit white cores even straight overhead
+        float extinction = mix(6.80, 3.20, smoothstep(0.58, 0.90, uCloudCoverage));
+        float transmittance = 1.0;
+        vec3 cloudLightAccum = vec3(0.0);
+        float firstHitDist = tStart;
+        bool hitCloud = false;
 
-        // Real aerial perspective fades distant horizon clouds smoothly into horizon haze
-        float aerialHaze = exp(-shellDist * 0.014);
-        float cloudHorizonFade = smoothstep(0.0, 0.09, elev);
-        float alpha = clamp(cloudDensity * uCloudOpacity * cloudHorizonFade, 0.0, 1.0);
+        for (int i = 0; i < RAY_STEPS; i++) {
+          if (transmittance < 0.02) break;
+          vec3 worldPos = vec3(0.0, camR, 0.0) + dir * t;
+          float altKm = length(worldPos) - PLANET_RADIUS_KM;
+          float hFrac = clamp((altKm - CLOUD_BOTTOM_KM) / (CLOUD_TOP_KM - CLOUD_BOTTOM_KM), 0.0, 1.0);
+          vec3 posKm = vec3(worldPos.x, altKm, worldPos.z);
 
-        vec3 cloudWithHaze = mix(uHorizonColor, cloudColor, mix(0.28, 1.0, aerialHaze));
-        color = mix(color, cloudWithHaze, alpha);
+          // Coarse empty-space check skips clear sky cheaply
+          float coarse = sampleVolumetricCloudDensity(posKm, hFrac, clampedElev, false);
+          if (coarse > 0.004) {
+            float density = sampleVolumetricCloudDensity(posKm, hFrac, clampedElev, true);
+            if (density > 0.004) {
+              if (!hitCloud) {
+                firstHitDist = t;
+                hitCloud = true;
+              }
+
+              // 5-step 3D light-march scaled to the 1.3 km cloud layer for crisp 3D self-shadowing
+              float lightOD = 0.0;
+              float lStep = 0.09;
+              for (int j = 0; j < 5; j++) {
+                vec3 lPos = posKm + cloudLightDir * lStep;
+                float lH = clamp((lPos.y - CLOUD_BOTTOM_KM) / (CLOUD_TOP_KM - CLOUD_BOTTOM_KM), 0.0, 1.0);
+                if (lH > 0.0 && lH < 1.0) {
+                  lightOD += sampleVolumetricCloudDensity(lPos, lH, clampedElev, false) * lStep;
+                }
+                lStep *= 1.75;
+              }
+              lightOD *= uCloudShadowStrength * 2.10;
+
+              // UE5 VolumetricCloud 2-octave multi-scattering (bright snowy crowns + cool blue 3D folds)
+              float beer = exp(-lightOD * 1.80);
+              float multiScatter = 0.68 * exp(-lightOD * 0.25);
+              float powder = mix(1.0, 1.0 - 0.56 * exp(-density * 5.6), smoothstep(-0.15, 0.85, cloudCosTheta));
+              float sunTerm = max(beer * powder, multiScatter);
+
+              // Sculptural ambient shading: bright sunlit crowns + subtle tuft relief on undersides
+              float heightLight = mix(0.24, 1.0, pow(hFrac, 0.58));
+              float litMix = clamp(sunTerm * 0.72 + heightLight * 0.28, 0.0, 1.0);
+              vec3 sampleCol = mix(uCloudShadowColor, uCloudLitColor, litMix);
+              sampleCol += uCloudRimColor * silverBase * (0.24 + 0.76 * beer) * (0.45 + 0.55 * heightLight);
+
+              // Energy-conserving transmittance step
+              float stepExt = density * stepLen * extinction;
+              float stepTrans = exp(-stepExt);
+              cloudLightAccum += transmittance * sampleCol * (1.0 - stepTrans);
+              transmittance *= stepTrans;
+            }
+          }
+          t += stepLen;
+        }
+
+        if (hitCloud) {
+          float cloudAlpha = clamp((1.0 - transmittance) * uCloudOpacity, 0.0, 1.0);
+          vec3 cloudRgb = cloudLightAccum / max(1e-4, 1.0 - transmittance);
+
+          // Distance aerial perspective blends distant clouds smoothly into horizon haze
+          float aerialHaze = exp(-max(0.0, firstHitDist - 8.0) * 0.048);
+          float horizonFade = smoothstep(0.015, 0.11, elev);
+          vec3 finalCloud = mix(uHorizonColor, cloudRgb, mix(0.20, 1.0, aerialHaze));
+          color = mix(color, finalCloud, cloudAlpha * horizonFade);
+        }
       }
     }
 
@@ -684,10 +728,11 @@ const ATMOSPHERIC_SKY_FRAGMENT_SHADER = `
     color = color / (1.0 + max(vec3(0.0), color - vec3(0.92)) * 0.55);
 
     // Subtle dithering prevents 8-bit sky gradient banding
-    float dither = (interleavedGradientNoise(gl_FragCoord.xy) - 0.5) / 255.0;
+    float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
     gl_FragColor = vec4(clamp(color + dither, 0.0, 1.0), 1.0);
   }
 `;
+}
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, Number(value) || 0));
@@ -864,16 +909,78 @@ export function resolveAtmosphericSkyState({
 
 const sharedTexturesByScene = new WeakMap();
 
+function createPackedVolume3DTexture(url, size, cols, rows, scene) {
+  const initialData = new Uint8Array(size * size * size);
+  const texture = new BABYLON.RawTexture3D(
+    initialData,
+    size,
+    size,
+    size,
+    BABYLON.Constants.TEXTUREFORMAT_RED,
+    scene,
+    false,
+    false,
+    BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+  );
+  texture.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+  texture.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  texture.wrapR = BABYLON.Texture.WRAP_ADDRESSMODE;
+  texture.anisotropicFilteringLevel = 1;
+  texture.metadata = { preserveSampling: true, volumeLoaded: false };
+
+  if (typeof Image !== "undefined" && typeof document !== "undefined") {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (texture.isDisposed) return;
+      const width = cols * size;
+      const height = rows * size;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, width, height);
+      const rgba = ctx.getImageData(0, 0, width, height).data;
+      const voxels = new Uint8Array(size * size * size);
+      for (let z = 0; z < size; z++) {
+        const tileX = (z % cols) * size;
+        const tileY = Math.floor(z / cols) * size;
+        const zOffset = z * size * size;
+        for (let y = 0; y < size; y++) {
+          const rowOffset = zOffset + y * size;
+          const srcRow = (tileY + y) * width + tileX;
+          for (let x = 0; x < size; x++) {
+            voxels[rowOffset + x] = rgba[(srcRow + x) * 4];
+          }
+        }
+      }
+      texture.update(voxels);
+      texture.metadata.volumeLoaded = true;
+    };
+    img.src = url;
+  }
+
+  return texture;
+}
+
 function getSceneSkyTextures(scene) {
   let cached = sharedTexturesByScene.get(scene);
   if (
     cached
     && !cached.stars.isDisposed
     && !cached.weather.isDisposed
+    && !cached.cloudShape3D.isDisposed
+    && !cached.cloudErosion3D.isDisposed
     && !cached.moon.isDisposed
   ) {
     return cached;
   }
+
+  const engine = scene?.getEngine?.();
+  const useNative3DTextures = Boolean(
+    engine && engine.webGLVersion >= 2 && typeof BABYLON.RawTexture3D === "function",
+  );
 
   const weather = new BABYLON.Texture(
     UE_SKY_TEXTURES.weather,
@@ -884,6 +991,40 @@ function getSceneSkyTextures(scene) {
   );
   weather.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
   weather.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  weather.anisotropicFilteringLevel = 1;
+  weather.metadata = { preserveSampling: true };
+
+  let cloudShape3D;
+  let cloudErosion3D;
+  if (useNative3DTextures) {
+    cloudShape3D = createPackedVolume3DTexture(UE_SKY_TEXTURES.cloudShape3D, 64, 8, 8, scene);
+    cloudErosion3D = createPackedVolume3DTexture(UE_SKY_TEXTURES.cloudErosion3D, 32, 8, 4, scene);
+  } else {
+    // WebGL1 fallback using packed 2D slice atlases with anisotropy disabled
+    cloudShape3D = new BABYLON.Texture(
+      UE_SKY_TEXTURES.cloudShape3D,
+      scene,
+      true,
+      false,
+      BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+    );
+    cloudShape3D.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    cloudShape3D.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    cloudShape3D.anisotropicFilteringLevel = 1;
+    cloudShape3D.metadata = { preserveSampling: true, volumeLoaded: true };
+
+    cloudErosion3D = new BABYLON.Texture(
+      UE_SKY_TEXTURES.cloudErosion3D,
+      scene,
+      true,
+      false,
+      BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+    );
+    cloudErosion3D.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    cloudErosion3D.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    cloudErosion3D.anisotropicFilteringLevel = 1;
+    cloudErosion3D.metadata = { preserveSampling: true, volumeLoaded: true };
+  }
 
   const stars = new BABYLON.Texture(UE_SKY_TEXTURES.stars, scene, false, true);
   stars.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
@@ -899,7 +1040,7 @@ function getSceneSkyTextures(scene) {
   moon.wrapU = BABYLON.Texture.CLAMP_ADDRESSMODE;
   moon.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
 
-  cached = { weather, stars, moon };
+  cached = { weather, cloudShape3D, cloudErosion3D, stars, moon, useNative3DTextures };
   sharedTexturesByScene.set(scene, cached);
   return cached;
 }
@@ -968,12 +1109,14 @@ export function createAtmosphericSkyDome(scene) {
     scene,
   );
 
+  const textures = getSceneSkyTextures(scene);
+
   const material = new BABYLON.ShaderMaterial(
     "atmosphericSkyMaterial",
     scene,
     {
       vertexSource: ATMOSPHERIC_SKY_VERTEX_SHADER,
-      fragmentSource: ATMOSPHERIC_SKY_FRAGMENT_SHADER,
+      fragmentSource: buildAtmosphericSkyFragmentShader(textures.useNative3DTextures),
     },
     {
       attributes: ["position"],
@@ -1011,12 +1154,19 @@ export function createAtmosphericSkyDome(scene) {
         "uCloudDetailContrast",
         "uStarIntensity",
       ],
-      samplers: ["cloudWeatherTex", "starTex", "moonTex"],
+      samplers: [
+        "cloudWeatherTex",
+        "cloudShape3DTex",
+        "cloudErosion3DTex",
+        "starTex",
+        "moonTex",
+      ],
     },
   );
 
-  const textures = getSceneSkyTextures(scene);
   material.setTexture("cloudWeatherTex", textures.weather);
+  material.setTexture("cloudShape3DTex", textures.cloudShape3D);
+  material.setTexture("cloudErosion3DTex", textures.cloudErosion3D);
   material.setTexture("starTex", textures.stars);
   material.setTexture("moonTex", textures.moon);
   material.setFloat("uTime", 0);
