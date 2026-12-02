@@ -6,6 +6,7 @@ import { MenuBackgroundScene } from "./account/MenuBackgroundScene.js";
 import { hasPendingModeResume } from "./account/PlayModeSession.js";
 import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntime.js";
 import { EnhancedTextureRuntime } from "../src/rendering/EnhancedTextureRuntime.js";
+import { installStaticRenderDispatch } from "../src/rendering/StaticRenderDispatch.js";
 
 export class PlaySceneRuntime {
   constructor({ dom, graphicsPreferences }) {
@@ -41,6 +42,7 @@ export class PlaySceneRuntime {
     // Gameplay interactions pick explicitly on clicks/actions through
     // WorldRaycastIndex; skip Babylon's brute-force scene.pick on every mousemove.
     this.scene.skipPointerMovePicking = true;
+    installStaticRenderDispatch(this.scene);
     this.scene.clearColor = new BABYLON.Color4(0.4, 0.6, 0.9, 1);
     this.scene.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.3);
     this.camera = new BABYLON.UniversalCamera(

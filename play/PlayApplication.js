@@ -540,6 +540,7 @@ function createPlayRuntime() {
     syncAnimationMenu: syncAnimationMenuAvailability,
     syncCombat: syncCombatForActiveWorld,
     advanceLoading: advanceLoadingProgress,
+    warmScene: warmActiveWorldScene,
     finishLoading,
     showLoadingError: setLoadingError,
     persistLocation: persistPlayerLocation,
@@ -1514,6 +1515,41 @@ function createPlayRuntime() {
   function beginLoading(world, signal = null, presentation = null) {
     worldEnvironment.abortRollover();
     return loadingScreen.begin(world, signal, presentation);
+  }
+
+  function warmActiveWorldScene(signal = null) {
+    if (signal?.aborted || !controller || !scene || scene.isDisposed) return;
+    // Sweep 360 degrees around the spawn position while the opaque loading
+    // overlay still covers the canvas so newly visible materials compile their
+    // WebGL shaders behind the loading screen instead of hitching on first turn.
+    const WARMUP_BUDGET_MS = 650;
+    const startedAt = performance.now();
+    const runSweep = () => {
+      const savedYaw = controller.cameraYaw;
+      const syncSky = () => {
+        if (state.currentSkybox && !state.currentSkybox.isDisposed()) {
+          state.currentSkybox.position.copyFrom(camera.position);
+        }
+      };
+      try {
+        for (const offset of [Math.PI * 0.5, Math.PI, Math.PI * 1.5, 0]) {
+          if (signal?.aborted || performance.now() - startedAt >= WARMUP_BUDGET_MS) break;
+          controller.cameraYaw = savedYaw + offset;
+          controller.updateCamera(1);
+          syncSky();
+          scene.render(false, true);
+        }
+      } finally {
+        controller.cameraYaw = savedYaw;
+        controller.updateCamera(1);
+        syncSky();
+      }
+    };
+    if (typeof playLoop?.runWarmup === "function") {
+      playLoop.runWarmup(runSweep);
+    } else {
+      runSweep();
+    }
   }
 
   async function finishLoading(signal = null) {

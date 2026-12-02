@@ -1,4 +1,5 @@
 import * as BABYLON from "@babylonjs/core";
+import { ensureDeferredCollisionGpuBuffers } from "../world/NativeWorldCollision.js";
 
 const COLORS = [
   [0.95, 0.25, 0.2], [0.2, 0.78, 0.95], [0.95, 0.72, 0.18],
@@ -232,6 +233,7 @@ export class CollisionDebugger {
       && !mesh.metadata?.controllerCollider
     ));
     for (const source of sources) {
+      ensureDeferredCollisionGpuBuffers(source);
       source.computeWorldMatrix(true);
       const debugMesh = source.clone(
         `${source.name}_collision_debug`,

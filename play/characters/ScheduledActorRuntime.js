@@ -1046,9 +1046,14 @@ export function scheduledActorPresentationStep(entry, {
   }
   // These are visual-quality tiers in browser world units, not source-game
   // scheduling rules. Nearby/dialogue/vehicle actors keep full render cadence;
-  // distant poses sample the current clip at 30 or 15 Hz, never slowed playback.
+  // distant poses sample the current clip at 30, 15, or 8 Hz, never slowed playback.
   const interval = fullRate || distanceSquared <= 12 * 12
-    ? 0 : distanceSquared <= 28 * 28 ? 1 / 30 : 1 / 15;
+    ? 0
+    : distanceSquared <= 28 * 28
+      ? 1 / 30
+      : distanceSquared <= 44 * 44
+        ? 1 / 15
+        : 1 / 8;
   const clock = entry.presentationClock;
   const seconds = Math.max(0, deltaSeconds);
   if (!clock || clock.model !== model || clock.motionKey !== motionKey) {
@@ -1212,6 +1217,7 @@ function captureAttachedRootState(root) {
 function thawAttachedRoot(root) {
   for (const node of [root, ...root.getDescendants(false)]) {
     node.unfreezeWorldMatrix?.();
+    if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
   }
 }
 

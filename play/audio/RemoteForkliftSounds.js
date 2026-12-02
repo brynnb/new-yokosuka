@@ -37,7 +37,8 @@ function defaultSoundFactory(scene, {
     distanceModel: "inverse",
   });
   sound.setPosition(position);
-  sound.switchPanningModelToHRTF();
+  // Keep default equalpower panning instead of per-source HRTF convolution,
+  // avoiding unnecessary Web Audio DSP cost for remote vehicles.
   return sound;
 }
 

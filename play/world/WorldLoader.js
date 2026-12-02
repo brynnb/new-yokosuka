@@ -163,6 +163,11 @@ export class WorldLoader {
       preparedPlan ? placements.filter(row => !preparedPlan.models.has(row.model)) : placements, prefetchSignal));
     const actorData = capture(this.scheduledActors.prefetch?.(scheduledActorDefinitions, world.id, prefetchSignal));
     const collisionData = capture(loadNativeCollisionDefinitionForWorld(world));
+    // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
+    // world meshes, placements, actors, and static batches are assembled.
+    // Newly created materials start dirty; persistent materials are unaffected.
+    const previousBlockMaterialDirty = this.scene._blockMaterialDirtyMechanism;
+    this.scene._blockMaterialDirtyMechanism = true;
     try {
       if (!preparedPlan && !["MT7", "GLB"].includes(world.assetFormat)) {
         const response = await fetchAsset("models.json");
@@ -354,6 +359,7 @@ export class WorldLoader {
           : null,
       };
     } finally {
+      this.scene._blockMaterialDirtyMechanism = previousBlockMaterialDirty;
       prefetchController.abort();
     }
   }

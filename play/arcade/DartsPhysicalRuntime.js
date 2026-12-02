@@ -128,6 +128,7 @@ export class DartsPhysicalRuntime {
       if (!root) return null;
       for (const node of [root, ...root.getDescendants(false)]) {
         node.unfreezeWorldMatrix?.();
+        if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
         node.isPickable = false;
       }
       makeDartEmissive(root, tag);
@@ -286,6 +287,7 @@ export class DartsPhysicalRuntime {
     clone.rotationQuaternion = BOARD_ROTATION.clone();
     for (const node of [clone, ...clone.getDescendants(false)]) {
       node.unfreezeWorldMatrix?.();
+      if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
       node.isPickable = false;
     }
     clone.computeWorldMatrix(true);

@@ -12,6 +12,97 @@ export function createSceneLoaders(scene, { generateMipMaps = () => true } = {})
   };
 }
 
+/**
+ * Mark a batch of materials dirty across `scene.meshes` in a single O(meshes)
+ * pass instead of calling `material.markDirty()` per material (O(materials * meshes)).
+ * Mirrors Babylon 9.18's Material.prototype.markDirty draw-wrapper invalidation.
+ */
+export function markMaterialsDirtyInScene(
+  scene,
+  targetMaterials,
+  { forceRebind = false, lightDirty = false } = {},
+) {
+  if (!scene || !targetMaterials || targetMaterials.size === 0) return;
+  const meshes = scene.meshes;
+  if (!meshes || meshes.length === 0) return;
+  for (let i = 0; i < meshes.length; i += 1) {
+    const mesh = meshes[i];
+    const subMeshes = mesh?.subMeshes;
+    if (!subMeshes || subMeshes.length === 0) continue;
+    const meshMat = mesh.material;
+    if (meshMat && !meshMat.subMaterials && !targetMaterials.has(meshMat)) {
+      continue;
+    }
+    for (let j = 0; j < subMeshes.length; j += 1) {
+      const subMesh = subMeshes[j];
+      const mat = subMesh.getMaterial?.();
+      if (!mat || !targetMaterials.has(mat)) continue;
+      if (lightDirty && subMesh.materialDefines?.markAsLightDirty) {
+        subMesh.materialDefines.markAsLightDirty();
+      }
+      const drawWrappers = subMesh._drawWrappers;
+      if (drawWrappers) {
+        const ctx = mat._materialContext;
+        for (let k = 0; k < drawWrappers.length; k += 1) {
+          const drawWrapper = drawWrappers[k];
+          if (!drawWrapper) continue;
+          if (ctx === drawWrapper.materialContext) {
+            drawWrapper._wasPreviouslyReady = false;
+            drawWrapper._wasPreviouslyUsingInstances = null;
+            if (forceRebind) drawWrapper._forceRebindOnNextCall = true;
+          }
+        }
+      } else if (subMesh._drawWrapper) {
+        subMesh._drawWrapper._wasPreviouslyReady = false;
+        subMesh._drawWrapper._wasPreviouslyUsingInstances = null;
+        if (forceRebind) subMesh._drawWrapper._forceRebindOnNextCall = true;
+      }
+    }
+  }
+  if (forceRebind) {
+    scene.resetCachedMaterial?.();
+  }
+}
+
+/**
+ * Freeze a batch of materials in O(meshes) instead of calling `mat.freeze()` in
+ * a loop (which triggers a full `scene.meshes` scan per material).
+ */
+export function freezeMaterialsInScene(scene, materials) {
+  if (!materials) return 0;
+  const newlyFrozen = new Set();
+  for (const mat of materials) {
+    if (!mat || mat.isFrozen || mat._wasDisposed) continue;
+    mat.checkReadyOnlyOnce = true;
+    newlyFrozen.add(mat);
+  }
+  if (newlyFrozen.size > 0 && scene) {
+    markMaterialsDirtyInScene(scene, newlyFrozen);
+  }
+  return newlyFrozen.size;
+}
+
+/**
+ * Freeze a static node's world matrix and disable per-frame BoundingInfo sync
+ * when the mesh is guaranteed not to deform or use thin instances.
+ */
+export function freezeStaticMeshBounds(node) {
+  if (!node) return;
+  node.computeWorldMatrix?.(true);
+  node.freezeWorldMatrix?.();
+  if (
+    node.isWorldMatrixFrozen === true
+    && typeof node.getTotalVertices === "function"
+    && node.getTotalVertices() > 0
+    && !node.hasThinInstances
+    && !node.skeleton
+    && !node.morphTargetManager
+    && node.metadata?.dynamicWorldGeometry !== true
+  ) {
+    node.doNotSyncBoundingInfo = true;
+  }
+}
+
 export function freezeSceneRoots(roots) {
   // Freeze static transforms, not materials. Original model parts share
   // materials but still need per-mesh binding. Freezing them made unbatched
@@ -20,8 +111,7 @@ export function freezeSceneRoots(roots) {
   for (const root of roots) {
     if (root._mt5CharacterRig || root._mt7CharacterGpuRig) continue;
     for (const node of [root, ...root.getDescendants(false)]) {
-      node.computeWorldMatrix?.(true);
-      node.freezeWorldMatrix?.();
+      freezeStaticMeshBounds(node);
     }
   }
 }
@@ -87,12 +177,7 @@ export function freezeStaticWorldMaterials(scene, roots) {
     }
   }
 
-  let frozenCount = 0;
-  for (const mat of candidates) {
-    mat.freeze();
-    frozenCount += 1;
-  }
-  return frozenCount;
+  return freezeMaterialsInScene(scene, candidates);
 }
 
 const CHARACTER_FACE_RENDER_KEYS = new Set([-0x44, -0x43, -0x42, -0x41]);
@@ -130,13 +215,8 @@ export function freezeCharacterBodyMaterials(root) {
       candidates.add(mat);
     }
   }
-  let frozen = 0;
-  for (const mat of candidates) {
-    if (disqualified.has(mat)) continue;
-    mat.freeze();
-    frozen += 1;
-  }
-  return frozen;
+  for (const mat of disqualified) candidates.delete(mat);
+  return freezeMaterialsInScene(root.getScene?.(), candidates);
 }
 
 export function clearWorldSceneAssets(state) {
@@ -186,7 +266,9 @@ export function clearWorldSceneAssets(state) {
   }
   // MT5 resets its per-model caches between parses, so the last cache alone
   // cannot release a multi-model scene. Collect ownership from every root.
-  for (const material of materials) material.dispose(false, false);
+  // Live mesh owners were already stripped above, so pass notBoundToMesh=true
+  // to skip Babylon's O(scene.meshes) scan per disposed material.
+  for (const material of materials) material.dispose(false, false, true);
   for (const texture of textures) texture.dispose();
   preparedSceneryResources?.dispose();
   state.enhancedTextures?.pruneUnused?.();

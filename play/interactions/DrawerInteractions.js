@@ -93,6 +93,7 @@ export class DrawerInteractions {
       if (!container) continue;
       for (const node of [root, ...root.getDescendants(false)]) {
         node.unfreezeWorldMatrix?.();
+        if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
       }
       root.setParent(container.drawer.root);
       root._runtimeContainerObjectTag = (

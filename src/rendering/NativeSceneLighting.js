@@ -1,5 +1,9 @@
 import * as BABYLON from "@babylonjs/core";
 import { ClusteredLightContainer } from "@babylonjs/core/Lights/Clustered/clusteredLightContainer.js";
+import {
+  freezeMaterialsInScene,
+  markMaterialsDirtyInScene,
+} from "./SceneResources.js";
 import nativeLightCatalog from "../../play/data/shenmue1-native-lights.json" with {
   type: "json",
 };
@@ -130,6 +134,9 @@ export class NativeSceneLighting {
     const required = this.mode === "clustered"
       ? CLUSTERED_MATERIAL_LIGHTS
       : FALLBACK_MATERIAL_LIGHTS;
+    const frozenLightDirty = new Set();
+    const refreeze = new Set();
+    let timedOut = false;
     for (const material of this.scene.materials) {
       if (this.configuredMaterials.has(material)) continue;
       if (!("maxSimultaneousLights" in material)) {
@@ -139,10 +146,9 @@ export class NativeSceneLighting {
       if (material.maxSimultaneousLights >= required) {
         if (material.isFrozen === true) {
           // Adding clustered lights changes light defines even when the light
-          // budget already met `required`. Re-sync frozen materials cleanly.
-          material.unfreeze();
-          material.markAsDirty?.(BABYLON.Material.LightDirtyFlag);
-          material.freeze();
+          // budget already met `required`. Batch draw-wrapper/define refresh
+          // into one O(meshes) pass below instead of 3 scans per material.
+          frozenLightDirty.add(material);
         }
         this.configuredMaterials.add(material);
         continue;
@@ -154,12 +160,22 @@ export class NativeSceneLighting {
           frozen: wasFrozen,
         });
       }
-      if (wasFrozen) material.unfreeze();
+      if (wasFrozen) material.checkReadyOnlyOnce = false;
       material.maxSimultaneousLights = required;
-      if (wasFrozen) material.freeze?.();
+      if (wasFrozen) refreeze.add(material);
       this.configuredMaterials.add(material);
-      if (performance.now() - started >= MATERIAL_WORK_BUDGET_MS) return false;
+      if (performance.now() - started >= MATERIAL_WORK_BUDGET_MS) {
+        timedOut = true;
+        break;
+      }
     }
+    if (frozenLightDirty.size > 0) {
+      markMaterialsDirtyInScene(this.scene, frozenLightDirty, { lightDirty: true });
+    }
+    if (refreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, refreeze);
+    }
+    if (timedOut) return false;
     this.materialsDirty = false;
     return true;
   }
@@ -211,23 +227,29 @@ export class NativeSceneLighting {
 
     const remainingMaterials = new Set(this.scene.materials);
     const touchedByState = new Set();
+    const refreeze = new Set();
     for (const [material, previous] of this.materialState) {
       if (!remainingMaterials.has(material)) continue;
       touchedByState.add(material);
-      if (material.isFrozen) material.unfreeze();
+      if (material.isFrozen) material.checkReadyOnlyOnce = false;
       material.maxSimultaneousLights = previous.maxSimultaneousLights;
-      if (previous.frozen) material.freeze?.();
+      if (previous.frozen) refreeze.add(material);
     }
     this.materialState.clear();
+    if (refreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, refreeze);
+    }
     if (hadCluster) {
       // Frozen persistent materials (such as the player avatar) that already
       // started with maxSimultaneousLights >= 5 still need light defines
       // refreshed when leaving a clustered-lighting world.
+      const frozenLightDirty = new Set();
       for (const material of remainingMaterials) {
         if (touchedByState.has(material) || material.isFrozen !== true) continue;
-        material.unfreeze();
-        material.markAsDirty?.(BABYLON.Material.LightDirtyFlag);
-        material.freeze();
+        frozenLightDirty.add(material);
+      }
+      if (frozenLightDirty.size > 0) {
+        markMaterialsDirtyInScene(this.scene, frozenLightDirty, { lightDirty: true });
       }
     }
   }

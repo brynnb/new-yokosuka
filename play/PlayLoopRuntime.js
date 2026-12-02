@@ -2,6 +2,9 @@ import {
   AdaptiveResolutionController,
 } from "./performance/AdaptiveResolutionController.js";
 
+const MAX_SIMULATION_BACKLOG_SECONDS = 0.25;
+const MAX_SIMULATION_BACKLOG_MS = MAX_SIMULATION_BACKLOG_SECONDS * 1000;
+
 export function fixedStepTiming(fixedDeltaSeconds = 1 / 60) {
   const deltaSeconds = Math.max(0, Number(fixedDeltaSeconds) || 0);
   return {
@@ -95,6 +98,7 @@ export class PlayLoopRuntime {
     this.resizeFrame = null;
     this.started = false;
     this.disposed = false;
+    this.warmingUp = false;
     this.renderLoop = null;
     this.simulationObserver = null;
     this.postSimulationObserver = null;
@@ -112,6 +116,9 @@ export class PlayLoopRuntime {
       // transitions can finish instead of resuming in slow motion.
       this.engine.resetDeltaTime?.();
       this.fixedStepAccumulator = 0;
+      if (typeof this.scene._timeAccumulator === "number") {
+        this.scene._timeAccumulator = 0;
+      }
       this.previousInterpolationTime = performance.now();
     };
     this.onBeforeUnload = () => this.dispose();
@@ -199,6 +206,7 @@ export class PlayLoopRuntime {
     window.addEventListener("beforeunload", this.onBeforeUnload);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.simulationObserver = this.scene.onBeforeStepObservable.add(() => {
+      if (this.warmingUp) return;
       this.fixedStepAccumulator = Math.max(
         0,
         this.fixedStepAccumulator - this.fixedDeltaSeconds,
@@ -206,9 +214,11 @@ export class PlayLoopRuntime {
       this.fixedUpdate(fixedStepTiming(this.fixedDeltaSeconds));
     });
     this.postSimulationObserver = this.scene.onAfterStepObservable.add(() => {
+      if (this.warmingUp) return;
       this.fixedPostUpdate(fixedStepTiming(this.fixedDeltaSeconds));
     });
     this.renderObserver = this.scene.onBeforeRenderObservable.add(() => {
+      if (this.warmingUp) return;
       this.frameUpdate({
         ...this.pendingRenderTiming,
         fixedStepAlpha: fixedStepInterpolationAlpha(
@@ -224,7 +234,10 @@ export class PlayLoopRuntime {
       );
       this.previousRenderTime = now;
       const visibleSeconds = Math.max(0, (now - this.previousInterpolationTime) / 1000);
-      this.fixedStepAccumulator += visibleSeconds;
+      this.fixedStepAccumulator = Math.min(
+        MAX_SIMULATION_BACKLOG_SECONDS,
+        this.fixedStepAccumulator + visibleSeconds,
+      );
       // Visibility changes reset interpolation time while cosmetic wall time
       // intentionally includes the suspension. Room clocks use visible time.
       this.pendingRenderTiming.gameplayDeltaSeconds = Math.min(this.pendingRenderTiming.deltaSeconds, visibleSeconds);
@@ -234,7 +247,24 @@ export class PlayLoopRuntime {
       // meshes for pixels nobody can see. Do not accumulate simulation catch-up.
       if (!this.shouldRender()) {
         this.fixedStepAccumulator = 0;
+        if (typeof this.scene._timeAccumulator === "number") {
+          this.scene._timeAccumulator = 0;
+        }
         return;
+      }
+      // Cap Babylon's internal lockstep backlog so browser hitches or tab
+      // restores cannot trigger a multi-step catch-up spiral.
+      if (
+        typeof this.scene._timeAccumulator === "number"
+        && typeof this.engine.getDeltaTime === "function"
+      ) {
+        const elapsedMs = Math.max(0, this.engine.getDeltaTime());
+        const debtMs = Math.max(0, this.scene._timeAccumulator);
+        const excessMs = Math.max(0, debtMs + elapsedMs - MAX_SIMULATION_BACKLOG_MS);
+        if (excessMs > 0) {
+          this.scene._timeAccumulator = Math.max(0, debtMs - excessMs);
+          this.engine._deltaTime = Math.min(elapsedMs, MAX_SIMULATION_BACKLOG_MS);
+        }
       }
       const resolutionChange = this.adaptiveResolution.observeFrame(
         this.pendingRenderTiming.wallDeltaSeconds,
@@ -251,6 +281,33 @@ export class PlayLoopRuntime {
       this.render();
     };
     this.engine.runRenderLoop(this.renderLoop);
+  }
+
+  /**
+   * Run synchronous pre-reveal warmup renders while suppressing gameplay step
+   * and frame observers so shader compilation behind the loading screen never
+   * advances clocks, schedules, or physics.
+   */
+  runWarmup(callback) {
+    if (typeof callback !== "function") return;
+    const previousWarmingUp = this.warmingUp;
+    this.warmingUp = true;
+    try {
+      if (typeof this.scene._timeAccumulator === "number") {
+        this.scene._timeAccumulator = 0;
+      }
+      callback();
+    } finally {
+      this.warmingUp = previousWarmingUp;
+      this.fixedStepAccumulator = 0;
+      if (typeof this.scene._timeAccumulator === "number") {
+        this.scene._timeAccumulator = 0;
+      }
+      this.engine.resetDeltaTime?.();
+      const now = performance.now();
+      this.previousRenderTime = now;
+      this.previousInterpolationTime = now;
+    }
   }
 
   dispose() {

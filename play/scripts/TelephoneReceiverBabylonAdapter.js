@@ -112,7 +112,10 @@ export class TelephoneReceiverBabylonAdapter {
     const subtree = [receiver, ...receiver.getDescendants(false)];
     const frozen = subtree.map(node => Boolean(node.isWorldMatrixFrozen));
     const snapshot = transformSnapshot(receiver);
-    for (const node of subtree) node.unfreezeWorldMatrix?.();
+    for (const node of subtree) {
+      node.unfreezeWorldMatrix?.();
+      if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
+    }
     this.active = {
       owner,
       binding: structuredClone(binding),
@@ -178,7 +181,10 @@ export class TelephoneReceiverBabylonAdapter {
     const active = this.active;
     this.active = null;
     if (!active || active.receiver.isDisposed?.()) return true;
-    for (const node of active.subtree) node.unfreezeWorldMatrix?.();
+    for (const node of active.subtree) {
+      node.unfreezeWorldMatrix?.();
+      if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
+    }
     restoreTransform(active.receiver, active.snapshot);
     active.receiver.computeWorldMatrix(true);
     for (const node of active.subtree.slice(1)) node.computeWorldMatrix?.(true);

@@ -306,7 +306,7 @@ export async function compileSceneryBundle(roots, {
     const candidates = new Set();
     for (const material of [...materialRecords.keys(), ...arrayMaterialIds.keys()]) {
       for (const texture of material.getActiveTextures()) candidates.add(texture);
-      if (!used.has(material)) material.dispose(false, false);
+      if (!used.has(material)) material.dispose(false, false, true);
     }
     for (const material of used) for (const texture of material?.getActiveTextures() || []) candidates.delete(texture);
     for (const texture of candidates) texture.dispose();
@@ -718,6 +718,7 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
             master.setEnabled(true);
             master.position.set(0, -10000, 0);
             master.freezeWorldMatrix();
+            master.doNotSyncBoundingInfo = true;
             master.metadata = { ...(restoreMetadata(part.metadata) || {}), preparedTemplateMaster: true };
             templateMasterByPart.set(part, master);
             templateMasters.push(master);
@@ -768,6 +769,9 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
         mesh.setPreTransformMatrix(B.Matrix.FromArray(part.matrix));
         mesh.setEnabled(part.enabled);
         mesh.freezeWorldMatrix();
+        if (!mesh.hasThinInstances && mesh.getTotalVertices() > 0) {
+          mesh.doNotSyncBoundingInfo = true;
+        }
         // Babylon infers this from TRS scaling, not a pre-transform matrix.
         // Flattened, frozen scenery must retain the source flag: both lighting
         // shaders and picking normals need inverse-transpose for stretched
@@ -808,13 +812,13 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       templateMasters.length = 0;
       templateMasterByPart.clear();
       for (const geometry of templateGeometries.values()) geometry.dispose();
-      for (const material of ownedMaterials) material?.dispose();
+      for (const material of ownedMaterials) material?.dispose(false, false, true);
       for (const texture of ownedTextures) texture.dispose();
     }};
   } catch (error) {
     for (const root of roots) root.dispose(false, false);
     for (const master of templateMasters) master.dispose(false, false);
-    for (const material of ownedMaterials) material?.dispose();
+    for (const material of ownedMaterials) material?.dispose(false, false, true);
     for (const texture of ownedTextures) texture.dispose();
     throw error;
   }

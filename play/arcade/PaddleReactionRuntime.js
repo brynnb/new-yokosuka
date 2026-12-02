@@ -133,6 +133,7 @@ export class PaddleReactionRuntime {
       if (!root) return null;
       for (const node of [root, ...root.getDescendants(false)]) {
         node.unfreezeWorldMatrix?.();
+        if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
       }
       const hitMeshes = [
         ...(root.getClassName?.() === "Mesh" ? [root] : []),

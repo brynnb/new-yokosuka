@@ -25,6 +25,66 @@ function browserPoint([nativeX, nativeZ]) {
   return [-nativeX, -nativeZ];
 }
 
+/**
+ * Attach collision positions and indices strictly in CPU memory using Babylon's
+ * postponeInternalCreation flag, avoiding WebGL VBO/IBO allocations for
+ * invisible collision walls until CollisionDebugger actually renders them.
+ */
+function applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices) {
+  const engine = scene.getEngine();
+  const posArray = positions instanceof Float32Array
+    ? positions
+    : new Float32Array(positions);
+  const vertexCount = posArray.length / 3;
+  const idxArray = (indices instanceof Uint32Array || indices instanceof Uint16Array)
+    ? indices
+    : (vertexCount <= 65535 ? new Uint16Array(indices) : new Uint32Array(indices));
+  const geometry = new BABYLON.Geometry(BABYLON.Geometry.RandomId(), scene);
+  // Apply empty geometry BEFORE attaching the postponed position buffer:
+  // Geometry._applyToMesh otherwise calls vertexBuffer.create() immediately.
+  geometry.applyToMesh(mesh);
+  const posBuffer = new BABYLON.VertexBuffer(
+    engine,
+    posArray,
+    BABYLON.VertexBuffer.PositionKind,
+    false,
+    /* postponeInternalCreation = */ true,
+    3,
+  );
+  geometry._vertexBuffers = geometry._vertexBuffers || {};
+  geometry._vertexBuffers[BABYLON.VertexBuffer.PositionKind] = posBuffer;
+  geometry._totalVertices = vertexCount;
+  geometry._indices = idxArray;
+  geometry._totalIndices = idxArray.length;
+  geometry._indexBufferIsUpdatable = false;
+  geometry._updateExtend(posArray);
+  mesh._createGlobalSubMesh(true);
+  mesh.refreshBoundingInfo({ updatePositionsArray: false });
+  mesh._gpuBuffersDeferred = true;
+}
+
+/** Materialize deferred WebGL vertex/index buffers on demand (e.g. CollisionDebugger). */
+export function ensureDeferredCollisionGpuBuffers(mesh) {
+  if (!mesh?._gpuBuffersDeferred) return;
+  mesh._gpuBuffersDeferred = false;
+  const geometry = mesh._geometry;
+  if (!geometry) return;
+  const vbs = geometry.getVertexBuffers();
+  if (vbs) {
+    for (const kind in vbs) {
+      const vb = vbs[kind];
+      if (vb && !vb.getBuffer()) vb.create();
+    }
+  }
+  if (!geometry._indexBuffer && geometry._indices?.length) {
+    geometry._indexBuffer = geometry._engine.createIndexBuffer(
+      geometry._indices,
+      Boolean(geometry._indexBufferIsUpdatable),
+      `Geometry_${geometry.id}_IndexBuffer`,
+    );
+  }
+}
+
 export function nativeCollisionSegments(geometry) {
   if (geometry?.kind === "segment") {
     return [[browserPoint(geometry.start), browserPoint(geometry.end)]];
@@ -352,13 +412,14 @@ function createShenmue2MeshCollision({
       `native_fldd_${definition.area}_${definition.fieldId}_${group.behavior}`,
       scene,
     );
-    const vertexData = new BABYLON.VertexData();
-    vertexData.positions = positions;
-    vertexData.indices = indices;
-    vertexData.applyToMesh(mesh, false);
+    applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices);
+    mesh.isVisible = false;
     mesh.visibility = 0;
     mesh.isPickable = false;
     mesh.checkCollisions = nativeCollisionBehaviorBlocksPlayer(group.behavior);
+    mesh.computeWorldMatrix(true);
+    mesh.freezeWorldMatrix();
+    mesh.doNotSyncBoundingInfo = true;
     mesh.metadata = {
       nativeCollision: true,
       nativeCollisionBehavior: group.behavior,
@@ -557,10 +618,7 @@ export function createNativeWorldCollision({
         + `${group.sectionIndex}_${group.code}`,
       scene,
     );
-    const vertexData = new BABYLON.VertexData();
-    vertexData.positions = positions;
-    vertexData.indices = indices;
-    vertexData.applyToMesh(mesh, false);
+    applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices);
     mesh.isVisible = false;
     mesh.visibility = 0;
     mesh.isPickable = false;
@@ -596,6 +654,7 @@ export function createNativeWorldCollision({
     if (code < NATIVE_DOOR_CODE_MIN || code > NATIVE_DOOR_CODE_MAX) {
       mesh.computeWorldMatrix(true);
       mesh.freezeWorldMatrix();
+      mesh.doNotSyncBoundingInfo = true;
     }
   }
   if (handoffs.length) {

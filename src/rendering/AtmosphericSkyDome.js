@@ -1050,8 +1050,34 @@ function getSceneSkyTextures(scene) {
   return cached;
 }
 
-function setVec3Uniform(material, name, vec) {
-  material.setVector3(name, new BABYLON.Vector3(vec[0], vec[1], vec[2]));
+function uniformCacheFor(material) {
+  let cache = material._nyUniformCache;
+  if (!cache) {
+    cache = { floats: Object.create(null), vec3: Object.create(null) };
+    material._nyUniformCache = cache;
+  }
+  return cache;
+}
+
+function setFloatUniform(material, cache, name, value) {
+  if (cache.floats[name] === value) return;
+  cache.floats[name] = value;
+  material.setFloat(name, value);
+}
+
+function setVec3Uniform(material, cache, name, vec) {
+  const x = vec[0];
+  const y = vec[1];
+  const z = vec[2];
+  let cached = cache.vec3[name];
+  if (cached && cached.x === x && cached.y === y && cached.z === z) return;
+  if (!cached) {
+    cached = new BABYLON.Vector3(x, y, z);
+    cache.vec3[name] = cached;
+  } else {
+    cached.set(x, y, z);
+  }
+  material.setVector3(name, cached);
 }
 
 export function applyAtmosphericSkyUniforms(skyDome, skyState) {
@@ -1059,41 +1085,42 @@ export function applyAtmosphericSkyUniforms(skyDome, skyState) {
   const params = skyState?.params;
   if (!material || !params) return;
 
-  material.setFloat("uBrightness", skyState.brightness ?? 1);
+  const cache = uniformCacheFor(material);
+  setFloatUniform(material, cache, "uBrightness", skyState.brightness ?? 1);
 
-  setVec3Uniform(material, "uZenithColor", params.zenithColor);
-  setVec3Uniform(material, "uMidSkyColor", params.midSkyColor);
-  setVec3Uniform(material, "uHorizonColor", params.horizonColor);
-  setVec3Uniform(material, "uHorizonBandColor", params.horizonBandColor);
-  setVec3Uniform(material, "uNadirColor", params.nadirColor);
-  material.setFloat("uHorizonFalloff", params.horizonFalloff);
-  material.setFloat("uHorizonBandSharpness", params.horizonBandSharpness);
+  setVec3Uniform(material, cache, "uZenithColor", params.zenithColor);
+  setVec3Uniform(material, cache, "uMidSkyColor", params.midSkyColor);
+  setVec3Uniform(material, cache, "uHorizonColor", params.horizonColor);
+  setVec3Uniform(material, cache, "uHorizonBandColor", params.horizonBandColor);
+  setVec3Uniform(material, cache, "uNadirColor", params.nadirColor);
+  setFloatUniform(material, cache, "uHorizonFalloff", params.horizonFalloff);
+  setFloatUniform(material, cache, "uHorizonBandSharpness", params.horizonBandSharpness);
 
-  setVec3Uniform(material, "uSunDirection", params.sunDirection);
-  setVec3Uniform(material, "uSunDiscColor", params.sunDiscColor);
-  setVec3Uniform(material, "uSunHaloColor", params.sunHaloColor);
-  material.setFloat("uSunDiscIntensity", params.sunDiscIntensity);
-  material.setFloat("uSunHaloStrength", params.sunHaloStrength);
-  material.setFloat("uSunHaloG", params.sunHaloG);
-  material.setFloat("uSunCosHalfApex", params.sunCosHalfApex);
+  setVec3Uniform(material, cache, "uSunDirection", params.sunDirection);
+  setVec3Uniform(material, cache, "uSunDiscColor", params.sunDiscColor);
+  setVec3Uniform(material, cache, "uSunHaloColor", params.sunHaloColor);
+  setFloatUniform(material, cache, "uSunDiscIntensity", params.sunDiscIntensity);
+  setFloatUniform(material, cache, "uSunHaloStrength", params.sunHaloStrength);
+  setFloatUniform(material, cache, "uSunHaloG", params.sunHaloG);
+  setFloatUniform(material, cache, "uSunCosHalfApex", params.sunCosHalfApex);
 
-  setVec3Uniform(material, "uMoonDirection", params.moonDirection);
-  setVec3Uniform(material, "uMoonColor", params.moonColor);
-  material.setFloat("uMoonIntensity", params.moonIntensity);
+  setVec3Uniform(material, cache, "uMoonDirection", params.moonDirection);
+  setVec3Uniform(material, cache, "uMoonColor", params.moonColor);
+  setFloatUniform(material, cache, "uMoonIntensity", params.moonIntensity);
 
-  setVec3Uniform(material, "uCloudLitColor", params.cloudLitColor);
-  setVec3Uniform(material, "uCloudShadowColor", params.cloudShadowColor);
-  setVec3Uniform(material, "uCloudRimColor", params.cloudRimColor);
-  material.setFloat("uCloudCoverage", params.cloudCoverage);
-  material.setFloat("uCloudOpacity", params.cloudOpacity);
-  material.setFloat("uCloudHorizonBoost", params.cloudHorizonBoost);
-  material.setFloat("uCloudShadowStrength", params.cloudShadowStrength);
-  material.setFloat("uCloudSilverLining", params.cloudSilverLining);
-  material.setFloat("uCloudSpeed", params.cloudSpeed);
-  material.setFloat("uCloudScale", params.cloudScale);
-  material.setFloat("uCloudDetailContrast", params.cloudDetailContrast);
+  setVec3Uniform(material, cache, "uCloudLitColor", params.cloudLitColor);
+  setVec3Uniform(material, cache, "uCloudShadowColor", params.cloudShadowColor);
+  setVec3Uniform(material, cache, "uCloudRimColor", params.cloudRimColor);
+  setFloatUniform(material, cache, "uCloudCoverage", params.cloudCoverage);
+  setFloatUniform(material, cache, "uCloudOpacity", params.cloudOpacity);
+  setFloatUniform(material, cache, "uCloudHorizonBoost", params.cloudHorizonBoost);
+  setFloatUniform(material, cache, "uCloudShadowStrength", params.cloudShadowStrength);
+  setFloatUniform(material, cache, "uCloudSilverLining", params.cloudSilverLining);
+  setFloatUniform(material, cache, "uCloudSpeed", params.cloudSpeed);
+  setFloatUniform(material, cache, "uCloudScale", params.cloudScale);
+  setFloatUniform(material, cache, "uCloudDetailContrast", params.cloudDetailContrast);
 
-  material.setFloat("uStarIntensity", params.starIntensity);
+  setFloatUniform(material, cache, "uStarIntensity", params.starIntensity);
 
   if (skyDome.metadata?.atmosphericSky) {
     skyDome.metadata.atmosphericSky.state = skyState;

@@ -13,7 +13,7 @@
     "assets:scenery:check": "node tools/assets/scenery-publication.mjs check",
     "test:scenery-models": "node scripts/testing/run-tests.mjs script tools/assets/validate-prepared-models.mjs",
     "test:scenery": "node scripts/testing/run-tests.mjs script tools/assets/validate-scenery-bundles.mjs",
-    "postinstall": "node scripts/prepare-emulatorjs.mjs",
+    "postinstall": "node scripts/prepare-emulatorjs.mjs && node scripts/patch-babylon-perf.mjs",
     "prepare:arcade": "node scripts/prepare-emulatorjs.mjs",
     "build:scheduled-actors": "node tools/actors/build_play_scheduled_actor_shards.mjs",
     "build:d000-scheduled-scene-objects": "node tools/worlds/build_d000_scheduled_scene_objects.mjs",

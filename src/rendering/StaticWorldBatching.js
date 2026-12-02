@@ -7,6 +7,10 @@ import {
   nativeMapLayerDefinition,
   numberedMapLayer,
 } from "./NativeMapLayerState.js";
+import {
+  freezeMaterialsInScene,
+  freezeStaticMeshBounds,
+} from "./SceneResources.js";
 
 export const STATIC_WORLD_BATCH_CELL_SIZE = 32;
 const WORK_BUDGET_MS = 8;
@@ -194,7 +198,7 @@ function* batchMapRoot(root, {
   for (const meshes of groups.values()) {
     if (meshes.length === 1) {
       meshes[0].metadata = staticMetadata(meshes[0], 1);
-      meshes[0].freezeWorldMatrix();
+      freezeStaticMeshBounds(meshes[0]);
       outputMeshCount++;
     } else {
       const source = meshes[0];
@@ -217,7 +221,7 @@ function* batchMapRoot(root, {
       Object.assign(merged, properties);
       if (source._mt5AlphaToCoverage) merged._mt5AlphaToCoverage = true;
       merged.metadata = metadata;
-      merged.freezeWorldMatrix();
+      freezeStaticMeshBounds(merged);
       mergedSourceMeshCount += meshes.length;
       outputMeshCount++;
     }
@@ -544,6 +548,8 @@ export function packStaticMeshesIntoTextureArrays(scene, meshes, {
 
   let packedMeshCount = 0;
   let arrayCount = 0;
+  // Track materials to freeze and replaced source materials for batched cleanup.
+  const newlyFrozenMaterials = new Set();
   const replacedMaterials = new Set();
 
   for (const group of groups.values()) {
@@ -638,8 +644,11 @@ export function packStaticMeshesIntoTextureArrays(scene, meshes, {
         if (isCoverage) entry.mesh._mt5AlphaToCoverage = true;
         packedMeshCount += 1;
       }
-      if (allSourcesFrozen) mat.freeze();
+      if (allSourcesFrozen) newlyFrozenMaterials.add(mat);
     }
+  }
+  if (newlyFrozenMaterials.size > 0) {
+    freezeMaterialsInScene(scene, newlyFrozenMaterials);
   }
 
   // Dispose replaced non-prepared materials whose last mesh owner moved onto a
@@ -655,7 +664,7 @@ export function packStaticMeshesIntoTextureArrays(scene, meshes, {
       for (const tex of mat.getActiveTextures?.() || []) {
         if (tex && !tex.isRenderTarget) candidateTextures.add(tex);
       }
-      mat.dispose(false, false);
+      mat.dispose(false, false, true);
     }
     if (candidateTextures.size > 0) {
       for (const mat of scene.materials) {
@@ -934,7 +943,7 @@ export async function batchPermanentStaticWorldRoots(scene, roots, {
     Object.assign(merged, properties);
     if (source._mt5AlphaToCoverage) merged._mt5AlphaToCoverage = true;
     merged.metadata = metadata;
-    merged.freezeWorldMatrix();
+    freezeStaticMeshBounds(merged);
     mergedSourceMeshCount += meshes.length;
     outputMeshCount += 1;
 
@@ -1103,7 +1112,7 @@ export async function batchRigidPlacementRoots(scene, roots, {
       Object.assign(merged, properties);
       if (source._mt5AlphaToCoverage) merged._mt5AlphaToCoverage = true;
       merged.metadata = metadata;
-      if (isFrozenPlacement) merged.freezeWorldMatrix();
+      if (isFrozenPlacement) freezeStaticMeshBounds(merged);
       rootMergedAny = true;
       outputMeshCount += 1;
     }
@@ -1242,7 +1251,7 @@ export async function batchControlledStaticMapRoots(scene, roots, {
       Object.assign(merged, properties);
       if (source._mt5AlphaToCoverage) merged._mt5AlphaToCoverage = true;
       merged.metadata = metadata;
-      merged.freezeWorldMatrix();
+      freezeStaticMeshBounds(merged);
       mergedSourceMeshCount += meshes.length;
       rootMerged = true;
     }

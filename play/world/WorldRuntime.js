@@ -25,6 +25,7 @@ export class WorldRuntime {
     syncAnimationMenu,
     syncCombat,
     advanceLoading,
+    warmScene = null,
     finishLoading,
     showLoadingError,
     persistLocation,
@@ -55,6 +56,7 @@ export class WorldRuntime {
     this.syncAnimationMenu = syncAnimationMenu;
     this.syncCombat = syncCombat;
     this.advanceLoading = advanceLoading;
+    this.warmScene = warmScene;
     this.finishLoading = finishLoading;
     this.showLoadingError = showLoadingError;
     this.persistLocation = persistLocation;
@@ -180,6 +182,7 @@ export class WorldRuntime {
         this.syncAnimationMenu();
         this.markPresenceDirty();
         this.advanceLoading();
+        if (reveal && this.warmScene) this.warmScene(signal);
         if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();
@@ -228,6 +231,7 @@ export class WorldRuntime {
         this.ready = true;
         this.syncAnimationMenu();
         this.advanceLoading();
+        if (reveal && this.warmScene) this.warmScene(signal);
         if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();

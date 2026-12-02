@@ -11,6 +11,7 @@ import {
   weatherSkyBrightness,
 } from "./LightingInterpolation.js";
 import { SceneStandardMaterial } from "./rendering/SceneStandardMaterial.js";
+import { markMaterialsDirtyInScene } from "./rendering/SceneResources.js";
 import {
   applyAtmosphericSkyUniforms,
   createAtmosphericSkyDome,
@@ -186,15 +187,44 @@ function createClassicSkyDome(scene) {
 function installSkyLastOpaqueSort(scene) {
   if (!scene || scene._skyLastOpaqueSortInstalled) return;
   scene._skyLastOpaqueSortInstalled = true;
-  const painterSort = BABYLON.RenderingGroup.PainterSortCompare;
-  // Draw sky dome LAST among opaque meshes in renderingGroup 0 (still before
-  // alpha-blended meshes) so buildings/terrain fill Z first and hardware
-  // Early-Z rejects occluded volumetric cloud pixels.
+  const SKY_SORT_KEY = 0x7fffffff;
+  let pass = 0;
+
+  function stampKey(subMesh) {
+    const mesh = subMesh._mesh || subMesh.getMesh();
+    const key = mesh?._isSkyDome === true
+      ? SKY_SORT_KEY
+      : (mesh?.material?.uniqueId ?? subMesh.getMaterial?.()?.uniqueId ?? 0);
+    subMesh._nyOpaquePass = pass;
+    subMesh._nyOpaqueKey = key;
+    return key;
+  }
+
+  // Pre-stamp integer sort keys once per renderingGroup 0 pass so the O(N log N)
+  // opaque sort compares plain integers and groups identical frozen materials
+  // consecutively (maximizing Babylon's isCachedMaterialInvalid / mustRebind=false
+  // fast path) while still drawing the volumetric sky dome LAST for Early-Z.
+  scene.onBeforeRenderingGroupObservable.add((groupInfo) => {
+    if (groupInfo.renderingGroupId !== 0) return;
+    pass += 1;
+    const opaque = groupInfo.renderingManager?._renderingGroups?.[0]?._opaqueSubMeshes;
+    if (!opaque) return;
+    const data = opaque.data;
+    const len = opaque.length;
+    for (let i = 0; i < len; i += 1) {
+      const sub = data[i];
+      const mesh = sub._mesh;
+      sub._nyOpaquePass = pass;
+      sub._nyOpaqueKey = mesh?._isSkyDome === true
+        ? SKY_SORT_KEY
+        : (mesh?.material?.uniqueId ?? sub.getMaterial?.()?.uniqueId ?? 0);
+    }
+  }, 1 << 0);
+
   scene.setRenderingOrder(0, (a, b) => {
-    const aSky = a._mesh._isSkyDome === true;
-    const bSky = b._mesh._isSkyDome === true;
-    if (aSky !== bSky) return aSky ? 1 : -1;
-    return painterSort(a, b);
+    const ka = a._nyOpaquePass === pass ? a._nyOpaqueKey : stampKey(a);
+    const kb = b._nyOpaquePass === pass ? b._nyOpaqueKey : stampKey(b);
+    return ka - kb;
   });
 }
 
@@ -289,6 +319,7 @@ graphicsPreferences.subscribe(() => {
 });
 
 export function createLights(scene) {
+  installSkyLastOpaqueSort(scene);
   state.hemiLight = new BABYLON.HemisphericLight(
     "light",
     new BABYLON.Vector3(0, 1, 0),
@@ -353,6 +384,7 @@ export function applyLightingPreset(L, storyAmbientFill = 0) {
     syncedPresetMaterials = new WeakSet();
   }
   const materials = scene.materials;
+  const changedFrozen = new Set();
   for (let i = 0; i < materials.length; i += 1) {
     const m = materials[i];
     if (!valuesChanged && syncedPresetMaterials.has(m)) continue;
@@ -373,10 +405,15 @@ export function applyLightingPreset(L, storyAmbientFill = 0) {
       && !m.ambientColor.equalsFloats(0, 0, 0)
     );
     if (!needsAmbient && !needsEmissive && !needsSceneAmbientResync) continue;
-    if (wasFrozen) m.unfreeze();
     if (needsAmbient) updateStoryAmbient(m, L.ambientColor, storyAmbientFill);
     if (needsEmissive) m.emissiveColor.copyFromFloats(er, eg, eb);
-    if (wasFrozen) m.freeze();
+    if (wasFrozen) changedFrozen.add(m);
+  }
+  if (changedFrozen.size > 0) {
+    // Re-upload updated emissive/ambient UBO fields across all changed frozen
+    // materials in a single O(meshes) pass instead of calling unfreeze/freeze
+    // (2 full scene.meshes scans) per material.
+    markMaterialsDirtyInScene(scene, changedFrozen, { forceRebind: true });
   }
 }
 

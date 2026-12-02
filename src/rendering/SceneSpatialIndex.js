@@ -9,6 +9,7 @@ const indexesByScene = new WeakMap();
 /** Transfer resident geometry to a moving owner, before or after world indexing. */
 export function markWorldMeshDynamic(mesh) {
   mesh.unfreezeWorldMatrix?.();
+  if ("doNotSyncBoundingInfo" in mesh) mesh.doNotSyncBoundingInfo = false;
   mesh.metadata = { ...mesh.metadata, dynamicWorldGeometry: true };
   indexesByScene.get(mesh.getScene?.())?.makeDynamic(mesh);
 }
@@ -189,7 +190,7 @@ export class WorldRaycastIndex {
     const renderStaticMeshes = [];
     for (const mesh of this.staticMeshes) {
       mesh.computeWorldMatrix(true);
-      if (mesh.metadata?.nativeCollision === true) continue;
+      if (mesh.metadata?.nativeCollision === true && !mesh.metadata?.collisionDebug) continue;
       renderStaticMeshes.push(mesh);
       const bounds = mesh.getBoundingInfo().boundingBox;
       minimum.minimizeInPlace(bounds.minimumWorld);
@@ -218,10 +219,11 @@ export class WorldRaycastIndex {
           const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
           if (!hasVerts) continue;
           const isNativeColi = mesh.metadata?.nativeCollision === true;
+          const isHiddenNativeColi = isNativeColi && !mesh.metadata?.collisionDebug;
           if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
             interactive.push(mesh);
           }
-          if (!isNativeColi) renderList.push(mesh);
+          if (!isHiddenNativeColi) renderList.push(mesh);
         }
         this.interactiveDynamicDirty = false;
       }

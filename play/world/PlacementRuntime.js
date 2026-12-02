@@ -11,14 +11,24 @@ import { readPlacementModelAssets, createPlacementModelLoader,
   groupWorldPlacements, preparePlacementRoots, placementInitiallyEnabled,
 } from "../../src/rendering/WorldPlacementAssets.js";
 import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
+import {
+  freezeMaterialsInScene,
+  freezeStaticMeshBounds,
+} from "../../src/rendering/SceneResources.js";
 
-function freezePlacedRoot(root, freezeWorldMatrices = true) {
+function freezePlacedRoot(root, freezeWorldMatrices = true, materialsToFreeze = null) {
   for (const node of [root, ...root.getDescendants(false)]) {
-    node.computeWorldMatrix?.(true);
-    if (freezeWorldMatrices) node.freezeWorldMatrix?.();
+    if (freezeWorldMatrices) {
+      freezeStaticMeshBounds(node);
+    } else {
+      node.computeWorldMatrix?.(true);
+    }
     // Prepared copies share materials (including with scenery). Binding must
     // still update for each copy's transform, lights and visibility.
-    if (!root._preparedModelTemplate) node.material?.freeze?.();
+    if (!root._preparedModelTemplate && node.material && !node.material.isFrozen) {
+      if (materialsToFreeze) materialsToFreeze.add(node.material);
+      else node.material.freeze?.();
+    }
   }
 }
 
@@ -61,6 +71,7 @@ export class PlacementRuntime {
     if (!placements?.length) return;
     const placedRoots = [];
     const placementAuditRecords = [];
+    const materialsToFreeze = new Set();
     const groups = groupWorldPlacements(placements);
     let nextGroup = 0;
     const loadNextGroup = async () => {
@@ -73,6 +84,7 @@ export class PlacementRuntime {
           worldId,
           placedRoots,
           placementAuditRecords,
+          materialsToFreeze,
           signal, preparedModels,
         });
         onModelLoaded?.();
@@ -88,6 +100,9 @@ export class PlacementRuntime {
     const failed = results.find(result => result.status === "rejected");
     if (failed) throw failed.reason;
     signal?.throwIfAborted();
+    if (materialsToFreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, materialsToFreeze);
+    }
     this.doorInteractions.resolvePairedSlidingPanels();
     await this.authMovementRuntime.register(placedRoots);
     const placementAudit = summarizeRuntimePlacementAudit(
@@ -122,7 +137,16 @@ export class PlacementRuntime {
     });
   }
 
-  async loadModelGroup({model, modelPlacements, worldId, placedRoots, placementAuditRecords, signal, preparedModels}) {
+  async loadModelGroup({
+    model,
+    modelPlacements,
+    worldId,
+    placedRoots,
+    placementAuditRecords,
+    materialsToFreeze,
+    signal,
+    preparedModels,
+  }) {
     const prepared = preparedModels?.hasModel(model);
     let modelBuffer, texturePack, placementLoader;
     if (!prepared) {
@@ -231,6 +255,7 @@ export class PlacementRuntime {
           )
             && !placement.runtime?.authoredMovementFile
             && !hasAmbientAnimation,
+          materialsToFreeze,
         );
       }
       if (prepared) await new Promise(resolve => setTimeout(resolve, 0));

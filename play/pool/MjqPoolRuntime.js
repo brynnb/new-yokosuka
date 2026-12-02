@@ -312,8 +312,10 @@ export function poolWorldPosition(
 function preserveUnderPivot(root, pivot) {
   root.computeWorldMatrix?.(true);
   root.unfreezeWorldMatrix?.();
+  if ("doNotSyncBoundingInfo" in root) root.doNotSyncBoundingInfo = false;
   for (const descendant of root.getDescendants?.(false) || []) {
     descendant.unfreezeWorldMatrix?.();
+    if ("doNotSyncBoundingInfo" in descendant) descendant.doNotSyncBoundingInfo = false;
   }
   root.setParent(pivot);
 }
