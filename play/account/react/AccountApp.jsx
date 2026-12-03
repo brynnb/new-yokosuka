@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-sunset.png?url";
+import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-foreground.png?url";
 import { readReviewComments } from "../../ui/react/cutsceneReviewComments.js";
 import { isAudioActivationGesture } from "../../audio/UserActivation.js";
 import {
@@ -7,13 +7,16 @@ import {
   Callout,
   Card,
   Checkbox,
+  Dialog,
   TextField,
 } from "@radix-ui/themes";
 import { graphicsPreferences } from "../../../src/rendering/GraphicsPreferences.js";
 
 import {
+  MAX_CHARACTER_SLOTS,
   characterSlots,
 } from "../AccountRules.js";
+import "../../styles/character-screens.css";
 import { AccountMenuKeyboard } from "../AccountMenuKeyboard.js";
 import {
   readStoredEntryTheme,
@@ -25,9 +28,13 @@ import {
 } from "../../ui/react/settingsStore.js";
 import { worldLabelForId } from "../../config/worlds.js";
 import { CUTSCENES } from "../../config/cutscenes.js";
+import CHARACTER_DESCRIPTIONS from "../../data/character-descriptions.json" with { type: "json" };
 import {
+  AVATAR_FILTER_CATEGORIES,
   AvatarBrowserDialog,
   CharacterPreview,
+  avatarPortraitUrl,
+  filterPlayableCharacters,
 } from "./AvatarBrowserDialog.jsx";
 import {
   setAccountEntryTheme,
@@ -534,151 +541,267 @@ function avatarFor(character, playableCharacters) {
     || null;
 }
 
+function PeriodPanelButton({
+  tone = "burgundy",
+  className = "",
+  type = "button",
+  ...props
+}) {
+  return (
+    <Button
+      {...props}
+      type={type}
+      variant="soft"
+      data-tone={tone}
+      className={`account-control menu-panel-button ${className}`.trim()}
+    />
+  );
+}
+
+const CHARACTER_SELECT_DESTINATIONS = Object.freeze([
+  Object.freeze({
+    id: "exterior",
+    kicker: "District",
+    title: "Hazuki Residence",
+    image: "/images/location-cards/exterior.webp",
+  }),
+  Object.freeze({
+    id: "yamanose",
+    kicker: "District",
+    title: "Yamanose",
+    image: "/images/location-cards/yamanose.webp",
+  }),
+  Object.freeze({
+    id: "sakuragaoka",
+    kicker: "District",
+    title: "Sakuragaoka",
+    image: "/images/location-cards/sakuragaoka.webp",
+  }),
+  Object.freeze({
+    id: "dobuita",
+    kicker: "District",
+    title: "Dobuita",
+    image: "/images/location-cards/dobuita.webp",
+  }),
+  Object.freeze({
+    id: "mfsy",
+    kicker: "District",
+    title: "New Yokosuka Harbor",
+    image: "/images/location-cards/mfsy.webp",
+  }),
+  Object.freeze({
+    id: "arcade",
+    kicker: "Arcade",
+    title: "You Arcade",
+    image: "/images/location-cards/arcade.webp",
+  }),
+  Object.freeze({
+    id: "cinema",
+    kicker: "Cinema",
+    title: "Cinema",
+    image: "/images/location-cards/cinema.webp",
+  }),
+]);
+
 function CharacterSelectScreen() {
   const controller = useAccountStore((state) => state.controller);
   const characters = useAccountStore((state) => state.characters);
   const selected = useAccountStore((state) => state.selectedCharacter);
-  const mobile = useMobileAccountLayout();
-  const avatar = avatarFor(selected, controller.playableCharacters);
-  const selectedIndex = characters.findIndex(
-    (character) => character.id === selected?.id,
+  const selectedDestinationWorldId = useAccountStore(
+    (state) => state.selectedDestinationWorldId || null,
   );
-  const selectRelativeCharacter = (offset) => {
-    if (!characters.length) {
-      controller.sounds?.blocked();
-      return;
-    }
-    const currentIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    const nextIndex = (
-      currentIndex + offset + characters.length
-    ) % characters.length;
-    controller.selectCharacter(characters[nextIndex]);
-  };
+  const error = useAccountStore((state) => state.error);
+  const selectionRef = useRef(null);
+  const destinationsRef = useRef(null);
+  const avatar = selected
+    ? avatarFor(selected, controller.playableCharacters)
+    : null;
+
+  useEffect(() => {
+    const list = destinationsRef.current;
+    if (!list) return undefined;
+    const onWheel = (event) => {
+      if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
+      const maximum = Math.max(0, list.scrollHeight - list.clientHeight);
+      if (maximum <= 0) return;
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 16;
+      else if (event.deltaMode === 2) delta *= Math.max(1, list.clientHeight);
+      list.scrollTop = Math.max(0, Math.min(maximum, list.scrollTop + delta));
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    list.addEventListener("wheel", onWheel, { passive: false });
+    return () => list.removeEventListener("wheel", onWheel);
+  }, []);
+
+  useEffect(() => {
+    const host = selectionRef.current;
+    if (!host) return undefined;
+    const keyboard = new AccountMenuKeyboard({
+      overlay: host,
+      sounds: controller?.sounds,
+    });
+    host.querySelector(
+      '[aria-pressed="true"], .ny-character-card:not(:disabled)',
+    )?.focus({ preventScroll: true });
+    return () => keyboard.dispose();
+  }, [controller]);
+
   return (
-    <AccountShell
-      title="Character Select"
-      copy=""
-      className="account-shell-characters"
+    <section
+      ref={selectionRef}
+      className="ny-character-screen"
+      aria-label="Character Select"
+      onClick={(event) => {
+        if (event.target.closest("button:not(:disabled)")) {
+          controller?.sounds?.confirm();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        controller?.sounds?.confirm();
+        controller?.logout();
+      }}
     >
-      <div className="character-select-layout">
-        {!mobile && (
-          <div className="character-slots">
-            {characterSlots(characters).map((character, index) => {
-              return (
-                <AccountButton
-                  key={character?.id || `empty-${index}`}
-                  className={[
-                    "character-slot",
-                    "character-slot-button",
-                    character?.id === selected?.id ? "selected" : "",
-                    character ? "" : "empty",
-                  ].filter(Boolean).join(" ")}
-                  disabled={!character && !controller.canCreateCharacter()}
-                  onClick={() => character
-                    ? controller.selectCharacter(character)
-                    : controller.showCharacterCreator()}
-                >
-                  <span className="character-slot-number">
-                    Slot {index + 1}
-                  </span>
-                  <strong>
-                    {character?.name || "Create New Character"}
-                  </strong>
-                  {character && (
-                    <small>
-                      {worldLabelForId(character.worldId)}
-                    </small>
-                  )}
-                </AccountButton>
-              );
-            })}
-          </div>
-        )}
-        <section className="character-detail">
-          <CharacterPreview character={avatar} />
-          <div className="character-detail-copy">
-            <h2>{selected?.name || "No character selected"}</h2>
-            <p>
-              {selected
-                ? worldLabelForId(selected.worldId)
-                : "Choose an empty slot to create your first character."}
-            </p>
-          </div>
-        </section>
-      </div>
-      {mobile && (
-        <div className="character-carousel-actions">
-          <AccountButton
-            className={[
-              "character-model-arrow",
-              "character-carousel-arrow",
-              "ny-button-light",
-              "account-button-big",
-            ].join(" ")}
-            aria-label="Previous character"
-            disabled={!characters.length}
-            onClick={() => selectRelativeCharacter(-1)}
-          >
-            <ChevronIcon direction="left" />
-          </AccountButton>
-          <AccountButton
-            className="ny-button-primary account-button-big character-carousel-enter"
-            disabled={!selected && characters.length > 0}
-            onClick={() => selected
-              ? controller.enterWorld()
-              : controller.showCharacterCreator()}
-          >
-            {selected ? "Enter World" : "Create Character"}
-          </AccountButton>
-          <AccountButton
-            className={[
-              "character-model-arrow",
-              "character-carousel-arrow",
-              "ny-button-light",
-              "account-button-big",
-            ].join(" ")}
-            aria-label="Next character"
-            disabled={!characters.length}
-            onClick={() => selectRelativeCharacter(1)}
-          >
-            <ChevronIcon direction="right" />
-          </AccountButton>
-        </div>
-      )}
-      <div className="account-footer-actions">
-        <AccountButton
-          className="selection-change ny-button-light"
+      <header className="ny-character-header">
+        <button
+          type="button"
+          className="ny-character-back account-control"
           onClick={() => controller.logout()}
         >
-          Back
-        </AccountButton>
-        {mobile && (
-          <AccountButton
-            className="ny-button-light character-select-create"
-            disabled={!controller.canCreateCharacter()}
-            onClick={() => controller.showCharacterCreator()}
-          >
-            Create Character
-          </AccountButton>
+          ‹ Go Back
+        </button>
+        <h1 className="ny-character-title">Character Select</h1>
+      </header>
+
+      <section className="ny-character-stage" aria-label="Selected character preview">
+        {avatar && <CharacterPreview character={avatar} yawDegrees={15} />}
+        {!avatar && (
+          <p className="ny-character-empty">
+            Choose a character or create a new traveler.
+          </p>
         )}
-        <AccountButton
-          className="ny-button-light"
+      </section>
+
+      <aside className="ny-character-roster" aria-label="Characters">
+        <h2 className="ny-character-section-heading">
+          Characters · {characters.length} / {MAX_CHARACTER_SLOTS}
+        </h2>
+        <div className="ny-character-cards">
+          {characters.map((character, index) => {
+            const model = avatarFor(character, controller.playableCharacters);
+            const isSelected = character.id === selected?.id;
+            return (
+              <button
+                key={character.id}
+                type="button"
+                className="ny-character-card menu-framed-surface account-control"
+                aria-pressed={isSelected}
+                onClick={() => controller.selectCharacter(character)}
+              >
+                <span className="ny-character-card-main">
+                  <span className="ny-character-card-slot">Slot {index + 1}</span>
+                  <strong className="ny-character-card-name">{character.name}</strong>
+                  {model && (
+                    <span className="ny-character-card-model">{model.label}</span>
+                  )}
+                </span>
+                <span className="ny-character-card-location">
+                  {worldLabelForId(character.worldId)}
+                </span>
+              </button>
+            );
+          })}
+          {characters.length < MAX_CHARACTER_SLOTS && controller.canCreateCharacter() && (
+            <button
+              type="button"
+              className="ny-character-card ny-character-card-empty account-control"
+              onClick={() => controller.showCharacterCreator()}
+            >
+              + Create New Character
+            </button>
+          )}
+        </div>
+      </aside>
+
+      <div className="ny-character-management">
+        <PeriodPanelButton
+          tone="olive"
+          disabled={!controller.canCreateCharacter()}
+          onClick={() => controller.showCharacterCreator()}
+        >
+          New Character
+        </PeriodPanelButton>
+        <PeriodPanelButton
+          tone="burgundy"
           disabled={!selected}
           onClick={() => controller.confirmDelete(selected)}
         >
           Delete
-        </AccountButton>
-        {!mobile && (
-          <AccountButton
-            className="ny-button-primary account-button-big"
-            disabled={!selected}
-            onClick={() => controller.enterWorld()}
-          >
-            Enter World
-          </AccountButton>
-        )}
+        </PeriodPanelButton>
       </div>
-    </AccountShell>
+
+      <aside className="ny-character-details-panel" aria-label="Locations">
+        <div
+          ref={destinationsRef}
+          className="ny-location-cards"
+          aria-label="Major areas, arcade, and cinema"
+        >
+          {CHARACTER_SELECT_DESTINATIONS.map((destination) => {
+            const isSelected = selectedDestinationWorldId === destination.id;
+            return (
+              <button
+                key={destination.id}
+                type="button"
+                className="account-menu-card account-menu-card-welcome menu-framed-surface ny-location-card account-control"
+                style={{
+                  "--ny-location-card-image": `url("${destination.image}")`,
+                }}
+                aria-pressed={isSelected}
+                onClick={() => controller.selectDestinationWorld(destination.id)}
+              >
+                <strong className="ny-location-card-title">
+                  {destination.title}
+                </strong>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="account-menu-card account-menu-card-parchment ny-character-journey-card account-control"
+          aria-pressed={!selectedDestinationWorldId}
+          onClick={() => {
+            if (selectedDestinationWorldId) {
+              controller.selectDestinationWorld(selectedDestinationWorldId);
+            }
+          }}
+        >
+          <span className="ny-character-journey-kicker">
+            Last Known Location
+          </span>
+          <strong className="ny-character-journey-location">
+            {selected ? worldLabelForId(selected.worldId) : "Yokosuka"}
+          </strong>
+        </button>
+      </aside>
+
+      <div className="ny-character-launch">
+        <PeriodPanelButton
+          tone="burgundy"
+          className="ny-character-primary-btn"
+          disabled={!selected}
+          onClick={() => controller.enterWorld()}
+        >
+          Enter World
+        </PeriodPanelButton>
+        <ErrorMessage error={error} />
+      </div>
+    </section>
   );
 }
 
@@ -689,74 +812,96 @@ function CharacterCreateScreen() {
   );
   const name = useAccountStore((state) => state.creatorName || "");
   const error = useAccountStore((state) => state.error);
-  const [browserOpen, setBrowserOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const avatarPanelRef = useRef(null);
+  const avatarGridRef = useRef(null);
   const avatar = controller.playableCharacters[avatarIndex];
+  const avatarDescription = (avatar && CHARACTER_DESCRIPTIONS[avatar.id])
+    || "A resident of Yokosuka navigating the streets of Yamanose, Dobuita, and the harbor. Ready to explore the town and cross paths with locals across every district.";
+
+  useEffect(() => {
+    const panel = avatarPanelRef.current;
+    const grid = avatarGridRef.current;
+    if (!panel || !grid) return undefined;
+    const onWheel = (event) => {
+      if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
+      const maximum = Math.max(0, grid.scrollHeight - grid.clientHeight);
+      if (maximum <= 0) return;
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 16;
+      else if (event.deltaMode === 2) delta *= Math.max(1, grid.clientHeight);
+      grid.scrollTop = Math.max(0, Math.min(maximum, grid.scrollTop + delta));
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    panel.addEventListener("wheel", onWheel, { passive: false });
+    return () => panel.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const avatarIndexById = useMemo(() => {
+    const map = new Map();
+    controller.playableCharacters.forEach((entry, index) => {
+      map.set(entry.id, index);
+    });
+    return map;
+  }, [controller.playableCharacters]);
+
+  const filteredAvatars = useMemo(() => {
+    const matched = filterPlayableCharacters(controller.playableCharacters, {
+      query: searchQuery,
+      category: selectedCategory,
+    });
+    return matched;
+  }, [controller.playableCharacters, searchQuery, selectedCategory]);
+
   return (
-    <AccountShell
-      title="Character Creation"
-      copy=""
-      className="account-shell-creator"
+    <form
+      className="ny-character-screen ny-character-creator-screen"
+      aria-label="Character Creation"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        controller.createCharacter();
+      }}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
-        if (browserOpen) return;
         event.preventDefault();
         event.stopPropagation();
         controller.sounds?.confirm();
         controller.backToCharacterSelect();
       }}
     >
-      <div className="character-create-layout">
-        <section className="character-create-preview">
-          <CharacterPreview character={avatar} />
-          <div className="character-model-picker">
-            <div className="character-model-picker-controls">
-              <AccountButton
-                className={[
-                  "character-model-arrow",
-                  "ny-button-light",
-                  "account-button-big",
-                ].join(" ")}
-                aria-label="Previous character model"
-                onClick={() => controller.setCreatorAvatarIndex(
-                  avatarIndex - 1,
-                )}
-              >
-                <ChevronIcon direction="left" />
-              </AccountButton>
-              <strong>{avatar.label}</strong>
-              <AccountButton
-                className={[
-                  "character-model-arrow",
-                  "ny-button-light",
-                  "account-button-big",
-                ].join(" ")}
-                aria-label="Next character model"
-                onClick={() => controller.setCreatorAvatarIndex(
-                  avatarIndex + 1,
-                )}
-              >
-                <ChevronIcon direction="right" />
-              </AccountButton>
-            </div>
-            <AccountButton
-              className="ny-button-light account-button-big character-browse-all"
-              onClick={() => setBrowserOpen(true)}
-            >
-              Browse All
-            </AccountButton>
-          </div>
-        </section>
-        <form
-          className="account-form character-create-form"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            controller.createCharacter();
+      <header className="ny-character-header">
+        <button
+          type="button"
+          className="ny-character-back account-control"
+          onClick={() => {
+            controller.sounds?.confirm();
+            controller.backToCharacterSelect();
           }}
         >
-          <label>
+          ‹ Go Back
+        </button>
+        <h1 className="ny-character-title">Character Creation</h1>
+      </header>
+
+      <section className="ny-character-stage" aria-label="New character preview">
+        {avatar && <CharacterPreview character={avatar} yawDegrees={15} />}
+      </section>
+
+      <aside className="ny-creation-lore" aria-label="Character details and name">
+        <section className="account-menu-card account-menu-card-welcome menu-framed-surface ny-creation-lore-card">
+          <h2>{avatar?.label || "Traveler"}</h2>
+          <p>{avatarDescription}</p>
+        </section>
+
+        <section className="account-menu-card-parchment ny-creation-option">
+          <label htmlFor="ny-creator-name">
             Character Name
             <input
+              id="ny-creator-name"
+              className="ny-creation-name-input"
               type="text"
               placeholder="Enter a name"
               autoComplete="off"
@@ -767,50 +912,125 @@ function CharacterCreateScreen() {
               autoFocus
             />
           </label>
-          <p className="character-name-guidance">
-            {avatar.id === "ryo"
-              ? "Starts in Story mode with the full opening. You can switch to Free roam in the sidebar."
-              : "Starts in Free roam in Dobuita after the Shenhua and hawk opening. You can switch to Story mode as Ryo later."}
+          <p className="ny-creation-guidance">
+            3–24 letters, with at most one internal space and one internal
+            hyphen. Capitalization is automatic, and main Shenmue character
+            names aren’t allowed.
           </p>
-          <AccountButton
-            className="ny-button-primary account-button-big"
+        </section>
+
+        <div className="ny-creation-submit">
+          <PeriodPanelButton
             type="submit"
+            tone="olive"
+            className="ny-character-primary-btn"
           >
             Create Character
-          </AccountButton>
-          <p className="character-name-guidance">
-            Names must be 3–24 letters, with at most one internal space and one
-            internal hyphen. Capitalization is automatic, and main Shenmue
-            character names aren’t allowed.
-          </p>
-          <ErrorMessage error={error} />
-          <AccountButton
-            className={[
-              "character-create-back",
-              "ny-button-light",
-              "account-button-big",
-            ].join(" ")}
-            onClick={() => controller.backToCharacterSelect()}
+          </PeriodPanelButton>
+        </div>
+
+        <ErrorMessage error={error} />
+      </aside>
+
+      <aside
+        ref={avatarPanelRef}
+        className="ny-creation-avatars menu-framed-surface"
+        aria-label="Playable character models"
+      >
+        <div className="ny-avatar-filter-bar">
+          <div className="ny-avatar-search-row">
+            <input
+              id="ny-avatar-search"
+              type="search"
+              className="ny-avatar-search-input"
+              placeholder="Search by name"
+              aria-label="Search by name"
+              autoComplete="off"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+            <span
+              className="ny-avatar-filter-status"
+              role="status"
+              aria-live="polite"
+            >
+              {filteredAvatars.length} / {controller.playableCharacters.length}
+            </span>
+          </div>
+          <div
+            className="ny-avatar-category-tabs"
+            role="tablist"
+            aria-label="Character categories"
           >
-            Cancel
-          </AccountButton>
-        </form>
+            {AVATAR_FILTER_CATEGORIES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === item.id}
+                className="ny-avatar-category-chip"
+                onClick={() => setSelectedCategory(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          ref={avatarGridRef}
+          className="ny-avatar-grid"
+          role="listbox"
+          aria-label="Playable avatars"
+        >
+          {filteredAvatars.map((character) => {
+            const isSelected = character.id === avatar?.id;
+            const targetIndex = avatarIndexById.get(character.id) ?? 0;
+            return (
+              <button
+                key={character.id}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                aria-pressed={isSelected}
+                className={`ny-avatar-tile account-control${isSelected ? " is-selected" : ""}`}
+                onClick={() => {
+                  controller.sounds?.confirm();
+                  controller.setCreatorAvatarIndex(targetIndex);
+                }}
+              >
+                <span className="ny-avatar-tile-media">
+                  <img
+                    className="ny-avatar-portrait"
+                    src={avatarPortraitUrl(character.id)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                <span className="ny-avatar-tile-label">{character.label}</span>
+              </button>
+            );
+          })}
+          {filteredAvatars.length === 0 && (
+            <p className="ny-avatar-empty">No characters match your filter.</p>
+          )}
+        </div>
+      </aside>
+
+      <div className="ny-creation-cancel">
+        <PeriodPanelButton
+          tone="burgundy"
+          className="ny-character-primary-btn"
+          onClick={() => {
+            controller.sounds?.confirm();
+            controller.backToCharacterSelect();
+          }}
+        >
+          Cancel
+        </PeriodPanelButton>
       </div>
-      <AvatarBrowserDialog
-        characters={controller.playableCharacters}
-        selectedId={avatar.id}
-        open={browserOpen}
-        onOpenChange={setBrowserOpen}
-        onSelect={(character) => {
-          controller.setCreatorAvatarIndex(
-            controller.playableCharacters.findIndex(
-              ({ id }) => id === character.id,
-            ),
-          );
-          setBrowserOpen(false);
-        }}
-      />
-    </AccountShell>
+    </form>
   );
 }
 
@@ -919,27 +1139,40 @@ function DeleteCharacterScreen() {
   const character = useAccountStore((state) => state.deleteTarget);
   const error = useAccountStore((state) => state.error);
   return (
-    <AccountShell
-      title={`Delete ${character?.name}?`}
-      copy="This permanently deletes this character and all of their saved progress."
-      className="account-shell-entry"
-    >
-      <div className="account-entry-actions">
-        <AccountButton
-          className="danger"
-          onClick={() => controller.deleteCharacter()}
-        >
-          Delete Character
-        </AccountButton>
-        <AccountButton
-          className="ny-button-primary"
-          onClick={() => controller.backToCharacterSelect()}
-        >
-          Cancel
-        </AccountButton>
-      </div>
-      <ErrorMessage error={error} />
-    </AccountShell>
+    <Dialog.Root open>
+      <Dialog.Content
+        className="account-menu-about account-menu-card-parchment ny-delete-dialog"
+        maxWidth="520px"
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          controller.backToCharacterSelect();
+        }}
+        onPointerDownOutside={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <Dialog.Title className="account-menu-dialog-title">
+          Delete {character?.name}?
+        </Dialog.Title>
+        <Dialog.Description>
+          This permanently deletes this character and all of their saved progress.
+        </Dialog.Description>
+        <ErrorMessage error={error} />
+        <div className="ny-delete-dialog-actions">
+          <PeriodPanelButton
+            tone="olive"
+            onClick={() => controller.backToCharacterSelect()}
+          >
+            Cancel
+          </PeriodPanelButton>
+          <PeriodPanelButton
+            tone="burgundy"
+            onClick={() => controller.deleteCharacter()}
+          >
+            Delete Character
+          </PeriodPanelButton>
+        </div>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }
 

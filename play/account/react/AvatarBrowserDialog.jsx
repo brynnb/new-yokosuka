@@ -1,9 +1,43 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Dialog,
   ScrollArea,
 } from "@radix-ui/themes";
+
+export const AVATAR_FILTER_CATEGORIES = Object.freeze([
+  Object.freeze({ id: "all", label: "All" }),
+  Object.freeze({ id: "main", label: "Main" }),
+  Object.freeze({ id: "men", label: "Men" }),
+  Object.freeze({ id: "women", label: "Women" }),
+  Object.freeze({ id: "kids", label: "Kids" }),
+  Object.freeze({ id: "animals", label: "Animals" }),
+]);
+
+export function avatarPortraitUrl(id) {
+  return `/images/character-avatars/${encodeURIComponent(id)}.webp`;
+}
+
+export function categoryForCharacter(character) {
+  return character?.category || "main";
+}
+
+export function filterPlayableCharacters(
+  characters,
+  { query = "", category = "all" } = {},
+) {
+  const normalizedQuery = String(query || "").trim().toLowerCase();
+  const normalizedCategory = String(category || "all").toLowerCase();
+  return (characters || []).filter((character) => {
+    const charCategory = categoryForCharacter(character);
+    if (normalizedCategory !== "all" && charCategory !== normalizedCategory) {
+      return false;
+    }
+    if (!normalizedQuery) return true;
+    const label = String(character.label || "").toLowerCase();
+    return label.includes(normalizedQuery);
+  });
+}
 
 function CharacterPreview({ character, motion = "idle", yawDegrees = 0 }) {
   const hostRef = useRef(null);
@@ -34,39 +68,6 @@ function CharacterPreview({ character, motion = "idle", yawDegrees = 0 }) {
   return <div className="character-preview" ref={hostRef} />;
 }
 
-function LazyCharacterPreview({ character }) {
-  const hostRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return undefined;
-    if (!globalThis.IntersectionObserver) {
-      setVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting);
-    }, { threshold: 0.01 });
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className="avatar-browser-preview" ref={hostRef}>
-      {visible
-        ? (
-          <CharacterPreview
-            character={character}
-            motion="walk"
-            yawDegrees={-25}
-          />
-        )
-        : <span className="avatar-browser-preview-placeholder">Preview</span>}
-    </div>
-  );
-}
-
 export function AvatarBrowserDialog({
   characters,
   selectedId,
@@ -78,9 +79,16 @@ export function AvatarBrowserDialog({
   title = "Browse All Characters",
   description = "Choose a Shenmue character model for your new character.",
 }) {
-  const choices = [...characters].sort((left, right) => (
-    left.label.localeCompare(right.label, "en")
-  ));
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+
+  const choices = useMemo(() => {
+    const filtered = filterPlayableCharacters(characters, { query, category });
+    return [...filtered].sort((left, right) => (
+      left.label.localeCompare(right.label, "en")
+    ));
+  }, [characters, query, category]);
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content
@@ -109,6 +117,36 @@ export function AvatarBrowserDialog({
             </Button>
           </Dialog.Close>
         </header>
+        <div className="ny-avatar-filter-bar avatar-browser-filters">
+          <div className="ny-avatar-search-row">
+            <input
+              type="search"
+              className="ny-avatar-search-input"
+              placeholder="Search by name"
+              aria-label="Search by name"
+              autoComplete="off"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <span className="ny-avatar-filter-status" role="status" aria-live="polite">
+              {choices.length} / {characters.length}
+            </span>
+          </div>
+          <div className="ny-avatar-category-tabs" role="tablist" aria-label="Character categories">
+            {AVATAR_FILTER_CATEGORIES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={category === item.id}
+                className="ny-avatar-category-chip"
+                onClick={() => setCategory(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <ScrollArea
           className="avatar-browser-scroll"
           type="auto"
@@ -119,15 +157,25 @@ export function AvatarBrowserDialog({
               <Button
                 type="button"
                 variant="surface"
+                color="gray"
+                key={character.id}
                 className={[
                   "account-control",
                   "avatar-browser-card",
                   character.id === selectedId ? "selected" : "",
                 ].filter(Boolean).join(" ")}
-                key={character.id}
+                aria-pressed={character.id === selectedId}
                 onClick={() => onSelect(character)}
               >
-                <LazyCharacterPreview character={character} />
+                <div className="avatar-browser-preview">
+                  <img
+                    className="ny-avatar-portrait"
+                    src={avatarPortraitUrl(character.id)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
                 <strong>{character.label}</strong>
               </Button>
             ))}

@@ -1,7 +1,10 @@
 import * as BABYLON from "@babylonjs/core";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
 import newYokosukaLogoUrl from "../assets/account/new-yokosuka-logo.png?url";
-import { UE_SKY_TEXTURES } from "../../src/rendering/AtmosphericSkyDome.js";
+import {
+  UE_SKY_TEXTURES,
+  createAtmosphericSkyDome,
+} from "../../src/rendering/AtmosphericSkyDome.js";
 import {
   MENU_BACKGROUND_COLOR,
   MENU_NIGHT_BACKGROUND_COLOR,
@@ -381,13 +384,35 @@ export class MenuBackgroundScene {
       return plane;
     });
 
-    this.wordmarkTargetAlpha = accountMenuIsVisible() ? 0 : 0.9;
+    this.accountMenuVisible = accountMenuIsVisible();
+    this.wordmarkTargetAlpha = this.accountMenuVisible ? 0 : 0.9;
     this.wordmarkMaterial.alpha = this.wordmarkTargetAlpha;
+
+    // Live 3D in-game atmospheric sky dome shown behind the transparent-sky
+    // Yokosuka harbor foreground once the account/character menu is open.
+    this.skyDomeScene = new BABYLON.Scene(engine);
+    this.skyDomeScene.autoClear = true;
+    this.skyDomeScene.clearColor = new BABYLON.Color4(0.18, 0.10, 0.06, 1);
+    this.skyDomeCamera = new BABYLON.FreeCamera(
+      "menu_sky_dome_camera",
+      BABYLON.Vector3.Zero(),
+      this.skyDomeScene,
+    );
+    this.skyDomeCamera.fov = 0.85;
+    this.skyDomeCamera.minZ = 0.1;
+    this.skyDomeCamera.maxZ = 12000;
+    // Slight downward pitch aligns the 3D sky horizon (~39.3% from top) with
+    // the harbor sea horizon and centers the sunset sun above the water glint.
+    this.skyDomeCamera.setTarget(new BABYLON.Vector3(0.525, -0.096, 0.846));
+    this.skyDomeScene.activeCamera = this.skyDomeCamera;
+    this.skyDome = createAtmosphericSkyDome(this.skyDomeScene);
+    this.skyDome.metadata?.atmosphericSky?.setMode("sunset", 1);
 
     this.applyThemeBlend(this.darkModeBlend);
 
     this.onAccountMenuVisibility = (event) => {
-      this.wordmarkTargetAlpha = event.detail?.visible ? 0 : 0.9;
+      this.accountMenuVisible = Boolean(event.detail?.visible);
+      this.wordmarkTargetAlpha = this.accountMenuVisible ? 0 : 0.9;
     };
     window.addEventListener(
       ACCOUNT_MENU_VISIBILITY_EVENT,
@@ -526,6 +551,12 @@ export class MenuBackgroundScene {
       this.applyThemeBlend(this.darkModeBlend);
     }
 
+    if (this.accountMenuVisible) {
+      this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
+      this.skyDomeScene.render();
+      return;
+    }
+
     this.cloudMaterial.setFloat("time", this.elapsedSeconds);
     this.logoRoot.rotation.z = -this.elapsedSeconds * Math.PI / 120;
     this.scene.render();
@@ -546,6 +577,7 @@ export class MenuBackgroundScene {
       this.onEntryThemeChange,
     );
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
+    this.skyDomeScene.dispose();
     this.wordmarkScene.dispose();
     this.scene.dispose();
   }

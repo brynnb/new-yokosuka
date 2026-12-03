@@ -191,12 +191,24 @@ export class ReactAccountFlow {
   }
 
   selectCharacter(character) {
-    useAccountStore.setState({ selectedCharacter: character });
+    useAccountStore.setState({
+      selectedCharacter: character,
+      selectedDestinationWorldId: null,
+    });
     this.sounds?.changeCharacter();
   }
 
+  selectDestinationWorld(worldId) {
+    const current = useAccountStore.getState().selectedDestinationWorldId;
+    useAccountStore.setState({
+      selectedDestinationWorldId: current === worldId ? null : worldId,
+    });
+    this.sounds?.select?.();
+  }
+
   enterWorld({ skipGraphicsPrompt = false } = {}) {
-    const selected = useAccountStore.getState().selectedCharacter;
+    const state = useAccountStore.getState();
+    const selected = state.selectedCharacter;
     if (!selected || !this.characterResolve) return;
     if (
       !skipGraphicsPrompt
@@ -205,10 +217,17 @@ export class ReactAccountFlow {
       useAccountStore.setState({ screen: "graphicsMode", error: "" });
       return;
     }
+    const destinationWorldId = state.selectedDestinationWorldId;
+    const launchCharacter = destinationWorldId
+      ? { ...selected, worldId: destinationWorldId }
+      : selected;
     const resolve = this.characterResolve;
     this.characterResolve = null;
-    useAccountStore.setState({ screen: "closed" });
-    resolve(selected);
+    useAccountStore.setState({
+      screen: "closed",
+      selectedDestinationWorldId: null,
+    });
+    resolve(launchCharacter);
   }
 
   confirmGraphicsMode(mode, { remember = false } = {}) {

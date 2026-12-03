@@ -4,18 +4,36 @@ import { MotnLoader } from "../../src/MotnLoader.js";
 import {
   RYO_YK_RENDER_MATRIX_ROUTES,
 } from "../../src/RuntimeMatrixRecording.js";
-const previewMotionUrl = runtimeAssetUrl("play/assets/account/M_ZAKO.MOTN");
 const scheduledActorMotionUrl = runtimeAssetUrl("play/assets/scheduled-actors/M_MOBJ.BIN");
 import { CharacterRuntime } from "../characters/CharacterRuntime.js";
+import {
+  playableLocomotionModelYawOffset,
+} from "../characters/PlayableLocomotionRuntime.js";
 import {
   ScheduledActorMotionRuntime,
 } from "../characters/ScheduledActorMotionRuntime.js";
 
 const PREVIEW_MOTION_BANK = "preview";
-const PREVIEW_MOTION_NAME = "YKI_AKI_KAMAE1_LP";
+const DEFAULT_IDLE_MOTION_NAME = "YKI_TATI_LP_F";
+const IDLE_MOTION_BY_CONTROLLER_FAMILY = new Map([
+  [3, "DEB_TATI_LP_F"],
+  [4, "GAK_TATI_LP_F"],
+  [7, "JIJ_TATI_LP_F"],
+  [8, "KOD_TATI_LP_F"],
+  [10, "OTH_TATI_LP_F"],
+  [12, "SYP_TATI_LP_F"],
+  [15, "SIN_TATI_LP_F"],
+  [16, "CAT_CAT_TATI_LP"],
+  [18, "DOG_DOG_TATI_LP"],
+  [19, "PNW_TATI_LP_F"],
+]);
+const IDLE_MOTION_NAMES = [
+  DEFAULT_IDLE_MOTION_NAME,
+  ...new Set(IDLE_MOTION_BY_CONTROLLER_FAMILY.values()),
+];
 const PREVIEW_SELECTION = Object.freeze({
   bank: PREVIEW_MOTION_BANK,
-  name: PREVIEW_MOTION_NAME,
+  name: DEFAULT_IDLE_MOTION_NAME,
   loop: true,
 });
 const WALK_MOTION_BY_CONTROLLER_FAMILY = new Map([
@@ -136,10 +154,10 @@ export class CharacterPreview {
     this.motionMode = motion;
     this.yawRadians = BABYLON.Tools.ToRadians(yawDegrees);
     this.previewSelection = PREVIEW_SELECTION;
-    const motionUrl = motion === "walk" ? scheduledActorMotionUrl : previewMotionUrl;
+    const motionUrl = scheduledActorMotionUrl;
     const motionNames = motion === "walk"
       ? WALK_MOTION_NAMES
-      : [PREVIEW_MOTION_NAME];
+      : IDLE_MOTION_NAMES;
     this.motionPromise = loadMotionBank(motionUrl, motionNames).then((sequences) => {
       for (const sequence of sequences) {
         const key = `${PREVIEW_MOTION_BANK}:${sequence.name}`;
@@ -186,9 +204,14 @@ export class CharacterPreview {
       const walkName = WALK_MOTION_BY_CONTROLLER_FAMILY.get(
         character.controllerFamily,
       ) || WALK_MOTION_BY_CONTROLLER_FAMILY.get(10);
-      this.previewSelection = this.motionMode === "walk"
-        ? { bank: PREVIEW_MOTION_BANK, name: walkName, loop: true }
-        : PREVIEW_SELECTION;
+      const idleName = IDLE_MOTION_BY_CONTROLLER_FAMILY.get(
+        character.controllerFamily,
+      ) || DEFAULT_IDLE_MOTION_NAME;
+      this.previewSelection = {
+        bank: PREVIEW_MOTION_BANK,
+        name: this.motionMode === "walk" ? walkName : idleName,
+        loop: true,
+      };
       this.motionElapsedSeconds = 0;
       this.#applyPreviewMotion();
       this.runtime.setOutdoorFootwear(root, character.id === "ryo");
@@ -203,9 +226,10 @@ export class CharacterPreview {
           size.x * 1.6,
           size.z * 2,
         );
+        const cameraYaw = this.yawRadians + playableLocomotionModelYawOffset(character);
         const cameraOffset = BABYLON.Vector3.TransformCoordinates(
           new BABYLON.Vector3(0, 0, -distance),
-          BABYLON.Matrix.RotationY(this.yawRadians),
+          BABYLON.Matrix.RotationY(cameraYaw),
         );
         this.camera.position.copyFrom(center.add(cameraOffset));
         this.camera.setTarget(center);
