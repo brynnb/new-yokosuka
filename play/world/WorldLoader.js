@@ -36,6 +36,11 @@ import {
   applyEnhancedPottedPlants,
   prefetchEnhancedPottedPlants,
 } from "../../src/rendering/EnhancedPottedPlantsRuntime.js";
+import {
+  applyHazukiWinterGround,
+  prefetchHazukiWinterGround,
+} from "../../src/rendering/HazukiWinterGroundRuntime.js";
+import { applyHazukiNightLighting } from "../../src/rendering/HazukiNightLightingRuntime.js";
 import {PreparedSceneryRuntime} from "./PreparedSceneryRuntime.js";
 
 export class WorldLoadCancelledError extends Error {
@@ -152,7 +157,9 @@ export class WorldLoader {
     // Pre-declare the native clustered lighting budget so newly created bundle,
     // placement, and actor materials start at the right maxSimultaneousLights
     // instead of triggering Babylon's O(scene.meshes) _markAllSubMeshesAsDirty scan.
-    this.scene._requiredMaxSimultaneousLights = world?.nativePointLightingArea ? 5 : 4;
+    this.scene._requiredMaxSimultaneousLights = (
+      world?.nativePointLightingArea || world?.id === "exterior"
+    ) ? 5 : 4;
     const usePreparedScenery = this.preparedScenery?.supports(world);
     const preparedPlan = usePreparedScenery
       ? await this.preparedScenery.plan(world, signal) : null;
@@ -175,6 +182,11 @@ export class WorldLoader {
       prefetchEnhancedHazukiFoliage(world, environment?.seasonIndex === 1),
     );
     const enhancedPlantsPrefetch = capture(prefetchEnhancedPottedPlants(world));
+    const hazukiWinterGroundPrefetch = capture(
+      prefetchHazukiWinterGround(world, environment?.seasonIndex === 1, {
+        signal: prefetchSignal,
+      }),
+    );
     // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
     // world meshes, placements, actors, and static batches are assembled.
     // Newly created materials start dirty; persistent materials are unaffected.
@@ -356,6 +368,23 @@ export class WorldLoader {
       ensureActive(signal);
       await enhancedPlantsPrefetch;
       await applyEnhancedPottedPlants({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
+      ensureActive(signal);
+      const winterGroundResult = await hazukiWinterGroundPrefetch;
+      await applyHazukiWinterGround({
+        scene: this.scene,
+        state: this.state,
+        world,
+        environment,
+        prefetchedBuffer: winterGroundResult?.value || null,
+        signal,
+      });
+      ensureActive(signal);
+      await applyHazukiNightLighting({
         scene: this.scene,
         state: this.state,
         world,

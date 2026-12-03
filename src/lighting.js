@@ -446,6 +446,7 @@ export function applyTimeOfDayLighting({
   state.scene.clearColor = new BABYLON.Color4(r, g, b, a);
   applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl,
     weatherSkyBrightness(lighting, skyWeatherTexture));
+  state.hazukiNightLighting?.update({ fromIndex, toIndex, progress });
 }
 
 // Apply sky/time-of-day preset
@@ -464,4 +465,9 @@ export function applyTimeOfDay(presetIndex, { showSky = true } = {}) {
   // Set clear color
   const [r, g, b, a] = clearColor;
   state.scene.clearColor = new BABYLON.Color4(r, g, b, a);
+  state.hazukiNightLighting?.update({
+    fromIndex: presetIndex,
+    toIndex: presetIndex,
+    progress: 0,
+  });
 }

@@ -14,7 +14,10 @@ import {
   characterSlots,
 } from "../AccountRules.js";
 import { AccountMenuKeyboard } from "../AccountMenuKeyboard.js";
-import { setAccountMenuVisible } from "../AccountMenuPresentation.js";
+import {
+  readStoredEntryTheme,
+  setAccountMenuVisible,
+} from "../AccountMenuPresentation.js";
 import {
   openSettings,
   useSettingsStore,
@@ -25,7 +28,10 @@ import {
   AvatarBrowserDialog,
   CharacterPreview,
 } from "./AvatarBrowserDialog.jsx";
-import { useAccountStore } from "./accountStore.js";
+import {
+  setAccountEntryTheme,
+  useAccountStore,
+} from "./accountStore.js";
 
 function useMobileAccountLayout() {
   const query = "(max-width: 760px)";
@@ -216,9 +222,48 @@ function AccountShell({
   );
 }
 
+function EntryThemeToggle() {
+  const entryTheme = useAccountStore((state) => state.entryTheme);
+  const dark = entryTheme === "dark";
+  return (
+    <button
+      type="button"
+      className={`entry-theme-toggle${dark ? " is-dark" : ""}`}
+      aria-pressed={dark}
+      aria-label={dark ? "Switch entry screen to day sky" : "Switch entry screen to night sky"}
+      title={dark ? "Day sky" : "Night sky"}
+      onClick={(event) => {
+        event.stopPropagation();
+        setAccountEntryTheme(dark ? "light" : "dark");
+      }}
+    >
+      {dark ? (
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="4" fill="currentColor" />
+          <path
+            d="M10 2v2M10 16v2M2 10h2M16 10h2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M15.66 4.34l-1.42 1.42M5.76 14.24l-1.42 1.42"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M14.9 12.6A5.9 5.9 0 0 1 7.4 5.1a6.2 6.2 0 1 0 7.5 7.5Z"
+            fill="currentColor"
+          />
+        </svg>
+      )}
+      <span>{dark ? "Day" : "Night"}</span>
+    </button>
+  );
+}
+
 function IntroPrompt({ onContinue }) {
   useEffect(() => {
     const continueToMenu = (event) => {
+      if (event.target?.closest?.(".entry-theme-toggle")) return;
       if (!isAudioActivationGesture(event)) return;
       event.preventDefault();
       event.stopPropagation();
@@ -981,6 +1026,16 @@ export function AccountApp() {
   const screen = useAccountStore((state) => state.screen);
   const [introAccepted, setIntroAccepted] = useState(false);
   useEffect(() => {
+    const media = globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return undefined;
+    const onSchemeChange = (event) => {
+      if (readStoredEntryTheme()) return;
+      useAccountStore.setState({ entryTheme: event.matches ? "dark" : "light" });
+    };
+    media.addEventListener?.("change", onSchemeChange);
+    return () => media.removeEventListener?.("change", onSchemeChange);
+  }, []);
+  useEffect(() => {
     // Closing character selection must release the same menu-visibility
     // state used by the gameplay input router, not just remove its DOM.
     if (screen === "closed") {
@@ -991,8 +1046,12 @@ export function AccountApp() {
     setAccountMenuVisible(true);
     setIntroAccepted(true);
   }, [screen]);
+  if (screen === "closed") {
+    return null;
+  }
+  let content;
   if (screen === "entry" && !introAccepted) {
-    return (
+    content = (
       <IntroPrompt
         onContinue={() => {
           setAccountMenuVisible(true);
@@ -1000,37 +1059,52 @@ export function AccountApp() {
         }}
       />
     );
+  } else {
+    switch (screen) {
+      case "cutscenes":
+        content = <CutsceneSelectionScreen />;
+        break;
+      case "guestWarning":
+        content = <GuestWarningScreen />;
+        break;
+      case "credentials":
+        content = <CredentialsScreen />;
+        break;
+      case "connecting":
+        content = <ConnectingScreen />;
+        break;
+      case "characterSelect":
+        content = <CharacterSelectScreen />;
+        break;
+      case "characterCreate":
+        content = <CharacterCreateScreen />;
+        break;
+      case "graphicsMode":
+        content = <GraphicsModeScreen />;
+        break;
+      case "deleteCharacter":
+        content = <DeleteCharacterScreen />;
+        break;
+      case "sessionEnded":
+        content = <SessionEndedScreen />;
+        break;
+      default:
+        content = (
+          <EntryScreen
+            revealAnimation
+            onClose={() => {
+              setAccountMenuVisible(false);
+              setIntroAccepted(false);
+            }}
+          />
+        );
+        break;
+    }
   }
-  switch (screen) {
-    case "cutscenes":
-      return <CutsceneSelectionScreen />;
-    case "guestWarning":
-      return <GuestWarningScreen />;
-    case "credentials":
-      return <CredentialsScreen />;
-    case "connecting":
-      return <ConnectingScreen />;
-    case "characterSelect":
-      return <CharacterSelectScreen />;
-    case "characterCreate":
-      return <CharacterCreateScreen />;
-    case "graphicsMode":
-      return <GraphicsModeScreen />;
-    case "deleteCharacter":
-      return <DeleteCharacterScreen />;
-    case "sessionEnded":
-      return <SessionEndedScreen />;
-    case "closed":
-      return null;
-    default:
-      return (
-        <EntryScreen
-          revealAnimation
-          onClose={() => {
-            setAccountMenuVisible(false);
-            setIntroAccepted(false);
-          }}
-        />
-      );
-  }
+  return (
+    <>
+      <EntryThemeToggle />
+      {content}
+    </>
+  );
 }

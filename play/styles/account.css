@@ -20,8 +20,66 @@
   visibility: hidden;
 }
 
-body.account-settings-open #account-ui-root .account-gate {
+body.account-settings-open #account-ui-root .account-gate,
+body.account-settings-open #account-ui-root .entry-theme-toggle {
   visibility: hidden;
+}
+
+.entry-theme-toggle {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 0px) + 12px);
+  right: max(18px, env(safe-area-inset-right, 0px) + 12px);
+  z-index: 10015;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  color: #12272d;
+  background: rgb(238 246 247 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.72);
+  border-radius: 999px;
+  box-shadow: 0 6px 22px rgb(10 24 44 / 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+.entry-theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.entry-theme-toggle:hover {
+  background: rgb(255 255 255 / 0.88);
+  transform: translateY(-1px);
+}
+
+.entry-theme-toggle:focus-visible {
+  outline: 2px solid rgb(103 217 232 / 0.8);
+  outline-offset: 2px;
+}
+
+.entry-theme-toggle.is-dark {
+  color: #e6eff8;
+  background: rgb(14 22 44 / 0.72);
+  border-color: rgb(138 182 240 / 0.32);
+  box-shadow: 0 6px 24px rgb(0 4 16 / 0.5);
+}
+
+.entry-theme-toggle.is-dark:hover {
+  color: #fff;
+  background: rgb(22 34 64 / 0.86);
+  border-color: rgb(103 217 232 / 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

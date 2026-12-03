@@ -135,6 +135,21 @@ test("selecting the active world resets without rebuilding its scene", async () 
   ]);
 });
 
+test("selecting the active world with forceReload rebuilds the scene at debugSpawn", async () => {
+  const { log, runtime } = createRuntime();
+  runtime.ready = true;
+
+  assert.equal(
+    await runtime.select(runtime.activeWorld, {
+      forceReload: true,
+      debugSpawn: { position: [1, 2, 3], yaw: 1.5 },
+    }),
+    true,
+  );
+  assert.ok(log.some(entry => Array.isArray(entry) && entry[0] === "assets" && entry[1] === "initial"));
+  assert.ok(log.some(entry => Array.isArray(entry) && entry[0] === "reset" && entry[2] === 1.5));
+});
+
 for (const savedPosition of [null, { id: "saved-position" }]) {
   test(`initialization places an existing controller before reveal (${savedPosition ? "saved" : "world spawn"})`, async () => {
     const { runtime, log } = createRuntime();

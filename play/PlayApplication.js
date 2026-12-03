@@ -399,12 +399,15 @@ function createPlayRuntime() {
         const active = worldRuntime.activeWorld;
         const pos = controller?.collider?.position;
         const yaw = controller?.actorRoot?.rotation?.y;
-        void selectWorld(active, pos ? {
-          debugSpawn: {
-            position: [pos.x, pos.y, pos.z],
-            yaw: Number.isFinite(yaw) ? yaw : active.yaw,
-          },
-        } : {});
+        void selectWorld(active, {
+          forceReload: true,
+          ...(pos ? {
+            debugSpawn: {
+              position: [pos.x, pos.y, pos.z],
+              yaw: Number.isFinite(yaw) ? yaw : active.yaw,
+            },
+          } : {}),
+        });
       }
     },
     refreshLoadingDateTime,

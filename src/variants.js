@@ -131,6 +131,14 @@ export function updateModelVisibility(sceneState = state) {
       }
     }
   }
+
+  // Dynamic winter snow ground overlay for Hazuki Residence Grounds (JHD0).
+  const isWinter = (seasonPresets[sceneState.currentSeason]?.index ?? 0) === 1;
+  for (const root of sceneState.currentMeshes) {
+    if (root?.metadata?.hazukiWinterGround) {
+      root.setEnabled(isWinter);
+    }
+  }
 }
 
 // Build the set of suffixes to skip at load time based on variant config

@@ -118,6 +118,7 @@ export class WorldRuntime {
       controllerState = undefined,
       serverDepartureCommitted = false,
       debugSpawn = null,
+      forceReload = false,
       persistLocation = true,
       reveal = true,
       loadingPresentation = null,
@@ -129,7 +130,7 @@ export class WorldRuntime {
     const travelState = controllerState === undefined
       ? controller?.captureTravelState() || null
       : controllerState;
-    if (!this.switching && this.ready && world === this.activeWorld && !transition) {
+    if (!this.switching && this.ready && world === this.activeWorld && !transition && !forceReload) {
       this.exitCinemaSeat();
       const position = debugSpawn
         ? this.vectorFromArray(debugSpawn.position)
