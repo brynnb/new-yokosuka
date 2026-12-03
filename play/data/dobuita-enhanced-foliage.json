@@ -1,0 +1,1899 @@
+{
+  "schema": "new-yokosuka-enhanced-foliage-v1",
+  "worldId": "dobuita",
+  "replacedMaterialNames": [],
+  "replacedLayerHashes": [
+    "026084c0928c",
+    "cc1382f5b572"
+  ],
+  "placements": [
+    {
+      "id": "dob_conifer_00",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -9.13,
+        0.01,
+        41.18
+      ],
+      "size": [
+        3.2,
+        4.2,
+        3.2
+      ],
+      "rotY": 1.948
+    },
+    {
+      "id": "dob_conifer_01",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -18.68,
+        5.75,
+        69.23
+      ],
+      "size": [
+        4.47,
+        6.61,
+        4.47
+      ],
+      "rotY": 4.185
+    },
+    {
+      "id": "dob_conifer_02",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -49.94,
+        5.92,
+        80.69
+      ],
+      "size": [
+        4.86,
+        6.72,
+        4.86
+      ],
+      "rotY": 0.146
+    },
+    {
+      "id": "dob_conifer_03",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -23.41,
+        5.9,
+        87.53
+      ],
+      "size": [
+        4.82,
+        6.77,
+        4.82
+      ],
+      "rotY": 4.277
+    },
+    {
+      "id": "dob_conifer_04",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -55.23,
+        5.94,
+        87.6
+      ],
+      "size": [
+        4.88,
+        6.69,
+        4.88
+      ],
+      "rotY": 0.589
+    },
+    {
+      "id": "dob_conifer_05",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -25.1,
+        5.74,
+        90.5
+      ],
+      "size": [
+        4.44,
+        6.63,
+        4.44
+      ],
+      "rotY": 1.504
+    },
+    {
+      "id": "dob_conifer_06",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -25.13,
+        5.76,
+        93.15
+      ],
+      "size": [
+        4.17,
+        6.59,
+        4.17
+      ],
+      "rotY": 5.325
+    },
+    {
+      "id": "dob_conifer_07",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -31.95,
+        5.88,
+        95.13
+      ],
+      "size": [
+        4.52,
+        6.57,
+        4.52
+      ],
+      "rotY": 1.787
+    },
+    {
+      "id": "dob_conifer_08",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -25.46,
+        5.8,
+        96.67
+      ],
+      "size": [
+        4.53,
+        6.55,
+        4.53
+      ],
+      "rotY": 5.476
+    },
+    {
+      "id": "dob_conifer_09",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -49.42,
+        5.67,
+        98.61
+      ],
+      "size": [
+        4.76,
+        6.71,
+        4.76
+      ],
+      "rotY": 2.102
+    },
+    {
+      "id": "dob_conifer_10",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -23.47,
+        5.79,
+        99.22
+      ],
+      "size": [
+        4.26,
+        6.56,
+        4.26
+      ],
+      "rotY": 4.396
+    },
+    {
+      "id": "dob_conifer_11",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -37.33,
+        5.77,
+        100.46
+      ],
+      "size": [
+        4.55,
+        6.7,
+        4.55
+      ],
+      "rotY": 3.373
+    },
+    {
+      "id": "dob_conifer_12",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -61.49,
+        7.01,
+        101.15
+      ],
+      "size": [
+        4.87,
+        6.72,
+        4.87
+      ],
+      "rotY": 5.692
+    },
+    {
+      "id": "dob_conifer_13",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -46.89,
+        5.79,
+        101.58
+      ],
+      "size": [
+        4.88,
+        6.74,
+        4.88
+      ],
+      "rotY": 0.798
+    },
+    {
+      "id": "dob_conifer_14",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -30.77,
+        5.8,
+        102.09
+      ],
+      "size": [
+        4.38,
+        6.6,
+        4.38
+      ],
+      "rotY": 1.462
+    },
+    {
+      "id": "dob_conifer_15",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -26.03,
+        5.94,
+        103.65
+      ],
+      "size": [
+        5.07,
+        6.78,
+        5.07
+      ],
+      "rotY": 5.836
+    },
+    {
+      "id": "dob_conifer_16",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -52.0,
+        5.94,
+        104.19
+      ],
+      "size": [
+        4.8,
+        6.69,
+        4.8
+      ],
+      "rotY": 3.637
+    },
+    {
+      "id": "dob_conifer_17",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -22.27,
+        5.62,
+        104.41
+      ],
+      "size": [
+        4.76,
+        6.7,
+        4.76
+      ],
+      "rotY": 4.137
+    },
+    {
+      "id": "dob_conifer_18",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        -63.98,
+        7.12,
+        104.73
+      ],
+      "size": [
+        4.78,
+        6.69,
+        4.78
+      ],
+      "rotY": 5.974
+    },
+    {
+      "id": "dob_conifer_19",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        -42.91,
+        5.76,
+        105.38
+      ],
+      "size": [
+        4.17,
+        6.59,
+        4.17
+      ],
+      "rotY": 0.948
+    },
+    {
+      "id": "dob_conifer_20",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        -37.23,
+        5.76,
+        105.77
+      ],
+      "size": [
+        4.5,
+        6.6,
+        4.5
+      ],
+      "rotY": 1.152
+    },
+    {
+      "id": "dob_conifer_21",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        -11.97,
+        5.93,
+        116.13
+      ],
+      "size": [
+        4.61,
+        6.67,
+        4.61
+      ],
+      "rotY": 1.693
+    },
+    {
+      "id": "dob_conifer_22",
+      "category": "conifer",
+      "model": "fir_med",
+      "pos": [
+        11.2,
+        5.93,
+        128.87
+      ],
+      "size": [
+        4.87,
+        6.74,
+        4.87
+      ],
+      "rotY": 3.535
+    },
+    {
+      "id": "dob_conifer_23",
+      "category": "conifer",
+      "model": "fir_spire",
+      "pos": [
+        1.82,
+        5.94,
+        147.49
+      ],
+      "size": [
+        4.87,
+        6.71,
+        4.87
+      ],
+      "rotY": 4.377
+    },
+    {
+      "id": "dob_conifer_24",
+      "category": "conifer",
+      "model": "fir_tall_a",
+      "pos": [
+        16.41,
+        5.94,
+        166.25
+      ],
+      "size": [
+        4.87,
+        6.71,
+        4.87
+      ],
+      "rotY": 3.86
+    },
+    {
+      "id": "dob_conifer_25",
+      "category": "conifer",
+      "model": "fir_tall_b",
+      "pos": [
+        37.52,
+        6.18,
+        177.93
+      ],
+      "size": [
+        4.55,
+        6.7,
+        4.55
+      ],
+      "rotY": 2.493
+    },
+    {
+      "id": "dob_broadleaf_00",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -71.16,
+        1.76,
+        56.39
+      ],
+      "size": [
+        7.07,
+        9.5,
+        7.07
+      ],
+      "rotY": 1.056
+    },
+    {
+      "id": "dob_broadleaf_01",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -77.26,
+        3.39,
+        59.3
+      ],
+      "size": [
+        6.96,
+        9.5,
+        6.96
+      ],
+      "rotY": 3.616
+    },
+    {
+      "id": "dob_broadleaf_02",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -35.44,
+        2.02,
+        63.18
+      ],
+      "size": [
+        5.09,
+        9.5,
+        5.09
+      ],
+      "rotY": 1.159
+    },
+    {
+      "id": "dob_broadleaf_03",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -70.01,
+        2.68,
+        64.51
+      ],
+      "size": [
+        5.44,
+        9.5,
+        5.44
+      ],
+      "rotY": 3.979
+    },
+    {
+      "id": "dob_broadleaf_04",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -76.11,
+        6.35,
+        67.34
+      ],
+      "size": [
+        5.48,
+        9.5,
+        5.48
+      ],
+      "rotY": 2.71
+    },
+    {
+      "id": "dob_broadleaf_05",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -40.46,
+        2.02,
+        67.98
+      ],
+      "size": [
+        5.44,
+        9.5,
+        5.44
+      ],
+      "rotY": 1.815
+    },
+    {
+      "id": "dob_broadleaf_06",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -72.5,
+        5.79,
+        71.14
+      ],
+      "size": [
+        5.62,
+        9.5,
+        5.62
+      ],
+      "rotY": 4.877
+    },
+    {
+      "id": "dob_broadleaf_07",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -46.21,
+        2.06,
+        73.63
+      ],
+      "size": [
+        6.94,
+        9.5,
+        6.94
+      ],
+      "rotY": 3.071
+    },
+    {
+      "id": "dob_broadleaf_08",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -78.58,
+        6.67,
+        73.93
+      ],
+      "size": [
+        5.55,
+        9.5,
+        5.55
+      ],
+      "rotY": 4.294
+    },
+    {
+      "id": "dob_broadleaf_09",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -15.68,
+        0.79,
+        76.76
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 3.318
+    },
+    {
+      "id": "dob_broadleaf_10",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -75.98,
+        5.79,
+        78.59
+      ],
+      "size": [
+        6.92,
+        9.5,
+        6.92
+      ],
+      "rotY": 5.629
+    },
+    {
+      "id": "dob_broadleaf_11",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -50.89,
+        2.09,
+        79.68
+      ],
+      "size": [
+        4.82,
+        9.5,
+        4.82
+      ],
+      "rotY": 3.178
+    },
+    {
+      "id": "dob_broadleaf_12",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -18.84,
+        1.83,
+        81.16
+      ],
+      "size": [
+        5.3,
+        9.5,
+        5.3
+      ],
+      "rotY": 3.507
+    },
+    {
+      "id": "dob_broadleaf_13",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -82.08,
+        7.42,
+        81.39
+      ],
+      "size": [
+        6.92,
+        9.5,
+        6.92
+      ],
+      "rotY": 4.327
+    },
+    {
+      "id": "dob_broadleaf_14",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -54.26,
+        2.22,
+        84.62
+      ],
+      "size": [
+        4.27,
+        9.5,
+        4.27
+      ],
+      "rotY": 1.88
+    },
+    {
+      "id": "dob_broadleaf_15",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -22.01,
+        1.05,
+        85.73
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.647
+    },
+    {
+      "id": "dob_broadleaf_16",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -79.37,
+        6.86,
+        86.4
+      ],
+      "size": [
+        5.8,
+        9.5,
+        5.8
+      ],
+      "rotY": 0.637
+    },
+    {
+      "id": "dob_broadleaf_17",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -57.53,
+        2.74,
+        88.56
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.663
+    },
+    {
+      "id": "dob_broadleaf_18",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -85.47,
+        8.49,
+        89.2
+      ],
+      "size": [
+        5.8,
+        9.5,
+        5.8
+      ],
+      "rotY": 0.802
+    },
+    {
+      "id": "dob_broadleaf_19",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -61.18,
+        3.9,
+        92.64
+      ],
+      "size": [
+        4.77,
+        9.5,
+        4.77
+      ],
+      "rotY": 4.858
+    },
+    {
+      "id": "dob_broadleaf_20",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -80.93,
+        7.13,
+        93.3
+      ],
+      "size": [
+        4.23,
+        9.5,
+        4.23
+      ],
+      "rotY": 5.11
+    },
+    {
+      "id": "dob_broadleaf_21",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -87.03,
+        8.76,
+        96.1
+      ],
+      "size": [
+        4.23,
+        9.5,
+        4.23
+      ],
+      "rotY": 4.852
+    },
+    {
+      "id": "dob_broadleaf_22",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -65.25,
+        3.74,
+        96.62
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 1.78
+    },
+    {
+      "id": "dob_broadleaf_23",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -69.01,
+        3.73,
+        99.15
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.586
+    },
+    {
+      "id": "dob_broadleaf_24",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -80.78,
+        5.8,
+        101.78
+      ],
+      "size": [
+        6.1,
+        9.5,
+        6.1
+      ],
+      "rotY": 4.614
+    },
+    {
+      "id": "dob_broadleaf_25",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -71.47,
+        3.69,
+        102.75
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 3.881
+    },
+    {
+      "id": "dob_broadleaf_26",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -86.88,
+        7.43,
+        104.58
+      ],
+      "size": [
+        6.1,
+        9.5,
+        6.1
+      ],
+      "rotY": 4.186
+    },
+    {
+      "id": "dob_broadleaf_27",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -71.71,
+        3.63,
+        106.15
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.971
+    },
+    {
+      "id": "dob_broadleaf_28",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -69.42,
+        3.63,
+        108.32
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 3.121
+    },
+    {
+      "id": "dob_broadleaf_29",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -77.32,
+        5.8,
+        109.66
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 0.578
+    },
+    {
+      "id": "dob_broadleaf_30",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -64.64,
+        3.74,
+        109.8
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 5.514
+    },
+    {
+      "id": "dob_broadleaf_31",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -60.83,
+        3.73,
+        109.95
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 5.807
+    },
+    {
+      "id": "dob_broadleaf_32",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -56.8,
+        3.69,
+        110.27
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.955
+    },
+    {
+      "id": "dob_broadleaf_33",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -51.86,
+        3.63,
+        111.08
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.685
+    },
+    {
+      "id": "dob_broadleaf_34",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -45.84,
+        3.63,
+        111.6
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 5.779
+    },
+    {
+      "id": "dob_broadleaf_35",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -39.81,
+        3.7,
+        112.06
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 5.074
+    },
+    {
+      "id": "dob_broadleaf_36",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -83.42,
+        7.43,
+        112.46
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 3.237
+    },
+    {
+      "id": "dob_broadleaf_37",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -34.87,
+        3.85,
+        112.71
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.643
+    },
+    {
+      "id": "dob_broadleaf_38",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -29.72,
+        3.74,
+        114.15
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.752
+    },
+    {
+      "id": "dob_broadleaf_39",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -24.7,
+        3.73,
+        114.8
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.189
+    },
+    {
+      "id": "dob_broadleaf_40",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -70.21,
+        6.66,
+        114.92
+      ],
+      "size": [
+        7.16,
+        9.5,
+        7.16
+      ],
+      "rotY": 5.72
+    },
+    {
+      "id": "dob_broadleaf_41",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -20.26,
+        3.69,
+        116.31
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 2.068
+    },
+    {
+      "id": "dob_broadleaf_42",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -76.31,
+        8.29,
+        117.72
+      ],
+      "size": [
+        7.16,
+        9.5,
+        7.16
+      ],
+      "rotY": 4.479
+    },
+    {
+      "id": "dob_broadleaf_43",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -62.4,
+        6.37,
+        118.38
+      ],
+      "size": [
+        5.96,
+        9.5,
+        5.96
+      ],
+      "rotY": 4.041
+    },
+    {
+      "id": "dob_broadleaf_44",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -16.57,
+        3.63,
+        119.67
+      ],
+      "size": [
+        4.97,
+        9.5,
+        4.97
+      ],
+      "rotY": 2.76
+    },
+    {
+      "id": "dob_broadleaf_45",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -68.5,
+        8.29,
+        121.18
+      ],
+      "size": [
+        5.96,
+        9.5,
+        5.96
+      ],
+      "rotY": 4.65
+    },
+    {
+      "id": "dob_broadleaf_46",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -56.07,
+        6.37,
+        121.98
+      ],
+      "size": [
+        5.83,
+        9.5,
+        5.83
+      ],
+      "rotY": 3.481
+    },
+    {
+      "id": "dob_broadleaf_47",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -12.57,
+        3.63,
+        124.27
+      ],
+      "size": [
+        4.97,
+        9.5,
+        4.97
+      ],
+      "rotY": 5.855
+    },
+    {
+      "id": "dob_broadleaf_48",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -62.17,
+        9.1,
+        124.78
+      ],
+      "size": [
+        5.83,
+        9.5,
+        5.83
+      ],
+      "rotY": 1.504
+    },
+    {
+      "id": "dob_broadleaf_49",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -50.07,
+        6.86,
+        126.18
+      ],
+      "size": [
+        5.98,
+        9.5,
+        5.98
+      ],
+      "rotY": 5.802
+    },
+    {
+      "id": "dob_broadleaf_50",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -56.17,
+        9.1,
+        128.98
+      ],
+      "size": [
+        5.98,
+        9.5,
+        5.98
+      ],
+      "rotY": 1.938
+    },
+    {
+      "id": "dob_broadleaf_51",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -43.63,
+        7.13,
+        129.33
+      ],
+      "size": [
+        5.4,
+        9.5,
+        5.4
+      ],
+      "rotY": 5.513
+    },
+    {
+      "id": "dob_broadleaf_52",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -9.73,
+        3.7,
+        129.59
+      ],
+      "size": [
+        4.68,
+        9.5,
+        4.68
+      ],
+      "rotY": 5.708
+    },
+    {
+      "id": "dob_broadleaf_53",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -49.73,
+        7.13,
+        132.13
+      ],
+      "size": [
+        5.4,
+        9.5,
+        5.4
+      ],
+      "rotY": 3.862
+    },
+    {
+      "id": "dob_broadleaf_54",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -35.74,
+        7.08,
+        133.34
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 1.507
+    },
+    {
+      "id": "dob_broadleaf_55",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        14.73,
+        2.57,
+        134.71
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 3.445
+    },
+    {
+      "id": "dob_broadleaf_56",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -7.55,
+        3.85,
+        134.76
+      ],
+      "size": [
+        4.52,
+        9.5,
+        4.52
+      ],
+      "rotY": 4.894
+    },
+    {
+      "id": "dob_broadleaf_57",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -41.84,
+        7.08,
+        136.14
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 0.697
+    },
+    {
+      "id": "dob_broadleaf_58",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -26.58,
+        6.73,
+        138.71
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 3.079
+    },
+    {
+      "id": "dob_broadleaf_59",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -5.18,
+        3.74,
+        140.63
+      ],
+      "size": [
+        4.49,
+        9.5,
+        4.49
+      ],
+      "rotY": 2.501
+    },
+    {
+      "id": "dob_broadleaf_60",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        21.04,
+        3.43,
+        141.78
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 1.631
+    },
+    {
+      "id": "dob_broadleaf_61",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -20.26,
+        6.66,
+        144.67
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 0.956
+    },
+    {
+      "id": "dob_broadleaf_62",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -3.44,
+        3.73,
+        145.45
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 2.051
+    },
+    {
+      "id": "dob_broadleaf_63",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        28.5,
+        3.14,
+        146.42
+      ],
+      "size": [
+        5.92,
+        9.5,
+        5.92
+      ],
+      "rotY": 6.112
+    },
+    {
+      "id": "dob_broadleaf_64",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        35.03,
+        3.14,
+        150.13
+      ],
+      "size": [
+        5.57,
+        9.5,
+        5.57
+      ],
+      "rotY": 1.456
+    },
+    {
+      "id": "dob_broadleaf_65",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -1.76,
+        3.69,
+        150.21
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 2.942
+    },
+    {
+      "id": "dob_broadleaf_66",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        -14.75,
+        6.37,
+        151.18
+      ],
+      "size": [
+        6.54,
+        9.5,
+        6.54
+      ],
+      "rotY": 0.019
+    },
+    {
+      "id": "dob_broadleaf_67",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        41.03,
+        3.63,
+        154.08
+      ],
+      "size": [
+        5.98,
+        9.5,
+        5.98
+      ],
+      "rotY": 2.488
+    },
+    {
+      "id": "dob_broadleaf_68",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        0.77,
+        3.63,
+        155.01
+      ],
+      "size": [
+        4.62,
+        9.5,
+        4.62
+      ],
+      "rotY": 5.283
+    },
+    {
+      "id": "dob_broadleaf_69",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        47.17,
+        3.9,
+        158.73
+      ],
+      "size": [
+        6.66,
+        9.5,
+        6.66
+      ],
+      "rotY": 2.791
+    },
+    {
+      "id": "dob_broadleaf_70",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        -10.12,
+        6.37,
+        158.93
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 1.11
+    },
+    {
+      "id": "dob_broadleaf_71",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        3.56,
+        3.63,
+        159.79
+      ],
+      "size": [
+        4.31,
+        9.5,
+        4.31
+      ],
+      "rotY": 4.618
+    },
+    {
+      "id": "dob_broadleaf_72",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        7.12,
+        3.7,
+        164.54
+      ],
+      "size": [
+        5.23,
+        9.5,
+        5.23
+      ],
+      "rotY": 2.783
+    },
+    {
+      "id": "dob_broadleaf_73",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        53.0,
+        2.57,
+        164.72
+      ],
+      "size": [
+        6.81,
+        9.5,
+        6.81
+      ],
+      "rotY": 0.378
+    },
+    {
+      "id": "dob_broadleaf_74",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        -4.87,
+        6.86,
+        165.78
+      ],
+      "size": [
+        5.98,
+        9.5,
+        5.98
+      ],
+      "rotY": 0.982
+    },
+    {
+      "id": "dob_broadleaf_75",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        12.03,
+        3.85,
+        168.65
+      ],
+      "size": [
+        5.32,
+        9.5,
+        5.32
+      ],
+      "rotY": 3.853
+    },
+    {
+      "id": "dob_broadleaf_76",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        60.58,
+        2.57,
+        170.06
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 3.623
+    },
+    {
+      "id": "dob_broadleaf_77",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        0.62,
+        7.13,
+        170.08
+      ],
+      "size": [
+        5.61,
+        9.5,
+        5.61
+      ],
+      "rotY": 4.71
+    },
+    {
+      "id": "dob_broadleaf_78",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        17.93,
+        3.74,
+        172.34
+      ],
+      "size": [
+        5.0,
+        9.5,
+        5.0
+      ],
+      "rotY": 1.16
+    },
+    {
+      "id": "dob_broadleaf_79",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        23.39,
+        3.73,
+        174.57
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 2.626
+    },
+    {
+      "id": "dob_broadleaf_80",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        68.04,
+        3.43,
+        175.62
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 2.835
+    },
+    {
+      "id": "dob_broadleaf_81",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        28.12,
+        3.69,
+        177.06
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 4.642
+    },
+    {
+      "id": "dob_broadleaf_82",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        7.14,
+        7.08,
+        177.14
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 1.095
+    },
+    {
+      "id": "dob_broadleaf_83",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        32.75,
+        3.63,
+        179.61
+      ],
+      "size": [
+        4.34,
+        9.5,
+        4.34
+      ],
+      "rotY": 4.586
+    },
+    {
+      "id": "dob_broadleaf_84",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        75.5,
+        3.14,
+        180.28
+      ],
+      "size": [
+        5.96,
+        9.5,
+        5.96
+      ],
+      "rotY": 2.823
+    },
+    {
+      "id": "dob_broadleaf_85",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        37.98,
+        3.63,
+        181.48
+      ],
+      "size": [
+        4.2,
+        9.5,
+        4.2
+      ],
+      "rotY": 0.744
+    },
+    {
+      "id": "dob_broadleaf_86",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        43.79,
+        3.7,
+        182.99
+      ],
+      "size": [
+        4.81,
+        9.5,
+        4.81
+      ],
+      "rotY": 2.779
+    },
+    {
+      "id": "dob_broadleaf_87",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        81.83,
+        3.14,
+        183.88
+      ],
+      "size": [
+        5.83,
+        9.5,
+        5.83
+      ],
+      "rotY": 4.136
+    },
+    {
+      "id": "dob_broadleaf_88",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        49.96,
+        3.85,
+        185.66
+      ],
+      "size": [
+        5.86,
+        9.5,
+        5.86
+      ],
+      "rotY": 0.643
+    },
+    {
+      "id": "dob_broadleaf_89",
+      "category": "broadleaf",
+      "model": "broadleaf_c",
+      "pos": [
+        87.83,
+        3.63,
+        188.08
+      ],
+      "size": [
+        5.98,
+        9.5,
+        5.98
+      ],
+      "rotY": 1.551
+    },
+    {
+      "id": "dob_broadleaf_90",
+      "category": "broadleaf",
+      "model": "broadleaf_a",
+      "pos": [
+        93.32,
+        3.9,
+        192.38
+      ],
+      "size": [
+        5.61,
+        9.5,
+        5.61
+      ],
+      "rotY": 1.399
+    },
+    {
+      "id": "dob_broadleaf_91",
+      "category": "broadleaf",
+      "model": "broadleaf_b",
+      "pos": [
+        98.89,
+        3.85,
+        200.94
+      ],
+      "size": [
+        7.2,
+        9.5,
+        7.2
+      ],
+      "rotY": 3.078
+    }
+  ]
+}

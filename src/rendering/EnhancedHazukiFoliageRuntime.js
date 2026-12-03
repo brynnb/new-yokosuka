@@ -6,10 +6,14 @@ import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { freezeStaticMeshBounds } from "./SceneResources.js";
 import hazukiManifestData from "../../play/data/hazuki-enhanced-foliage.json";
 import yamanoseManifestData from "../../play/data/yamanose-enhanced-foliage.json";
+import sakuragaokaManifestData from "../../play/data/sakuragaoka-enhanced-foliage.json";
+import dobuitaManifestData from "../../play/data/dobuita-enhanced-foliage.json";
 
 const MANIFESTS_BY_WORLD = Object.freeze({
   exterior: hazukiManifestData,
   yamanose: yamanoseManifestData,
+  sakuragaoka: sakuragaokaManifestData,
+  dobuita: dobuitaManifestData,
 });
 const BATCH_CELL_SIZE = 32;
 const ASSET_BASE_URL = "/assets/enhanced-foliage";
