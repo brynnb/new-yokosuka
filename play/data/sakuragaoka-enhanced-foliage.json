@@ -15,7 +15,8 @@
     "25c40d2fc1f6",
     "9298b31ed149",
     "76c9fa1f3f5a",
-    "7312377c5106"
+    "7312377c5106",
+    "c8bf86150820"
   ],
   "placements": [
     {
@@ -2337,6 +2338,230 @@
         1.63
       ],
       "rotY": 1.221
+    },
+    {
+      "id": "sak_hedge_000",
+      "category": "bush",
+      "model": "mound_cool_a",
+      "pos": [
+        -14.33,
+        1.26,
+        -4.76
+      ],
+      "size": [
+        2.3,
+        1.62,
+        2.3
+      ],
+      "rotY": 5.772
+    },
+    {
+      "id": "sak_hedge_001",
+      "category": "bush",
+      "model": "mound_gold_a",
+      "pos": [
+        -14.33,
+        1.26,
+        -2.37
+      ],
+      "size": [
+        2.3,
+        1.62,
+        2.3
+      ],
+      "rotY": 4.184
+    },
+    {
+      "id": "sak_hedge_002",
+      "category": "bush",
+      "model": "mound_gold_b",
+      "pos": [
+        -47.23,
+        -4.18,
+        6.08
+      ],
+      "size": [
+        2.3,
+        1.61,
+        2.3
+      ],
+      "rotY": 5.27
+    },
+    {
+      "id": "sak_hedge_003",
+      "category": "bush",
+      "model": "mound_cool_a",
+      "pos": [
+        -45.07,
+        -4.18,
+        6.08
+      ],
+      "size": [
+        2.3,
+        1.61,
+        2.3
+      ],
+      "rotY": 2.329
+    },
+    {
+      "id": "sak_hedge_004",
+      "category": "bush",
+      "model": "mound_gold_a",
+      "pos": [
+        -39.59,
+        -1.43,
+        9.64
+      ],
+      "size": [
+        2.3,
+        1.71,
+        2.3
+      ],
+      "rotY": 4.202
+    },
+    {
+      "id": "sak_hedge_005",
+      "category": "bush",
+      "model": "mound_gold_b",
+      "pos": [
+        -39.59,
+        -1.43,
+        11.96
+      ],
+      "size": [
+        2.3,
+        1.71,
+        2.3
+      ],
+      "rotY": 3.144
+    },
+    {
+      "id": "sak_hedge_006",
+      "category": "bush",
+      "model": "mound_cool_a",
+      "pos": [
+        -38.96,
+        3.56,
+        38.52
+      ],
+      "size": [
+        1.93,
+        1.45,
+        1.93
+      ],
+      "rotY": 5.446
+    },
+    {
+      "id": "sak_hedge_007",
+      "category": "bush",
+      "model": "mound_gold_a",
+      "pos": [
+        5.49,
+        3.53,
+        38.84
+      ],
+      "size": [
+        2.34,
+        1.81,
+        2.34
+      ],
+      "rotY": 0.096
+    },
+    {
+      "id": "sak_hedge_008",
+      "category": "bush",
+      "model": "mound_gold_b",
+      "pos": [
+        -47.91,
+        3.19,
+        41.34
+      ],
+      "size": [
+        1.75,
+        1.45,
+        1.75
+      ],
+      "rotY": 3.018
+    },
+    {
+      "id": "sak_hedge_009",
+      "category": "bush",
+      "model": "mound_cool_a",
+      "pos": [
+        -41.74,
+        0.36,
+        42.79
+      ],
+      "size": [
+        1.75,
+        1.45,
+        1.75
+      ],
+      "rotY": 0.608
+    },
+    {
+      "id": "sak_hedge_010",
+      "category": "bush",
+      "model": "mound_gold_a",
+      "pos": [
+        -21.86,
+        3.94,
+        44.88
+      ],
+      "size": [
+        1.75,
+        1.45,
+        1.75
+      ],
+      "rotY": 5.824
+    },
+    {
+      "id": "sak_hedge_011",
+      "category": "bush",
+      "model": "mound_gold_b",
+      "pos": [
+        -31.4,
+        1.1,
+        47.28
+      ],
+      "size": [
+        1.8,
+        2.07,
+        1.8
+      ],
+      "rotY": 4.1
+    },
+    {
+      "id": "sak_hedge_012",
+      "category": "bush",
+      "model": "mound_cool_a",
+      "pos": [
+        -30.17,
+        3.13,
+        49.8
+      ],
+      "size": [
+        2.3,
+        1.8,
+        2.3
+      ],
+      "rotY": 2.193
+    },
+    {
+      "id": "sak_hedge_013",
+      "category": "bush",
+      "model": "mound_gold_a",
+      "pos": [
+        -27.41,
+        3.13,
+        49.8
+      ],
+      "size": [
+        2.3,
+        1.8,
+        2.3
+      ],
+      "rotY": 4.227
     }
   ]
 }
