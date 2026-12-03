@@ -4,9 +4,13 @@ import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { freezeStaticMeshBounds } from "./SceneResources.js";
-import manifestData from "../../play/data/hazuki-enhanced-foliage.json";
+import hazukiManifestData from "../../play/data/hazuki-enhanced-foliage.json";
+import yamanoseManifestData from "../../play/data/yamanose-enhanced-foliage.json";
 
-const HAZUKI_WORLD_ID = "exterior";
+const MANIFESTS_BY_WORLD = Object.freeze({
+  exterior: hazukiManifestData,
+  yamanose: yamanoseManifestData,
+});
 const BATCH_CELL_SIZE = 32;
 const ASSET_BASE_URL = "/assets/enhanced-foliage";
 const GLB_URL = `${ASSET_BASE_URL}/hazuki-foliage.glb`;
@@ -190,7 +194,7 @@ async function loadTemplateGeometries(scene) {
 }
 
 export function prefetchEnhancedHazukiFoliage(world) {
-  if (world?.id !== HAZUKI_WORLD_ID) return null;
+  if (!world?.id || !MANIFESTS_BY_WORLD[world.id]) return null;
   return preloadDecodedImages().catch(() => null);
 }
 
@@ -571,7 +575,8 @@ function buildSpatialMergedEnhancedMeshes(scene, rootNode, templates, materials,
 }
 
 export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }) {
-  if (world?.id !== HAZUKI_WORLD_ID || !scene || !state?.currentMeshes?.length) {
+  const manifestData = world?.id ? MANIFESTS_BY_WORLD[world.id] : null;
+  if (!manifestData || !scene || !state?.currentMeshes?.length) {
     return null;
   }
 
