@@ -4,10 +4,10 @@ import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { freezeStaticMeshBounds } from "./SceneResources.js";
-import hazukiManifestData from "../../play/data/hazuki-enhanced-foliage.json";
-import yamanoseManifestData from "../../play/data/yamanose-enhanced-foliage.json";
-import sakuragaokaManifestData from "../../play/data/sakuragaoka-enhanced-foliage.json";
-import dobuitaManifestData from "../../play/data/dobuita-enhanced-foliage.json";
+import hazukiManifestData from "../../play/data/hazuki-enhanced-foliage.json" with { type: "json" };
+import yamanoseManifestData from "../../play/data/yamanose-enhanced-foliage.json" with { type: "json" };
+import sakuragaokaManifestData from "../../play/data/sakuragaoka-enhanced-foliage.json" with { type: "json" };
+import dobuitaManifestData from "../../play/data/dobuita-enhanced-foliage.json" with { type: "json" };
 
 const MANIFESTS_BY_WORLD = Object.freeze({
   exterior: hazukiManifestData,
@@ -21,6 +21,7 @@ const GLB_URL = `${ASSET_BASE_URL}/hazuki-foliage.glb`;
 const TEXTURE_SPECS = Object.freeze({
   hazuki_leaves: {
     url: `${ASSET_BASE_URL}/hazuki_foliage_atlas.webp`,
+    winterUrl: `${ASSET_BASE_URL}/hazuki_foliage_atlas_winter.webp`,
     alphaTest: true,
     alphaCutOff: 0.44,
   },
@@ -30,6 +31,7 @@ const TEXTURE_SPECS = Object.freeze({
   },
   hazuki_fir_needles: {
     url: `${ASSET_BASE_URL}/hazuki_fir_needles.webp`,
+    winterUrl: `${ASSET_BASE_URL}/hazuki_fir_needles_winter.webp`,
     alphaTest: true,
     alphaCutOff: 0.42,
   },
@@ -48,8 +50,22 @@ const TEXTURE_SPECS = Object.freeze({
   },
 });
 
+const CHERRY_MATERIAL_NAMES = new Set([
+  "prepared_99",
+  "prepared_101",
+  "prepared_102",
+  "prepared_103",
+  "prepared_104",
+  "prepared_106",
+  "prepared_107",
+]);
+const CHERRY_LAYER_HASHES = new Set([
+  "abafc2539968",
+  "828daa64a545",
+]);
+
 let cachedTemplatePackPromise = null;
-let cachedDecodedImagesPromise = null;
+const cachedDecodedImagesPromises = new Map();
 
 async function decodeWebpPixels(url) {
   const response = await fetch(url);
@@ -77,12 +93,14 @@ async function decodeWebpPixels(url) {
   return { width, height, pixels };
 }
 
-function preloadDecodedImages() {
-  if (!cachedDecodedImagesPromise) {
-    cachedDecodedImagesPromise = (async () => {
+function preloadDecodedImages(isWinter = false) {
+  const seasonKey = isWinter ? "winter" : "summer";
+  if (!cachedDecodedImagesPromises.has(seasonKey)) {
+    const promise = (async () => {
       const entries = await Promise.all(
         Object.entries(TEXTURE_SPECS).map(async ([key, spec]) => {
-          const decoded = await decodeWebpPixels(spec.url);
+          const url = isWinter && spec.winterUrl ? spec.winterUrl : spec.url;
+          const decoded = await decodeWebpPixels(url);
           const mipChain = spec.alphaTest
             ? buildAlphaAwareMipChain(decoded.pixels, decoded.width, decoded.height, {
                 preserveCoverage: true,
@@ -93,11 +111,12 @@ function preloadDecodedImages() {
       );
       return Object.fromEntries(entries);
     })().catch((err) => {
-      cachedDecodedImagesPromise = null;
+      cachedDecodedImagesPromises.delete(seasonKey);
       throw err;
     });
+    cachedDecodedImagesPromises.set(seasonKey, promise);
   }
-  return cachedDecodedImagesPromise;
+  return cachedDecodedImagesPromises.get(seasonKey);
 }
 
 async function loadTemplateGeometries(scene) {
@@ -194,9 +213,9 @@ async function loadTemplateGeometries(scene) {
   return cachedTemplatePackPromise;
 }
 
-export function prefetchEnhancedHazukiFoliage(world) {
+export function prefetchEnhancedHazukiFoliage(world, isWinter = false) {
   if (!world?.id || !MANIFESTS_BY_WORLD[world.id]) return null;
-  return preloadDecodedImages().catch(() => null);
+  return preloadDecodedImages(Boolean(isWinter)).catch(() => null);
 }
 
 function createFoliageMaterials(scene, decodedImages) {
@@ -605,25 +624,43 @@ function buildSpatialMergedEnhancedMeshes(scene, rootNode, templates, materials,
   return createdMeshes;
 }
 
+export function resolveSeasonalFoliageConfig(manifestData, isWinter = false) {
+  const replacedMaterialNames = (manifestData?.replacedMaterialNames || []).filter(
+    (name) => !isWinter || !CHERRY_MATERIAL_NAMES.has(name),
+  );
+  const replacedHashPrefixes = new Set(
+    (manifestData?.replacedLayerHashes || [])
+      .map((h) => h.slice(0, 12).toLowerCase())
+      .filter((h) => !isWinter || !CHERRY_LAYER_HASHES.has(h)),
+  );
+  const placements = (manifestData?.placements || []).filter(
+    (p) => !isWinter || p.category !== "cherry_tree",
+  );
+  return { replacedMaterialNames, replacedHashPrefixes, placements };
+}
+
 export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }) {
   const manifestData = world?.id ? MANIFESTS_BY_WORLD[world.id] : null;
   if (!manifestData || !scene || !state?.currentMeshes?.length) {
     return null;
   }
 
+  const isWinter = state.currentSeason === 1;
   const [decodedImages, templates] = await Promise.all([
-    preloadDecodedImages(),
+    preloadDecodedImages(isWinter),
     loadTemplateGeometries(scene),
   ]);
   if (signal?.aborted) return null;
 
-  const replacedHashPrefixes = new Set(
-    (manifestData.replacedLayerHashes || []).map((h) => h.slice(0, 12).toLowerCase()),
-  );
+  const {
+    replacedMaterialNames,
+    replacedHashPrefixes,
+    placements,
+  } = resolveSeasonalFoliageConfig(manifestData, isWinter);
   const classicMeshes = await partitionClassicHazukiFoliage(
     scene,
     state.currentMeshes,
-    manifestData.replacedMaterialNames || [],
+    replacedMaterialNames,
     replacedHashPrefixes,
   );
 
@@ -638,7 +675,7 @@ export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }
     enhancedRoot,
     templates,
     materials,
-    manifestData.placements || [],
+    placements,
   );
   freezeStaticMeshBounds(enhancedRoot);
   state.currentMeshes.push(enhancedRoot);

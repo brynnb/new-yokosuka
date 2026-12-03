@@ -171,7 +171,9 @@ export class WorldLoader {
       preparedPlan ? placements.filter(row => !preparedPlan.models.has(row.model)) : placements, prefetchSignal));
     const actorData = capture(this.scheduledActors.prefetch?.(scheduledActorDefinitions, world.id, prefetchSignal));
     const collisionData = capture(loadNativeCollisionDefinitionForWorld(world));
-    const enhancedFoliagePrefetch = capture(prefetchEnhancedHazukiFoliage(world));
+    const enhancedFoliagePrefetch = capture(
+      prefetchEnhancedHazukiFoliage(world, environment?.seasonIndex === 1),
+    );
     const enhancedPlantsPrefetch = capture(prefetchEnhancedPottedPlants(world));
     // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
     // world meshes, placements, actors, and static batches are assembled.
