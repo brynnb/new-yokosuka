@@ -233,7 +233,6 @@ def build_textures():
 
     for p in (atlas_path, bark_path, fir_needles_path, fir_bark_path):
         print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KB")
-    build_cherry_textures()
 
 
 def build_cherry_textures():
@@ -335,8 +334,6 @@ def build_geometry():
     mat_bark = make_mat("hazuki_bark", alpha_clip=False)
     mat_fir_needles = make_mat("hazuki_fir_needles", alpha_clip=True)
     mat_fir_bark = make_mat("hazuki_fir_bark", alpha_clip=False)
-    mat_cherry_blossoms = make_mat("hazuki_cherry_blossoms", alpha_clip=True)
-    mat_cherry_bark = make_mat("hazuki_cherry_bark", alpha_clip=False)
 
     # Import Shapespark kit into temporary collection
     bpy.ops.import_scene.gltf(filepath=str(SHAPESPARK_GLTF))
@@ -693,168 +690,6 @@ def build_geometry():
     assign_shapespark_materials(shrub_airy_b, family_row=3, col_choices=[3, 2, 3, 2, 3])
     finalize_unit_template(shrub_airy_b, canopy_center_z=0.52, ao_floor=0.66)
     templates["shrub_airy_b"] = sum(len(p.vertices) - 2 for p in shrub_airy_b.data.polygons)
-
-    # 7. Courtyard Cherry Tree (prunusserrulata.obj, root-anchored in native meters!)
-    ensure_cherry_extracted()
-    before_cherry = set(bpy.data.objects)
-    bpy.ops.wm.obj_import(
-        filepath=str(CHERRY_DIR / "prunusserrulata.obj"),
-        forward_axis="NEGATIVE_Z",
-        up_axis="Y",
-    )
-    cherry_src = [o for o in (set(bpy.data.objects) - before_cherry) if o.type == "MESH"][0]
-    cherry_me = cherry_src.data.copy()
-    cherry_me.name = "cherry_tree"
-    cherry_me.transform(cherry_src.matrix_world)
-
-    c_orig_mats = [m.name if m else "" for m in cherry_me.materials]
-    c_poly_mats = [
-        c_orig_mats[p.material_index] if p.material_index < len(c_orig_mats) else ""
-        for p in cherry_me.polygons
-    ]
-    bark_vis = {
-        vi
-        for p, mn in zip(cherry_me.polygons, c_poly_mats)
-        if "bark" in mn
-        for vi in p.vertices
-    }
-    min_cz = min(cherry_me.vertices[vi].co.z for vi in bark_vis)
-    base_cvs = [
-        cherry_me.vertices[vi].co
-        for vi in bark_vis
-        if cherry_me.vertices[vi].co.z <= min_cz + 0.45
-    ]
-    root_cx = sum(v.x for v in base_cvs) / len(base_cvs)
-    root_cy = sum(v.y for v in base_cvs) / len(base_cvs)
-    cherry_me.transform(Matrix.Translation(Vector((-root_cx, -root_cy, -min_cz))))
-
-    # Sculpt trunk girth, subtle extra trunk lean, and lower-canopy clearance (~1.9m)
-    # to match Shenmue's mature courtyard cherry tree silhouette
-    trunk_slice_2m = [
-        cherry_me.vertices[vi].co
-        for vi in bark_vis
-        if 1.6 <= cherry_me.vertices[vi].co.z <= 2.4
-    ]
-    lean_dir = Vector((
-        sum(v.x for v in trunk_slice_2m) / len(trunk_slice_2m),
-        sum(v.y for v in trunk_slice_2m) / len(trunk_slice_2m),
-        0.0,
-    ))
-    if lean_dir.length > 1e-4:
-        lean_dir.normalize()
-
-    for vi, v in enumerate(cherry_me.vertices):
-        z = v.co.z
-        # Smooth extra ~0.36m lean along the natural trunk lean axis up to z=3.2m
-        lean_amt = 0.36 * min(1.0, max(0.0, z / 3.2))
-        if vi in bark_vis and z < 3.2:
-            # Thicken mature old-growth lower trunk around its local centerline
-            axis_t = z / 3.2
-            girth = 1.32 - 0.32 * axis_t
-            cx_z = lean_dir.x * (0.42 * axis_t)
-            cy_z = lean_dir.y * (0.42 * axis_t)
-            v.co.x = cx_z + (v.co.x - cx_z) * girth
-            v.co.y = cy_z + (v.co.y - cy_z) * girth
-        v.co.x += lean_dir.x * lean_amt
-        v.co.y += lean_dir.y * lean_amt
-        # Tuck low-hanging blossom sprigs up to ~1.95m so the leaning trunk is clearly visible
-        if vi not in bark_vis and z < 3.0:
-            v.co.z = 1.92 + max(0.0, z - 0.55) * (1.08 / 2.45)
-
-    # Remap 6 blossom materials into 4x2 atlas (2048x1024) and keep bark repeating UVs
-    c_uv = cherry_me.uv_layers.active.data
-    cherry_me.materials.clear()
-    cherry_me.materials.append(mat_cherry_bark)
-    cherry_me.materials.append(mat_cherry_blossoms)
-
-    for poly, mname in zip(cherry_me.polygons, c_poly_mats):
-        if "bark" in mname:
-            poly.material_index = 0
-        else:
-            b_idx = 0
-            for k in range(1, 7):
-                if f"000{k}" in mname:
-                    b_idx = k - 1
-                    break
-            col = b_idx % 4
-            row = b_idx // 4
-            for li in poly.loop_indices:
-                ux, uy = c_uv[li].uv
-                u_inner = CELL_PAD + max(0.0, min(1.0, ux)) * CELL_SPAN
-                v_inner = CELL_PAD + max(0.0, min(1.0, uy)) * CELL_SPAN
-                c_uv[li].uv = (col * 0.25 + u_inner * 0.25, (1 - row) * 0.50 + v_inner * 0.50)
-            poly.material_index = 1
-
-    # Smooth outward sakura canopy normals + airy luminous vertex AO (0.76..1.00)
-    blos_vis = {
-        vi for p in cherry_me.polygons if p.material_index == 1 for vi in p.vertices
-    }
-    b_coords = [cherry_me.vertices[vi].co for vi in blos_vis]
-    canopy_ctr = Vector((
-        sum(v.x for v in b_coords) / len(b_coords),
-        sum(v.y for v in b_coords) / len(b_coords),
-        sum(v.z for v in b_coords) / len(b_coords),
-    ))
-    max_cr = max(math.hypot(v.x - canopy_ctr.x, v.y - canopy_ctr.y) for v in b_coords)
-    max_ch = max(v.co.z for v in cherry_me.vertices)
-
-    cherry_me.polygons.foreach_set("use_smooth", [True] * len(cherry_me.polygons))
-    c_normals = []
-    for poly in cherry_me.polygons:
-        is_blossom = poly.material_index == 1
-        for li in poly.loop_indices:
-            vi = cherry_me.loops[li].vertex_index
-            co = cherry_me.vertices[vi].co
-            if is_blossom:
-                rad_v = Vector((co.x - canopy_ctr.x, co.y - canopy_ctr.y, (co.z - canopy_ctr.z) * 0.85))
-                if rad_v.length < 1e-4:
-                    rad_v = Vector((0.0, 0.0, 1.0))
-                else:
-                    rad_v.normalize()
-                c_normals.append((rad_v * 0.72 + Vector((0.0, 0.0, 1.0)) * 0.28).normalized())
-            else:
-                n = cherry_me.vertices[vi].normal.copy()
-                if n.length < 1e-4:
-                    n = poly.normal.copy()
-                c_normals.append(n.normalized())
-    cherry_me.normals_split_custom_set(c_normals)
-
-    while cherry_me.color_attributes:
-        cherry_me.color_attributes.remove(cherry_me.color_attributes[0])
-    c_col = cherry_me.color_attributes.new(name="COLOR_0", type="BYTE_COLOR", domain="CORNER")
-    for poly in cherry_me.polygons:
-        is_blossom = poly.material_index == 1
-        for li in poly.loop_indices:
-            vi = cherry_me.loops[li].vertex_index
-            co = cherry_me.vertices[vi].co
-            if is_blossom:
-                r_dist = min(1.0, math.hypot(co.x - canopy_ctr.x, co.y - canopy_ctr.y) / max(1e-4, max_cr * 0.85))
-                h_fac = max(0.0, min(1.0, co.z / max(1e-4, max_ch)))
-                exp = 0.55 * r_dist + 0.45 * h_fac
-                sh = 0.76 + 0.24 * (exp ** 0.8)
-                c_col.data[li].color = (min(1.0, sh * 1.02), sh, min(1.0, sh * 1.01), 1.0)
-            else:
-                h_fac = max(0.0, min(1.0, co.z / 3.5))
-                sh = 0.78 + 0.22 * h_fac
-                c_col.data[li].color = (sh, sh, sh, 1.0)
-
-    cherry_obj = bpy.data.objects.new("cherry_tree", cherry_me)
-    export_collection.objects.link(cherry_obj)
-    # Gently decimate only the dense upper-branch bark triangles (preserving 100% of sakura blossom cards!)
-    vg = cherry_obj.vertex_groups.new(name="bark_only")
-    bark_vert_indices = sorted({
-        vi for p in cherry_me.polygons if p.material_index == 0 for vi in p.vertices
-    })
-    blos_vert_indices = {
-        vi for p in cherry_me.polygons if p.material_index == 1 for vi in p.vertices
-    }
-    vg.add([vi for vi in bark_vert_indices if vi not in blos_vert_indices], 1.0, "REPLACE")
-    dec = cherry_obj.modifiers.new(name="DecimateBark", type="DECIMATE")
-    dec.ratio = 0.55
-    dec.vertex_group = "bark_only"
-    bpy.context.view_layer.objects.active = cherry_obj
-    bpy.ops.object.modifier_apply(modifier=dec.name)
-    templates["cherry_tree"] = sum(len(p.vertices) - 2 for p in cherry_obj.data.polygons)
 
     # Remove all imported source objects not in HazukiExport
     keep_objs = set(export_collection.objects)
