@@ -322,22 +322,35 @@ export class MotnLoader {
             ? new Set(options.sequenceIndices)
             : null;
         const sequences = [];
-        for (let i = 0; i < header.sequenceCount; i++) {
+        const sequenceIndexBase = options.sequenceIndexBase ?? 0;
+        if (!Number.isInteger(sequenceIndexBase) || sequenceIndexBase < 0 || sequenceIndexBase > 65535) {
+            throw new RangeError("MOTN sequence index base must be an unsigned word");
+        }
+        const sourceSequenceBase = options.sourceSequenceBase ?? 0;
+        if (!Number.isInteger(sourceSequenceBase) || sourceSequenceBase < 0 || (sourceSequenceBase > 0 && sourceSequenceBase >= header.sequenceCount)) {
+            throw new RangeError("MOTN source sequence base must address an existing sequence.");
+        }
+        // An AUTH bank can address a 256-row window of the global MOTION.BIN.
+        for (let i = sourceSequenceBase; i < header.sequenceCount; i++) {
+            const logicalIndex = i - sourceSequenceBase + sequenceIndexBase;
             if (
                 (requestedNames || requestedIndices)
-                && !requestedIndices?.has(i)
+                && !requestedIndices?.has(logicalIndex)
                 && !requestedNames?.has(this.parseName(header, i).name)
             ) {
                 continue;
             }
-            sequences.push(
-                this.parseSequence(
-                    header,
-                    i,
-                    sequenceEndFor(dataOffsets[i]),
-                    actionMetadataEndFor(actionMetadataOffsets[i]),
-                ),
+            const sequence = this.parseSequence(
+                header,
+                i,
+                sequenceEndFor(dataOffsets[i]),
+                actionMetadataEndFor(actionMetadataOffsets[i]),
             );
+            // Some scene packages contain only a declared window of a native
+            // motion bank. Keep physical source indices separate from AUTH IDs.
+            sequences.push(logicalIndex === i ? sequence : {
+                ...sequence, sourceIndex: i, index: logicalIndex,
+            });
         }
 
         return {

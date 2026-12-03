@@ -16,6 +16,12 @@ import {
   EMULATORJS_FILES,
   emulatorJsCacheRoot,
 } from "./scripts/emulatorjs-assets.mjs";
+import {
+  SHARED_CONTRACT_SPECS,
+  computeClientContract,
+  readLocalServerRepoState,
+} from "./scripts/server-contract-fingerprint.mjs";
+import { evaluateServerContract } from "./src/multiplayer/ServerContract.js";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 const assetDevTarget = "https://pub-c3aa1dfd53424ee9af1b87ad19954589.r2.dev";
@@ -76,7 +82,7 @@ function copyDirectoryContents(sourceRoot, targetRoot, {
     // Keep authored JSON manifests and other public resources in the build.
     if (runtimeManifest.assets[`public/${relativePath}`]
       && !relativePath.endsWith(".json")) continue;
-    if (/^(audio|music)\//.test(relativePath) && !relativePath.endsWith(".json")) continue;
+    if (/^(audio|music|textures\/hd)\//.test(relativePath) && !relativePath.endsWith(".json")) continue;
     const targetPath = resolve(targetRoot, relativePath);
     mkdirSync(resolve(targetPath, ".."), { recursive: true });
     copyFileSync(resolve(sourceRoot, relativePath), targetPath);
@@ -118,13 +124,54 @@ function contentTypeFor(pathname) {
   if (pathname.endsWith(".json")) return "application/json; charset=utf-8";
   if (pathname.endsWith(".wasm")) return "application/wasm";
   if (pathname.endsWith(".zip")) return "application/zip";
+  if (pathname.endsWith(".ogg")) return "audio/ogg";
+  if (pathname.endsWith(".wav")) return "audio/wav";
+  if (pathname.endsWith(".mp3")) return "audio/mpeg";
+  if (pathname.endsWith(".webm")) return "audio/webm";
+  if (pathname.endsWith(".png")) return "image/png";
+  if (pathname.endsWith(".jpg") || pathname.endsWith(".jpeg")) return "image/jpeg";
+  if (pathname.endsWith(".webp")) return "image/webp";
+  if (pathname.endsWith(".svg")) return "image/svg+xml";
   return "application/octet-stream";
 }
 
 function serveFile(request, response, sourcePath) {
-  response.statusCode = 200;
+  const size = statSync(sourcePath).size;
   response.setHeader("Content-Type", contentTypeFor(sourcePath));
-  response.setHeader("Content-Length", String(statSync(sourcePath).size));
+  response.setHeader("Accept-Ranges", "bytes");
+  const rangeHeader = request.headers.range;
+  if (typeof rangeHeader === "string" && rangeHeader.startsWith("bytes=")) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (match && (match[1] !== "" || match[2] !== "")) {
+      let start;
+      let end;
+      if (match[1] === "") {
+        const suffix = Number(match[2]);
+        start = Math.max(0, size - suffix);
+        end = size - 1;
+      } else {
+        start = Number(match[1]);
+        end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
+      }
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= size || start > end) {
+        response.statusCode = 416;
+        response.setHeader("Content-Range", `bytes */${size}`);
+        response.end();
+        return;
+      }
+      response.statusCode = 206;
+      response.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+      response.setHeader("Content-Length", String(end - start + 1));
+      if (request.method === "HEAD") {
+        response.end();
+        return;
+      }
+      createReadStream(sourcePath, { start, end }).pipe(response);
+      return;
+    }
+  }
+  response.statusCode = 200;
+  response.setHeader("Content-Length", String(size));
   if (request.method === "HEAD") {
     response.end();
     return;
@@ -135,6 +182,7 @@ function serveFile(request, response, sourcePath) {
 const canonicalDirectoryPages = new Set([
   "/asset-viewer",
   "/play",
+  "/cutscene-review",
   "/story-review",
 ]);
 
@@ -153,6 +201,40 @@ function redirectCanonicalDirectoryPages(server) {
     response.setHeader("Location", `${url.pathname}/${url.search}`);
     response.end();
   });
+}
+
+// The reviewer uses the actual game's renderer and DOM. Share its HTML shell
+// instead of maintaining two copies of every gameplay/presentation element.
+function cutsceneReviewPage() {
+  const reviewHtmlPath = "story-review/index.html";
+  const decorate = html => html
+    .replace(/<title>.*?<\/title>/, "<title>Cutscene Review — New Yokosuka</title>")
+    .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
+  return {
+    name: "cutscene-review-page",
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        if (!["GET", "HEAD"].includes(request.method)
+          || !["/story-review/", "/" + reviewHtmlPath].includes(pathname)) return next();
+        try {
+          const source = readFileSync(resolve(projectRoot, "play/index.html"), "utf8")
+            .replace(/\b(href|src)="\.\//g, '$1="/play/');
+          const html = await server.transformIndexHtml("/" + reviewHtmlPath, decorate(source), request.url);
+          response.setHeader("Content-Type", "text/html; charset=utf-8");
+          response.end(request.method === "HEAD" ? undefined : html);
+        } catch (error) { next(error); }
+      });
+    },
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const playHtml = bundle["play/index.html"];
+        if (playHtml?.type !== "asset") throw Error("Missing playback HTML for the cutscene reviewer.");
+        this.emitFile({ type: "asset", fileName: reviewHtmlPath, source: decorate(playHtml.source) });
+      },
+    },
+  };
 }
 
 function serveMotionAssets(server) {
@@ -180,6 +262,37 @@ function serveMotionAssets(server) {
       return;
     }
     createReadStream(sourcePath).pipe(response);
+  });
+}
+
+function servePreparedScenery(server) {
+  server.middlewares.use((request, response, next) => {
+    const pathname = new URL(request.url, "http://localhost").pathname;
+    const match = /^\/scenery-output\/([a-z0-9-]+)\/(world\.(?:json|bin))$/.exec(pathname);
+    if (!match || !["GET", "HEAD"].includes(request.method)) return next();
+    const source = resolve(projectRoot, ".disc-work/scenery-bundle", match[1], match[2]);
+    if (!existsSync(source)) {
+      response.statusCode = 404;
+      response.end(`Build the local scenery bundle with npm run build:scenery -- ${match[1]} first.`);
+      return;
+    }
+    response.setHeader("Cache-Control", "no-store");
+    serveFile(request, response, source);
+  });
+}
+
+function serveLocalRuntimeAssets(server) {
+  server.middlewares.use((request, response, next) => {
+    if (!["GET", "HEAD"].includes(request.method)) return next();
+    const pathname = new URL(request.url, "http://localhost").pathname;
+    const match = /^\/r2-assets\/shenmue\/runtime\/[0-9a-f]{64}\/(.+)$/.exec(pathname);
+    if (!match) return next();
+    const relPath = decodeURIComponent(match[1]);
+    if (!relPath || relPath.includes("..") || relPath.includes("\\")) return next();
+    const source = resolve(projectRoot, relPath);
+    if (!source.startsWith(projectRoot) || !existsSync(source)) return next();
+    response.setHeader("Cache-Control", "no-cache");
+    serveFile(request, response, source);
   });
 }
 
@@ -283,6 +396,95 @@ const multiplayerDevPort = Number.parseInt(
 const multiplayerDevTarget =
   `http://127.0.0.1:${Number.isInteger(multiplayerDevPort) ? multiplayerDevPort : 8080}`;
 
+const VIRTUAL_SERVER_CONTRACT_ID = "virtual:new-yokosuka-contract";
+const RESOLVED_VIRTUAL_SERVER_CONTRACT_ID = `\0${VIRTUAL_SERVER_CONTRACT_ID}`;
+
+async function inspectLiveLocalServerContract() {
+  const clientContract = computeClientContract(projectRoot);
+  const localRepoState = readLocalServerRepoState({ projectRoot });
+  try {
+    const response = await fetch(`${multiplayerDevTarget}/healthz`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) {
+      return { unreachable: true, status: response.status, clientContract, localRepoState };
+    }
+    const health = await response.json();
+    const serverContract = health?.serverContract || null;
+    const evaluation = evaluateServerContract({
+      clientContract,
+      serverContract,
+      localRepoState,
+      checkLocalStaleness: true,
+    });
+    return {
+      unreachable: false,
+      ...evaluation,
+      clientContract,
+      serverContract,
+      localRepoState,
+    };
+  } catch (error) {
+    return {
+      unreachable: true,
+      error: error?.message || "server unreachable",
+      clientContract,
+      localRepoState,
+    };
+  }
+}
+
+function serverContractPlugin() {
+  const watchedContractPaths = new Set(
+    SHARED_CONTRACT_SPECS.map(entry => resolve(projectRoot, entry.clientPath)),
+  );
+  return {
+    name: "new-yokosuka-server-contract",
+    resolveId(id) {
+      if (id === VIRTUAL_SERVER_CONTRACT_ID) return RESOLVED_VIRTUAL_SERVER_CONTRACT_ID;
+      return null;
+    },
+    load(id) {
+      if (id !== RESOLVED_VIRTUAL_SERVER_CONTRACT_ID) return null;
+      for (const filePath of watchedContractPaths) {
+        if (existsSync(filePath)) this.addWatchFile(filePath);
+      }
+      const clientContract = computeClientContract(projectRoot);
+      return `export const CLIENT_SERVER_CONTRACT = Object.freeze(${JSON.stringify(clientContract)});\n`;
+    },
+    configureServer(server) {
+      server.watcher.on("change", (changedPath) => {
+        if (!watchedContractPaths.has(resolve(changedPath))) return;
+        const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_SERVER_CONTRACT_ID);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+        }
+      });
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        if (pathname !== "/__dev/server-contract-status" || request.method !== "GET") {
+          return next();
+        }
+        const status = await inspectLiveLocalServerContract();
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(JSON.stringify(status));
+      });
+      server.httpServer?.once("listening", () => {
+        void inspectLiveLocalServerContract().then((status) => {
+          if (status.unreachable || status.ok) return;
+          console.warn("\n[ServerContract] CLIENT / SERVER MISMATCH DETECTED:");
+          for (const issue of status.issues) {
+            console.warn(`  - ${issue.summary}${issue.detail ? ` (${issue.detail})` : ""}`);
+          }
+          console.warn("");
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // This package is produced from the sibling Lucky Break worktree and its
   // vendored tarball changes during normal local development. Prebundling it
@@ -293,7 +495,9 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    serverContractPlugin(),
     productionPublicAssets(),
+    cutsceneReviewPage(),
     {
       name: "canonical-directory-pages",
       configureServer: redirectCanonicalDirectoryPages,
@@ -304,6 +508,8 @@ export default defineConfig({
       configureServer(server) {
         redirectCanonicalAppRoutes(server);
         serveMotionAssets(server);
+        servePreparedScenery(server);
+        serveLocalRuntimeAssets(server);
         serveLocalModelAssets(server);
         serveLocalShenmue2Assets(server);
         serveArcadeFiles(server);

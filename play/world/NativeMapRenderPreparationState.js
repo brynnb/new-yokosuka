@@ -56,14 +56,30 @@ export class NativeMapRenderPreparationState {
     if (!modelPrefix) return [];
     for (const root of roots || []) {
       const layer = numberedMapLayer(root?._filename, modelPrefix);
-      if (layer === null || layer >= NATIVE_LAYER_COUNT) continue;
-      const layerNodes = nodes(root);
-      if (layerNodes.length === 0) continue;
-      this.nodesByLayer.set(layer, [
-        ...(this.nodesByLayer.get(layer) || []),
-        ...layerNodes,
-      ]);
-      this.preparedLayers.add(layer);
+      if (layer !== null && layer < NATIVE_LAYER_COUNT) {
+        const layerNodes = nodes(root);
+        if (layerNodes.length > 0) {
+          this.nodesByLayer.set(layer, [
+            ...(this.nodesByLayer.get(layer) || []),
+            ...layerNodes,
+          ]);
+          this.preparedLayers.add(layer);
+        }
+        continue;
+      }
+      if (root?.metadata?.staticWorldMergedBatch) {
+        for (const node of root.getChildMeshes?.(false) || []) {
+          if (!liveNode(node)) continue;
+          for (const sourceLayer of node.metadata?.sourceMapLayers || []) {
+            if (!Number.isInteger(sourceLayer) || sourceLayer < 0 || sourceLayer >= NATIVE_LAYER_COUNT) continue;
+            this.nodesByLayer.set(sourceLayer, [
+              ...(this.nodesByLayer.get(sourceLayer) || []),
+              node,
+            ]);
+            this.preparedLayers.add(sourceLayer);
+          }
+        }
+      }
     }
     return [...this.preparedLayers].sort((left, right) => left - right);
   }
@@ -85,8 +101,10 @@ export class NativeMapRenderPreparationState {
       }
     }
     for (const material of materials) {
-      material.unfreeze?.();
+      const wasFrozen = material.isFrozen === true;
+      if (wasFrozen) material.unfreeze?.();
       material.markAsDirty?.(this.lightDirtyFlag);
+      if (wasFrozen) material.freeze?.();
     }
     return materials.size;
   }

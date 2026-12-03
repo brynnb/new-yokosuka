@@ -30,6 +30,7 @@ export class NativeCutsceneDirector {
     registry,
     packageRuntimeOptions,
     acquireGameplay,
+    beforeComplete = null,
     onComplete,
     onStopped = () => {},
     createPackageRuntime = createNativeCutscenePackageRuntime,
@@ -44,6 +45,7 @@ export class NativeCutsceneDirector {
       throw new TypeError("native cutscene package registry is required");
     }
     this.registry = registry;
+    this.beforeComplete = beforeComplete;
     this.acquireGameplay = requireFunction(
       acquireGameplay,
       "native cutscene gameplay ownership adapter",
@@ -76,6 +78,16 @@ export class NativeCutsceneDirector {
     this.pendingStart = null;
     this.disposed = false;
     this.directActivityRuntime = null;
+    this.settlementListeners = new Set();
+  }
+
+  onSettled(listener) {
+    this.settlementListeners.add(listener);
+    return () => this.settlementListeners.delete(listener);
+  }
+
+  notifySettlement(cutscene, outcome, reason = null) {
+    for (const listener of this.settlementListeners) listener({ cutscene, outcome, reason });
   }
 
   get active() {
@@ -94,7 +106,7 @@ export class NativeCutsceneDirector {
   ownsProgramActor(actorTag) {
     const active = this.activeCutscene;
     return Boolean(
-      active?.kind === "program"
+      (active?.kind === "program" || active?.cutscene?.activityProgramPresentation)
       && active.packageRuntime.ownsProgramActor(actorTag),
     );
   }
@@ -121,6 +133,22 @@ export class NativeCutsceneDirector {
     return this.registry.actorDefinitionsForWorld(worldId);
   }
 
+  retainPackageMusic(packageId, owner, startImmediately = false) {
+    const definition=this.registry.resolve(packageId);
+    if(this.disposed||!owner||!definition||definition.worldId!==this.worldContext?.worldId){
+      throw new Error("Story music package is not available in the active world");
+    }
+    const music = this.#runtimeFor(definition).music;
+    const release = music.retain(owner);
+    try {
+      if (startImmediately) music.beginActivity();
+      return release;
+    } catch (error) {
+      release();
+      throw error;
+    }
+  }
+
   actorTags() {
     return this.registry.actorTags();
   }
@@ -132,7 +160,7 @@ export class NativeCutsceneDirector {
       : [];
   }
 
-  async start(cutscene, { signal: callerSignal = null } = {}) {
+  async start(cutscene, { signal: callerSignal = null, onActivityFrame = null, beginLoading = null } = {}) {
     if (this.disposed) throw new Error("native cutscene director is disposed");
     if (this.activeCutscene || this.directActivityRuntime) {
       throw new Error("another native cutscene is already active");
@@ -152,8 +180,14 @@ export class NativeCutsceneDirector {
     if (callerSignal?.aborted) abortFromCaller();
     const { signal } = controller;
     let active = null;
+    let loading = null;
     try {
       signal.throwIfAborted();
+      if (beginLoading) {
+        loading = beginLoading(signal);
+        await waitForPreparation(loading.ready, signal);
+        signal.throwIfAborted();
+      }
       let program = null;
       if (cutscene.program && packageRuntime.prepareCutscene) {
         const nativeRuntime = this.programRuntimeOptions?.getNativeRuntime?.();
@@ -179,7 +213,7 @@ export class NativeCutsceneDirector {
       if (typeof releaseGameplay !== "function") {
         throw new Error("native cutscene gameplay ownership was not acquired");
       }
-      active = { cutscene, kind, packageRuntime, runtime, releaseGameplay, controller };
+      active = { cutscene, kind, packageRuntime, runtime, releaseGameplay, controller, onActivityFrame };
       this.activeCutscene = active;
       this.pendingStart = null;
       // A cancelled start can settle its caller before asynchronous adapters
@@ -222,13 +256,29 @@ export class NativeCutsceneDirector {
       }
       throw error;
     } finally {
+      loading?.release();
       if (this.pendingStart === pending) this.pendingStart = null;
       callerSignal?.removeEventListener("abort", abortFromCaller);
     }
   }
 
   update(deltaSeconds) {
-    this.activeCutscene?.runtime.update(deltaSeconds);
+    const active = this.activeCutscene;
+    if (active?.onActivityFrame && !active.ending) {
+      const frame = active.packageRuntime.activityRuntime.active?.currentFrame;
+      if (Number.isInteger(frame)) active.onActivityFrame(frame);
+    }
+    active?.runtime.update(deltaSeconds);
+  }
+
+  async end(reason = "user-cancelled") {
+    const active = this.activeCutscene;
+    if (!active) return this.stop(reason);
+    await this.#beforeComplete(active.cutscene.id);
+    // World changes/disposal may have already released this scene. Never let
+    // an old fade completion stop the new owner.
+    if (this.activeCutscene !== active) return false;
+    return this.stop(reason);
   }
 
   stop(reason = "stopped") {
@@ -240,6 +290,7 @@ export class NativeCutsceneDirector {
       pending.controller.abort(new DOMException(String(reason), "AbortError"));
       try {
         this.onStopped(pending.cutscene, reason);
+        this.notifySettlement(pending.cutscene, "stopped", reason);
       } catch (error) {
         errors.push(error);
       }
@@ -255,6 +306,7 @@ export class NativeCutsceneDirector {
           this.#releaseActive();
           try {
             this.onStopped(active.cutscene, reason);
+            this.notifySettlement(active.cutscene, "stopped", reason);
           } catch (error) {
             errors.push(error);
           }
@@ -280,19 +332,85 @@ export class NativeCutsceneDirector {
   }
 
   transportState() {
-    return this.activeCutscene?.runtime.transportState()
-      || Object.freeze({ active: false });
+    const active = this.activeCutscene;
+    if (!active) return Object.freeze({ active: false });
+    if (active.transportSeek) return { ...active.transportSeek.state, seeking: true,
+      canPause: false, canSeekForward: false, canSeekBackward: false };
+    const state = active.runtime.transportState();
+    const available = state.active && !active.ending && !state.seeking;
+    return { ...state, canPause: available && state.canPause === true,
+      canSeekForward: available && state.canSeekForward === true,
+      canSeekBackward: available && state.canSeekForward === true
+        && active.cutscene.reviewTransport === true && state.elapsedSeconds > 1 / 30 };
   }
 
   togglePaused() {
     const state = this.transportState();
-    return state.active
-      ? this.activeCutscene.runtime.setPaused(!state.paused)
+    return this.setPaused(!state.paused);
+  }
+
+  setPaused(paused) {
+    const active = this.activeCutscene;
+    return active && !active.ending && !active.transportSeek
+      ? active.runtime.setPaused(paused) === true
       : false;
   }
 
   seekBySeconds(seconds) {
-    return this.activeCutscene?.runtime.seekBySeconds(seconds) || false;
+    const active = this.activeCutscene;
+    if (!active || active.ending || active.transportSeek || !Number.isFinite(seconds) || !seconds) return false;
+    if (seconds < 0) {
+      const state = this.transportState();
+      if (!state.canSeekBackward) return false;
+      return this.#seekForReview(active, Math.max(1 / 30, state.elapsedSeconds + seconds), state, true);
+    }
+    if (active.kind === "program" && active.cutscene.reviewTransport === true) {
+      const state = this.transportState();
+      if (!state.canSeekForward) return false;
+      return this.#seekForReview(active, state.elapsedSeconds + seconds, state, false);
+    }
+    return active.runtime.seekBySeconds(seconds) || false;
+  }
+
+  async #seekForReview(active, seconds, state, restart) {
+    active.transportSeek = { state };
+    const { signal } = active.controller;
+    let starting = null;
+    try {
+      if (restart) {
+        // Native scene callbacks are not invertible. Reconstruct from the
+        // same loaded assets, keeping the director and menu preview alive.
+        active.runtime.stop("review-rewind");
+        if (this.activeCutscene !== active) return false;
+        signal.throwIfAborted();
+        starting = Promise.resolve(active.runtime.start(active.cutscene, { signal }));
+        this.startingRuntimes.set(active.packageRuntime.id, starting);
+        if (await waitForPreparation(starting, signal) !== true || this.activeCutscene !== active) {
+          throw new Error("Review scene rejected rewind playback");
+        }
+        if (!active.runtime.setPaused(true)) throw new Error("Review scene could not pause for rewind");
+      }
+      const accepted = active.kind === "program"
+        ? await active.runtime.replayToSeconds(seconds, { signal })
+        : active.runtime.seekBySeconds(seconds);
+      if (!accepted && this.activeCutscene === active) throw new Error("Review scene could not reach the requested timestamp");
+      if (restart && this.activeCutscene === active) active.runtime.setPaused(state.paused);
+      return accepted;
+    } catch (error) {
+      if (!signal.aborted && this.activeCutscene === active) this.stop(error);
+      return false;
+    } finally {
+      if (starting && this.startingRuntimes.get(active.packageRuntime.id) === starting) {
+        // An aborted restart may still unwind adapters in the background.
+        const clear = () => {
+          if (this.startingRuntimes.get(active.packageRuntime.id) === starting) {
+            this.startingRuntimes.delete(active.packageRuntime.id);
+          }
+        };
+        void starting.then(clear, clear);
+      }
+      active.transportSeek = null;
+    }
   }
 
   async loadWorld(worldId, meshes) {
@@ -440,6 +558,14 @@ export class NativeCutsceneDirector {
         }
         return runtime.updateProgramPresentation(ownership.lease);
       },
+      setProgramSeeking: ({ ownership, seeking }) => {
+        const runtime = this.runtimes.get(ownership.packageId);
+        return runtime?.setProgramSeeking(ownership.lease, seeking) === true;
+      },
+      setProgramPaused: ({ ownership, paused }) => {
+        const runtime = this.runtimes.get(ownership.packageId);
+        return runtime?.setProgramPaused(ownership.lease, paused) === true;
+      },
       completeProgram: ({ ownership } = {}) => (
         this.#endProgramOwnership(ownership, "complete")
       ),
@@ -471,6 +597,7 @@ export class NativeCutsceneDirector {
     const runtime = this.createPackageRuntime({
       ...this.packageRuntimeOptions,
       definition,
+      beforeComplete: cutsceneId => this.#beforeComplete(cutsceneId),
       onComplete: cutsceneId => this.#complete(cutsceneId),
       onStopped: (reason, cutsceneId) => this.#stopped(reason, cutsceneId),
     });
@@ -505,6 +632,7 @@ export class NativeCutsceneDirector {
           ...packageRuntime.programContext(detail),
         };
       },
+      beforeComplete: cutsceneId => this.#beforeComplete(cutsceneId),
       onComplete: cutsceneId => this.#complete(cutsceneId),
       onStopped: (reason, cutsceneId) => this.#stopped(reason, cutsceneId),
     });
@@ -617,13 +745,25 @@ export class NativeCutsceneDirector {
     if (!active || active.cutscene.id !== cutsceneId) return;
     this.#releaseActive();
     this.onComplete(active.cutscene);
+    this.notifySettlement(active.cutscene, "completed");
+  }
+
+  #beforeComplete(cutsceneId) {
+    const active = this.activeCutscene;
+    if (!active || active.cutscene.id !== cutsceneId) return Promise.resolve();
+    // X and natural completion share one cover barrier; repeated X cannot
+    // restart the fade or release presentation ahead of the first request.
+    active.ending ??= Promise.resolve(this.beforeComplete?.(active.cutscene));
+    return active.ending;
   }
 
   #stopped(reason, cutsceneId) {
     const active = this.activeCutscene;
     if (!active || active.cutscene.id !== cutsceneId) return;
+    if (active.transportSeek && reason === "review-rewind") return;
     this.#releaseActive();
     this.onStopped(active.cutscene, reason);
+    this.notifySettlement(active.cutscene, "stopped", reason);
   }
 
   #releaseActive() {

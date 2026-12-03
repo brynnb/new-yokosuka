@@ -212,3 +212,23 @@ test("authored Shenmue II water stays visible without blocking traversal", () =>
   assert.equal(root.metadata.cameraBlocker, false);
   assert.equal(root.metadata.surfaceKind, "water");
 });
+
+test("map depth overlays retain terrain walkability without wall or camera blocking", () => {
+  const mapOverlay = collisionRoot("S1_JOMO_MAP02.MT5");
+  mapOverlay.metadata = { mt5DepthOverlay: true };
+
+  prepareWorldCollision([mapOverlay], {
+    interior: true,
+    nativeHorizontalCollision: true,
+  });
+
+  assert.equal(mapOverlay.isPickable, true);
+  assert.equal(mapOverlay.checkCollisions, false);
+  assert.equal(mapOverlay.metadata.terrain, true);
+  assert.equal(mapOverlay.metadata.cameraBlocker, false);
+
+  const propOverlay = collisionRoot("S1_JOMO_TAN10A.MT5");
+  propOverlay.metadata = { mt5DepthOverlay: true };
+  prepareWorldCollision([propOverlay], { interior: true });
+  assert.equal(propOverlay.metadata.terrain, false);
+});

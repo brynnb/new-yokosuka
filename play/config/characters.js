@@ -2,7 +2,7 @@ import { runtimeAssetGroup, runtimeAssetUrl } from "../../src/RuntimeAssets.js";
 const fukuModelUrl = runtimeAssetUrl("play/assets/characters/FUK_M.CHRM");
 const ineModelUrl = runtimeAssetUrl("play/assets/INE_M.CHRM");
 const ineTexturePackUrl = runtimeAssetUrl("play/assets/INE_textures.bin");
-import shenmue1PlayableAvatars from "../data/shenmue1-playable-avatars.generated.json";
+import shenmue1PlayableAvatars from "../data/shenmue1-playable-avatars.generated.json" with { type: "json" };
 import {
   characterModelBindScaleCorrection,
 } from "../characters/CharacterModelCorrections.js";
@@ -94,7 +94,11 @@ export const MAIN_CHARACTERS = Object.freeze([
       // sock geometry/texture seen after Ryo removes his shoes at home.
       model: "S3_DGCT_YKB_M.MT5",
       texturePackModel: "S3_DGCT_YKB_M.MT5",
+      // In browser mirrored-X space, renderKeys 23/24 are Ryo's anatomical left
+      // foot/toe and renderKeys 18/19 are Ryo's anatomical right foot/toe.
       renderKeys: Object.freeze([18, 19, 23, 24]),
+      leftRenderKeys: Object.freeze([23, 24]),
+      rightRenderKeys: Object.freeze([18, 19]),
     }),
   }),
   Object.freeze({

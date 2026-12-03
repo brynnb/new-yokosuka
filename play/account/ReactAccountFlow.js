@@ -9,6 +9,7 @@ import {
   useAccountStore,
 } from "./react/accountStore.js";
 import { availableCutscene } from "../config/cutscenes.js";
+import { graphicsPreferences } from "../../src/rendering/GraphicsPreferences.js";
 
 export function mostRecentlyPlayedCharacter(characters = []) {
   const playedAt = (character) => {
@@ -100,8 +101,13 @@ export class ReactAccountFlow {
     useAccountStore.setState({ screen: "cutscenes", error: "" });
   }
 
+  setCutsceneOptions(cutsceneOptions) {
+    useAccountStore.setState({ cutsceneOptions, cutsceneQuery: "", selectedCutsceneId: null });
+  }
+
   playCutscene(cutsceneId) {
-    const cutscene = availableCutscene(cutsceneId);
+    const options = useAccountStore.getState().cutsceneOptions;
+    const cutscene = options ? options.find(({ id }) => id === cutsceneId) : availableCutscene(cutsceneId);
     if (!cutscene || !this.authenticationResolve) {
       useAccountStore.setState({
         screen: "cutscenes",
@@ -113,6 +119,7 @@ export class ReactAccountFlow {
     }
     const resolve = this.authenticationResolve;
     this.authenticationResolve = null;
+    useAccountStore.setState({ selectedCutsceneId: cutscene.id });
     this.showClosed();
     resolve({ kind: "cutscene-preview", cutsceneId: cutscene.id });
     return true;
@@ -188,13 +195,25 @@ export class ReactAccountFlow {
     this.sounds?.changeCharacter();
   }
 
-  enterWorld() {
+  enterWorld({ skipGraphicsPrompt = false } = {}) {
     const selected = useAccountStore.getState().selectedCharacter;
     if (!selected || !this.characterResolve) return;
+    if (
+      !skipGraphicsPrompt
+      && !graphicsPreferences.getState().rememberGraphicsMode
+    ) {
+      useAccountStore.setState({ screen: "graphicsMode", error: "" });
+      return;
+    }
     const resolve = this.characterResolve;
     this.characterResolve = null;
     useAccountStore.setState({ screen: "closed" });
     resolve(selected);
+  }
+
+  confirmGraphicsMode(mode, { remember = false } = {}) {
+    graphicsPreferences.chooseGraphicsMode(mode, { remember });
+    this.enterWorld({ skipGraphicsPrompt: true });
   }
 
   showCharacterCreator() {
@@ -239,6 +258,9 @@ export class ReactAccountFlow {
         error: "",
       });
       this.sounds?.success();
+      // Creation immediately enters the first-login opening. Existing slots
+      // still use the normal explicit Enter World action.
+      this.enterWorld();
     } catch (error) {
       useAccountStore.setState({
         error: error.validationErrors?.length

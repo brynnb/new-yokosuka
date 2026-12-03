@@ -12,6 +12,12 @@ import {
 import {
   clearWorldSceneBeforeLighting,
 } from "../src/rendering/SceneResources.js";
+import {sceneEnvironmentProfile,sceneWaterHeight} from "../src/rendering/SceneEnvironmentProfiles.js";
+
+test("the departure dock shares the harbor water policy in game and viewer",()=>{
+  assert.equal(sceneWaterHeight("MEND"),sceneWaterHeight("MFSY"));
+  assert.equal(sceneEnvironmentProfile({area:"MEND",prefix:"S3_MEND",game:"shenmue"}).waterHeight,-2);
+});
 
 test("world geometry is disposed before clustered lighting", () => {
   const calls = [];
@@ -24,7 +30,7 @@ test("world geometry is disposed before clustered lighting", () => {
     }],
     loader: {
       textureCache: new Map([["texture", { dispose: () => calls.push("texture") }]]),
-      materialCache: new Map([["material", {}]]),
+      materialCache: new Map([["material", {dispose: () => calls.push("material")}]]),
     },
     mt7Loader: { clearCaches: () => calls.push("mt7") },
   };
@@ -36,7 +42,7 @@ test("world geometry is disposed before clustered lighting", () => {
     },
   });
 
-  assert.deepEqual(calls, ["mesh", "texture", "mt7", "lighting"]);
+  assert.deepEqual(calls, ["mesh", "material", "texture", "mt7", "lighting"]);
 });
 
 test("GLB loading finds Babylon's generated mesh conversion root", () => {

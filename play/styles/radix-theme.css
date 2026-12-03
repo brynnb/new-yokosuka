@@ -39,6 +39,95 @@
   display: contents;
 }
 
+/* A shared floating control, above menus/dialogs and separate from the
+   bottom-right cinematic transport. Keep positioning after Radix's reset. */
+.new-yokosuka-theme .audio-recovery-button.rt-Button {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--ny-layer-floating-control);
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.journal-page {
+  --card-background-color: var(--gray-3);
+  height: min(380px, 50dvh);
+  overflow-y: auto;
+}
+
+.journal-page-copy {
+  white-space: pre-line;
+  line-height: 1.8;
+  font-size: var(--font-size-4);
+}
+
+.inventory-slot,
+.inventory-entry {
+  --card-background-color: var(--gray-5);
+}
+
+.inventory-slot {
+  aspect-ratio: 1;
+  padding: 4px;
+}
+
+.inventory-slot-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.collection-toy-card {
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.collection-toy-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  margin-bottom: var(--space-2);
+}
+
+.collection-toy-thumbnail img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.collection-toy-stage {
+  position: relative;
+  height: min(380px, 50dvh);
+  margin-block: var(--space-3);
+  background: var(--gray-3);
+  border-radius: var(--radius-3);
+  overflow: hidden;
+}
+
+.collection-toy-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.collection-toy-stage canvas:active { cursor: grabbing; }
+.collection-toy-stage:not([data-status="ready"]) canvas { visibility: hidden; }
+
+.collection-toy-status {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-3);
+  text-align: center;
+}
+
 /* Reusable non-accent action: a neutral light surface with dark text. */
 .ny-button-light.rt-Button,
 .ny-button-light.rt-IconButton,
@@ -330,8 +419,22 @@
 }
 
 .account-shell-radix .character-slot-number,
-.account-shell-radix .character-slot small {
-  color: #597179;
+.account-shell-radix .character-slot small,
+.account-shell-radix .graphics-mode-card small {
+  color: #4f6870;
+}
+
+.account-shell-radix .graphics-mode-card strong {
+  color: #152c32;
+}
+
+.account-shell-radix .graphics-mode-badge {
+  background: rgb(8 121 133 / 0.14);
+  color: #087985;
+}
+
+.account-shell-radix .graphics-mode-remember {
+  color: #193239;
 }
 
 .account-shell-radix .character-detail,
@@ -361,6 +464,8 @@
 
 .account-shell-radix .character-slot.selected,
 .account-shell-radix .character-slot.selected:hover:not(:disabled),
+.account-shell-radix .graphics-mode-card.selected,
+.account-shell-radix .graphics-mode-card.selected:hover:not(:disabled),
 .account-shell-radix .cutscene-list-item.selected {
   background:
     linear-gradient(90deg, rgb(103 217 232 / 0.8), rgb(103 217 232 / 0.45)),
@@ -409,6 +514,89 @@
   color: #36545c;
   background: rgb(207 241 245 / 0.78);
   border-color: rgb(8 121 133 / 0.2);
+}
+
+/* Dark mode (starry night sky) entry screen cards */
+.new-yokosuka-theme-dark .account-shell-radix.rt-Card {
+  --card-background-color: rgb(11 18 36 / 0.74);
+
+  color: #e8f0f7;
+  box-shadow: 0 28px 90px rgb(0 4 18 / 0.68);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix.rt-Card::after {
+  box-shadow:
+    inset 0 0 0 1px rgb(156 198 255 / 0.22),
+    inset 0 0 0 2px rgb(103 217 232 / 0.12);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-header h1,
+.new-yokosuka-theme-dark .account-shell-radix .character-detail-copy h2,
+.new-yokosuka-theme-dark .account-shell-radix .character-model-picker-controls strong {
+  color: #f4f8fc;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-kicker {
+  color: #67d9e8;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-kicker.offline {
+  color: #f5958d;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-copy,
+.new-yokosuka-theme-dark .account-shell-radix .character-detail-copy p,
+.new-yokosuka-theme-dark .account-shell-radix .character-preview-status,
+.new-yokosuka-theme-dark .account-shell-radix .character-slot-number,
+.new-yokosuka-theme-dark .account-shell-radix .character-slot small,
+.new-yokosuka-theme-dark .account-shell-radix .graphics-mode-card small {
+  color: #b4c4d8;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-form label {
+  color: #d0deee;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-form input,
+.new-yokosuka-theme-dark .account-shell-radix .character-create-form input {
+  color: #f1f6fb;
+  background: rgb(8 14 28 / 0.68);
+  border-color: rgb(146 186 240 / 0.28);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-form input::placeholder {
+  color: #7c92ad;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .character-create-form {
+  background: rgb(8 14 28 / 0.42);
+  border-color: rgb(146 186 240 / 0.2);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .character-name-guidance {
+  color: #bfe8ee;
+  background: rgb(14 48 64 / 0.68);
+  border-color: rgb(103 217 232 / 0.28);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .character-slot.empty {
+  color: #8fa4bd;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .character-slot.empty:hover:not(:disabled) {
+  color: #dce9f7;
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-control.danger {
+  color: #ffc2bc;
+  background: rgb(180 52 43 / 0.24);
+  border-color: rgb(239 114 103 / 0.42);
+}
+
+.new-yokosuka-theme-dark .account-shell-radix .account-control.danger:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(180 52 43 / 0.42);
+  border-color: rgb(239 114 103 / 0.72);
 }
 
 @media (max-width: 760px) {

@@ -1,12 +1,14 @@
 import { parseAuthCamera } from "../../src/AuthCamera.js";
 import { parseAuthMovement } from "../../src/AuthMovement.js";
 import {
+  applyAuthMotionSubstitutions,
   parseAuthSequence,
   resolveAuthMotions,
 } from "../../src/AuthSequence.js";
 import { parseAuthStrings } from "../../src/AuthStrings.js";
 import { MotnLoader } from "../../src/MotnLoader.js";
 import { NativeAseqAudioCatalog } from "./NativeAseqAudioCatalog.js";
+import { prependAuthoredActivityLeadIn } from "./AuthoredActivityLeadIn.js";
 import {
   enrichNativeAseqActivityFrames,
   validateNativeAseqActivityMetadata,
@@ -91,7 +93,10 @@ export class NativeAseqActivityCatalog {
         throw new Error(`AUTH motion bank ${bank} is not an exact manifest output`);
       }
       if (this.motionBanks.has(bank)) throw new Error(`duplicate AUTH motion bank ${bank}`);
-      this.motionBanks.set(bank, output);
+      this.motionBanks.set(bank, { ...output,
+        sequenceIndexBase: requireInteger(record.sequenceIndexBase ?? 0, "motion sequence index base"),
+        sourceSequenceBase: requireInteger(record.sourceSequenceBase ?? 0, "motion source sequence base"),
+      });
     }
 
     this.activities = new Map();
@@ -358,6 +363,7 @@ function presentationDetail(prepared) {
     slot: record.slot,
     durationFrames: record.durationFrames,
     actors: prepared.sequence.actors,
+    hiddenActors: record.hiddenActors || [],
     initialFrames: prepared.frames.filter(frame => frame.frame === 0),
     primedFrames,
     prepared,
@@ -450,18 +456,22 @@ export class NativeAseqActivityRuntime {
       throw new Error(`AUTH activity ${record.activityId} differs from its manifest`);
     }
 
+    const playbackSequence = applyAuthMotionSubstitutions(sequence, record.authoredMotionSubstitutions);
     const motionPackages = new Map();
-    for (const bank of new Set(sequence.motions.map(command => command.motionBank))) {
+    const requiredMotions = [...playbackSequence.motions, ...Object.values(record.authoredLeadIn?.actorMotions || {})];
+    for (const bank of new Set(requiredMotions.map(command => command.motionBank))) {
       const output = this.catalog.motionBanks.get(bank);
       if (!output) throw new Error(`AUTH activity motion bank ${bank} is not catalogued`);
-      const indices = sequence.motions
+      const indices = requiredMotions
         .filter(command => command.motionBank === bank)
         .map(command => command.sequenceIndex);
       motionPackages.set(bank, MotnLoader.parse(await this.loadExact(output, { signal }), {
+        sequenceIndexBase: output.sequenceIndexBase,
+        sourceSequenceBase: output.sourceSequenceBase,
         sequenceIndices: [...new Set(indices)],
       }));
     }
-    const motions = resolveAuthMotions(sequence, motionPackages);
+    const motions = resolveAuthMotions(playbackSequence, motionPackages);
     const motionByOffset = new Map(motions.map(motion => [motion.recordOffset, motion]));
     if (motions.some(motion => !motion.motionValid || !motion.motionName)) {
       throw new Error(`AUTH activity ${record.activityId} has unresolved motion data`);
@@ -485,8 +495,9 @@ export class NativeAseqActivityRuntime {
       sequence,
       frames: parsedFrames,
       metadata: this.catalog.presentationMetadata,
+      audioCatalog,
     });
-    return Object.freeze({ ...base, frames: Object.freeze(frames) });
+    return Object.freeze(prependAuthoredActivityLeadIn({ ...base, frames: Object.freeze(frames) }, record.authoredLeadIn, audioCatalog));
   }
 
   async preparePresentation(prepared, { signal } = {}) {
@@ -559,8 +570,9 @@ export class NativeAseqActivityRuntime {
     signal?.throwIfAborted();
     if (this.active) throw new Error("an AUTH activity is already active");
     this.lastUpdateError = null;
-    const record = this.catalog.resolve({ slot, binding });
-    const prepared = await this.prepare(record, { signal });
+    const sourceRecord = this.catalog.resolve({ slot, binding });
+    const prepared = await this.prepare(sourceRecord, { signal });
+    const record = prepared.record;
     const detail = presentationDetail(prepared);
     const activityPrepared = await this.onActivityPreparing?.(record);
     signal?.throwIfAborted();
@@ -594,6 +606,7 @@ export class NativeAseqActivityRuntime {
     return {
       activityId: record.activityId,
       slot: record.slot,
+      actors: record.actors,
       binding: record.binding?.kind === "map-embedded-slot"
         ? Object.freeze({
             kind: "map-embedded-slot",
@@ -613,6 +626,10 @@ export class NativeAseqActivityRuntime {
 
   embeddedBindings() {
     return this.catalog.embeddedBindings();
+  }
+
+  setPaused(paused) {
+    return Boolean(this.active) && (this.presentation.setPaused?.(this.active.owner, paused) ?? true);
   }
 
   updateActivity(update) {
@@ -639,15 +656,8 @@ export class NativeAseqActivityRuntime {
       frame => frame.frame === update.currentFrame,
     );
     try {
-      const accepted = this.presentation.advanceActivity({
-        ...update,
-        owner: active.owner,
-        frames,
-        prepared: active.prepared,
-      });
-      if (accepted !== true || accepted?.then) {
-        throw new Error("AUTH activity presentation rejected a frame");
-      }
+      // Scripted parameter writes belong to this frame's presentation. In
+      // particular OSAG must read them before resolving sleeve matrices.
       const activityAdvanced = this.onActivityAdvanced?.(
         active.record,
         update.currentFrame,
@@ -657,6 +667,15 @@ export class NativeAseqActivityRuntime {
         && (activityAdvanced !== true || activityAdvanced?.then)
       ) {
         throw new Error("AUTH activity advanced hook rejected a frame");
+      }
+      const accepted = this.presentation.advanceActivity({
+        ...update,
+        owner: active.owner,
+        frames,
+        prepared: active.prepared,
+      });
+      if (accepted !== true || accepted?.then) {
+        throw new Error("AUTH activity presentation rejected a frame");
       }
       active.currentFrame = update.currentFrame;
       this.lastUpdateError = null;
@@ -682,14 +701,14 @@ export class NativeAseqActivityRuntime {
     const active = this.active;
     if (!active) return true;
     if (activity?.activityId !== active.record.activityId) return false;
-    const accepted = this.presentation.endActivity({
-      owner: active.owner,
-      reason,
-      activityId: active.record.activityId,
-      currentFrame: active.currentFrame,
-    });
-    if (accepted !== true || accepted?.then) return false;
     try {
+      const accepted = this.presentation.endActivity({
+        owner: active.owner,
+        reason,
+        activityId: active.record.activityId,
+        currentFrame: active.currentFrame,
+      });
+      if (accepted !== true || accepted?.then) return false;
       const activityStopped = this.onActivityStopped?.(active.record, reason);
       if (
         activityStopped !== undefined

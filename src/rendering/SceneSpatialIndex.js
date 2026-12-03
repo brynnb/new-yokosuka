@@ -1,9 +1,18 @@
 import * as BABYLON from "@babylonjs/core";
 import "@babylonjs/core/Culling/Octrees/octreeSceneComponent.js";
+import { pickStaticBatchSources } from "./StaticWorldBatching.js";
 
-export const MT7_STATIC_BATCH_CELL_SIZE = 32;
 export const WORLD_RAYCAST_CELL_SIZE = 16;
 const MAX_MESH_CELLS = 256;
+const indexesByScene = new WeakMap();
+
+/** Transfer resident geometry to a moving owner, before or after world indexing. */
+export function markWorldMeshDynamic(mesh) {
+  mesh.unfreezeWorldMatrix?.();
+  if ("doNotSyncBoundingInfo" in mesh) mesh.doNotSyncBoundingInfo = false;
+  mesh.metadata = { ...mesh.metadata, dynamicWorldGeometry: true };
+  indexesByScene.get(mesh.getScene?.())?.makeDynamic(mesh);
+}
 
 function cellCoordinate(value, cellSize) {
   return Math.floor(value / cellSize);
@@ -11,105 +20,6 @@ function cellCoordinate(value, cellSize) {
 
 function cellKey(x, z) {
   return `${x}:${z}`;
-}
-
-function meshVertexSignature(mesh) {
-  return mesh.getVerticesDataKinds().slice().sort().join(",");
-}
-
-function copyStaticMetadata(source, sourceMeshCount) {
-  return {
-    ...(source.metadata || {}),
-    staticWorldGeometry: true,
-    staticBatchSourceMeshCount: sourceMeshCount,
-  };
-}
-
-/**
- * MT7 MAP files contain thousands of tiny triangle-strip batches. They are
- * static in playable worlds, so combine compatible batches within spatial
- * cells while retaining material boundaries and useful local culling.
- */
-export function spatiallyBatchMt7MapRoot(root, {
-  cellSize = MT7_STATIC_BATCH_CELL_SIZE,
-} = {}) {
-  const sourceMeshes = root.getChildMeshes(false).filter((mesh) => (
-    mesh.getTotalVertices?.() > 0
-  ));
-  root.computeWorldMatrix(true);
-  const groups = new Map();
-  for (const mesh of sourceMeshes) {
-    mesh.computeWorldMatrix(true);
-    const center = mesh.getBoundingInfo().boundingBox.centerWorld;
-    const key = [
-      mesh.material?.uniqueId ?? "none",
-      cellCoordinate(center.x, cellSize),
-      cellCoordinate(center.z, cellSize),
-      mesh.sideOrientation,
-      mesh.alphaIndex,
-      mesh.useVertexColors ? 1 : 0,
-      mesh.hasVertexAlpha ? 1 : 0,
-      mesh.metadata?.authoredWater ? 1 : 0,
-      meshVertexSignature(mesh),
-    ].join(":");
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(mesh);
-  }
-
-  let mergedSourceMeshCount = 0;
-  let outputMeshCount = 0;
-  let batchIndex = 0;
-  for (const meshes of groups.values()) {
-    if (meshes.length === 1) {
-      meshes[0].metadata = copyStaticMetadata(meshes[0], 1);
-      meshes[0].freezeWorldMatrix();
-      outputMeshCount += 1;
-      continue;
-    }
-    const source = meshes[0];
-    const sourceState = {
-      alphaIndex: source.alphaIndex,
-      useVertexColors: source.useVertexColors,
-      hasVertexAlpha: source.hasVertexAlpha,
-      isPickable: source.isPickable,
-      metadata: { ...(source.metadata || {}) },
-    };
-    const merged = BABYLON.Mesh.MergeMeshes(meshes, true, true);
-    if (!merged) {
-      for (const mesh of meshes) {
-        mesh.metadata = copyStaticMetadata(mesh, 1);
-      }
-      outputMeshCount += meshes.length;
-      continue;
-    }
-    merged.name = `mt7_static_${batchIndex}`;
-    batchIndex += 1;
-    merged.parent = root;
-    merged.alphaIndex = sourceState.alphaIndex;
-    merged.useVertexColors = sourceState.useVertexColors;
-    merged.hasVertexAlpha = sourceState.hasVertexAlpha;
-    merged.isPickable = sourceState.isPickable;
-    merged.metadata = {
-      ...sourceState.metadata,
-      staticWorldGeometry: true,
-      staticBatchSourceMeshCount: meshes.length,
-    };
-    merged.freezeWorldMatrix();
-    mergedSourceMeshCount += meshes.length;
-    outputMeshCount += 1;
-  }
-  root.metadata = {
-    ...(root.metadata || {}),
-    staticBatchCellSize: cellSize,
-    staticBatchInputMeshCount: sourceMeshes.length,
-    staticBatchOutputMeshCount: outputMeshCount,
-    staticBatchMergedSourceMeshCount: mergedSourceMeshCount,
-  };
-  return {
-    inputMeshCount: sourceMeshes.length,
-    outputMeshCount,
-    mergedSourceMeshCount,
-  };
 }
 
 /** Pick from an already spatially-filtered mesh collection. */
@@ -132,20 +42,21 @@ export function pickMeshesWithRay(
     const world = mesh.computeWorldMatrix();
     world.invertToRef(inverse);
     BABYLON.Ray.TransformToRef(ray, inverse, localRay);
-    const hit = mesh.intersects(
-      localRay,
-      fastCheck,
-      trianglePredicate,
-      false,
-      world,
-    );
-    if (!hit?.hit) continue;
-    hit.ray = ray;
-    if (multi) {
-      hits.push(hit);
-    } else if (!nearest || hit.distance < nearest.distance) {
-      nearest = hit;
-      if (fastCheck) return nearest;
+    const batchHits = pickStaticBatchSources(mesh, ray, localRay, {
+      fastCheck, trianglePredicate, world,
+    });
+    const meshHits = batchHits ?? [mesh.intersects(
+      localRay, fastCheck, trianglePredicate, false, world,
+    )];
+    for (const hit of meshHits) {
+      if (!hit?.hit) continue;
+      hit.ray = ray;
+      if (multi) {
+        hits.push(hit);
+      } else if (!nearest || hit.distance < nearest.distance) {
+        nearest = hit;
+        if (fastCheck) return nearest;
+      }
     }
   }
   if (multi) return hits;
@@ -165,14 +76,19 @@ export class WorldRaycastIndex {
     this.globalMeshes = [];
     this.cellCandidateCache = new Map();
     this.staticMeshes = new Set(staticMeshes || []);
-    // Runtime props, doors, actors, and vehicles remain a small linear set.
-    // Keeping them outside the spatial grid means their bounds may move at
-    // any time without making the static index stale.
+    // Runtime props, doors, actors, and vehicles stay outside the static grid.
+    // Their bounds may move at any time without making the static index stale.
     this.dynamicMeshes = new Set(scene.meshes.filter((mesh) => (
       !this.staticMeshes.has(mesh)
       && mesh.getTotalVertices?.() > 0
     )));
+    this.dynamicListDirty = true;
+    this.dynamicRenderList = [];
+    this.interactiveDynamicMeshes = [];
+    this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.selectionOctree = null;
+    this.renderSelectionObserver = null;
     this.newMeshObserver = scene.onNewMeshAddedObservable.add((mesh) => {
       this.#addDynamicMesh(mesh);
     });
@@ -183,6 +99,38 @@ export class WorldRaycastIndex {
     if (accelerateRendering) {
       this.#installRenderSelection(renderOctreeCapacity, renderOctreeDepth);
     }
+    indexesByScene.set(scene, this);
+  }
+
+  #refreshInteractiveDynamicMeshes() {
+    const out = this.interactiveDynamicMeshes;
+    out.length = 0;
+    for (const mesh of this.dynamicMeshes) {
+      if (mesh.isDisposed?.()) continue;
+      if (
+        (mesh.isPickable || mesh.checkCollisions || mesh.metadata?.nativeCollision === true)
+        && mesh.getTotalVertices() > 0
+      ) {
+        out.push(mesh);
+      }
+    }
+    this.interactiveDynamicDirty = false;
+    return out;
+  }
+
+  makeDynamic(mesh) {
+    if (this.staticMeshes.delete(mesh)) {
+      // Resident props can become AUTH-owned after the world was indexed.
+      // Unfreezing their matrices alone leaves their old cells in the octree.
+      this.selectionOctree?.removeMesh(mesh);
+      this.globalMeshes = this.globalMeshes.filter(candidate => candidate !== mesh);
+      for (const [key, meshes] of this.cells) {
+        const retained = meshes.filter(candidate => candidate !== mesh);
+        if (retained.length) this.cells.set(key, retained);
+        else this.cells.delete(key);
+      }
+    }
+    this.#addDynamicMesh(mesh);
   }
 
   #addDynamicMesh(mesh) {
@@ -195,6 +143,9 @@ export class WorldRaycastIndex {
     // back into the selection octree's render candidates.
     if (this.staticMeshes.has(mesh) || !this.scene.meshes.includes(mesh)) return;
     this.dynamicMeshes.add(mesh);
+    this.dynamicListDirty = true;
+    this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
     if (
       this.selectionOctree
@@ -207,6 +158,9 @@ export class WorldRaycastIndex {
   #removeMesh(mesh) {
     this.dynamicMeshes.delete(mesh);
     this.staticMeshes.delete(mesh);
+    this.dynamicListDirty = true;
+    this.interactiveDynamicDirty = true;
+    this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
     if (this.selectionOctree) {
       this.selectionOctree.removeMesh(mesh);
@@ -233,15 +187,56 @@ export class WorldRaycastIndex {
       Number.NEGATIVE_INFINITY,
       Number.NEGATIVE_INFINITY,
     );
+    const renderStaticMeshes = [];
     for (const mesh of this.staticMeshes) {
       mesh.computeWorldMatrix(true);
+      if (mesh.metadata?.nativeCollision === true && !mesh.metadata?.collisionDebug) continue;
+      renderStaticMeshes.push(mesh);
       const bounds = mesh.getBoundingInfo().boundingBox;
       minimum.minimizeInPlace(bounds.minimumWorld);
       maximum.maximizeInPlace(bounds.maximumWorld);
     }
-    octree.update(minimum, maximum, [...this.staticMeshes]);
+    if (renderStaticMeshes.length === 0) return;
+    octree.update(minimum, maximum, renderStaticMeshes);
     octree.dynamicContent = [...this.dynamicMeshes];
     this.selectionOctree = octree;
+    this.renderSelectionObserver = this.scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
+      // Rebuild cached renderable and interactive dynamic arrays only when
+      // dynamic meshes were added or removed (allowing 2 frames for callers to
+      // finish attaching vertex data/pickable/collision flags after construction).
+      if (this.dynamicListDirty || this.interactiveDynamicSyncFrames > 0) {
+        this.dynamicListDirty = false;
+        if (this.interactiveDynamicSyncFrames > 0) {
+          this.interactiveDynamicSyncFrames -= 1;
+        }
+        const renderList = this.dynamicRenderList;
+        renderList.length = 0;
+        const interactive = this.interactiveDynamicMeshes;
+        interactive.length = 0;
+        for (const mesh of this.dynamicMeshes) {
+          if (mesh._isDisposed) continue;
+          const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
+          const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
+          if (!hasVerts) continue;
+          const isNativeColi = mesh.metadata?.nativeCollision === true;
+          const isHiddenNativeColi = isNativeColi && !mesh.metadata?.collisionDebug;
+          if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
+            interactive.push(mesh);
+          }
+          if (!isHiddenNativeColi) renderList.push(mesh);
+        }
+        this.interactiveDynamicDirty = false;
+      }
+      const dst = octree.dynamicContent;
+      dst.length = 0;
+      const list = this.dynamicRenderList;
+      for (let i = 0; i < list.length; i += 1) {
+        const mesh = list[i];
+        if (mesh._isDisposed || !mesh.isEnabled()) continue;
+        if (!mesh.isVisible && !(mesh.instances && mesh.instances.length > 0)) continue;
+        dst.push(mesh);
+      }
+    });
   }
 
   #insert(mesh) {
@@ -268,22 +263,34 @@ export class WorldRaycastIndex {
   candidatesForRay(ray) {
     const finiteLength = Number.isFinite(ray.length) ? ray.length : 1000;
     const end = ray.origin.add(ray.direction.scale(finiteLength));
-    const minX = cellCoordinate(Math.min(ray.origin.x, end.x), this.cellSize);
-    const maxX = cellCoordinate(Math.max(ray.origin.x, end.x), this.cellSize);
-    const minZ = cellCoordinate(Math.min(ray.origin.z, end.z), this.cellSize);
-    const maxZ = cellCoordinate(Math.max(ray.origin.z, end.z), this.cellSize);
+    return this.candidatesForBounds(ray.origin, end);
+  }
+
+  candidatesForBounds(start, end, padding = 0) {
+    const minX = cellCoordinate(Math.min(start.x, end.x) - padding, this.cellSize);
+    const maxX = cellCoordinate(Math.max(start.x, end.x) + padding, this.cellSize);
+    const minZ = cellCoordinate(Math.min(start.z, end.z) - padding, this.cellSize);
+    const maxZ = cellCoordinate(Math.max(start.z, end.z) + padding, this.cellSize);
+    // In headless/non-rendering contexts where the render observer never fires,
+    // refresh on demand; in live rendering the once-per-frame observer keeps it fresh.
+    const dynamicList = (this.selectionOctree && !this.interactiveDynamicDirty)
+      ? this.interactiveDynamicMeshes
+      : this.#refreshInteractiveDynamicMeshes();
+
     if (minX === maxX && minZ === maxZ) {
       const key = cellKey(minX, minZ);
-      if (!this.cellCandidateCache.has(key)) {
-        this.cellCandidateCache.set(key, [
+      let staticForCell = this.cellCandidateCache.get(key);
+      if (!staticForCell) {
+        staticForCell = [
           ...new Set([
             ...this.globalMeshes,
             ...(this.cells.get(key) || []),
-            ...this.dynamicMeshes,
           ]),
-        ]);
+        ];
+        this.cellCandidateCache.set(key, staticForCell);
       }
-      return this.cellCandidateCache.get(key);
+      if (dynamicList.length === 0) return staticForCell;
+      return staticForCell.concat(dynamicList);
     }
     const candidates = new Set(this.globalMeshes);
     for (let x = minX; x <= maxX; x += 1) {
@@ -293,8 +300,28 @@ export class WorldRaycastIndex {
         }
       }
     }
-    for (const mesh of this.dynamicMeshes) candidates.add(mesh);
+    for (const mesh of dynamicList) candidates.add(mesh);
     return [...candidates];
+  }
+
+  collisionCandidates(start, end = start, padding = 0) {
+    const minX = Math.min(start.x, end.x) - padding;
+    const maxX = Math.max(start.x, end.x) + padding;
+    const minZ = Math.min(start.z, end.z) - padding;
+    const maxZ = Math.max(start.z, end.z) + padding;
+    return this.candidatesForBounds(start, end, padding).filter(mesh => {
+      // Read collision flags and moving bounds at query time. Native door
+      // panels can move or stop blocking without being recreated.
+      if (!mesh.checkCollisions || !mesh.isEnabled()) return false;
+      // Babylon may return the current-render-id matrix even after an
+      // in-frame movement. Collision queries must see the new door pose now.
+      mesh.computeWorldMatrix(!mesh.isWorldMatrixFrozen);
+      const box = mesh.getBoundingInfo().boundingBox;
+      // Keep Y out of the broad phase: native boundary semantics, stairs,
+      // and Babylon's swept ellipsoid own their respective height tests.
+      return box.minimumWorld.x <= maxX && box.maximumWorld.x >= minX
+        && box.minimumWorld.z <= maxZ && box.maximumWorld.z >= minZ;
+    });
   }
 
   pickWithRay(ray, predicate, fastCheck = false, trianglePredicate = null) {
@@ -312,6 +339,7 @@ export class WorldRaycastIndex {
   }
 
   dispose() {
+    if (indexesByScene.get(this.scene) === this) indexesByScene.delete(this.scene);
     if (this.newMeshObserver) {
       this.scene.onNewMeshAddedObservable.remove(this.newMeshObserver);
       this.newMeshObserver = null;
@@ -319,6 +347,10 @@ export class WorldRaycastIndex {
     if (this.removedMeshObserver) {
       this.scene.onMeshRemovedObservable.remove(this.removedMeshObserver);
       this.removedMeshObserver = null;
+    }
+    if (this.renderSelectionObserver) {
+      this.scene.onBeforeActiveMeshesEvaluationObservable.remove(this.renderSelectionObserver);
+      this.renderSelectionObserver = null;
     }
     if (this.scene._selectionOctree === this.selectionOctree) {
       this.scene._selectionOctree = null;
@@ -337,6 +369,7 @@ export function collectStaticWorldMeshes(currentMeshes) {
     [root, ...root.getDescendants(false)]
   )).filter((mesh) => (
     mesh.isWorldMatrixFrozen === true
+    && mesh.metadata?.dynamicWorldGeometry !== true
     && mesh.getTotalVertices?.() > 0
   ));
 }

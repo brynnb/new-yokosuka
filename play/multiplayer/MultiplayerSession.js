@@ -145,6 +145,7 @@ export class MultiplayerSession {
         inventory,
         dialogueState,
         chatHistory,
+        serverContract,
       ) => {
         const reconnected = this.hasConnected;
         this.hasConnected = true;
@@ -153,9 +154,9 @@ export class MultiplayerSession {
         this.chat.setPlayerCount(connectedClients);
         this.chat.setConnected(true);
         this.chat.beginWorldSession(chatHistory);
+        game.onServerContract?.(serverContract, character);
         game.onCharacterState?.(character, inventory, dialogueState);
-        game.onConnected?.(reconnected);
-        return undefined;
+        return game.onConnected?.(reconnected);
       },
       onClientCount: (count) => this.chat.setPlayerCount(count),
       onPlayerDirectory: (players) => this.chat.setPlayerDirectory(
@@ -213,7 +214,9 @@ export class MultiplayerSession {
       onNPCRemoved: game.onNPCRemoved,
       onArcadeHighScore: game.onArcadeHighScore,
       onVendingResult: game.onVendingResult,
+      onCapsuleResult: game.onCapsuleResult,
       onScriptEventYield: game.onScriptEventYield,
+      onScriptEventCommitted: game.onScriptEventCommitted,
       onScriptEventRejected: game.onScriptEventRejected,
       onSessionReplaced: game.onSessionReplaced,
       onReset: () => {

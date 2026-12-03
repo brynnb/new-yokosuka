@@ -1,3 +1,4 @@
+import { createClosingCreditsPlayback } from "./ClosingCreditsPlayback.js";
 import {
   createNativeScriptActivityRunner,
 } from "./NativeScriptActivityRunner.js";
@@ -16,6 +17,7 @@ import {
 } from "./ScriptEventController.js";
 import {
   createScriptEventDialoguePresenter,
+  resolveScriptEventSpeaker,
 } from "./ScriptEventDialoguePresenter.js";
 import {
   createScriptEventPresentationRuntime,
@@ -26,9 +28,31 @@ import {
 import {
   createTelephoneReceiverBabylonAdapter,
 } from "./TelephoneReceiverBabylonAdapter.js";
+import { AuthoredSceneStagingRuntime } from "./AuthoredSceneStagingRuntime.js";
+import { StoryCombatRuntime } from "./StoryCombatRuntime.js";
+import {StoryNavigationRuntime} from "./StoryNavigationRuntime.js";
+import {StoryDrivingRuntime} from "./StoryDrivingRuntime.js";
+import {StoryForkliftChallengeRuntime} from "./StoryForkliftChallengeRuntime.js";
+import {NativeAseqSceneObjectRuntime} from "../events/NativeAseqSceneObjectRuntime.js";
+import { NativeStoryScreenFade } from "./NativeStoryScreenFade.js";
+import {NativeAseqPackageActorRuntime} from "../events/NativeAseqPackageActorRuntime.js";
+import { createNativeAseqBabylonActors, createNativeAseqBabylonCamera } from "../events/NativeAseqBabylonPresentation.js";
+import { NativeAseqAttachedObjectRuntime } from "../events/NativeAseqAttachedObjectRuntime.js";
+import { createNativeCutsceneSceneObjectLoader } from "../cutscenes/NativeCutsceneSceneObjectLoader.js";
+import { createNativeCutsceneCharacterLoader } from "../cutscenes/NativeCutsceneCharacterLoader.js";
+import { fetchAssetBuffer } from "../../src/AssetCache.js";
+import { runtimeAssetUrl } from "../../src/RuntimeAssets.js";
+import { createNativeAseqFacialPresentation } from "../events/NativeAseqFacialPresentation.js";
+import { NativeVoiceFacialPresentation } from "../dialogue/NativeVoiceFacialPresentation.js";
+import nativeFaceCatalog from "../assets/cutscenes/native-faces/manifest.generated.json" with { type: "json" };
 
 export function createScriptEventAssembly({
+  storyFrameHandoff,
+  screenFadeAdapters,
+  beginCutsceneLoading,
+  acquireEnvironmentIsolation,
   nativeRuntime,
+  cutsceneDirector,
   getArea,
   dialoguePersistence,
   selectedObjectActionController,
@@ -36,57 +60,77 @@ export function createScriptEventAssembly({
   currentMeshes,
   renderMatrixByKey,
   animation,
+  playerRuntime,
+  getCharacter,
+  onCombatStateChanged,
   retargetCharacterMatrices,
   worldSounds,
+  menuSounds,
   roomScripts,
   playerXmptRuntime,
   playerMotionRuntime,
   cameraRuntime,
   scheduledActors,
   getPlayerPosition,
+  capturePlayerState,
+  restorePlayerState,
+  camera,
+  scene,
+  getPlayerModel,
+  syncPlayerTransform,
+  motionRuntime,
+  musicControls,
+  getController,
+  getForklifts,
+  getBinding,
   cameraPresentation,
-  getMovementLocked,
-  setMovementLocked,
+  acquireMovementLock,
   dom,
   dialogueAudio,
   setDialogueControlsActive,
   getMultiplayerClient,
   addSystemMessage,
   transientNotice,
+  talkCameraDirector = null,
   localDebug = false,
 }) {
   const activityRunner = createNativeScriptActivityRunner({
+    createClosingCredits: () => createClosingCreditsPlayback({musicControls}),
     nativeRuntime,
+    cutsceneDirector,
+    beginCutsceneLoading,
     getArea,
     captureClientState: () => dialoguePersistence.captureWorkingState(),
     restoreClientState: snapshot => (
       dialoguePersistence.restoreWorkingState(snapshot)
     ),
+    capturePlayerState,
+    restorePlayerState,
     selectedObjectActionController,
   });
+  const resolveTelephoneRoot = objectTag => {
+    const matches = currentMeshes().filter(root => (
+      root?._runtimePlacement === true
+      && root._runtimePlacementRecord?.runtime?.objectTag === objectTag
+      && !root.isDisposed?.()
+    ));
+    return matches.length === 1 ? matches[0] : null;
+  };
   const telephoneReceiver = createTelephoneReceiverBabylonAdapter({
-    modelOffset,
-    resolveObjectRoot: objectTag => {
-      const matches = currentMeshes().filter(root => (
-        root?._runtimePlacement === true
-        && root._runtimePlacementRecord?.runtime?.objectTag === objectTag
-        && !root.isDisposed?.()
-      ));
-      return matches.length === 1 ? matches[0] : null;
-    },
-    getPlayerControlSourceMatrix: ({
+    resolveObjectRoot: resolveTelephoneRoot,
+    resolveActorControl: ({
       actorCode,
       renderKey,
-      runtimeMatrixIndex,
     }) => {
       if (
         actorCode !== "AKIR"
-        || renderMatrixByKey.get(renderKey) !== runtimeMatrixIndex
+        || !renderMatrixByKey.has(renderKey)
         || !animation.ready
       ) return null;
-      return retargetCharacterMatrices(
+      const matrix = retargetCharacterMatrices(
         animation.currentRoutes(animation.accumulator).routedMatrices,
-      ).get(renderKey) || null;
+      ).get(renderKey);
+      return matrix ? { root: modelOffset, matrix } : null;
     },
   });
   const playSound = cue => {
@@ -108,9 +152,96 @@ export function createScriptEventAssembly({
     playerMotionRuntime,
     playSound,
   });
+  let controller;
+  const createAttachedObjects=(definitions,resolveActor,signal,resolveSceneObject)=>new NativeAseqAttachedObjectRuntime({definitions,resolveActor,resolveSceneObject,
+    instantiateAsset:createNativeCutsceneSceneObjectLoader({scene,loadAsset:path=>fetchAssetBuffer(runtimeAssetUrl(path),{signal})}),
+  });
+  const createSceneObjects=(definitions,signal)=>new NativeAseqSceneObjectRuntime({definitions,
+    instantiateAsset:createNativeCutsceneSceneObjectLoader({scene,loadAsset:path=>fetchAssetBuffer(runtimeAssetUrl(path),{signal})})});
+  const combatRuntime=new StoryCombatRuntime({
+    getCharacter,
+    scene, sounds: playerRuntime.combatSounds,
+    createCombatActors: (records, signal) => playerRuntime.combat.prepareStoryActors(records, playerRuntime.motionLibrary, signal),
+    onStateChanged: onCombatStateChanged,
+    onViewChanged: view => dialoguePresenter.showCombat(view),
+    actors:createNativeAseqBabylonActors({getPlayerModel,syncPlayerTransform,scheduledActors,motionRuntime,
+      preservePlayerOnComplete:false,playerYawOffsetRadians:Math.PI}),
+    musicControls,getController,getBinding,capturePlayerState,restorePlayerState,createSceneObjects,
+    onIntent:(action,token,intent)=>action.startsWith("challenge_")
+      ? controller?.challengeResponse(action,token,intent?.outcome)
+      : controller?.combatResponse(action,token,intent),
+  });
+  const navigationRuntime=new StoryNavigationRuntime({
+    actors:createNativeAseqBabylonActors({getPlayerModel,syncPlayerTransform,scheduledActors,motionRuntime,preservePlayerOnComplete:false,playerYawOffsetRadians:Math.PI}),
+    motionRuntime,getController,getBinding,capturePlayerState,restorePlayerState,createAttachedObjects,
+    onIntent:(action,token,intent)=>controller?.navigationResponse(action,token,intent),
+  });
+  const vehicleChallengeRuntime=new StoryForkliftChallengeRuntime({scene,getForklifts,getController,capturePlayerState,restorePlayerState,acquireMovementLock,
+    onIntent:(action,token)=>controller?.challengeResponse(action,token)});
+  // Tableaux may need the same archive-local actors as a native film. Borrow
+  // the existing package actor owner so resident copies are hidden and
+  // restored with the scene, rather than registering duplicate world NPCs.
+  const createActorSet=(definitions,signal)=>{
+    const packageActors=new NativeAseqPackageActorRuntime({definitions,
+      acquireScheduledSuppression:(owner,tags)=>scheduledActors.acquireActivityActorSuppression(owner,tags),
+      instantiate:createNativeCutsceneCharacterLoader({scene,loadAsset:path=>fetchAssetBuffer(runtimeAssetUrl(path),{signal})})});
+    return {actors:createNativeAseqBabylonActors({getPlayerModel,syncPlayerTransform,scheduledActors,motionRuntime,packageActors,
+      preservePlayerOnComplete:false,playerYawOffsetRadians:Math.PI}),
+    load:()=>packageActors.load(currentMeshes()),clear:()=>packageActors.clear()};
+  };
+  const drivingRuntime=new StoryDrivingRuntime({
+    actors:createNativeAseqBabylonActors({getPlayerModel,syncPlayerTransform,scheduledActors,motionRuntime,preservePlayerOnComplete:false,playerYawOffsetRadians:Math.PI}),
+    motionRuntime,getController,getBinding,capturePlayerState,restorePlayerState,createSceneObjects,
+    onIntent:(action,token,intent)=>controller?.drivingResponse(action,token,intent),
+  });
+  const sceneStagingRuntime = new AuthoredSceneStagingRuntime({
+        screenFade: screenFadeAdapters && new NativeStoryScreenFade(screenFadeAdapters),
+        updateGameplayCamera: (delta, entering) => {
+          const controller = getController();
+          if (entering) {
+            // The inspectable can be selected in first person. The original
+            // switches to room camera mode 0 before Ryo starts his pickup.
+            controller.setFirstPerson(false, { resetThirdPersonView: false });
+            const forward = controller.actorRoot.forward;
+            controller.cameraYaw = Math.atan2(forward.x, forward.z) + Math.PI;
+            controller.cameraPitch = controller.options.cameraPitch;
+            controller.cameraDistance = controller.options.cameraDistance;
+          }
+          controller.updateCamera(entering ? 1 : delta);
+        },
+        dialogueAudio, worldSounds,
+        actors: createNativeAseqBabylonActors({ getPlayerModel, syncPlayerTransform,
+          scheduledActors, motionRuntime, preservePlayerOnComplete: false, playerYawOffsetRadians: Math.PI }),
+        camera: createNativeAseqBabylonCamera(camera), motionRuntime,
+        capturePlayerState, restorePlayerState,
+        createAttachedObjects,
+        createSceneObjects,
+        createActorSet,
+        createFaces:(definitions,actors,signal)=>createNativeAseqFacialPresentation({
+          scene, actors, definitions, loadAsset:path=>fetchAssetBuffer(runtimeAssetUrl(path),{signal}),
+        }),
+        createTelephoneReceiver: resolveActor => createTelephoneReceiverBabylonAdapter({
+          resolveObjectRoot: resolveTelephoneRoot,
+          resolveActorControl: ({actorCode,renderKey}) => {
+            const model=resolveActor(actorCode)?.model,matrix=model?.latestRetargetedRoutes?.get(renderKey);
+            return matrix?{root:model.renderRoot,matrix}:null;
+          },
+        }),
+        currentMeshes,
+        acquireEnvironmentIsolation,
+        acquireActorIsolation: (owner,tags) => scheduledActors.acquireActivityActorIsolation(owner,tags),
+        talkCamera: talkCameraDirector,
+      });
   const presentation = createScriptEventPresentationRuntime({
     adapters: createScriptEventBabylonAdapters({
       cameraRuntime,
+      combatRuntime,
+      navigationRuntime,
+      drivingRuntime,
+      vehicleChallengeRuntime,
+      sceneStagingRuntime,
+      storyFrameHandoff,
+      retainPackageMusic:(packageId,owner,startImmediately)=>cutsceneDirector.retainPackageMusic(packageId,owner,startImmediately),
       playerMotionRuntime,
       playerXmptRuntime,
       scheduledActors,
@@ -118,8 +249,7 @@ export function createScriptEventAssembly({
       getPlayerPosition,
       beginCameraPresentation: cameraPresentation.begin,
       abortCameraPresentation: cameraPresentation.abort,
-      getMovementLocked,
-      setMovementLocked,
+      acquireMovementLock,
       startActivity: (activity, context) => (
         activityRunner.start(activity, context)
       ),
@@ -128,7 +258,6 @@ export function createScriptEventAssembly({
       motionCueRuntime,
     }),
   });
-  let controller;
   const dialoguePresenter = createScriptEventDialoguePresenter({
     root: dom.dialogueOverlay,
     speaker: dom.dialogueSpeaker,
@@ -136,8 +265,47 @@ export function createScriptEventAssembly({
     japaneseText: dom.dialogueJapanese,
     options: dom.dialogueOptions,
     audioSettings: dialogueAudio,
+    resolveSpeaker: tag => resolveScriptEventSpeaker(tag, sceneStagingRuntime.active?.scene),
+    facialPresentation: new NativeVoiceFacialPresentation({
+      scene, catalog: nativeFaceCatalog,
+      speakWithStagedFace:(...args)=>sceneStagingRuntime.speakWithStagedFace(...args),
+      loadAsset: path => fetchAssetBuffer(runtimeAssetUrl(path)),
+      getActor: tag => {
+        const model = tag === "AKIR" ? getPlayerModel()
+          : sceneStagingRuntime.active?.actors?.activeActor(tag)?.model || scheduledActors.dialogueActorModel(tag);
+        // An off-stage voice (or a non-Ryo Free roam avatar) must not acquire
+        // another character's surface just because the subtitle says Ryo.
+        if (!model || (tag === "AKIR" && model.modelCode !== nativeFaceCatalog.facialAssets.AKIR.bodyModelCode)) return null;
+        return { actorCode: tag, root: model.root, model };
+      },
+    }),
     onAdvance: () => controller?.advanceLine(),
     onSelect: optionId => controller?.selectOption(optionId),
+    onChallengeStart: (id,elapsedSeconds) => sceneStagingRuntime.startChallengeClock(id,elapsedSeconds),
+    onChallengeResponse: (action,token,outcome) => controller?.challengeResponse(action,token,outcome),
+    // Existing interface cues provide immediate local feedback. These are an
+    // explicit adaptation, not an identified original Dreamcast QTE sound bank.
+    qteSound: cue => menuSounds?.[{prompt:"move",correct:"confirm",wrong:"blocked"}[cue]](),
+    onCombatAction:action=>combatRuntime.action(action),
+    onCombatGuard:guard=>combatRuntime.setGuard(guard),
+    onNavigationUse:()=>navigationRuntime.use(),
+    onNavigationHide:hide=>navigationRuntime.hide(hide),
+    onNavigationDirection:(x,z)=>navigationRuntime.direction(x,z),
+    onDrivingControl:(name,value)=>drivingRuntime.control(name,value),
+    onLineShow: (detail, event) => {
+      talkCameraDirector?.onScriptLine({
+        speakerCode: detail.speakerCode,
+        lineIndex: event?.lineIndex ?? 0,
+        previousSpeakerCode: event?.previousSpeakerCode ?? null,
+        sceneKey: event?.sceneKey || event?.scriptSlug || null,
+        actorCodes: event?.actorCode ? [event.actorCode] : [],
+        actorInstanceId: event?.actorInstanceId || null,
+      });
+      sceneStagingRuntime.refreshCamera();
+    },
+    onHide: () => {
+      talkCameraDirector?.onScriptDialogueEnd();
+    },
     onActiveChanged: setDialogueControlsActive,
   });
   controller = createScriptEventController({
@@ -151,6 +319,7 @@ export function createScriptEventAssembly({
     },
     presentation,
     dialogue: dialoguePresenter,
+    prepareStart: options => dialoguePersistence.beginServerEvent(options),
     onStarted: identity => {
       if (localDebug) console.info("[Script started]", identity);
     },
@@ -191,10 +360,12 @@ export function createScriptEventAssembly({
   });
 
   return {
+    combatRuntime,
     activityRunner,
     telephoneRuntime,
     motionCueRuntime,
     presentation,
+    sceneStagingRuntime,
     dialoguePresenter,
     controller,
     automaticEvents,

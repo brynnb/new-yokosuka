@@ -9,6 +9,7 @@ export class DebugPanel {
     onTimeOfDay,
     onServerTimeOfDay,
     onLiveClock,
+    onSeasonChange = () => {},
     onRunSpeed,
     persistRunSpeed,
     onNpcWalkSpeed,
@@ -31,6 +32,7 @@ export class DebugPanel {
     this.onTimeOfDay = onTimeOfDay;
     this.onServerTimeOfDay = onServerTimeOfDay;
     this.onLiveClock = onLiveClock;
+    this.onSeasonChange = onSeasonChange;
     this.onRunSpeed = onRunSpeed;
     this.persistRunSpeed = persistRunSpeed;
     this.onNpcWalkSpeed = onNpcWalkSpeed;
@@ -129,10 +131,15 @@ export class DebugPanel {
     });
     this.dom.debugTimeOfDay.addEventListener(
       "input",
-      () => this.onTimeOfDay(Number(this.dom.debugTimeOfDay.value)),
+      () => {
+        if (this.dom.debugTimeOfDay.disabled) return;
+        this.onTimeOfDay(Number(this.dom.debugTimeOfDay.value));
+      },
     );
     this.dom.debugTimeOfDay.addEventListener("change", async () => {
+      if (this.dom.debugTimeOfDay.disabled) return;
       const value = Number(this.dom.debugTimeOfDay.value);
+      this.dom.debugTimeOfDay.dataset.updating = "1";
       this.dom.debugTimeOfDay.disabled = true;
       this.dom.debugTimeOfDayValue.value = "Updating NPCs…";
       try {
@@ -141,10 +148,15 @@ export class DebugPanel {
       } catch {
         this.dom.debugTimeOfDayValue.value = "Update failed";
       } finally {
+        delete this.dom.debugTimeOfDay.dataset.updating;
         this.dom.debugTimeOfDay.disabled = false;
       }
     });
     this.dom.debugLiveClock.addEventListener("click", this.onLiveClock);
+    this.dom.debugSeason?.addEventListener("change", () => {
+      if (this.dom.debugSeason.disabled) return;
+      this.onSeasonChange(this.dom.debugSeason.value);
+    });
     this.dom.debugRunSpeed.value = String(savedRunSpeed);
     this.dom.debugRunSpeedValue.value = `${savedRunSpeed}×`;
     this.onRunSpeed(savedRunSpeed);

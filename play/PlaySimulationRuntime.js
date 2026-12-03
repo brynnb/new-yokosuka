@@ -9,6 +9,7 @@ export class PlaySimulationRuntime {
     playInput,
     mobileControls,
     nativeActorTag,
+    nativeActorStepRecord = () => null,
     cinemaSeatInteractions,
     worldSounds,
     forkliftNetwork,
@@ -18,6 +19,7 @@ export class PlaySimulationRuntime {
     forkliftCargo,
     remoteForkliftSounds,
     travelTransitions,
+    spatialActionTriggers = null,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,
@@ -33,6 +35,7 @@ export class PlaySimulationRuntime {
     this.playInput = playInput;
     this.mobileControls = mobileControls;
     this.nativeActorTag = nativeActorTag;
+    this.nativeActorStepRecord = nativeActorStepRecord;
     this.cinemaSeatInteractions = cinemaSeatInteractions;
     this.worldSounds = worldSounds;
     this.forkliftNetwork = forkliftNetwork;
@@ -42,6 +45,7 @@ export class PlaySimulationRuntime {
     this.forkliftCargo = forkliftCargo;
     this.remoteForkliftSounds = remoteForkliftSounds;
     this.travelTransitions = travelTransitions;
+    this.spatialActionTriggers = spatialActionTriggers;
     this.stuckMovementDetector = stuckMovementDetector;
     this.recoverPlayerFromVoid = recoverPlayerFromVoid;
     this.persistPlayerLocation = persistPlayerLocation;
@@ -101,7 +105,7 @@ export class PlaySimulationRuntime {
     const combatTargetYaw = combatControlsActive
       ? this.playerRuntime.combat.playerTargetYaw()
       : null;
-    const movement = vehicleActive
+    let movement = vehicleActive
       ? this.forkliftModeRuntime.update(deltaSeconds)
       : controller.update(deltaSeconds, {
         lockMovement: this.playerRuntime.combat?.playerMovementLocked,
@@ -122,6 +126,11 @@ export class PlaySimulationRuntime {
       nativeArea: this.worldRuntime.activeWorld.collisionArea
         ?? this.worldRuntime.activeWorld.nativeArea,
       nativeActorTag: this.nativeActorTag(),
+      nativeActorStepRecord: this.nativeActorStepRecord({
+        area: this.worldRuntime.activeWorld.collisionArea
+          ?? this.worldRuntime.activeWorld.nativeArea,
+        actorTag: this.nativeActorTag(),
+      }),
       position: {
         x: controller.collider.position.x,
         z: controller.collider.position.z,
@@ -136,6 +145,32 @@ export class PlaySimulationRuntime {
         this.worldRuntime.activeWorld.id,
         controller.collider.position,
       );
+      const actorYaw = controller.actorRoot?.rotation?.y
+        ?? this.playerRuntime?.actorRoot?.rotation?.y
+        ?? controller.yaw
+        ?? 0;
+      const spatialAction = (!this.travelTransitions.pending && !controller.approach)
+        ? this.spatialActionTriggers?.update(
+          this.worldRuntime.activeWorld,
+          controller.collider.position,
+          {
+            yawRadians: actorYaw,
+            moving: Boolean(movement?.moving),
+          },
+        )
+        : null;
+      if (spatialAction && !spatialAction.approaching) {
+        // Stop movement on the trigger tick itself so stateForMovement() does
+        // not immediately clear a synchronously started footwear emote.
+        movement = {
+          ...movement,
+          moving: false,
+          turning: false,
+          running: false,
+          horizontalSpeed: 0,
+        };
+        this.lastMovement = movement;
+      }
     }
 
     const collisionExcludedForklifts = [...this.forkliftFleet.values()]

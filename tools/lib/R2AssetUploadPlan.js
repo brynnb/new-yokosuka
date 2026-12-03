@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRuntimePlan, validateSourcePath } from "../runtime-assets.mjs";
+import {buildSceneryUploadPlan, checkSceneryCatalog} from '../assets/scenery-publication.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DEFAULT_PREFIX = "shenmue";
@@ -11,7 +12,7 @@ export function usage() {
   return `Publish extracted Shenmue assets to Cloudflare R2.
 
 Usage:
-  npm run upload:assets -- --game <s1|s2|all|runtime> [options]
+  npm run upload:assets -- --game <s1|s2|all|runtime|scenery> [options]
 
 Options:
   --game <value>       Asset library to publish (required)
@@ -25,6 +26,7 @@ Options:
   --worker-url <url>   Use an authenticated local R2 upload bridge instead of
                        S3 credentials
   --source-prefix <path> Limit runtime uploads to one repository-relative directory
+  --source-path <path>  Publish one exact runtime source file (repeat for several)
   --request-timeout-ms <n> Bridge request timeout (default: 120000)
   --dry-run            Validate sources and print the complete local plan
                        without requiring credentials or contacting R2
@@ -35,7 +37,9 @@ Environment:
   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET_NAME
 
 Files are never deleted from R2. Content files are completed before either
-catalog is published, so clients cannot discover partially uploaded releases.`;
+catalog is published, so clients cannot discover partially uploaded releases.
+Scenery uses the build-pinned catalog and verified gzip representations of
+.disc-work/scenery-bundle output. Run scenery-publication.mjs register first.`;
 }
 
 export function parseArguments(argv) {
@@ -65,6 +69,12 @@ export function parseArguments(argv) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
+    if (argument === "--source-path") {
+      const value = argv[++index];
+      if (!value || value.startsWith("--")) throw new Error("--source-path requires a value");
+      (options.sourcePaths ||= []).push(value);
+      continue;
+    }
     if (argument === "--dry-run" || argument === "--force") {
       options[argument === "--dry-run" ? "dryRun" : "force"] = true;
       continue;
@@ -82,8 +92,8 @@ export function parseArguments(argv) {
   }
 
   if (options.help) return options;
-  if (!new Set(["s1", "s2", "all", "runtime"]).has(options.game)) {
-    throw new Error("--game must be s1, s2, all, or runtime");
+  if (!new Set(["s1", "s2", "all", "runtime", "scenery"]).has(options.game)) {
+    throw new Error("--game must be s1, s2, all, runtime, or scenery");
   }
   options.s1Root = path.resolve(options.s1Root);
   options.s2Root = path.resolve(options.s2Root);
@@ -97,6 +107,10 @@ export function parseArguments(argv) {
     if (options.game !== "runtime") throw new Error("--source-prefix requires --game runtime");
     options.sourcePrefix = options.sourcePrefix.replace(/\/$/, "");
     validateSourcePath(`${options.sourcePrefix}/asset`);
+  }
+  if (options.sourcePaths) {
+    if (options.game !== "runtime") throw new Error("--source-path requires --game runtime");
+    options.sourcePaths.forEach(validateSourcePath);
   }
   options.concurrency = Number(options.concurrency);
   if (!Number.isInteger(options.concurrency) || options.concurrency < 1 || options.concurrency > 32) {
@@ -189,8 +203,12 @@ export function buildShenmue2Plan(root, prefix = DEFAULT_PREFIX) {
 }
 
 export function buildUploadPlan(options) {
+  if (options.game === 'scenery') {
+    checkSceneryCatalog(repositoryRoot);
+    return buildSceneryUploadPlan(repositoryRoot);
+  }
   if (options.game === "runtime") {
-    const plan = buildRuntimePlan(repositoryRoot, { sourcePrefix: options.sourcePrefix });
+    const plan = buildRuntimePlan(repositoryRoot, options);
     if (!plan.length) throw new Error("No runtime assets match the requested source prefix");
     return plan;
   }

@@ -129,12 +129,24 @@ and requires the bundled opened `DENS502G` model to hash-match the disc.
 records and their generated `GCH`/`HGC`/`GBX` tag tables, follows the native
 instantiate/place/state/association calls, verifies the `CCOW` selector-byte
 route, and hash-checks the two exact `HI_GACH` interaction models. `/play`
-uses those high-detail models only while the source-native `M_GACH` motion is
-active.
+uses those high-detail models at rest and during the source-native `M_GACH`
+motion, retaining the placed objects' picking ownership and capsule bins.
+The selector-0 placement routine at MAPINFO `0x524cc` supplies the machine-local
+approach point (literals `0x525b8`/`0x525bc`); `/play` reflects source X and
+transforms it through the placed machine. The existing collision-aware player
+approach controller walks and turns into place, then input stays locked through
+the animation and held-toy inspection until X closes it. Blocked approaches and
+world changes release ownership. The separate server authorizes and persists
+the purchase before animation starts.
 It also recovers all sixteen native prize model-token lists, their counted
-16-bit collectible lookup pools, the adjacent random-split table without
-guessing its label, the exact `CCOW` selector-to-category-state path, and the
+16-bit collectible lookup pools, the adjacent rare-tail-count table,
+the exact `CCOW` selector-to-category-state path, and the
 native 100-yen currency debit.
+
+`verify_capsule_selection.mjs` executes the bounded original SH-4 selection
+range and emits native traces for the server's differential test. See
+[capsule prize selection](../../research/shenmue1/capsule-prizes.md) for the
+recovered odds, ownership checks, verifier command, and reveal voice extraction.
 
 - **Usage**:
   `node tools/worlds/audit_d000_gacha_interaction.js tools/evidence/d000-gacha-interaction.json`
@@ -488,8 +500,12 @@ AUTH, working motion, and decoded audio do not bypass that presentation gate.
 ### build_yq14_activity_pack.mjs / build_yq14_audio_pack.mjs
 
 Build the exact two-activity YQ14 package and its native audio presentation.
-The activity builder verifies the gzip-wrapped archive, references canonical
-`M_ZAKO.MOTN` by hash, and emits the CHRT-proven package-owned `BIN_` beer prop.
+The activity builder verifies the gzip-wrapped archive, copies the exact
+room-bound `YQ14/M_01114.BIN` dialogue motion bank, and emits the CHRT-proven
+package-owned `BIN_` beer prop. It no longer substitutes generic `M_ZAKO`
+clips. The shared resolver records the whole-clip rebase used for Ryo's
+out-of-range 612..691 cue against its 80-frame source clip; see cutscene
+implementation notes for this explicit good-enough approximation.
 The audio builder verifies the YQ14 MAPINFO-backed `N1014_4.SND` and
 `A01114.AFS` sources, decodes four DTPK effects plus two voices, and preserves
 the aligned SRF captions and lip cues.
@@ -588,3 +604,42 @@ Extracts placement transforms from MAPINFO.BIN SCN3 data, finding transform bloc
 
 ### analyze_chrs.py / debug_chrs.py / scan_entities.py
 Debug and analysis scripts for examining character data and entity structures in MAPINFO.BIN. These use hardcoded paths and are intended for interactive research.
+
+### Native event resource strings and initialization packages
+
+`compile_native_event_ir.py` uses the reviewed semantics registry's
+`staticStringArgumentIndices` to recover known MOTI/HNDM filename operands from
+their original MAPINFO offsets. It requires a nonempty printable ASCII resource
+name terminated within 256 bytes; invalid source data fails generation. Dynamic
+operands remain dynamic rather than receiving a guessed address or filename.
+The IR retains the exact pointer and filename, and collects source-offset
+string records for package generation.
+
+`build_native_event_program_pack.py` carries only recovered strings referenced by
+the selected function closure. Existing manual declarations remain usable, but a
+declaration that contradicts recovered MAPINFO fails generation. Initialization
+routes use the existing package format with selector kind `room-initialization`;
+the builder requires their entry to match the original SCN3 root. The first such
+route is Disc 1 JOMO at `0x88b70`, in `tools/data/native-event-program-routes.json`.
+
+A generated closure is not necessarily executable. The JOMO startup still has
+unsupported native operations and is not automatically enabled in the live
+Story loader. Generate scoped probes to a separate output directory; do not
+replace the complete runtime index or clean its shared asset directory using a
+one-area pack. See [storyline integration status](../../design/storyline-gameplay.md).
+
+`extract_scene_object_creation_evidence.py` verifies the original executable's
+named-object constructor, selector table, CHID binding, result writer and name
+counter. It produces `scene-object-creation-evidence.json` and the small runtime
+contract `nativeSceneObjectCreation.generated.json`. The same source proof
+includes secondary operation 3's CPAM registration and explicitly separates
+record installation from its not-yet-reproduced camera update.
+
+- **Generate/check**: `python3 -m tools.scripting.operations.extract_scene_object_creation_evidence` (add `--check` to validate existing outputs).
+- **Boundary**: no model-file inference, nonzero motion attachment or rendered visibility is claimed by constructor-state tests.
+
+Native argument recovery also uses the shared exact arithmetic resolver for
+`sts macl` values immediately produced by `mul.l`. This covers ordinary frame
+indices such as JOMO's thirteen-word door rows, in addition to existing div/rem
+operands. Calls, branches, missing producers or unknown operand writers retain
+the unresolved boundary; the extractor does not replace them with zero.

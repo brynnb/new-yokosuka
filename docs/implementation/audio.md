@@ -29,10 +29,85 @@ audible playback. World teardown sets the ambient world to `null`; successful
 world activation selects the next loop. Overall volume and master mute remain
 multipliers over every channel.
 
+## Mobile activation and recovery
+
+`BrowserAudioPlayback` is the shared streaming backend for music, ambience,
+dialogue and effects. It primes a bounded pool of 24 HTML audio players with
+silent PCM directly in a trusted splash/menu gesture, then reuses the same
+players for asynchronously loaded clips. This avoids per-player autoplay
+permission problems without decoding long music tracks into memory. Logical
+clips retain separate events, mute/volume, playback clocks and cancellation;
+exhausting the pool reports an explicit error rather than stealing a live clip.
+Priming has a ten-second timeout; a ready channel can play without waiting for
+slower players. Timeouts/decoder failures remain distinct from policy denials.
+
+`UserActivation` recognizes mouse press, touch/pen release, touch end, keyboard
+and click activation. Synthetic events and touch-down do not unlock playback;
+sticky `hasBeenActive` is not treated as proof of permission. Capture remains
+installed for later recovery. The splash advances on click/key, after this
+capture has called the backend, before asynchronous game loading.
+
+Current music, ambience and ordinary dialogue can resume after a permission
+denial or background interruption. One-shot effects are discarded rather than
+queued for an unrelated later tap. Cutscene audio uses its cinematic frame
+clock: recovery seeks surviving clips and drops expired clips, without replaying
+captions or resurrecting cancelled scenes. Seek metadata waits remain bounded.
+Babylon's existing spatial-audio context is registered when remote forklift
+sounds need it; the same gesture resumes that context without creating another.
+
+If current playback genuinely remains blocked, a small **Tap to enable sound**
+button appears. It disappears on confirmed playback or cancellation. Asset or
+decoder failures remain errors, not permission prompts. A Chromium touch test
+checks real decoded playback, async clip reuse and simulated renewed policy
+denial; it is not proof of behavior on physical iOS devices.
+
+## Arcade emulator timing
+
+The isolated arcade iframe reuses one Web Audio context so a trusted gesture
+can unlock sound after a cabinet has started. RetroArch's `audio_sync` remains
+disabled: waiting on a suspended audio context can otherwise freeze the first
+frame before the player has permission to hear sound.
+
+RetroArch's exact-content mode (`vrr_runloop_enable = true`) supplies the frame
+limiter from each core's native timing. `video_vsync` and EmulatorJS's default
+`vsync` option are disabled so display refresh is not the simulation clock.
+The content limiter also remains active if an older saved setting enables
+vsync. This uses the emulator's clock rather than a hardcoded JavaScript 60 Hz
+timer; hardware VRR support is not required for its software frame limiter.
+
+`tests/e2e/arcade-timing.spec.js` runs the real FBNeo and MAME cores with
+simulated 60/120/144/240 Hz browser callbacks. It reads native frame counts
+against elapsed time, checks suspended/running audio, saved vsync settings,
+and pause/resume. The suspended-audio startup case must continue advancing
+at normal speed without needing a click.
+
+## Cutscene Audio Sessions
+
+`NativeAseqAudioPresentation` owns a single voice/effects session for an entire
+native cutscene program, using the existing media-element backend and shared
+dialogue/effects preferences. Individual AUTH shots borrow that session; a
+camera cut does not stop or restart a playing clip. A standalone AUTH is a
+session of one. Natural media completion, explicit audio-stop commands, and
+program completion/cancellation release playback.
+
+Each voice playback has its own cue identity. The dialogue overlay uses it to
+avoid a late completion clearing a newer caption, and detailed faces sample
+its media position for lip sync even when an actor returns in another shot.
+Forward skipping pauses playback while advancing authored frames, discards
+clips that have already ended at the destination, and seeks surviving clips
+before resuming. Pending metadata and play promises are scoped to their exact
+session so cancellation/replay cannot revive old audio. Metadata waits during
+seek are bounded and resource failures are reported.
+
+Music still uses `MusicControls`/`PlayMusicDirector`, not a second mixer.
+Source-backed named music commands are retained by the preview compiler, and
+the temporary score advances with the cutscene transport. See
+[cutscene audio](cutscenes.md#audio) for source selection and verification.
+
 ## Background Music Assignments
 
-`public/music/manifest.json` owns /play's background music. Until story
-progression is implemented, ordinary exploration uses explicit defaults:
+`public/music/manifest.json` owns /play's background music. **Free roam** uses
+the following explicit defaults, independently of saved Story progress:
 
 | Area | Music |
 | --- | --- |
@@ -56,7 +131,17 @@ An absent arcade assignment uses its existing stop-playback behavior, without
 muting sound effects or cabinet audio. BGM109 remains available under the
 `old-warehouse-district` track ID for the unchanged **21:00** temporary Nightfall
 cue; it is no longer the warehouse's exploration loop. Holiday behavior is
-unchanged.
+unchanged in Free roam.
+
+Story uses `StoryExplorationMusic` to select the original disc-specific FREE
+bank from the player's committed milestones. The choice restores on login and
+updates without restarting an unchanged track. Temporary cutscene/fight music
+keeps ownership and resumes the latest selection afterward. Story Nightfall is
+at **19:00** on the personal clock; Free roam retains **21:00**. Old Warehouse
+District uses its early stealth selection only in Story before meeting Chen.
+See [verified evening rules and the milestone mapping](../research/story-evening.md)
+for provenance, exceptions, and the manifest generator. These tracks reuse
+the audio viewer's existing immutable assets; no second audio mixer is added.
 
 The three exploration files are registered under `public/music/free-roam/` in
 the immutable runtime-asset manifest. FREE 1 reuses the existing FRE0100 render;
@@ -145,6 +230,9 @@ Focused coverage lives in:
 - `tests/AudioPreferences.test.js`
 - `tests/AudioSettingsControls.test.js`
 - `tests/PlayMusicDirector.test.js`
+- `tests/BrowserAudioPlayback.test.js`
+- `tests/NativeAseqAudioPresentation.test.js`
+- `tests/e2e/mobile-audio-playback.spec.js` (rendered touch UI and real media)
 
 Run the focused suite with:
 

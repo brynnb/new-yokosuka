@@ -1,9 +1,10 @@
 # New Yokosuka
 
-<p align="center">
-  <img src="newyokosuka.png" width="600" alt="New Yokosuka" />
-  <img src="screenshot.jpg" width="600" alt="New Yokosuka gameplay" />
-</p>
+<img width="2504" height="1824" alt="image" src="https://github.com/user-attachments/assets/e1b0be70-863a-41d8-b59a-0eeea7f11d25" />
+
+
+<img width="2504" height="1824" alt="image" src="https://github.com/user-attachments/assets/999df1a5-724a-4654-88fe-26641f8e41aa" />
+
 
 **Play the current build at [www.newyokosuka.com](https://www.newyokosuka.com/).**
 
@@ -85,7 +86,11 @@ npm run dev
 
 Vite will print the local development URL, normally
 `http://localhost:5173`. Open `/asset-viewer/` to browse assets or `/play/`
-to enter the game. Multiplayer accounts and shared-world play require the
+to enter the game. In the viewer's **Shenmue → Characters → Playable characters**
+folder, select an avatar by name and use **Export** to download it in the
+displayed idle pose. GLB includes textures; the full OBJ ZIP includes materials
+and texture images.
+Multiplayer accounts and shared-world play require the
 separate server below.
 
 To start the browser and the separate Go multiplayer server together, clone
@@ -115,8 +120,11 @@ npm run server:test
 npm run build
 ```
 
-`npm test` runs the JavaScript suite. Python and Playwright browser suites have
-separate commands in the [test guide](tests/README.md). Server tests require
+`npm test` runs the JavaScript suite with a 2 GiB process-tree memory ceiling.
+Browser launchers use an 8 GiB ceiling; both reject overlapping test runs. Use
+these launchers rather than bare Node/Playwright commands. Linux resource-limit
+prerequisites, Python and browser commands are in the [test guide](tests/README.md).
+Server tests require
 the sibling server checkout; some client tests require extracted data as
 described below.
 

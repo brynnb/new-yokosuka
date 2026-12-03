@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import * as BABYLON from "@babylonjs/core";
+import {NativeAseqSceneObjectRuntime} from "../play/events/NativeAseqSceneObjectRuntime.js";
+import { createNativeScrollSpritePresentation } from "../play/events/NativeScrollSpritePresentation.js";
 
 import {
   NativeCutscenePackageRuntime,
@@ -66,9 +69,107 @@ function runtimeWith(resources) {
   return runtime;
 }
 
+test("standalone package seek suppresses intermediate audio and restores music on errors", () => {
+  for (const fails of [false, true]) {
+    const calls = [];
+    const runtime = runtimeWith({
+      activityRuntime: { active: { currentFrame: 150 } },
+      playback: { transportState: () => ({ active: true, paused: false }), seekBySeconds: seconds => {
+        calls.push(["seek", seconds]); if (fails) throw Error("presentation failed"); return true;
+      } },
+      presentation: { setSeeking: value => calls.push(["seeking", value]) },
+      music: { setPaused: value => calls.push(["paused", value]) },
+    });
+    if (fails) assert.throws(() => runtime.seekBySeconds(5), /presentation failed/);
+    else assert.equal(runtime.seekBySeconds(5), true);
+    assert.deepEqual(calls, [["paused", true], ["seeking", true], ["seek", 5], ["seeking", false], ["paused", false]]);
+  }
+});
+
+test("package telephone follows accepted frames and releases before borrowed scenery", () => {
+  const calls=[],runtime=programRuntimeWith({calls:[]});
+  Object.assign(runtime,{activityRuntime:{active:{currentFrame:521}},attachedObjects:null,
+    playback:{update:()=>calls.push("pose"),transportState:()=>({active:true}),seekBySeconds:()=>true,stop:()=>true},
+    presentation:{setSeeking:()=>{}},music:{setPaused:()=>{},reset:()=>{}},
+    telephone:{setFrame:(owner,frame)=>{assert.equal(owner,runtime);calls.push(frame);return true;},cancel:()=>calls.push("detach")},
+    telephoneReceiver:{restoreActive:()=>calls.push("restore")},sceneObjects:{releaseStandaloneObjects:()=>calls.push("scenery")},
+  });
+  runtime.update(1/30); assert.deepEqual(calls,["pose",521]);
+  runtime.seekBySeconds(1);assert.equal(calls.at(-1),521);
+  runtime.activityRuntime.active=null;runtime.stop("cancelled");
+  assert.deepEqual(calls.slice(-3),["detach","restore","scenery"]);
+});
+
+test("standalone package stop and failed start release prepared room visibility", async t => {
+  const engine=new BABYLON.NullEngine(),scene=new BABYLON.Scene(engine);
+  t.after(()=>{scene.dispose();engine.dispose();});
+  const room=new BABYLON.TransformNode("room",scene);room._filename="ROOM.MAPM";
+  const sceneObjects=new NativeAseqSceneObjectRuntime({definitions:{ROOM:{model:"ROOM",browserFilename:room._filename,
+    lifecycle:{kind:"room-script-persistent"},initialPresentation:{position:[0,0,0],rotationDegrees:[0,0,0],scale:[1,1,1]}}}});
+  await sceneObjects.load([room]);
+  const runtime=programRuntimeWith({calls:[]});
+  Object.assign(runtime,{sceneObjects,playback:{stop:()=>true,start:async()=>{throw Error("prepare failed");}}});
+  const prepare=()=>sceneObjects.prepareActivity({activityId:"room",nativeSceneObjectStates:[{actorTag:"ROOM",presented:true}]});
+  prepare();assert.equal(room.isEnabled(),true);runtime.stop("cancelled");assert.equal(room.isEnabled(),false);
+  prepare();await assert.rejects(runtime.start({id:"retry",activity:{}}),/prepare failed/);assert.equal(room.isEnabled(),false);
+});
+
+test("standalone AUTH owns the shared scroll renderer across failure, cancellation and replay", async t => {
+  const engine=new BABYLON.NullEngine(),scene=new BABYLON.Scene(engine);
+  t.after(()=>{scene.dispose();engine.dispose();});
+  const sprite=createNativeScrollSpritePresentation({scene,
+    definitions:[{path:"SCROLL67.SCR0"}],
+    loadAsset:async()=>readFileSync("play/assets/introduction/op02/SCROLL67.SCR0"),
+  });
+  await sprite.load();
+  const runtime=programRuntimeWith({calls:[]});
+  let failure=true;
+  Object.assign(runtime,{scrollSprites:sprite,playback:{stop:()=>true,start:async()=>{
+    assert.equal(sprite.owner,runtime);
+    assert.equal(sprite.beginActivity(),true);
+    assert.equal(sprite.resources[0].layer.isEnabled,true);
+    if(failure)throw Error("prepare failed");
+  }},music:{reset:()=>{},beginActivity:()=>{}}});
+  await assert.rejects(runtime.start({id:"failed",activity:{}}),/prepare failed/);
+  assert.equal(sprite.owner,null);assert.equal(sprite.resources[0].layer.isEnabled,false);
+  failure=false;
+  for(let i=0;i<2;i++){
+    await runtime.start({id:`replay-${i}`,activity:{}});
+    runtime.stop("cancelled");
+    assert.equal(sprite.owner,null);assert.equal(sprite.resources[0].layer.isEnabled,false);
+  }
+  const programOwner={};sprite.begin(programOwner,createNativeSceneGameplayState());
+  runtime.stop("unrelated-standalone-cleanup");
+  assert.equal(sprite.owner,programOwner,"standalone cleanup cannot release a program's backdrop");
+  sprite.clear();
+});
+
+test("standalone attached objects use the accepted AUTH frame and reject failed presentation", () => {
+  const calls=[],activityRuntime={active:{currentFrame:0}};
+  const runtime=runtimeWith({activityRuntime,
+    definition:{id:"frame-owned"},
+    playback:{update:dt=>{calls.push(["advance",dt]);activityRuntime.active.currentFrame=350;}},
+    attachedObjects:{update:frame=>{calls.push(["props",frame]);return true;}},
+  });
+  runtime.update(1/30);
+  assert.deepEqual(calls,[["advance",1/30],["props",350]]);
+  runtime.attachedObjects.update=()=>false;
+  runtime.stop=reason=>calls.push(["stop",reason]);
+  assert.throws(()=>runtime.update(1/30),/rejected attached objects at frame 350/);
+  assert.deepEqual(calls.at(-1),["stop","attachment-presentation-failed"]);
+  activityRuntime.updateActivity=()=>true;
+  assert.throws(()=>runtime.nativeActivityAdapter().updateActivity({currentFrame:350}),/rejected attached objects at frame 350/);
+  // Completion has already cleaned the activity. Do not reapply frame zero
+  // or resurrect its hidden props after the terminal callback.
+  activityRuntime.active=null;runtime.playback.update=()=>{};
+  runtime.attachedObjects.update=()=>{throw Error("must not update a completed activity");};
+  runtime.update(1/30);
+});
+
 function programRuntimeWith({
   calls,
   actors = null,
+  recordedActivity = null,
 }) {
   const vector = () => ({
     x: 0,
@@ -88,11 +189,12 @@ function programRuntimeWith({
       id: "composite-package",
       worldId: "street",
       actorDefinitions: [],
-      actorTags: ["AKIR"],
+      actorTags: recordedActivity?.manifest.actorTags || ["AKIR"],
       assets: {},
       actors: { requirePlayer: false },
       playback: {
-        manifest: activityManifest,
+        manifest: recordedActivity?.manifest || activityManifest,
+        audioManifest: recordedActivity?.audioManifest,
       },
     },
     scene: {},
@@ -139,7 +241,7 @@ function programRuntimeWith({
     onStopped() {},
   });
   Object.assign(runtime, {
-    activityRuntime: null,
+    activityRuntime: recordedActivity ? runtime.activityRuntime : null,
     activeCutsceneId: null,
     programLease: null,
     compositeProgramPresentation: null,
@@ -157,7 +259,7 @@ function programRuntimeWith({
         return true;
       },
     }),
-    playback: { active: false },
+    playback: recordedActivity ? runtime.playback : { active: false },
     presentation: {
       active: false,
       beginProgram(owner, options) {
@@ -241,7 +343,7 @@ test("package world load waits for concurrent work before rolling back", async (
 
   assert.deepEqual(calls.slice(0, 2), [
     ["scene:load", ["world-root"]],
-    ["actors:load"],
+    ["actors:load", ["world-root"]],
   ]);
   assert.equal(packageActors.loaded, false);
   assert.equal(calls.some(([kind]) => kind.endsWith(":clear")), false);
@@ -254,7 +356,7 @@ test("package world load waits for concurrent work before rolling back", async (
   assert.equal(attachedObjects.loaded, false);
   assert.deepEqual(
     calls.filter(([kind]) => kind.endsWith(":clear")).map(([kind]) => kind),
-    ["scene:clear", "actors:clear", "maps:clear", "attached:clear"],
+    ["attached:clear", "scene:clear", "actors:clear", "maps:clear"],
   );
 });
 
@@ -304,7 +406,7 @@ for (const failure of ["actors", "maps", "attached"]) {
     );
     assert.deepEqual(
       calls.filter(([kind]) => kind.endsWith(":clear")).map(([kind]) => kind),
-      ["scene:clear", "actors:clear", "maps:clear", "attached:clear"],
+      ["attached:clear", "scene:clear", "actors:clear", "maps:clear"],
     );
   });
 }
@@ -580,6 +682,46 @@ test("program presentation flushes before a nested AUTH activity starts", async 
   runtime.rollbackProgram(owner, "test-complete");
 });
 
+test("completed program shots keep their surfaces until replacement or covered program release", async () => {
+  const calls = [];
+  const runtime = programRuntimeWith({ calls });
+  const owner = runtime.beginProgram({
+    program: { id: "owner-program" },
+    sceneState: createNativeSceneGameplayState(),
+  });
+  runtime.activityRuntime = {
+    active: null,
+    acceptsActivity: () => true,
+    async startActivity(detail) {
+      this.active = detail;
+      calls.push(["activity:start", detail.activityId]);
+      return detail;
+    },
+    stopActivity(detail) {
+      calls.push(["activity:stop", detail.activity.activityId]);
+      this.active = null;
+      return true;
+    },
+  };
+  runtime.music.beginActivity = () => true;
+  runtime.music.endActivity = () => true;
+  const adapter = runtime.nativeActivityAdapter();
+  const first = { activityId: "first" };
+  const last = { activityId: "last" };
+  await adapter.startActivity(first);
+  adapter.stopActivity({ reason: "complete", activity: first });
+  assert.equal(runtime.activityRuntime.active, first);
+  assert.equal(calls.some(([kind]) => kind === "activity:stop"), false);
+  await adapter.startActivity(last);
+  adapter.stopActivity({ reason: "complete", activity: last });
+  assert.equal(runtime.activityRuntime.active, last);
+  runtime.completeProgram(owner);
+  assert.deepEqual(calls.filter(([kind]) => kind.startsWith("activity:")), [
+    ["activity:start", "first"], ["activity:stop", "first"],
+    ["activity:start", "last"], ["activity:stop", "last"],
+  ]);
+});
+
 test("a cancelled nested AUTH begin releases its late owner without starting music", async () => {
   const calls = [];
   const runtime = programRuntimeWith({ calls });
@@ -644,6 +786,7 @@ for (const exit of ["complete", "cancel", "start-failure"]) {
     await adapter.startActivity({ slot: 0 });
     adapter.stopActivity({});
     assert.equal(calls.filter(([kind]) => kind === "stop").length, 0);
+    assert.equal(calls.filter(([kind]) => kind === "maps:end").length, 0);
     await adapter.startActivity({ slot: 0 });
     assert.equal(calls.filter(([kind]) => kind === "play").length, 1);
     if (exit === "complete") {
@@ -654,11 +797,17 @@ for (const exit of ["complete", "cancel", "start-failure"]) {
       runtime.rollbackProgram(owner, "cancelled");
     } else {
       adapter.stopActivity({});
-      runtime.attachedObjects = { beginActivity: () => false, endTrack() {} };
-      await assert.rejects(adapter.startActivity({ slot: 0 }), /rejected attached objects/);
+      // Preparation now runs inside the activity runtime before presentation.
+      // Fail that boundary; this fixture replaces it and cannot invoke the
+      // real attached-object preparation hook itself.
+      const startActivity = runtime.activityRuntime.startActivity;
+      runtime.activityRuntime.startActivity = async () => { throw new Error("activity preparation failed"); };
+      await assert.rejects(adapter.startActivity({ slot: 0 }), /activity preparation failed/);
+      runtime.activityRuntime.startActivity = startActivity;
       runtime.rollbackProgram(owner, "start-failed");
     }
     assert.equal(calls.filter(([kind]) => kind === "stop").length, 1);
+    assert.ok(calls.some(([kind]) => kind === "maps:end"));
     runtime.attachedObjects = null;
     const replayOwner = runtime.beginProgram(detail);
     await adapter.startActivity({ slot: 0 });
@@ -709,6 +858,7 @@ test("program ownership acquires and releases native scroll sprites transactiona
 test("program context exposes FACE-table state only for owned facial actors", () => {
   const actor = { actorCode: "AKID" };
   const runtime = runtimeWith({
+    definition: { music: { cues: [] } },
     programLease: { programId: "owner" },
     programFaceTable: new Map([["AKID", Object.freeze({
       actorTag: "AKID",
@@ -730,4 +880,116 @@ test("program context exposes FACE-table state only for owned facial actors", ()
     refreshCount: 1,
   });
   assert.equal(context.queryNativeFaceActorActivity({ actorTag: "AKID", actor }), 1);
+});
+
+test("an individual EVSN Story confrontation owns the original visibility and hand callbacks and releases them on cancellation and replay", async () => {
+  const manifest = JSON.parse(readFileSync("play/assets/sakuragaoka/evsn/manifest.json"));
+  const audioManifest = JSON.parse(readFileSync("public/audio/world/evsn/manifest.json"));
+  const calls = [], handFrames = [];
+  const runtime = programRuntimeWith({calls, recordedActivity:{manifest,audioManifest}});
+  const cast = manifest.actorTags.map(actorCode => ({actorCode,root:{}}));
+  runtime.actors.programActors = () => cast;
+  runtime.actors.programActor = runtime.actors.activeActor = tag => cast.find(actor=>actor.actorCode===tag);
+  runtime.mapLayers = runtime.attachedObjects = null;
+  runtime.music.beginActivity = () => {};
+  runtime.activityRuntime.loadAsset = asset => readFileSync(asset);
+  runtime.activityRuntime.presentation = {
+    beginActivity: () => ({}),
+    advanceActivity({frames}) {
+      for (const frame of frames) {
+        for (const cue of frame.commands) {
+          if (cue.name === "hand-pose") handFrames.push([frame.frame,cue.actorTag,cue.side]);
+        }
+      }
+      return true;
+    },
+    endActivity: () => true,
+  };
+  const slot = manifest.activities.find(activity=>activity.slot===1);
+  const cutscene = {id:"park-story-confrontation",activityProgramPresentation:true,
+    activity:{slot:slot.slot,binding:{primaryPointer:slot.primaryPointer,secondaryPointer:slot.secondaryPointer}}};
+  await runtime.start(cutscene);
+  const first = runtime.programSceneState;
+  assert.ok(first);
+  assert.equal(first.readObjectPresentationFlag("AKIR"),false);
+  assert.equal(first.readObjectPresentationFlag("HRSK"),true);
+  for (let frame=1;frame<=1400;frame++) runtime.update(1/30);
+  assert.equal(first.readObjectPresentationFlag("AKIR"),true);
+  assert.equal(first.readObjectPresentationFlag("HRSK"),false);
+  assert.ok(handFrames.some(([frame,tag,side])=>frame===944 && tag==="ENKI" && side==="right"));
+  runtime.stop("cancelled");
+  assert.equal(runtime.programLease,null);
+  assert.equal(runtime.standaloneProgramLease,null);
+  await runtime.start(cutscene);
+  assert.notEqual(runtime.programSceneState,first);
+  assert.equal(runtime.programSceneState.readObjectPresentationFlag("AKIR"),false);
+  for (let frame=0;frame<=slot.durationFrames;frame++) runtime.update(1/30);
+  assert.equal(runtime.programLease,null);
+  assert.equal(runtime.activeCutsceneId,null);
+  assert.equal(calls.filter(([operation])=>operation==="actors:begin").length,2);
+  assert.equal(calls.filter(([operation])=>operation==="actors:end").length,2);
+
+  // Cancelling after a nested AUTH borrowed its actors but before its async
+  // begin resolves must release the outer cast only after the inner rollback.
+  const entered = deferred(), resume = deferred();
+  runtime.activityRuntime.presentation.beginActivity = async () => {
+    runtime.presentation.active = true;
+    entered.resolve();
+    await resume.promise;
+    return {};
+  };
+  runtime.activityRuntime.presentation.endActivity = () => {
+    runtime.presentation.active = false;
+    return true;
+  };
+  const pending = runtime.start(cutscene);
+  await entered.promise;
+  assert.equal(runtime.stop("cancel-during-prepare"),true);
+  assert.ok(runtime.programLease);
+  resume.resolve();
+  await assert.rejects(pending, {name:"AbortError"});
+  assert.equal(runtime.programLease,null);
+  assert.equal(runtime.standaloneProgramLease,null);
+  assert.equal(runtime.activeCutsceneId,null);
+
+  runtime.activityRuntime.presentation.beginActivity = async () => {throw Error("failed AUTH setup");};
+  await assert.rejects(runtime.start(cutscene), /failed AUTH setup/);
+  assert.equal(runtime.programLease,null);
+  assert.equal(calls.filter(([operation])=>operation==="actors:end").length,4);
+});
+
+test("native program presentation renders 0x002e screen fades and 0x0098 map layers and restores them on end", () => {
+  const calls = [];
+  const fadeEvents = [];
+  const layerState = new Map([[3, 1]]);
+  const runtime = programRuntimeWith({ calls });
+  runtime.programScreenFade = {
+    present: (owner, alpha, rgb) => fadeEvents.push(["present", Boolean(owner), alpha, rgb]),
+    clear: owner => fadeEvents.push(["clear", Boolean(owner)]),
+  };
+  runtime.worldMapLayerState = {
+    scriptState: layer => layerState.get(layer),
+    setScriptState: (layer, value) => layerState.set(layer, value),
+    restoreScriptState: (layer, previous) => {
+      if (previous === undefined) layerState.delete(layer);
+      else layerState.set(layer, previous);
+    },
+  };
+  const sceneState = createNativeSceneGameplayState();
+  const lease = runtime.beginProgram({ program: { id: "fade-layer-test" }, sceneState });
+  sceneState.writeSceneEightChannelTransition({
+    duration: 2,
+    endpoints: [[0, 255, 255, 255], [255, 255, 255, 255]],
+  });
+  sceneState.advanceSceneEightChannelTransition();
+  sceneState.nativeNumberedMapLayerState.write(3, 0);
+  sceneState.nativeNumberedMapLayerState.write(7, 1);
+  assert.equal(runtime.updateProgramPresentation(lease), true);
+  assert.deepEqual(fadeEvents, [["present", true, 127, [255, 255, 255]]]);
+  assert.equal(layerState.get(3), 0);
+  assert.equal(layerState.get(7), 1);
+  assert.equal(runtime.rollbackProgram(lease, "cancelled"), true);
+  assert.deepEqual(fadeEvents.at(-1), ["clear", true]);
+  assert.equal(layerState.get(3), 1);
+  assert.equal(layerState.has(7), false);
 });

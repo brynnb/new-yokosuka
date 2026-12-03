@@ -237,3 +237,53 @@ test("retains stationary horizontal root sway and planted absolute targets", () 
     assert.deepEqual(result.poseMatrices, matrices);
     assert.notEqual(result.poseMatrices[0], matrices[0]);
 });
+
+test("stabilizes gimbal-lock ry overshoot when rx/rz spin together near +-90 deg", async () => {
+    const fs = await import("node:fs");
+    const { MotnLoader } = await import("../src/MotnLoader.js");
+    const { evaluateRyoRuntimeControls } = await import("../src/ShenmueRuntimeRig.js");
+
+    const motn = MotnLoader.parse(
+        fs.readFileSync("play/assets/dobuita/bunkado-handguard/M_01321.MOTN"),
+    );
+    const seq = motn.sequences.find((s) => s.name === "AKI_GOMENKUDASAI_0116");
+    assert.ok(seq);
+
+    const rotDelta = (a, b) => Math.max(
+        ...[0, 1, 2, 4, 5, 6, 8, 9, 10].map((k) => Math.abs(b[k] - a[k])),
+    );
+    const posDelta = (a, b) => Math.hypot(
+        b[12] - a[12], b[13] - a[13], b[14] - a[14],
+    );
+
+    const raw124 = evaluateRyoRuntimeControls(
+        createRyoMotnControls(seq, 124, { gameplayWalk: false, stabilizeGimbalLock: false }),
+    );
+    const raw125 = evaluateRyoRuntimeControls(
+        createRyoMotnControls(seq, 125, { gameplayWalk: false, stabilizeGimbalLock: false }),
+    );
+    assert.ok(rotDelta(raw124[1], raw125[1]) > 0.2);
+    assert.ok(posDelta(raw124[3], raw125[3]) > 0.05);
+
+    const fixed124 = evaluateRyoRuntimeControls(
+        createRyoMotnControls(seq, 124, { gameplayWalk: false }),
+    );
+    const fixed125 = evaluateRyoRuntimeControls(
+        createRyoMotnControls(seq, 125, { gameplayWalk: false }),
+    );
+    assert.ok(rotDelta(fixed124[1], fixed125[1]) < 0.03);
+    assert.ok(posDelta(fixed124[3], fixed125[3]) < 0.01);
+
+    // Legitimate (rx+180, 180-ry, rz+180) Euler branch flips must remain untouched.
+    const jomo = MotnLoader.parse(fs.readFileSync("play/assets/hazuki/M_JOMO.MOTN"));
+    const sleep = jomo.sequences.find((s) => s.name === "AKI_AKI_SLEEP_BED30");
+    assert.ok(sleep);
+    const rawSleep48 = createRyoMotnControls(sleep, 48, {
+        gameplayWalk: false,
+        stabilizeGimbalLock: false,
+    });
+    const fixedSleep48 = createRyoMotnControls(sleep, 48, {
+        gameplayWalk: false,
+    });
+    assert.deepEqual(fixedSleep48[1].rotationRaw, rawSleep48[1].rotationRaw);
+});

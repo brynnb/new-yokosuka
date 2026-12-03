@@ -1,48 +1,91 @@
 import * as BABYLON from "@babylonjs/core";
 import { GLTF2Export } from "@babylonjs/serializers/glTF";
-import { OBJExport } from "@babylonjs/serializers/OBJ";
+import { GLTFExporter } from "@babylonjs/serializers/glTF/2.0/glTFExporter.js";
+import { ASSET_VIEWER_MAIN_VIEWS } from "./AssetViewerMainViews.js";
 import { STLExport } from "@babylonjs/serializers/stl";
+import { viewerExportNodes } from "./ViewerExportSelection.js";
+import { prepareViewerObjDownload } from "./ViewerObjDownload.js";
 import state from "./state.js";
 import { setStatus } from "./ui.js";
 
-const getExportMeshes = () => {
-  const meshesToExport = [];
-  state.currentMeshes.forEach((node) => {
-    if (node instanceof BABYLON.Mesh) {
-      meshesToExport.push(node);
-    }
-    node.getChildMeshes().forEach((child) => {
-      if (child instanceof BABYLON.Mesh) meshesToExport.push(child);
-    });
-  });
-  return [...new Set(meshesToExport)].filter((m) => {
-    const name = m.name.toLowerCase();
-    return (
-      !name.includes("sky") &&
-      !name.includes("light") &&
-      !name.includes("camera")
-    );
-  });
-};
+// Babylon calls this hook after the mesh's geometry and materials are serialized.
+GLTFExporter.RegisterExtension("ViewerExportProgress", (exporter) => ({
+  name: "ViewerExportProgress",
+  enabled: true,
+  required: false,
+  wasUsed: false,
+  dispose() {},
+  postExportNodeAsync(_context, node, source) {
+    if (source.subMeshes?.length) exporter.options.onViewerMeshExported?.();
+    return Promise.resolve(node);
+  },
+}));
 
-const downloadFile = (content, filename) => {
-  const b = new Blob([content], { type: "text/plain" });
-  const u = URL.createObjectURL(b);
-  const l = document.createElement("a");
-  l.href = u;
-  l.download = filename;
-  document.body.appendChild(l);
-  l.click();
-  document.body.removeChild(l);
-  setTimeout(() => URL.revokeObjectURL(u), 100);
-};
+function getExportMeshes(includeInstances = false) {
+  return [...viewerExportNodes(state.currentMeshes)].filter(mesh =>
+    mesh.getTotalVertices?.() > 0 &&
+    (mesh instanceof BABYLON.Mesh || (includeInstances && mesh instanceof BABYLON.InstancedMesh)));
+}
+
+function objExportName() {
+  const prefix = state.currentScenePrefix;
+  const view = prefix && ASSET_VIEWER_MAIN_VIEWS.find(view => view.prefix === prefix);
+  const sceneName = view?.label || (prefix && (state.mapNames[prefix.split("_")[1]] || prefix));
+  const file = state.currentMeshes[0]?._filename?.split("/").pop()?.replace(/\.(?:mt[57]|mapm|chrm)$/i, "");
+  const name = state.currentMeshes[0]?.metadata?.viewerCharacterName
+    || sceneName || (!state.singleModelMode && state.currentZone) || file || "model";
+  // OBJ importers disagree on quoting filenames. Use a portable single token for mtllib.
+  const base = name.normalize("NFC").replace(/[^\p{L}\p{N}_.-]+/gu, "_").replace(/^[._-]+|[._-]+$/g, "") || "model";
+  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base) ? "_" + base : base;
+}
+
+function downloadFile(content, filename) {
+  const blob = content instanceof Blob ? content : new Blob([content], {type: "text/plain"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
 
 export function initExportHandlers() {
   const exportModal = document.getElementById("export-options-modal");
   const exportFab = document.getElementById("export-fab");
 
+  const progressPanel = document.getElementById("export-progress");
+  const progressBar = document.getElementById("export-progress-bar");
+  const progressLabel = document.getElementById("export-progress-label");
+  const progressPercent = document.getElementById("export-progress-percent");
+
+  function showProgress(label, percent) {
+    progressPanel.hidden = false;
+    progressLabel.textContent = label;
+    progressBar.hidden = false;
+    if (percent === undefined) {
+      progressBar.removeAttribute("value");
+      progressPercent.textContent = "";
+    } else {
+      progressBar.value = percent;
+      progressPercent.textContent = percent + "%";
+    }
+  }
+
+  function showExportError(message) {
+    progressPanel.hidden = false;
+    progressBar.hidden = true;
+    progressPercent.textContent = "";
+    progressLabel.textContent = message;
+  }
+
   exportFab.onclick = (e) => {
     e.stopPropagation();
+    progressPanel.hidden = true;
     exportModal.classList.toggle("hidden");
   };
 
@@ -55,33 +98,52 @@ export function initExportHandlers() {
 
   document.getElementById("export-glb-btn").onclick = async (e) => {
     e.stopPropagation();
+    if (exportFab.disabled) return;
     exportModal.classList.add("hidden");
-    if (state.currentMeshes.length === 0) {
-      setStatus("Error: No model loaded to export");
+    const loadId = state.currentLoadId;
+    exportFab.disabled = true;
+    showProgress("Preparing export");
+    await state.sceneLoadTask;
+    if (loadId !== state.currentLoadId || !state.currentMeshes.length) {
+      showExportError("Select a model before exporting.");
+      exportFab.disabled = false;
       return;
     }
 
-    const filename = state.currentMeshes[0]._filename || "model.glb";
-    const exportName =
-      filename.split("/").pop().replace(".MT5", "").replace(".mt5", "") + ".glb";
+    const exportName = objExportName() + ".glb";
+    const scene = state.scene;
+    const exportNodes = viewerExportNodes(state.currentMeshes);
+    const shouldExportNode = node => exportNodes.has(node);
+    const originalMaterials = new Map();
+    const swappedMeshes = new Map();
+    const meshCount = scene.meshes.filter(mesh => mesh.subMeshes?.length && shouldExportNode(mesh)).length;
+    let lastPercent = -1;
 
-    setStatus(`Exporting ${exportName}...`, true);
-    try {
-      const scene = state.scene;
-      // Filter out sky and other non-model meshes
-      const result = await GLTF2Export.GLBAsync(scene, exportName, {
-        shouldExportNode: (node) => {
-          return (
-            !node.name.toLowerCase().includes("sky") &&
-            !node.name.toLowerCase().includes("light") &&
-            !node.name.toLowerCase().includes("camera")
-          );
+    async function exportPass(pass, label) {
+      let completed = 0;
+      showProgress(label, meshCount ? (pass - 1) * 50 : undefined);
+      return GLTF2Export.GLBAsync(scene, exportName, {
+        shouldExportNode,
+        onViewerMeshExported() {
+          if (!meshCount) return;
+          completed++;
+          const percent = Math.min(pass * 50 - 1, (pass - 1) * 50 + Math.floor(50 * completed / meshCount));
+          if (percent !== lastPercent) {
+            progressBar.value = percent;
+            progressPercent.textContent = percent + "%";
+            lastPercent = percent;
+          }
         },
       });
+    }
 
-      // The glTF exporter converts StandardMaterial to PBR internally.
-      const originalMaterials = new Map();
-      scene.materials.forEach((mat) => {
+    exportFab.disabled = true;
+    try {
+      await exportPass(1, "Preparing geometry and textures");
+      if (state.currentLoadId !== loadId) throw new Error("The selected model changed. Start the export again.");
+      // Temporarily use unlit PBR materials for the downloadable pass.
+      const exportMaterials = new Set([...exportNodes].map(node => node.material).filter(Boolean));
+      exportMaterials.forEach((mat) => {
         if (mat instanceof BABYLON.StandardMaterial) {
           const pbr = new BABYLON.PBRMaterial(mat.name + "_export", scene);
           pbr.albedoTexture = mat.diffuseTexture;
@@ -114,173 +176,66 @@ export function initExportHandlers() {
       });
 
       // Temporarily apply PBR materials to meshes
-      scene.meshes.forEach((mesh) => {
+      scene.meshes.filter(shouldExportNode).forEach((mesh) => {
         if (mesh.material && originalMaterials.has(mesh.material)) {
+          swappedMeshes.set(mesh, mesh.material);
           mesh.material = originalMaterials.get(mesh.material);
         }
       });
 
-      // Re-run export with PBR materials
-      const pbrResult = await GLTF2Export.GLBAsync(scene, exportName, {
-        shouldExportNode: (node) => {
-          return (
-            !node.name.toLowerCase().includes("sky") &&
-            !node.name.toLowerCase().includes("light") &&
-            !node.name.toLowerCase().includes("camera")
-          );
-        },
-      });
-
-      pbrResult.downloadFiles();
-
-      // Restore original materials
-      const reverseMap = new Map();
-      originalMaterials.forEach((pbr, std) => reverseMap.set(pbr, std));
-
-      scene.meshes.forEach((mesh) => {
-        if (mesh.material && reverseMap.has(mesh.material)) {
-          const std = reverseMap.get(mesh.material);
-          mesh.material = std;
-          mesh.material.onDisposeObservable.addOnce(() => { });
-        }
-      });
-      originalMaterials.forEach((pbr) => pbr.dispose());
-      setStatus(`Exported ${exportName}`);
+      const result = await exportPass(2, "Writing geometry and textures");
+      if (state.currentLoadId !== loadId) throw new Error("The selected model changed. Start the export again.");
+      result.downloadFiles();
+      showProgress("GLB download started", 100);
     } catch (err) {
       console.error("GLB Export failed", err);
-      setStatus("Export Error: " + err.message);
-    }
-  };
-
-  document.getElementById("export-full-obj-btn").onclick = (e) => {
-    e.stopPropagation();
-    exportModal.classList.add("hidden");
-    if (state.currentMeshes.length === 0) {
-      setStatus("Error: No model loaded to export");
-      return;
-    }
-
-    const filename = state.currentMeshes[0]._filename || "model.obj";
-    const exportBase = filename
-      .split("/")
-      .pop()
-      .replace(".MT5", "")
-      .replace(".mt5", "");
-
-    setStatus(`Exporting ${exportBase} (Full)...`, true);
-    try {
-      const uniqueMeshes = getExportMeshes();
-      if (uniqueMeshes.length === 0) {
-        setStatus("Error: No exportable geometry found");
-        return;
-      }
-
-      // 1. Export OBJ
-      const objContent = OBJExport.OBJ(
-        uniqueMeshes,
-        true,
-        exportBase + ".mtl",
-        true,
-      );
-      downloadFile(objContent, exportBase + ".obj");
-
-      // 2. Export MTL
-      let mtlContent = "";
-      const processedMaterials = new Set();
-      uniqueMeshes.forEach((m) => {
-        if (m.material && !processedMaterials.has(m.material)) {
-          mtlContent += OBJExport.MTL(m) + "\n";
-          processedMaterials.add(m.material);
+      showExportError("GLB export failed. " + (err?.message || String(err)));
+    } finally {
+      try {
+        for (const [mesh, original] of swappedMeshes) {
+          if (!mesh.isDisposed() && mesh.material === originalMaterials.get(original)) {
+            mesh.material = original;
+          }
         }
-      });
-
-      if (mtlContent) {
-        downloadFile(mtlContent, exportBase + ".mtl");
+        for (const pbr of originalMaterials.values()) pbr.dispose();
+      } finally {
+        exportFab.disabled = false;
       }
-
-      setStatus(`Exported ${exportBase} OBJ + MTL`);
-    } catch (err) {
-      console.error("Full OBJ Export failed", err);
-      setStatus("Export Error: " + err.message);
     }
   };
 
-  document.getElementById("export-obj-btn").onclick = (e) => {
-    e.stopPropagation();
+  async function exportObj(event, format) {
+    event.stopPropagation();
+    if (exportFab.disabled) return;
     exportModal.classList.add("hidden");
-    if (state.currentMeshes.length === 0) {
-      setStatus("Error: No model loaded to export");
-      return;
-    }
-
-    const filename = state.currentMeshes[0]._filename || "model.obj";
-    const exportBase = filename
-      .split("/")
-      .pop()
-      .replace(".MT5", "")
-      .replace(".mt5", "");
-
-    setStatus(`Exporting ${exportBase}.obj...`, true);
+    exportFab.disabled = true;
+    const loadId = state.currentLoadId;
+    const assertSelection = () => {
+      if (state.currentLoadId !== loadId) throw new Error("The selected model changed. Start the export again.");
+    };
     try {
-      const uniqueMeshes = getExportMeshes();
-      if (uniqueMeshes.length === 0) {
-        setStatus("Error: No exportable geometry found");
-        return;
-      }
-
-      const objContent = OBJExport.OBJ(
-        uniqueMeshes,
-        true,
-        exportBase + ".mtl",
-        true,
-      );
-      downloadFile(objContent, exportBase + ".obj");
-      setStatus(`Exported ${exportBase}.obj`);
-    } catch (err) {
-      console.error("OBJ Export failed", err);
-      setStatus("Export Error: " + err.message);
-    }
-  };
-
-  document.getElementById("export-mtl-btn").onclick = (e) => {
-    e.stopPropagation();
-    exportModal.classList.add("hidden");
-    if (state.currentMeshes.length === 0) {
-      setStatus("Error: No model loaded to export");
-      return;
-    }
-
-    const filename = state.currentMeshes[0]._filename || "model.mtl";
-    const exportBase = filename
-      .split("/")
-      .pop()
-      .replace(".MT5", "")
-      .replace(".mt5", "");
-
-    setStatus(`Exporting ${exportBase}.mtl...`, true);
-    try {
-      const uniqueMeshes = getExportMeshes();
-      let mtlContent = "";
-      const processedMaterials = new Set();
-      uniqueMeshes.forEach((m) => {
-        if (m.material && !processedMaterials.has(m.material)) {
-          mtlContent += OBJExport.MTL(m) + "\n";
-          processedMaterials.add(m.material);
-        }
+      showProgress("Preparing export");
+      await state.sceneLoadTask;
+      assertSelection();
+      if (!state.currentMeshes.length) throw new Error("Select a model before exporting.");
+      const download = await prepareViewerObjDownload(getExportMeshes(true), objExportName(), format, (label, percent) => {
+        assertSelection();
+        showProgress(label, percent);
       });
-
-      if (!mtlContent) {
-        setStatus("Error: No materials found to export");
-        return;
-      }
-
-      downloadFile(mtlContent, exportBase + ".mtl");
-      setStatus(`Exported ${exportBase}.mtl`);
+      assertSelection();
+      downloadFile(download.blob, download.filename);
+      showProgress(download.filename + " download started", 100);
     } catch (err) {
-      console.error("MTL Export failed", err);
-      setStatus("Export Error: " + err.message);
+      console.error("Wavefront export failed", err);
+      showExportError("Export failed. " + (err?.message || String(err)));
+    } finally {
+      exportFab.disabled = false;
     }
-  };
+  }
+
+  document.getElementById("export-full-obj-btn").onclick = event => exportObj(event, "zip");
+  document.getElementById("export-obj-btn").onclick = event => exportObj(event, "obj");
+  document.getElementById("export-mtl-btn").onclick = event => exportObj(event, "mtl");
 
   document.getElementById("export-stl-btn").onclick = (e) => {
     e.stopPropagation();
@@ -291,7 +246,7 @@ export function initExportHandlers() {
     }
 
     const filename = state.currentMeshes[0]._filename || "model.stl";
-    const exportBase = filename
+    const exportBase = state.currentMeshes[0].metadata?.viewerCharacterName ? objExportName() : filename
       .split("/")
       .pop()
       .replace(".MT5", "")

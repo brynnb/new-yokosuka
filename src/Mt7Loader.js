@@ -1,11 +1,16 @@
 import * as BABYLON from "@babylonjs/core";
+import { SceneStandardMaterial } from "./rendering/SceneStandardMaterial.js";
 import { parseMt7, mt7BatchTriangleIndices } from "./Mt7Parser.js";
 import {
   mt7MapEffectDefinition,
   mt7MapEffectMaterialState,
 } from "./Mt7MapEffects.js";
 import { PvrDecoder } from "./PvrDecoder.js";
-import { findCharacterRigSeamGroups } from "./Mt5CharacterRig.js";
+import {
+  findCharacterRigSeamGroups,
+  refineMt7SeamGroup,
+} from "./Mt5CharacterRig.js";
+import {applyModelOverlayDefinition, overlayDefinitionForFile} from './ModelDepthOverlays.js';
 
 // This texture ID is consistently authored as the tiled harbor/ocean surface
 // across the audited Shenmue II Dreamcast maps. Identifying the material by
@@ -146,8 +151,10 @@ export class Mt7Loader {
     generateMipMaps = true,
     characterRigSeamMode = null,
     characterRigSeamEpsilon = 1e-5,
+    overlayManifest = null,
   } = {}) {
     this.scene = scene;
+    this.overlayManifest = overlayManifest;
     this.generateMipMaps = generateMipMaps;
     this.characterRigSeamMode = characterRigSeamMode === "weld"
       ? "weld"
@@ -216,11 +223,13 @@ export class Mt7Loader {
             bindMatrix,
           );
           bakedPositions.push(position.x, position.y, position.z);
+          let bakedNormal = null;
           if (normals?.length === positions.length) {
             const normal = BABYLON.Vector3.TransformNormal(
               BABYLON.Vector3.FromArray(normals, offset),
               bindMatrix,
             ).normalize();
+            bakedNormal = [normal.x, normal.y, normal.z];
             bakedNormals.push(normal.x, normal.y, normal.z);
           }
           seamVertices.push({
@@ -228,6 +237,7 @@ export class Mt7Loader {
             child: mesh,
             vertexIndex: offset / 3,
             sourcePosition: [position.x, position.y, position.z],
+            sourceNormal: bakedNormal,
           });
         }
         mesh.setVerticesData(
@@ -261,7 +271,14 @@ export class Mt7Loader {
       }
     });
 
-    const seamGroups = findCharacterRigSeamGroups(
+    const nodeIndexByOffset = new Map(
+      entries.map(({ sourceNode }, idx) => [sourceNode.offset, idx]),
+    );
+    const parentIndexOf = (idx) => {
+      const parentOffset = entries[idx]?.sourceNode?.parentOffset;
+      return nodeIndexByOffset.get(parentOffset) ?? null;
+    };
+    const rawSeamGroups = findCharacterRigSeamGroups(
       seamVertices,
       this.characterRigSeamEpsilon,
       (leftIndex, rightIndex) => {
@@ -277,14 +294,26 @@ export class Mt7Loader {
         );
       },
     );
-    for (const group of seamGroups) {
-      const boneIndices = [...new Set(group.map((vertex) => {
-        const nodeOffset = entries[vertex.nodeIndex]?.sourceNode?.offset;
-        return boneByNodeOffset.get(nodeOffset)?.getIndex();
-      }).filter(Number.isInteger))].slice(0, 4);
-      if (boneIndices.length < 2) continue;
+    const seamGroups = [];
+    for (const rawGroup of rawSeamGroups) {
+      const refined = refineMt7SeamGroup(rawGroup, parentIndexOf);
+      if (!refined) continue;
+      seamGroups.push(refined.vertices);
+      const commonParentBone = refined.commonParentNodeIndex !== null
+        ? boneByNodeOffset.get(
+            entries[refined.commonParentNodeIndex]?.sourceNode?.offset,
+          )?.getIndex()
+        : null;
+      const boneIndices = Number.isInteger(commonParentBone)
+        ? [commonParentBone]
+        : [...new Set(refined.vertices.map((vertex) => {
+            const nodeOffset = entries[vertex.nodeIndex]?.sourceNode?.offset;
+            return boneByNodeOffset.get(nodeOffset)?.getIndex();
+          }).filter(Number.isInteger))].slice(0, 4);
+      if (boneIndices.length === 0) continue;
+      if (!Number.isInteger(commonParentBone) && boneIndices.length < 2) continue;
       const weight = 1 / boneIndices.length;
-      for (const vertex of group) {
+      for (const vertex of refined.vertices) {
         const skin = skinByMesh.get(vertex.child);
         const offset = vertex.vertexIndex * 4;
         if (!skin) continue;
@@ -487,6 +516,10 @@ export class Mt7Loader {
         texture = this.decodeTexture(external.buffer, packed.offset, packed.length);
       }
       if (texture && textureIdentity) {
+        const hex = String(textureIdentity).toLowerCase();
+        texture._shenmueTextureIdHex = hex;
+        const internal = texture.getInternalTexture?.();
+        if (internal) internal._shenmueTextureIdHex = hex;
         this.textureSourceCache.set(textureIdentity, texture);
       }
       textureCache.set(textureIndex, texture);
@@ -515,10 +548,14 @@ export class Mt7Loader {
       if (this.materialCache.has(stateKey)) {
         return this.materialCache.get(stateKey);
       }
-      const material = new BABYLON.StandardMaterial(
+      const material = new SceneStandardMaterial(
         `mt7_material_${stateKey}`,
         this.scene,
       );
+      const requiredLights = this.scene?._requiredMaxSimultaneousLights || 4;
+      if ((material.maxSimultaneousLights || 4) < requiredLights) {
+        material.maxSimultaneousLights = requiredLights;
+      }
       material.backFaceCulling = false;
       // Map strips carry authored lighting normals, independent of which
       // side Babylon considers front-facing. Flipping those normals for
@@ -669,6 +706,9 @@ export class Mt7Loader {
             ...(mesh.metadata || {}),
             mt7VertexEncoding: group.vertexEncoding,
             mt7NodeOffset: node.offset,
+            mt7GroupIndex: group.index,
+            mt7BatchIndex: batchIndex,
+            mt7PolygonListType: materialState.listType,
             sourceTextureId: textureId || null,
             surfaceKind: isAuthoredWater ? "water" : null,
             authoredWater: isAuthoredWater,
@@ -689,6 +729,18 @@ export class Mt7Loader {
       root.metadata.surfaceKind = "water-layer";
     } else if (root.metadata.authoredWaterMeshCount > 0) {
       root.metadata.surfaceKind = "mixed-with-water";
+    }
+
+    // Scenery-only definitions are generated offline. No runtime geometry
+    // search, vertex displacement or bias on unrelated uses of a texture.
+    const definition = options.overlayDefinition
+      ? overlayDefinitionForFile({files: {[sourceName.toUpperCase()]: options.overlayDefinition}}, sourceName, buffer.byteLength)
+      : overlayDefinitionForFile(this.overlayManifest, sourceName, buffer.byteLength);
+    if (definition && options.assetKind === 'MAPM') {
+      for (const mesh of applyModelOverlayDefinition(root, definition)) {
+        this.materials.add(mesh.material);
+        for (const texture of mesh.material?.getActiveTextures() || []) this.textures.add(texture);
+      }
     }
 
     if (this.characterRigSeamMode === "weld") {

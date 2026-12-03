@@ -13,7 +13,6 @@ export class WorldRuntime {
     hasPendingTransition,
     collapseSidebar,
     beginLoading,
-    waitUntilLoadingPainted,
     loadWorldAssets,
     clearWorld,
     initializeWorld,
@@ -26,6 +25,7 @@ export class WorldRuntime {
     syncAnimationMenu,
     syncCombat,
     advanceLoading,
+    warmScene = null,
     finishLoading,
     showLoadingError,
     persistLocation,
@@ -44,7 +44,6 @@ export class WorldRuntime {
     this.hasPendingTransition = hasPendingTransition;
     this.collapseSidebar = collapseSidebar;
     this.beginLoading = beginLoading;
-    this.waitUntilLoadingPainted = waitUntilLoadingPainted;
     this.loadWorldAssets = loadWorldAssets;
     this.clearWorld = clearWorld;
     this.initializeWorld = initializeWorld;
@@ -57,6 +56,7 @@ export class WorldRuntime {
     this.syncAnimationMenu = syncAnimationMenu;
     this.syncCombat = syncCombat;
     this.advanceLoading = advanceLoading;
+    this.warmScene = warmScene;
     this.finishLoading = finishLoading;
     this.showLoadingError = showLoadingError;
     this.persistLocation = persistLocation;
@@ -81,7 +81,7 @@ export class WorldRuntime {
     }
   }
 
-  async load(world, signal = null) {
+  async load(world, signal = null, { nativeArrival = null } = {}) {
     this.ensureLoadActive(signal);
     await this.clear();
     const result = await this.loadWorldAssets(world, signal);
@@ -96,6 +96,7 @@ export class WorldRuntime {
       environment: result.environment,
       loaded: result.loaded,
       signal,
+      nativeArrival,
     });
     this.ensureLoadActive(signal);
   }
@@ -117,7 +118,10 @@ export class WorldRuntime {
       controllerState = undefined,
       serverDepartureCommitted = false,
       debugSpawn = null,
+      forceReload = false,
       persistLocation = true,
+      reveal = true,
+      loadingPresentation = null,
     } = options;
     if (!this.switching && this.hasPendingTransition() && !transition) {
       return false;
@@ -126,7 +130,7 @@ export class WorldRuntime {
     const travelState = controllerState === undefined
       ? controller?.captureTravelState() || null
       : controllerState;
-    if (!this.switching && this.ready && world === this.activeWorld) {
+    if (!this.switching && this.ready && world === this.activeWorld && !transition && !forceReload) {
       this.exitCinemaSeat();
       const position = debugSpawn
         ? this.vectorFromArray(debugSpawn.position)
@@ -143,7 +147,6 @@ export class WorldRuntime {
     return this.session.run({
       onQueue: () => {
         this.collapseSidebar();
-        this.beginLoading(world);
       },
       onStart: () => {
         this.collapseSidebar();
@@ -151,12 +154,19 @@ export class WorldRuntime {
         this.clearRemotePlayers();
         this.ready = false;
         this.clearCollisionDebug();
-        this.beginLoading(world);
       },
       load: async (signal) => {
-        await this.waitUntilLoadingPainted(signal);
+        await this.beginLoading(world, signal, loadingPresentation);
         this.ensureLoadActive(signal);
-        await this.load(world, signal);
+        await this.load(world, signal, {
+          // S1 transitions explicitly carry the native scene/area/entry. S2
+          // has a different source contract, so do not infer S1 scene globals.
+          // Explicit entry:null marks a reviewed browser-only edge (bus and
+          // manually connected returns). It cannot supply an original entry
+          // word. Missing/malformed fields on a claimed native edge still fail.
+          nativeArrival: Number.isInteger(transition?.destination?.scene) && transition.destination.entry !== null
+            ? transition.destination : null,
+        });
         this.ensureLoadActive(signal);
         await this.ensurePlayerLoaded(world, signal);
         this.ensureLoadActive(signal);
@@ -173,12 +183,14 @@ export class WorldRuntime {
         this.syncAnimationMenu();
         this.markPresenceDirty();
         this.advanceLoading();
-        await this.finishLoading(signal);
+        if (reveal && this.warmScene) this.warmScene(signal);
+        if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();
         return true;
       },
       onError: (error) => {
+        this.ready = false;
         console.error(error);
         this.showLoadingError("This area couldn’t be loaded.\nPlease try again.");
       },
@@ -194,24 +206,34 @@ export class WorldRuntime {
     savedPosition = null,
     savedYaw = 0,
     persistLocation = true,
+    reveal = true,
+    loadingPresentation = null,
+    nativeArrival = null,
   } = {}) {
     return this.session.run({
       onStart: () => { this.ready = false; },
       load: async (signal) => {
+        await this.beginLoading(world, signal, loadingPresentation);
+        this.ensureLoadActive(signal);
         await beforeLoad?.();
         this.ensureLoadActive(signal);
-        this.beginLoading(world);
-        await this.load(world, signal);
+        await this.load(world, signal, { nativeArrival });
         this.ensureLoadActive(signal);
         await this.ensurePlayerLoaded(world, signal);
         this.ensureLoadActive(signal);
-        if (savedPosition) {
-          this.getController()?.reset(savedPosition, savedYaw);
-        }
+        // Opening scenes/menu previews can leave an existing controller in a
+        // different world's coordinates. ensurePlayerLoaded is then a no-op;
+        // place the player AND camera before revealing, just as select does.
+        this.resetPlayer(
+          savedPosition || this.spawn,
+          savedPosition ? savedYaw : this.spawnYaw,
+          { persist: false },
+        );
         this.ready = true;
         this.syncAnimationMenu();
         this.advanceLoading();
-        await this.finishLoading(signal);
+        if (reveal && this.warmScene) this.warmScene(signal);
+        if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();
         if (persistLocation) this.persistLocation();

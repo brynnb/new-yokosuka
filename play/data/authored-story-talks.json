@@ -1,0 +1,296 @@
+{
+  "schema": "new-yokosuka-authored-story-talks-v1",
+  "talks": [
+    {
+      "area": "JD00",
+      "actor": "YAMA"
+    },
+    {
+      "area": "JD00",
+      "actor": "KAME"
+    },
+    {
+      "area": "JU00",
+      "actor": "MEGM"
+    },
+    {
+      "area": "DBYO",
+      "actor": "SAJO"
+    },
+    {
+      "area": "D000",
+      "actor": "HRSK"
+    },
+    {
+      "area": "DKTY",
+      "actor": "OISI"
+    },
+    {
+      "area": "JOMO",
+      "actor": "INE_"
+    },
+    {
+      "area": "DRSA",
+      "actor": "ASDA"
+    },
+    {
+      "area": "D000",
+      "actor": "KKBN"
+    },
+    {
+      "area": "D000",
+      "actor": "KURI"
+    },
+    {
+      "area": "TATQ",
+      "actor": "HORS"
+    },
+    {
+      "area": "D000",
+      "actor": "ONO_"
+    },
+    {
+      "area": "D000",
+      "actor": "TURU"
+    },
+    {
+      "area": "D000",
+      "actor": "FKSM"
+    },
+    {
+      "area": "DYKZ",
+      "actor": "NGAI"
+    },
+    {
+      "area": "DYKZ",
+      "actor": "TYHG"
+    },
+    {
+      "area": "DYKZ",
+      "actor": "TOSK"
+    },
+    {
+      "area": "JD00",
+      "actor": "SUMI"
+    },
+    {
+      "area": "D000",
+      "actor": "TOM_"
+    },
+    {
+      "area": "DCHA",
+      "actor": "UNO_"
+    },
+    {
+      "area": "D000",
+      "actor": "ITOI"
+    },
+    {
+      "area": "DTKY",
+      "actor": "MADA"
+    },
+    {
+      "area": "DRHT",
+      "actor": "KYUR"
+    },
+    {
+      "area": "D000",
+      "actor": "RKKI"
+    },
+    {
+      "area": "DRME",
+      "actor": "JUKY"
+    },
+    {
+      "area": "DBYO",
+      "actor": "GRKN"
+    }
+  ],
+  "objects": [
+    {
+      "area": "MS8S",
+      "object": "SHO0",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "SHO0.1",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "SHO0.2",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "SHO1",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "SHO1.1",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "SHO1.2",
+      "label": "Warehouse documents"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.empty-floor"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.office-door"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.inner-office"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.light-timeout"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.office-timeout"
+    },
+    {
+      "area": "MS8S",
+      "object": "MS8S.office-deadline"
+    },
+    {
+      "area": "MS8S",
+      "object": "FUT0",
+      "label": "Warehouse envelope"
+    },
+    {
+      "area": "MS8S",
+      "object": "FUT1",
+      "label": "Warehouse envelope"
+    },
+    {
+      "area": "MS8S",
+      "object": "FUT1.read",
+      "label": "Warehouse envelope"
+    },
+    {
+      "area": "JHD0",
+      "object": "GART",
+      "label": "Dojo principles"
+    },
+    {
+      "area": "JD00",
+      "object": "YAMN",
+      "label": "Yamamoto nameplate"
+    },
+    {
+      "area": "JOMO",
+      "object": "sykj",
+      "label": "Dining table"
+    },
+    {
+      "area": "JOMO",
+      "object": "TEGA",
+      "label": "Iwao's letter"
+    },
+    {
+      "area": "JU00",
+      "object": "CATM",
+      "label": "Kitten"
+    },
+    {
+      "area": "JOMO",
+      "object": "knib",
+      "label": "Dried fish"
+    },
+    {
+      "area": "JOMO",
+      "object": "kmil",
+      "label": "Milk"
+    },
+    {
+      "area": "D000",
+      "object": "BUS_"
+    },
+    {
+      "area": "D000",
+      "object": "TEL0"
+    },
+    {
+      "area": "JOMO",
+      "object": "TEL_"
+    },
+    {
+      "area": "MFSY",
+      "object": "BTEL",
+      "label": "Harbor telephone"
+    },
+    {
+      "area": "YDB1",
+      "object": "FLOR",
+      "label": "Floor beside the shelf"
+    },
+    {
+      "area": "YDB1",
+      "object": "SHEF",
+      "label": "Movable shelf"
+    },
+    {
+      "area": "YDB1",
+      "object": "AXE_",
+      "label": "Basement axe"
+    },
+    {
+      "area": "YDB1",
+      "object": "WALL",
+      "label": "Wall behind the shelf"
+    },
+    {
+      "area": "YDB1",
+      "object": "HOKY",
+      "label": "Phoenix Mirror"
+    },
+    {
+      "area": "JHD0",
+      "object": "KAK2",
+      "label": "Left dojo scroll"
+    },
+    {
+      "area": "JHD0",
+      "object": "KAK1",
+      "label": "Right dojo scroll"
+    },
+    {
+      "area": "JOMO",
+      "object": "ihko",
+      "label": "Gray key case"
+    },
+    {
+      "area": "JHD0",
+      "object": "KHKS",
+      "label": "Sword case"
+    },
+    {
+      "area": "D000",
+      "object": "TBK1"
+    },
+    {
+      "area": "JOMO",
+      "object": "imk1",
+      "label": "Twin Blades scroll"
+    },
+    {
+      "area": "JOMO",
+      "object": "bkgu",
+      "label": "Basket"
+    },
+    {
+      "area": "YDB1",
+      "object": "BOOK",
+      "label": "Martial arts book"
+    }
+  ]
+}

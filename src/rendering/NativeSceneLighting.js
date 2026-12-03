@@ -1,5 +1,9 @@
 import * as BABYLON from "@babylonjs/core";
 import { ClusteredLightContainer } from "@babylonjs/core/Lights/Clustered/clusteredLightContainer.js";
+import {
+  freezeMaterialsInScene,
+  markMaterialsDirtyInScene,
+} from "./SceneResources.js";
 import nativeLightCatalog from "../../play/data/shenmue1-native-lights.json" with {
   type: "json",
 };
@@ -51,9 +55,14 @@ export class NativeSceneLighting {
     this.mode = null;
     this.area = null;
     this.materialState = new Map();
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
     this.fallbackEnabled = new Set();
     this.generation = 0;
     this.preparing = false;
+    this.newMaterialObserver = scene?.onNewMaterialAddedObservable?.add(() => {
+      this.materialsDirty = true;
+    }) || null;
   }
 
   async create(world, { signal, yieldWork = yieldMaterialWork } = {}) {
@@ -92,6 +101,14 @@ export class NativeSceneLighting {
       for (const light of this.lights) light.setEnabled(false);
       this.updateFallbackLights(true);
     }
+    // Expose the active light budget so newly created NPC/placement/bundle
+    // materials initialize with the right maxSimultaneousLights BEFORE meshes
+    // are attached, avoiding Babylon's O(scene.meshes) _markAllSubMeshesAsDirty scan.
+    this.scene._requiredMaxSimultaneousLights = this.mode === "clustered"
+      ? CLUSTERED_MATERIAL_LIGHTS
+      : FALLBACK_MATERIAL_LIGHTS;
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
     // Babylon's light-budget setter scans scene submeshes. Do not add an
     // unconditional unfreeze + markAsDirty (two more full scans per material).
     // Yield between bounded batches, and keep world readiness pending until
@@ -112,23 +129,54 @@ export class NativeSceneLighting {
 
   configureMaterials() {
     if (!this.mode) return true;
+    if (!this.materialsDirty) return true;
     const started = performance.now();
     const required = this.mode === "clustered"
       ? CLUSTERED_MATERIAL_LIGHTS
       : FALLBACK_MATERIAL_LIGHTS;
+    const frozenLightDirty = new Set();
+    const refreeze = new Set();
+    let timedOut = false;
     for (const material of this.scene.materials) {
-      if (!("maxSimultaneousLights" in material)) continue;
-      if (material.maxSimultaneousLights >= required) continue;
+      if (this.configuredMaterials.has(material)) continue;
+      if (!("maxSimultaneousLights" in material)) {
+        this.configuredMaterials.add(material);
+        continue;
+      }
+      if (material.maxSimultaneousLights >= required) {
+        if (material.isFrozen === true) {
+          // Adding clustered lights changes light defines even when the light
+          // budget already met `required`. Batch draw-wrapper/define refresh
+          // into one O(meshes) pass below instead of 3 scans per material.
+          frozenLightDirty.add(material);
+        }
+        this.configuredMaterials.add(material);
+        continue;
+      }
+      const wasFrozen = material.isFrozen === true;
       if (!this.materialState.has(material)) {
         this.materialState.set(material, {
           maxSimultaneousLights: material.maxSimultaneousLights,
-          frozen: material.isFrozen === true,
+          frozen: wasFrozen,
         });
       }
-      if (material.isFrozen) material.unfreeze();
+      if (wasFrozen) material.checkReadyOnlyOnce = false;
       material.maxSimultaneousLights = required;
-      if (performance.now() - started >= MATERIAL_WORK_BUDGET_MS) return false;
+      if (wasFrozen) refreeze.add(material);
+      this.configuredMaterials.add(material);
+      if (performance.now() - started >= MATERIAL_WORK_BUDGET_MS) {
+        timedOut = true;
+        break;
+      }
     }
+    if (frozenLightDirty.size > 0) {
+      markMaterialsDirtyInScene(this.scene, frozenLightDirty, { lightDirty: true });
+    }
+    if (refreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, refreeze);
+    }
+    if (timedOut) return false;
+    this.materialsDirty = false;
     return true;
   }
 
@@ -165,6 +213,7 @@ export class NativeSceneLighting {
   clear() {
     this.generation++;
     this.preparing = false;
+    const hadCluster = Boolean(this.cluster);
     if (this.cluster) this.cluster.dispose(false, true);
     else for (const light of this.lights) light.dispose();
     this.cluster = null;
@@ -172,18 +221,44 @@ export class NativeSceneLighting {
     this.mode = null;
     this.area = null;
     this.fallbackEnabled.clear();
+    this.configuredMaterials = new WeakSet();
+    this.materialsDirty = true;
+    if (this.scene) this.scene._requiredMaxSimultaneousLights = 4;
 
     const remainingMaterials = new Set(this.scene.materials);
+    const touchedByState = new Set();
+    const refreeze = new Set();
     for (const [material, previous] of this.materialState) {
       if (!remainingMaterials.has(material)) continue;
-      if (material.isFrozen) material.unfreeze();
+      touchedByState.add(material);
+      if (material.isFrozen) material.checkReadyOnlyOnce = false;
       material.maxSimultaneousLights = previous.maxSimultaneousLights;
-      if (previous.frozen) material.freeze?.();
+      if (previous.frozen) refreeze.add(material);
     }
     this.materialState.clear();
+    if (refreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, refreeze);
+    }
+    if (hadCluster) {
+      // Frozen persistent materials (such as the player avatar) that already
+      // started with maxSimultaneousLights >= 5 still need light defines
+      // refreshed when leaving a clustered-lighting world.
+      const frozenLightDirty = new Set();
+      for (const material of remainingMaterials) {
+        if (touchedByState.has(material) || material.isFrozen !== true) continue;
+        frozenLightDirty.add(material);
+      }
+      if (frozenLightDirty.size > 0) {
+        markMaterialsDirtyInScene(this.scene, frozenLightDirty, { lightDirty: true });
+      }
+    }
   }
 
   dispose() {
+    if (this.newMaterialObserver && this.scene?.onNewMaterialAddedObservable) {
+      this.scene.onNewMaterialAddedObservable.remove(this.newMaterialObserver);
+      this.newMaterialObserver = null;
+    }
     this.clear();
   }
 }

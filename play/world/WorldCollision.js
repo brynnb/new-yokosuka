@@ -100,12 +100,17 @@ export function prepareWorldCollision(
         };
         continue;
       }
-      if (mesh.metadata?.mt5DepthOverlay) {
+      if (mesh.metadata?.mt5DepthOverlay || mesh.metadata?.mt7DepthOverlay) {
+        // Depth overlays split coplanar faces out of their source map meshes
+        // solely to apply zOffset depth bias against z-fighting. Preserve
+        // terrain eligibility for map geometry so split floors (such as the
+        // JOMO TV-room tatami mats and genkan doormat/threshold) remain
+        // walkable, while keeping horizontal wall/camera blocking disabled.
         mesh.isPickable = true;
         mesh.checkCollisions = false;
         mesh.metadata = {
           ...(mesh.metadata || {}),
-          terrain: false,
+          terrain: isTerrain,
           cameraBlocker: false,
           sourceModel: filename,
         };

@@ -154,6 +154,7 @@ export class MultiplayerClient {
     this.socket = null;
     this.connected = false;
     this.welcomed = false;
+    this.welcomeOwner = null;
     this.intentionalClose = false;
     this.reconnectTimer = null;
     this.reconnectAttempt = 0;
@@ -162,7 +163,8 @@ export class MultiplayerClient {
     this.lastSentPresence = null;
     this.lastSentAt = -Infinity;
     this.sequence = 0;
-    this.pendingVending = new Map();
+    this.appliedStoryArrivalRevision = 0;
+    this.pendingPurchases = new Map();
     this.pendingTransitions = new Map();
     this.pendingTransitionCommits = new Map();
     this.sessionReplaced = false;
@@ -190,6 +192,8 @@ export class MultiplayerClient {
       return;
     }
     this.socket = socket;
+    this.welcomed = false;
+    this.welcomeOwner = null;
     socket.addEventListener("open", () => {
       if (socket !== this.socket) return;
       this.connected = true;
@@ -205,9 +209,10 @@ export class MultiplayerClient {
       this.socket = null;
       this.connected = false;
       this.welcomed = false;
+      this.welcomeOwner = null;
       this.identity = null;
       this.lastSentPresence = null;
-      this.rejectPendingVending(
+      this.rejectPendingPurchases(
         new Error("The multiplayer connection was lost."),
       );
       this.rejectPendingTransitions(
@@ -384,7 +389,7 @@ export class MultiplayerClient {
   advanceScriptEvent(
     runId,
     action,
-    { optionId = null, requestId = crypto.randomUUID() } = {},
+    { optionId = null, requestId = crypto.randomUUID(), challengeToken = null, challengeOutcome = null, combatToken=null, combat=null,navigation=null,driving=null,parkInputs=null } = {},
   ) {
     if (!this.canSend() || !Number.isSafeInteger(runId) || runId <= 0) {
       return false;
@@ -396,6 +401,13 @@ export class MultiplayerClient {
       runId,
       action: String(action || ""),
       ...(optionId === null ? {} : { optionId }),
+      ...(challengeToken === null ? {} : { challengeToken }),
+      ...(challengeOutcome === null ? {} : { challengeOutcome }),
+      ...(combatToken===null?{}:{combatToken}),
+      ...(combat===null?{}:{combat}),
+      ...(navigation===null?{}:{navigation}),
+      ...(driving===null?{}:{driving}),
+      ...(parkInputs===null?{}:{parkInputs}),
     });
   }
 
@@ -413,19 +425,32 @@ export class MultiplayerClient {
   }
 
   purchaseVending(machineId, drinkKey, requestId = crypto.randomUUID()) {
+    if (!String(drinkKey || '').trim()) return Promise.reject(new Error('Invalid vending selection.'));
+    return this.purchaseMachine('vending', machineId, {drinkKey: String(drinkKey).trim()}, requestId);
+  }
+
+  purchaseCapsule(machineId, requestId = crypto.randomUUID()) {
+    return this.purchaseMachine('capsule', machineId, {}, requestId);
+  }
+
+  purchaseMachine(kind, machineId, selection, requestId) {
     if (!this.canSend()) {
       return Promise.reject(
-        new Error("The vending machine requires a server connection."),
+        new Error("The machine requires a server connection."),
       );
     }
     const normalizedMachine = String(machineId || "").trim();
-    const normalizedDrink = String(drinkKey || "").trim();
     const normalizedRequest = String(requestId || "").trim();
-    if (!normalizedMachine || !normalizedDrink || !normalizedRequest) {
-      return Promise.reject(new Error("Invalid vending selection."));
+    if (!normalizedMachine || !normalizedRequest) {
+      return Promise.reject(new Error("Invalid machine selection."));
     }
-    if (this.pendingVending.has(normalizedRequest)) {
-      return this.pendingVending.get(normalizedRequest).promise;
+    if (this.pendingPurchases.has(normalizedRequest)) {
+      const pending = this.pendingPurchases.get(normalizedRequest);
+      if (pending.kind !== kind || pending.machineId !== normalizedMachine
+        || JSON.stringify(pending.selection) !== JSON.stringify(selection)) {
+        return Promise.reject(new Error('That purchase request is already in use.'));
+      }
+      return pending.promise;
     }
     let resolve;
     let reject;
@@ -434,27 +459,30 @@ export class MultiplayerClient {
       reject = rejectPromise;
     });
     const timer = globalThis.setTimeout(() => {
-      const pending = this.pendingVending.get(normalizedRequest);
+      const pending = this.pendingPurchases.get(normalizedRequest);
       if (!pending) return;
-      this.pendingVending.delete(normalizedRequest);
-      pending.reject(new Error("The vending machine did not respond."));
+      this.pendingPurchases.delete(normalizedRequest);
+      pending.reject(new Error(kind === 'capsule'
+        ? 'The capsule machine did not respond. Check Collection before buying again.'
+        : 'The vending machine did not respond.'));
     }, VENDING_TIMEOUT_MS);
-    this.pendingVending.set(normalizedRequest, {
+    this.pendingPurchases.set(normalizedRequest, {
       promise,
       resolve,
       reject,
       timer,
+      kind, machineId: normalizedMachine, selection,
     });
     const sent = this.send({
       v: MULTIPLAYER_PROTOCOL_VERSION,
-      type: "vending_purchase",
+      type: `${kind}_purchase`,
       requestId: normalizedRequest,
       machineId: normalizedMachine,
-      drinkKey: normalizedDrink,
+      ...selection,
     });
     if (!sent) {
       globalThis.clearTimeout(timer);
-      this.pendingVending.delete(normalizedRequest);
+      this.pendingPurchases.delete(normalizedRequest);
       reject(new Error("The vending request could not be sent."));
     }
     return promise;
@@ -635,6 +663,7 @@ export class MultiplayerClient {
     this.socket = null;
     this.connected = false;
     this.welcomed = false;
+    this.welcomeOwner = null;
   }
 
   canSend() {
@@ -645,6 +674,12 @@ export class MultiplayerClient {
     );
   }
 
+  setAppliedStoryArrivalRevision(revision) {
+    if (!Number.isSafeInteger(revision) || revision <= 0 || revision < this.appliedStoryArrivalRevision) return false;
+    this.appliedStoryArrivalRevision = revision;
+    return true;
+  }
+
   sendPresence(now) {
     this.sequence += 1;
     const state = this.latestPresence;
@@ -653,6 +688,7 @@ export class MultiplayerClient {
       type: "presence",
       ...state,
       sequence: this.sequence,
+      ...(this.appliedStoryArrivalRevision > 0 ? {storyArrivalRevision:this.appliedStoryArrivalRevision} : {}),
     });
     if (sent) {
       this.lastSentPresence = { ...state };
@@ -693,25 +729,39 @@ export class MultiplayerClient {
     switch (message.type) {
       case "welcome":
         this.identity = message.self || null;
-        this.welcomed = true;
+        this.welcomed = false;
         {
-          const welcomeResult = this.callbacks.onWelcome?.(
-            message.self,
-            message.worldState,
-            message.connectedClients,
-            message.character || null,
-            message.inventory || [],
-            message.dialogueState || null,
-            message.chatHistory || [],
-          );
-          if (welcomeResult?.then) {
-            Promise.resolve(welcomeResult).then(
-              () => this.forcePresence(),
-              () => this.forcePresence(),
-            );
-          } else {
+          const socket = this.socket, owner = {};
+          this.welcomeOwner = owner;
+          const ownsWelcome = () => this.welcomeOwner === owner && this.socket === socket && !this.intentionalClose;
+          const ready = () => {
+            if (!ownsWelcome()) return;
+            this.welcomed = true;
             this.forcePresence();
-          }
+          };
+          const failed = error => {
+            if (!ownsWelcome()) return;
+            console.error("Multiplayer saved state could not be restored:", error);
+            // Retry the saved state through the existing reconnect backoff.
+            // Never publish a cached pre-arrival pose on restoration failure.
+            socket?.close(4001, "saved state restoration failed");
+          };
+          try {
+            const welcomeResult = this.callbacks.onWelcome?.(
+              message.self,
+              message.worldState,
+              message.connectedClients,
+              message.character || null,
+              message.inventory || [],
+              message.dialogueState || null,
+              message.chatHistory || [],
+              message.serverContract || null,
+            );
+            // Restoring a different world can be asynchronous. Hold all sends,
+            // not just forcePresence, until the saved pose has been applied.
+            if (welcomeResult?.then) Promise.resolve(welcomeResult).then(ready, failed);
+            else ready();
+          } catch (error) { failed(error); }
         }
         break;
       case "session_replaced":
@@ -725,7 +775,9 @@ export class MultiplayerClient {
           message.message
           || "This character was opened in another browser or tab.",
         );
-        this.socket?.close(1008, "session replaced");
+        // Browsers may send only 1000 or application codes (3000-4999).
+        // 1008 is valid from the server, but throws from WebSocket.close().
+        this.socket?.close(1000, "session replaced");
         break;
       case "client_count":
         this.callbacks.onClientCount?.(message.connectedClients);
@@ -823,11 +875,12 @@ export class MultiplayerClient {
           achievedAt: message.achievedAt,
         });
         break;
+      case "capsule_result":
       case "vending_result": {
-        const pending = this.pendingVending.get(message.requestId);
-        if (pending) {
+        const pending = this.pendingPurchases.get(message.requestId);
+        if (pending && message.type === `${pending.kind}_result`) {
           globalThis.clearTimeout(pending.timer);
-          this.pendingVending.delete(message.requestId);
+          this.pendingPurchases.delete(message.requestId);
           if (message.outcome === "purchased") {
             pending.resolve(message);
           } else {
@@ -839,11 +892,15 @@ export class MultiplayerClient {
             pending.reject(error);
           }
         }
-        this.callbacks.onVendingResult?.(message);
+        if (message.type === 'capsule_result') this.callbacks.onCapsuleResult?.(message);
+        else this.callbacks.onVendingResult?.(message);
         break;
       }
       case "script_event_yield":
         this.callbacks.onScriptEventYield?.(message);
+        break;
+      case "script_event_committed":
+        this.callbacks.onScriptEventCommitted?.(message);
         break;
       case "script_event_rejected":
         this.callbacks.onScriptEventRejected?.(message);
@@ -853,12 +910,12 @@ export class MultiplayerClient {
     }
   }
 
-  rejectPendingVending(error) {
-    for (const pending of this.pendingVending.values()) {
+  rejectPendingPurchases(error) {
+    for (const pending of this.pendingPurchases.values()) {
       globalThis.clearTimeout(pending.timer);
       pending.reject(error);
     }
-    this.pendingVending.clear();
+    this.pendingPurchases.clear();
   }
 
   createPendingTransition(collection, requestId, timeoutMessage) {

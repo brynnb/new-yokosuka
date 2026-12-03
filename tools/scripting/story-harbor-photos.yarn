@@ -1,0 +1,19 @@
+<<start_activity "s1.mfsy.nozomi-photo-intro.scene">>
+-> Keep the photo standing apart
+    <<set $kept_apart = true>>
+    <<jump Ending>>
+-> Keep the photo standing together
+    <<set $kept_apart = false>>
+    <<jump Ending>>
+===
+title: Ending
+---
+<<if $kept_apart>>
+<<start_activity "s1.mfsy.nozomi-photo-ending-apart.scene">>
+<<set_flag "story.s1.nozomi-photo.apart">>
+<<else>>
+<<start_activity "s1.mfsy.nozomi-photo-ending-together.scene">>
+<<set_flag "story.s1.nozomi-photo.together">>
+<<endif>>
+{{effects}}
+<<complete>>

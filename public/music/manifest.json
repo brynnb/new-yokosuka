@@ -3,7 +3,7 @@
   "render": {
     "format": "Ogg Vorbis",
     "sampleRate": 44100,
-    "durationSeconds": 180.0,
+    "durationSeconds": 180,
     "vorbisQuality": 4,
     "aicaDriverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915"
   },
@@ -57,7 +57,7 @@
     "shenmue-main-menu": {
       "url": "/music/shenmue-main-menu.ogg",
       "label": "Shenmue Main Menu",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "aedc4b844e69fd2010ccd1214d21cfb866bb9e213462111f98ad2efd2d598195",
       "source": {
@@ -72,7 +72,7 @@
     "hazuki-residence": {
       "url": "/music/hazuki-residence.ogg",
       "label": "Hazuki Residence",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "9ba4a21439fd5a32058b9f1f96f9cca38d077b5d5eeb667449e816e48c7e5ee2",
       "source": {
@@ -87,7 +87,7 @@
     "hazuki-grounds": {
       "url": "/music/hazuki-grounds.ogg",
       "label": "Hazuki Grounds",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "591a01b28714b740b07239a09b8214ef9ce3ae4f9912ea5842f4abc0b17c2bb7",
       "source": {
@@ -102,7 +102,7 @@
     "yamanose": {
       "url": "/music/yamanose.ogg",
       "label": "Yamanose",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "ec37860c94cdc4f7811b1b4eaf6d53276e4eee7c6073d053f93dd1715a04dd4b",
       "source": {
@@ -117,7 +117,7 @@
     "bgm051": {
       "url": "/music/bgm051.ogg",
       "label": "Megumi and the Kitten",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "73f56f056d887604d66554c9865665af4a102ff412a58d880f1f4726f2aea8a8",
       "source": {
@@ -131,7 +131,7 @@
     "bgm079": {
       "url": "/music/bgm079.ogg",
       "label": "Hazuki Bedroom Dream Visions",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "147f87f67b1e9e198fdec8f5c365e4931579d6d804a216d0a776b9368ba7b850",
       "source": {
@@ -145,7 +145,7 @@
     "bgm201": {
       "url": "/music/bgm201.ogg",
       "label": "Lan Di Dream Vision",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "2aa0d74f6b2720a107fc4cc00e34c724f0c2d9c1a9eabeb236633bfdece9eab4",
       "source": {
@@ -159,7 +159,7 @@
     "bgm019": {
       "url": "https://pub-c3aa1dfd53424ee9af1b87ad19954589.r2.dev/shenmue/music/bgm019.ogg",
       "label": "Opening Vision — Shenhua and the Hawk",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "8391040bbbf0f68382665410173091b36188936510500fd45e646294a3441f9d",
       "source": {
@@ -173,7 +173,7 @@
     "sakuragaoka": {
       "url": "/music/sakuragaoka.ogg",
       "label": "Sakuragaoka",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "91ea82e87d31ae21bf69e17205bb564be3a35b9f27d55ca0082969b1f6509ebc",
       "source": {
@@ -188,7 +188,7 @@
     "bgm099": {
       "url": "/music/bgm099.ogg",
       "label": "Fuku-san Move Training",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "bc45cef1c3bc7877bab73d0a98f4efdb9279cfbfe1e26cff6efeae4ecf1e0ef0",
       "source": {
@@ -202,7 +202,7 @@
     "bgm202": {
       "url": "/music/bgm202.ogg",
       "label": "Ryo's Chosen Path",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "d94ba15da1ed69d905f52067d162684bd8076e2938e6cb26cccd6377cfe93ca3",
       "source": {
@@ -216,7 +216,7 @@
     "bgm085": {
       "url": "/music/bgm085.ogg",
       "label": "Ryo's Resolve",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "0e54ff721815d88366aca22b4880b35f3b8d6b5fedca790a8444805fd9f6ff7d",
       "source": {
@@ -230,7 +230,7 @@
     "bgm049": {
       "url": "/music/bgm049.ogg",
       "label": "Promise to Iwao",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "9655156d6eb7a934c1879075a84b4f01f041fe31207330b734bf19d588af8993",
       "source": {
@@ -244,7 +244,7 @@
     "bgm050": {
       "url": "/music/bgm050.ogg",
       "label": "Chinese Letter — Russiya China Shop",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "dacd29a15525e5036c9c131bfb16560390dc34954fa5c71353046be288a04239",
       "source": {
@@ -258,7 +258,7 @@
     "bgm129": {
       "url": "/music/bgm129.ogg",
       "label": "Ryo's Nightmare",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "65545ab4746064e3737045b74ef1eb867f85c6e7042fb4f77db58078b92e9fc4",
       "source": {
@@ -272,7 +272,7 @@
     "dobuita": {
       "url": "/music/dobuita.ogg",
       "label": "Dobuita",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "392b33fadc9c7e3b02f5c43267e5f6771601318ef96f0e09e2d7c20051ae0bda",
       "source": {
@@ -287,7 +287,7 @@
     "dobuita-selector-18": {
       "url": "/music/dobuita-selector-18.ogg",
       "label": "DRAUTH event",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": false,
       "sha256": "7e9a3cea42423d5e37e6aa025899af3defed9a7eceb25602039c7e88efa70a57",
       "source": {
@@ -308,7 +308,7 @@
       "source": {
         "file": "STREAM/BGM01.AFS#open1.str",
         "sha256": "a0076bb258a45a31ab4c01e00e01940d1833e67c3346645ea8d04196a94a29a2",
-        "activitySlot": 1
+        "nativeName": "OPEN1"
       }
     },
     "op00-open2": {
@@ -320,7 +320,7 @@
       "source": {
         "file": "STREAM/BGM01.AFS#open2.str",
         "sha256": "861ffc17aaf1d65cc0d5ab5d20daabba008275ac2abe8b95bf33df7f059e96d4",
-        "activitySlot": 4
+        "nativeName": "OPEN2"
       }
     },
     "dobuita-free-quest": {
@@ -338,7 +338,7 @@
     "you-arcade": {
       "url": "/music/you-arcade.ogg",
       "label": "You Arcade",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "f386f48955c0ae10f588182644fc509c9d4e269a7619f3bf477e813b16bf2cee",
       "source": {
@@ -353,7 +353,7 @@
     "new-yokosuka-harbor": {
       "url": "/music/new-yokosuka-harbor.ogg",
       "label": "New Yokosuka Harbor",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "85d35b6336410697cee6fb8ca4d524687c05ea639094758be6438c73636e3461",
       "source": {
@@ -368,7 +368,7 @@
     "old-warehouse-district": {
       "url": "/music/old-warehouse-district.ogg",
       "label": "Old Warehouse District",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "312e5cf0af9bb764b51239e770a47cb4de900b598899fe904c2ac1d216a8c48f",
       "source": {
@@ -395,7 +395,7 @@
     "forklift": {
       "url": "/music/forklift.ogg",
       "label": "Forklift",
-      "durationSeconds": 180.0,
+      "durationSeconds": 180,
       "loop": true,
       "sha256": "c8013226e52f100cff8491f2ebe6681ad060a6429ddbd1b806fe09b63653f983",
       "source": {
@@ -418,6 +418,1282 @@
         "file": "Shenmue Music_ Forklift Racing.mp3",
         "sha256": "fc7852b9f70eae6ef529f4c9c8b0bcd4a72210c58f4545a9178f6d365161165e"
       }
+    },
+    "bgm120": {
+      "url": "/music/shenmue1/bgm120-6f6feae07377adcf-180s.ogg",
+      "label": "Music BGM120",
+      "durationSeconds": 180,
+      "loop": false,
+      "source": {
+        "id": "6f6feae07377adcf7a511b69ae27bb46bd4b93a8a23f60eff32750d44cdd1264",
+        "file": "BGM120.SND",
+        "container": "DTPK",
+        "bankSha256": "6930abc0fa5b1a90b97ca0c8491623decba6a7217d865e0660097047fef122bc",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM120.SND",
+            "sha256": "6930abc0fa5b1a90b97ca0c8491623decba6a7217d865e0660097047fef122bc"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM120.SND",
+            "sha256": "6930abc0fa5b1a90b97ca0c8491623decba6a7217d865e0660097047fef122bc"
+          }
+        ]
+      },
+      "sha256": "278c3400638139cb346d3ee2a3f7b21e081022eb75e732a12c6bf1a45af5ee8d"
+    },
+    "op00-dream-tsm006": {
+      "label": "Event 10 (TSM006)",
+      "url": "/music/shenmue1/tsm006-2656077848045a24-180s.ogg",
+      "durationSeconds": 180,
+      "loop": false,
+      "sha256": "d428236b98d786b01620f972ff4fac5b3a111bbacda787e3e37d92ff7922488d",
+      "source": {
+        "id": "2656077848045a242f05170457f670fbb6c70ab3f7f49d6b6d40b6842c4d1ef2",
+        "file": "TSM006.SND",
+        "container": "DTPK",
+        "bankSha256": "00de7d8449d3521381a69a7c5b9d5293d4964b9640d77e5dccf75926768b0938",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8120000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/TSM006.SND",
+            "sha256": "00de7d8449d3521381a69a7c5b9d5293d4964b9640d77e5dccf75926768b0938"
+          }
+        ]
+      }
+    },
+    "bgm115": {
+      "url": "/music/shenmue1/bgm115-d162c2c9818b4be2-180s.ogg",
+      "label": "Chinese Letter",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "d162c2c9818b4be267ce4ba4a6fea9a8219ca4c520cdcb5eeabbd577d252aec2",
+        "file": "BGM115.SND",
+        "container": "DTPK",
+        "bankSha256": "c89a8b5b2c8537e3bfdf558d1c8df3b95a2566fcc15702eaae8a484a030be1bd",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM115.SND",
+            "sha256": "c89a8b5b2c8537e3bfdf558d1c8df3b95a2566fcc15702eaae8a484a030be1bd"
+          }
+        ]
+      },
+      "sha256": "3f6886f5794ede37ef27bf6ea088a952a2be699c38206007e91017a5e7f8d7ba"
+    },
+    "bgm077": {
+      "url": "/music/shenmue1/bgm077-3d1aab4bc5a23eb4-180s.ogg",
+      "label": "Ine-san's Concern",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "3d1aab4bc5a23eb40b7f104843bdd661434d4a35f273fe1b67805d41fc37699d",
+        "file": "BGM077.SND",
+        "container": "DTPK",
+        "bankSha256": "d3497927d65c56f12589029ecb7502786ba38ca8c23040741b70121dce1ba076",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A84F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM077.SND",
+            "sha256": "d3497927d65c56f12589029ecb7502786ba38ca8c23040741b70121dce1ba076"
+          }
+        ]
+      },
+      "sha256": "4eb095939a84be2ed687f5534012f478df2af757e38875e6b9d0e57d9c441369"
+    },
+    "bgm052": {
+      "url": "/music/shenmue1/bgm052-ef1a1b81fa8dfa6a-180s.ogg",
+      "label": "Bunkado Antiques",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "ef1a1b81fa8dfa6a1d56dd8f56247720fa8f00430e5540025c306863ffcdab04",
+        "file": "BGM052.SND",
+        "container": "DTPK",
+        "bankSha256": "542e57cd36093a5a728df3d9c3803a45970a3ceb6ff68256100e881fa1d2a5ba",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8450000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM052.SND",
+            "sha256": "542e57cd36093a5a728df3d9c3803a45970a3ceb6ff68256100e881fa1d2a5ba"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM052.SND",
+            "sha256": "542e57cd36093a5a728df3d9c3803a45970a3ceb6ff68256100e881fa1d2a5ba"
+          }
+        ]
+      },
+      "sha256": "1dd9031f41c43faf1c5c3c56a4d047b24ad257876a297fa632410a56ffadcb76"
+    },
+    "bgm116": {
+      "url": "/music/shenmue1/bgm116-e1299bc5905da3bf-180s.ogg",
+      "label": "Gui Zhang — introduction",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "e1299bc5905da3bf0cf9808ff384a739ba6d35fee0aab5b650c8df15540f899b",
+        "file": "BGM116.SND",
+        "container": "DTPK",
+        "bankSha256": "7a535517ecb860f4413959ab1ef9db91b5295420440b176c61f296348b62c14c",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM116.SND",
+            "sha256": "7a535517ecb860f4413959ab1ef9db91b5295420440b176c61f296348b62c14c"
+          }
+        ]
+      },
+      "sha256": "5c1fa4ca43f0317e34340ec394db4b3137b01cba18f5fae1ceffc52fba45740a"
+    },
+    "bgm024": {
+      "url": "/music/shenmue1/bgm024-7faaa581ee633473-180s.ogg",
+      "label": "Gui Zhang — bodyguard",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "7faaa581ee63347373e4f66d35895625b9e2877b848b0100b45ec035afe80a00",
+        "file": "BGM024.SND",
+        "container": "DTPK",
+        "bankSha256": "0860ea79d20df861d95764d5d9e3f9d2e2345ea6c4806c7cd6cb6515fb892384",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8300000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM024.SND",
+            "sha256": "0860ea79d20df861d95764d5d9e3f9d2e2345ea6c4806c7cd6cb6515fb892384"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM024.SND",
+            "sha256": "0860ea79d20df861d95764d5d9e3f9d2e2345ea6c4806c7cd6cb6515fb892384"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM024.SND",
+            "sha256": "0860ea79d20df861d95764d5d9e3f9d2e2345ea6c4806c7cd6cb6515fb892384"
+          }
+        ]
+      },
+      "sha256": "e0d80c038aa54a661c1113024b81e7232cbf6a84283c82ca9bdcb3bfb103022e"
+    },
+    "bgm119": {
+      "url": "/music/shenmue1/bgm119-84af3eae1fc0efdc-180s.ogg",
+      "label": "Gui Zhang's warning letter",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "84af3eae1fc0efdcdaf7efb9a15479b28920513dbadcb2997445755e413e5c1e",
+        "file": "BGM119.SND",
+        "container": "DTPK",
+        "bankSha256": "48e854a5c8681536f015195da0630fa8e90307404a2e9b70a93b335fdbccebcf",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM119.SND",
+            "sha256": "48e854a5c8681536f015195da0630fa8e90307404a2e9b70a93b335fdbccebcf"
+          }
+        ]
+      },
+      "sha256": "0f1da2a8df0dfc0f23564f5ffd9ca8abe56becf16c4500bda9cbd81341d301df"
+    },
+    "bgm063": {
+      "url": "/music/shenmue1/bgm063-9c6892be5fa729b6-180s.ogg",
+      "label": "Nozomi's late-night call",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "9c6892be5fa729b65e082fca6ea936f53f9ddcd4b1e30a10fd75a688674758fc",
+        "file": "BGM063.SND",
+        "container": "DTPK",
+        "bankSha256": "10dd803ed6c835cfc54967205bcae9e9c7eed0ba9380a9d5e52c9d49f084c879",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8460000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM063.SND",
+            "sha256": "10dd803ed6c835cfc54967205bcae9e9c7eed0ba9380a9d5e52c9d49f084c879"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM063.SND",
+            "sha256": "10dd803ed6c835cfc54967205bcae9e9c7eed0ba9380a9d5e52c9d49f084c879"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM063.SND",
+            "sha256": "10dd803ed6c835cfc54967205bcae9e9c7eed0ba9380a9d5e52c9d49f084c879"
+          }
+        ]
+      },
+      "sha256": "73ab138ec3a6c9186da2e02f4a1ad08c3429cd7092306fb39d1627bc5db67593"
+    },
+    "bgm200": {
+      "url": "/music/shenmue1/bgm200-d613ad6c6de39f76-180s.ogg",
+      "label": "Borrowing Naoyuki's motorcycle",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "d613ad6c6de39f76be5166d29e5ceb8d3a028280998f913909597f6eaa958a29",
+        "file": "BGM200.SND",
+        "container": "DTPK",
+        "bankSha256": "33e03d8688b0714d16e3f987a054dcbafc52722fe69c69429531516bfa7fab9e",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM200.SND",
+            "sha256": "33e03d8688b0714d16e3f987a054dcbafc52722fe69c69429531516bfa7fab9e"
+          }
+        ]
+      },
+      "sha256": "c6724bfed5caa0c43c01d2a0d5b8ff749d49847e32175ecfdde118e9956401d1"
+    },
+    "bgm084": {
+      "url": "/music/shenmue1/bgm084-7e5bc0053824814f-180s.ogg",
+      "label": "Terry's hostage deal",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "7e5bc0053824814ff10b0c7b78d3ddef0d0f0a769d47c53e35fdfe3851f7f3d0",
+        "file": "BGM084.SND",
+        "container": "DTPK",
+        "bankSha256": "b2f1eeab4d264b03ea48c16a50b0b69885e4b939f38268d648db10c19c158d36",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM084.SND",
+            "sha256": "b2f1eeab4d264b03ea48c16a50b0b69885e4b939f38268d648db10c19c158d36"
+          }
+        ]
+      },
+      "sha256": "5aa583773bf53a6629d16b9754a3d0d4ddc5f7a83b7dd0e0700751f034b96622"
+    },
+    "nozomi-home": {
+      "url": "/music/shenmue1/nozomi-home-cdda05.ogg",
+      "label": "Nozomi's ride home",
+      "durationSeconds": 124.78666666666666,
+      "loop": false,
+      "source": {
+        "format": "CDDA",
+        "disc": 3,
+        "track": 5,
+        "lba": 180906,
+        "sectorBytes": 2352,
+        "offset": 352800,
+        "byteLength": 22012368,
+        "sha256": "031d1b724985ca7737ccdcfae4a2d461e11c219e46425f2b7fecfe1729ea59bf",
+        "trackSha256": "bece1989acdbbd6c707cbf6a41ca95b133f4c123ec4520dc2db7e08054d6dcdb",
+        "sampleRate": 44100,
+        "channels": 2,
+        "sampleFormat": "s16le",
+        "adaptation": "Original124.79-second CD audio paired with124.27-second riding montage after the dialogue; cue/playlist order authored, not recovered CDDA-controller execution."
+      },
+      "sha256": "50675c4197805b05f164ee71d99b9ddc2466ef3124d32e7521e8f3f13fb58c29"
+    },
+    "bgm013": {
+      "url": "/music/shenmue1/bgm013-1e01b7d3dc308c62-180s.ogg",
+      "label": "The final confrontation",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "1e01b7d3dc308c6255896489d098cb59df125f959872de96f79000cb99c18b4e",
+        "file": "BGM013.SND",
+        "container": "DTPK",
+        "bankSha256": "0c5250def8570bef8982a1634d3eef79781960a4b8a2c745d56593a314d07cb0",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8250000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM013.SND",
+            "sha256": "0c5250def8570bef8982a1634d3eef79781960a4b8a2c745d56593a314d07cb0"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM013.SND",
+            "sha256": "0c5250def8570bef8982a1634d3eef79781960a4b8a2c745d56593a314d07cb0"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM013.SND",
+            "sha256": "0c5250def8570bef8982a1634d3eef79781960a4b8a2c745d56593a314d07cb0"
+          }
+        ]
+      },
+      "sha256": "42a5159d4be6c1ce9fcf8e91014ff92cdece75f2a397f0c2c1a013cf5fed7623"
+    },
+    "bgm106": {
+      "url": "/music/shenmue1/bgm106-bf9cde87eead6453-180s.ogg",
+      "label": "After the confrontation",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "bf9cde87eead6453c47ffde1645cb5471aa0e5ecac71a48c6f72141444b10cfe",
+        "file": "BGM106.SND",
+        "container": "DTPK",
+        "bankSha256": "f0c657c96c112ce6493cd516044363818b8788ee144d481c240ea2fbba3b87d1",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM106.SND",
+            "sha256": "f0c657c96c112ce6493cd516044363818b8788ee144d481c240ea2fbba3b87d1"
+          }
+        ]
+      },
+      "sha256": "fb4308a333722b7dcd9cb3dd5ee53f5a34c56c6ad7a808496a7b5e1be87be3ce"
+    },
+    "bgm107": {
+      "url": "/music/shenmue1/bgm107-4da896949a69b4b3-180s.ogg",
+      "label": "Leaving Yokosuka",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "4da896949a69b4b3b57376150130bacd4bd5034dade910a07030961f10b79ada",
+        "file": "BGM107.SND",
+        "container": "DTPK",
+        "bankSha256": "f81dffcb63cf5f2f7fa04b94f462950f309b96e253e1f45a756e974b4d456a13",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM107.SND",
+            "sha256": "f81dffcb63cf5f2f7fa04b94f462950f309b96e253e1f45a756e974b4d456a13"
+          }
+        ]
+      },
+      "sha256": "3b7db0eb7baea5ae53d882c019217e1c92eabbf3626045c56e8acd0c9c2697ed"
+    },
+    "bgm064": {
+      "url": "/music/shenmue1/bgm064-dc78fbf32b4247ad-180s.ogg",
+      "label": "Master Chen's Swallow Flip lesson",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "dc78fbf32b4247ad427c9930d6cc8b2fb4fd82b82c02956bb48015634283cc4e",
+        "file": "BGM064.SND",
+        "container": "DTPK",
+        "bankSha256": "76dcd6a239ab64c4674cafa07d5dbe9e5afafd6c61fb609e56ef2217f3f6795f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8470000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM064.SND",
+            "sha256": "76dcd6a239ab64c4674cafa07d5dbe9e5afafd6c61fb609e56ef2217f3f6795f"
+          }
+        ]
+      },
+      "sha256": "ed90e59c60a337d460b25bc2be6b02e55bbca1393fecb0d667fc1bb750be40b3"
+    },
+    "bgm032": {
+      "url": "/music/shenmue1/bgm032-49ca27343179e9c1-180s.ogg",
+      "label": "Chai's final encounter",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "49ca27343179e9c1a44e4c94f73ae245be375bff5104118f4479b99bfb8b38e7",
+        "file": "BGM032.SND",
+        "container": "DTPK",
+        "bankSha256": "3d9b68d62783125f66668619105522c127f35aed31d34ae8d0ca87830ef1e244",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A82F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM032.SND",
+            "sha256": "3d9b68d62783125f66668619105522c127f35aed31d34ae8d0ca87830ef1e244"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM032.SND",
+            "sha256": "3d9b68d62783125f66668619105522c127f35aed31d34ae8d0ca87830ef1e244"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM032.SND",
+            "sha256": "3d9b68d62783125f66668619105522c127f35aed31d34ae8d0ca87830ef1e244"
+          }
+        ]
+      },
+      "sha256": "69835e75d72ce3c760b5acec5cef3447eb95a241bec0cd54ad8e8e32a66fd3f0"
+    },
+    "bgm067": {
+      "url": "/music/shenmue1/bgm067-768f96d18e58ac3d-180s.ogg",
+      "label": "Master Chen's introduction letter",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "768f96d18e58ac3d318f16346117d8bca582c1b3c69c23ac85673216d8be262f",
+        "file": "BGM067.SND",
+        "container": "DTPK",
+        "bankSha256": "9f33256035430de3810371027603ed95b03e8d3d373d8f25bf0667da098b1695",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8640000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM067.SND",
+            "sha256": "9f33256035430de3810371027603ed95b03e8d3d373d8f25bf0667da098b1695"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM067.SND",
+            "sha256": "9f33256035430de3810371027603ed95b03e8d3d373d8f25bf0667da098b1695"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM067.SND",
+            "sha256": "9f33256035430de3810371027603ed95b03e8d3d373d8f25bf0667da098b1695"
+          }
+        ]
+      },
+      "sha256": "e1ab17947805ade6d55ac3e5e50ca8407f8305ffde9652f3c273f01c1229297c"
+    },
+    "bgm070": {
+      "url": "/music/shenmue1/bgm070-0ab6fbfdb3ef1c1a-180s.ogg",
+      "label": "Nozomi's farewell amulet",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "0ab6fbfdb3ef1c1a08791ffecbe9620d2e6da882f6f7dad181722ee2f5e0b8f2",
+        "file": "BGM070.SND",
+        "container": "DTPK",
+        "bankSha256": "3bf2397f3f58b598d28e9b27bbed991aae6bb19b536a2ff160a56afd753a996f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8460000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM070.SND",
+            "sha256": "3bf2397f3f58b598d28e9b27bbed991aae6bb19b536a2ff160a56afd753a996f"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM070.SND",
+            "sha256": "3bf2397f3f58b598d28e9b27bbed991aae6bb19b536a2ff160a56afd753a996f"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM070.SND",
+            "sha256": "3bf2397f3f58b598d28e9b27bbed991aae6bb19b536a2ff160a56afd753a996f"
+          }
+        ]
+      },
+      "sha256": "75713973e8e4144fd655cb98138241a9453ae0ed17863be7eeaeb36c9e0d98d2"
+    },
+    "bgm095": {
+      "url": "/music/shenmue1/bgm095-d7e211ad794a3d38-180s.ogg",
+      "label": "Leaving Yokosuka",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "d7e211ad794a3d388e296ba15fc89855a63f982ce28d01ab9b790b06c1595e00",
+        "file": "BGM095.SND",
+        "container": "DTPK",
+        "bankSha256": "5ddda742e9ad81265e192ff070d1bdeaa4e9b9468cbcf6c786aed3cb32ff2fb9",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8470000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM095.SND",
+            "sha256": "5ddda742e9ad81265e192ff070d1bdeaa4e9b9468cbcf6c786aed3cb32ff2fb9"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM095.SND",
+            "sha256": "5ddda742e9ad81265e192ff070d1bdeaa4e9b9468cbcf6c786aed3cb32ff2fb9"
+          }
+        ]
+      },
+      "sha256": "34ec0a202ad573c151846b86b160b7b86bbba4f7113ddea5043edee7a8d6ab73"
+    },
+    "story-select-962fdebb00407c33": {
+      "label": "FREE 14",
+      "url": "/music/shenmue1/fre0000-962fdebb00407c33-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "962fdebb00407c333fa22223b90761132e1f424d56488759a114bdd3027c84b3",
+        "file": "FRE0000.SND",
+        "container": "DTPK",
+        "bankSha256": "76b296c9d1d834d8f4d5d3aec4f3581b4c262c21d7ece38e57f751ac0b6210e4",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0000.SND",
+            "sha256": "76b296c9d1d834d8f4d5d3aec4f3581b4c262c21d7ece38e57f751ac0b6210e4"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE0000.SND",
+            "sha256": "76b296c9d1d834d8f4d5d3aec4f3581b4c262c21d7ece38e57f751ac0b6210e4"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE0000.SND",
+            "sha256": "76b296c9d1d834d8f4d5d3aec4f3581b4c262c21d7ece38e57f751ac0b6210e4"
+          }
+        ]
+      },
+      "sha256": "4193b7e7301802a3b40afb30661af139475c43a05d9610d7eccbb87a520c1cba"
+    },
+    "story-select-2957c0fa3dead3d9": {
+      "label": "FREE 1",
+      "url": "/music/shenmue1/fre0100-2957c0fa3dead3d9-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "2957c0fa3dead3d96d712f242c62b3453f4184764cc0b07f2d2b3899211a2dbf",
+        "file": "FRE0100.SND",
+        "container": "DTPK",
+        "bankSha256": "6e65878858844067984ec22990dd965e232d0294045cc310f8b1bdbe4151709f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0100.SND",
+            "sha256": "6e65878858844067984ec22990dd965e232d0294045cc310f8b1bdbe4151709f"
+          },
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0800.SND",
+            "sha256": "6e65878858844067984ec22990dd965e232d0294045cc310f8b1bdbe4151709f"
+          }
+        ]
+      },
+      "sha256": "5cd86e429039a8bd722eacd5b6472b1daf8142ca6dafd90e73a62028d66e8970"
+    },
+    "story-select-9c5a742864a550da": {
+      "label": "FREE 5",
+      "url": "/music/shenmue1/fre0200-9c5a742864a550da-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "9c5a742864a550dafd507fec97634156a88ea47786c30f02c8e11f3b85a51405",
+        "file": "FRE0200.SND",
+        "container": "DTPK",
+        "bankSha256": "94fa44353df4584dac387a6ae55045494b6d9ed84ede3dee45fb355adc7b5e2d",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0200.SND",
+            "sha256": "94fa44353df4584dac387a6ae55045494b6d9ed84ede3dee45fb355adc7b5e2d"
+          },
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0600.SND",
+            "sha256": "94fa44353df4584dac387a6ae55045494b6d9ed84ede3dee45fb355adc7b5e2d"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1400.SND",
+            "sha256": "94fa44353df4584dac387a6ae55045494b6d9ed84ede3dee45fb355adc7b5e2d"
+          }
+        ]
+      },
+      "sha256": "b0e7ec4375cd363912921b6658338a14d618f0dfbd33307a253169041f0ea06a"
+    },
+    "story-select-a4c8195a3ec30fea": {
+      "label": "FREE 9",
+      "url": "/music/shenmue1/fre0300-a4c8195a3ec30fea-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "a4c8195a3ec30fea2cdd4657b5e3f20d84cbb7ce07493ce7f4afa84587a6543a",
+        "file": "FRE0300.SND",
+        "container": "DTPK",
+        "bankSha256": "a5d90695a6056c1c4a5932a614ec76c838c31d387d25b5377cd15f950ca33b57",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0300.SND",
+            "sha256": "a5d90695a6056c1c4a5932a614ec76c838c31d387d25b5377cd15f950ca33b57"
+          },
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0400.SND",
+            "sha256": "a5d90695a6056c1c4a5932a614ec76c838c31d387d25b5377cd15f950ca33b57"
+          }
+        ]
+      },
+      "sha256": "6897c44e133c1189f8d08101211f9a4ee0db471fff2d7c4c0eddac95bc601b50"
+    },
+    "story-select-a75a5cc46f0a7405": {
+      "label": "FREE 15",
+      "url": "/music/shenmue1/fre0500-a75a5cc46f0a7405-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "a75a5cc46f0a74051008e2b30ed2ffa54345d6a27abeaa34e240edab57c0f9d8",
+        "file": "FRE0500.SND",
+        "container": "DTPK",
+        "bankSha256": "b3bb8a8d01945e05384dfe6e72ff6c905c9b81d1adbeae3f31d6ce913507b1ca",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0500.SND",
+            "sha256": "b3bb8a8d01945e05384dfe6e72ff6c905c9b81d1adbeae3f31d6ce913507b1ca"
+          }
+        ]
+      },
+      "sha256": "b2a3621d6df49c228eae3e260c2b98d0f3efb07ab246167413761d121a0bad41"
+    },
+    "story-select-3ad81718f09127f8": {
+      "label": "FREE 12",
+      "url": "/music/shenmue1/fre0700-3ad81718f09127f8-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "3ad81718f09127f86ad662cf30e577185c0113b1f1c4cb0151bd59730a470b99",
+        "file": "FRE0700.SND",
+        "container": "DTPK",
+        "bankSha256": "beb41ccb959a85ca46408bf6a7e4f054996b139d42b5acbc8f1feab0f0c74803",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0700.SND",
+            "sha256": "beb41ccb959a85ca46408bf6a7e4f054996b139d42b5acbc8f1feab0f0c74803"
+          }
+        ]
+      },
+      "sha256": "e8708a95eda76c9d5b4f247a883932a9bdaf6408b9c782a518701cb26328df07"
+    },
+    "story-select-fe0220977ad84a7e": {
+      "label": "FREE 14",
+      "url": "/music/shenmue1/fre0900-fe0220977ad84a7e-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "fe0220977ad84a7e59744e9be223db14050af0b307fd026ff80c4102f78ca1a1",
+        "file": "FRE0900.SND",
+        "container": "DTPK",
+        "bankSha256": "b0a263d4e0e264cb1fc19f6b9fb36eccedc52906c01cf3c4a418a59098ab116f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE0900.SND",
+            "sha256": "b0a263d4e0e264cb1fc19f6b9fb36eccedc52906c01cf3c4a418a59098ab116f"
+          }
+        ]
+      },
+      "sha256": "a6681c9dd8321bafebdb8a57137da79a2947bf9c7259df13454c841adc37774c"
+    },
+    "story-select-976476cd9e99aa98": {
+      "label": "FREE 2",
+      "url": "/music/shenmue1/fre1000-976476cd9e99aa98-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "976476cd9e99aa983b29872f2c80455d7e844a8114a2b362e08ebcc5c458f49c",
+        "file": "FRE1000.SND",
+        "container": "DTPK",
+        "bankSha256": "fe545a61821c8588f337796dc4fbc3a7eefea1cb4097395d74febd5e5217e2ae",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/FRE1000.SND",
+            "sha256": "fe545a61821c8588f337796dc4fbc3a7eefea1cb4097395d74febd5e5217e2ae"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1500.SND",
+            "sha256": "fe545a61821c8588f337796dc4fbc3a7eefea1cb4097395d74febd5e5217e2ae"
+          }
+        ]
+      },
+      "sha256": "199c72b67bb9158ce647dfd79e58d06cb3aa7382892a56018df9d43274ec31d3"
+    },
+    "story-select-9d208ce53348843f": {
+      "label": "FREE 6",
+      "url": "/music/shenmue1/fre1100-9d208ce53348843f-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "9d208ce53348843f67a9378f7f08d74dd0d40fa8d53a8188d7259171e131ca63",
+        "file": "FRE1100.SND",
+        "container": "DTPK",
+        "bankSha256": "6aa484540dd36bfc6af3d127c6aaaecb4d606fce014c7bd0d1e19135821bbccf",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1100.SND",
+            "sha256": "6aa484540dd36bfc6af3d127c6aaaecb4d606fce014c7bd0d1e19135821bbccf"
+          }
+        ]
+      },
+      "sha256": "815047e497cee46ace878dea3b6d32f79973bc9a33919446fe0115ef22912c72"
+    },
+    "story-select-6b477902f582d211": {
+      "label": "FREE 8",
+      "url": "/music/shenmue1/fre1200-6b477902f582d211-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "6b477902f582d2117ca4baabe5b446d235fd06a8f5f397c9fa099bf05f09bb15",
+        "file": "FRE1200.SND",
+        "container": "DTPK",
+        "bankSha256": "f03f1de5b1a11d0bf05517dd4a7356d0423df8665d380326b62d758fb3484741",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1200.SND",
+            "sha256": "f03f1de5b1a11d0bf05517dd4a7356d0423df8665d380326b62d758fb3484741"
+          }
+        ]
+      },
+      "sha256": "4f9fcae59971984b9e3e34834be9f6bd9668bad139d11a5ad7862c6d992aa92a"
+    },
+    "story-select-ee0f8362854b9c51": {
+      "label": "FREE 10",
+      "url": "/music/shenmue1/fre1300-ee0f8362854b9c51-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "ee0f8362854b9c51e98c239bcd648a9b9c63cfaf1f6eee96bd470f5d6eeee4f5",
+        "file": "FRE1300.SND",
+        "container": "DTPK",
+        "bankSha256": "421a1eaad2793011c6dfb2733a39b667f2163dcc29b5857f62146322fdf136d2",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1300.SND",
+            "sha256": "421a1eaad2793011c6dfb2733a39b667f2163dcc29b5857f62146322fdf136d2"
+          }
+        ]
+      },
+      "sha256": "db49f333b50b5d54493847e3847077be4bc4b5ac818198c0c3a439fe0d3d8df8"
+    },
+    "story-select-eb5e4f71321343c7": {
+      "label": "FREE 3",
+      "url": "/music/shenmue1/fre1600-eb5e4f71321343c7-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "eb5e4f71321343c743554a1eecbe31e7402a1d201a1d9b0ca4fb97b5ef2273c2",
+        "file": "FRE1600.SND",
+        "container": "DTPK",
+        "bankSha256": "747f865f477be9472f4c4617db3e2435439c7f4dd50861c18c7de69a06511899",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1600.SND",
+            "sha256": "747f865f477be9472f4c4617db3e2435439c7f4dd50861c18c7de69a06511899"
+          }
+        ]
+      },
+      "sha256": "1101edceaaf51f085c80869311a946591116a4a15058ed5a9bcea2e3453f7d0d"
+    },
+    "story-select-0e5837dbaca05004": {
+      "label": "FREE 13",
+      "url": "/music/shenmue1/fre1700-0e5837dbaca05004-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "0e5837dbaca0500492c6159091636b04128c9afe958ec878793e96d46fdf1674",
+        "file": "FRE1700.SND",
+        "container": "DTPK",
+        "bankSha256": "6a02baaa98b4b2362babcd4dbe43a0c2f91c54e557bb2156e4c63cc5d72c9f48",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1700.SND",
+            "sha256": "6a02baaa98b4b2362babcd4dbe43a0c2f91c54e557bb2156e4c63cc5d72c9f48"
+          }
+        ]
+      },
+      "sha256": "d1bd47430e1f2813451eaf15a3fb7b151643941ca907f1fc32ba98412ef25fac"
+    },
+    "story-select-6e13902ff126f775": {
+      "label": "FREE 11 (Loneliness)",
+      "url": "/music/shenmue1/fre1800-6e13902ff126f775-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "6e13902ff126f7759096d3d341bee196aa45fa87996f367376041e4421170a1d",
+        "file": "FRE1800.SND",
+        "container": "DTPK",
+        "bankSha256": "665ee81c777d8c84a0b3b32750a0062bac958095909a2395b8d26e20616d3908",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1800.SND",
+            "sha256": "665ee81c777d8c84a0b3b32750a0062bac958095909a2395b8d26e20616d3908"
+          }
+        ]
+      },
+      "sha256": "700302556ab0d28950a66d26d2532576bd9805c038bf0a1ce5642fed729a3f41"
+    },
+    "story-select-c0a8a55184ad0e45": {
+      "label": "FREE 4",
+      "url": "/music/shenmue1/fre1900-c0a8a55184ad0e45-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "c0a8a55184ad0e455e479f73301a4c1ff8ea6434725acbbd650fc3a9ef42ef64",
+        "file": "FRE1900.SND",
+        "container": "DTPK",
+        "bankSha256": "a90a3cc121782e282cb33b5b5b1dd58c32435cea0945faf12b7b3600afd27ae5",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/FRE1900.SND",
+            "sha256": "a90a3cc121782e282cb33b5b5b1dd58c32435cea0945faf12b7b3600afd27ae5"
+          }
+        ]
+      },
+      "sha256": "0290e63fa07e2f6ebedb085a23fb42e201282189224db9c8d613108c04659062"
+    },
+    "story-select-6d51c8074b82090c": {
+      "label": "FREE 7",
+      "url": "/music/shenmue1/fre2000-6d51c8074b82090c-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "6d51c8074b82090c05dbaac518d982512ab4987f53ab5784882fb3469d4f68fe",
+        "file": "FRE2000.SND",
+        "container": "DTPK",
+        "bankSha256": "28220c6b28771f9fabb5f463d1a72c8bfaf51ff60b67f416e62e623d0a9c98a6",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE2000.SND",
+            "sha256": "28220c6b28771f9fabb5f463d1a72c8bfaf51ff60b67f416e62e623d0a9c98a6"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE2100.SND",
+            "sha256": "28220c6b28771f9fabb5f463d1a72c8bfaf51ff60b67f416e62e623d0a9c98a6"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE2200.SND",
+            "sha256": "28220c6b28771f9fabb5f463d1a72c8bfaf51ff60b67f416e62e623d0a9c98a6"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE2300.SND",
+            "sha256": "28220c6b28771f9fabb5f463d1a72c8bfaf51ff60b67f416e62e623d0a9c98a6"
+          }
+        ]
+      },
+      "sha256": "84dfbbe8acad370fff71bf6bcb824dc2c86277ab618f48c5e20b553429d798bc"
+    },
+    "story-select-51e03368c0be285d": {
+      "label": "Departure / Seeming Defeat",
+      "url": "/music/shenmue1/fre2400-51e03368c0be285d-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "51e03368c0be285dbe5c1616c430074c158e11dea961cf6e0b8e52b98b501055",
+        "file": "FRE2400.SND",
+        "container": "DTPK",
+        "bankSha256": "1fcd0155c54a775ef094c5e3caa71e026c443e426ec3eaa0341c8115a12b3d2a",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/FRE2400.SND",
+            "sha256": "1fcd0155c54a775ef094c5e3caa71e026c443e426ec3eaa0341c8115a12b3d2a"
+          }
+        ]
+      },
+      "sha256": "15c2e1ae806718e97f28c67f07a15f49c38df3b14965e1b776526d81c6120d3d"
+    },
+    "story-select-40d5bd82b4c339ab": {
+      "label": "YKM005 · sequence 1",
+      "url": "/music/shenmue1/ykm005-40d5bd82b4c339ab-180s.ogg",
+      "loop": true,
+      "durationSeconds": 180,
+      "source": {
+        "id": "40d5bd82b4c339ab5d7522acf3e42e2d1e6151615be2eb4801822c7607da06e4",
+        "file": "YKM005.SND",
+        "container": "DTPK",
+        "bankSha256": "57e2c04a2c106cc77dba9efa7ff6e2651e3c6c3f81a5d1915352ead06a67dd78",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/YKM005.SND",
+            "sha256": "57e2c04a2c106cc77dba9efa7ff6e2651e3c6c3f81a5d1915352ead06a67dd78"
+          }
+        ]
+      },
+      "sha256": "142d0751fe13f00da10027e5dfc3123c984e96546f161a37ad630dedbcfea5e2"
+    },
+    "bgm101": {
+      "url": "/music/shenmue1/bgm101-fabab8f456f5142a-180s.ogg",
+      "label": "Fuku's recovery visit",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "fabab8f456f5142af641f85b895e2327ad4b52856c3ccc21c00e4c6006271737",
+        "file": "BGM101.SND",
+        "container": "DTPK",
+        "bankSha256": "2f1b77ae62696f1e2451108840a160536c509cdfc938d6253471cf8b4fe5a451",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM101.SND",
+            "sha256": "2f1b77ae62696f1e2451108840a160536c509cdfc938d6253471cf8b4fe5a451"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM101.SND",
+            "sha256": "2f1b77ae62696f1e2451108840a160536c509cdfc938d6253471cf8b4fe5a451"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM101.SND",
+            "sha256": "2f1b77ae62696f1e2451108840a160536c509cdfc938d6253471cf8b4fe5a451"
+          }
+        ]
+      },
+      "sha256": "89dc42c7b1f030d95f30301a317173a400daa008af83263b6872c45557b9a2be"
+    },
+    "bgm018": {
+      "url": "/music/shenmue1/bgm018-dffd8afab6007bfa-180s.ogg",
+      "label": "Ryo and Nozomi",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "dffd8afab6007bfabeddc7e582a249946bc0e2c31482618d39e5397d894e3b26",
+        "file": "BGM018.SND",
+        "container": "DTPK",
+        "bankSha256": "33219550d3119a4805c815a39d3fb3b13fc939e7b40a2bf703104324dc9c391a",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A82A0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM018.SND",
+            "sha256": "33219550d3119a4805c815a39d3fb3b13fc939e7b40a2bf703104324dc9c391a"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM018.SND",
+            "sha256": "33219550d3119a4805c815a39d3fb3b13fc939e7b40a2bf703104324dc9c391a"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM018.SND",
+            "sha256": "33219550d3119a4805c815a39d3fb3b13fc939e7b40a2bf703104324dc9c391a"
+          }
+        ]
+      },
+      "sha256": "b5b5ad81ee318c515a1b3434c0d032e8601cb09768c63e9770448e66817087ac"
+    },
+    "bgm127": {
+      "url": "/music/shenmue1/bgm127-de1d8a6a83c1e4ef-180s.ogg",
+      "label": "Lan Di returns",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "de1d8a6a83c1e4efc3862d7bc80763a9c9645dc47e26386847b6df2983fca66c",
+        "file": "BGM127.SND",
+        "container": "DTPK",
+        "bankSha256": "6c7a7a2fe49ff216c404e99cf8bf2030232793f253e8227a666813b5d5ed6f79",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM127.SND",
+            "sha256": "6c7a7a2fe49ff216c404e99cf8bf2030232793f253e8227a666813b5d5ed6f79"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM127.SND",
+            "sha256": "6c7a7a2fe49ff216c404e99cf8bf2030232793f253e8227a666813b5d5ed6f79"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM127.SND",
+            "sha256": "6c7a7a2fe49ff216c404e99cf8bf2030232793f253e8227a666813b5d5ed6f79"
+          }
+        ]
+      },
+      "sha256": "9e3514a2e7db9caf07475a58bc164c9d911bb84ea92c48fc4e2280b1d7e77f3e"
+    },
+    "closing-credits-rim004": {
+      "label": "Closing credits",
+      "url": "/music/shenmue1/closing-credits-rim004.ogg",
+      "loop": false,
+      "durationSeconds": 560,
+      "sha256": "6dc7c7266ab30792e11a13c4ed7dbd57f43d24dac9156ae094268f7ab69fc5b2",
+      "source": {
+        "file": "RIM004.SND",
+        "bankSha256": "b462a368b2761709768d06e748a55bec515fec75b7b52f49c48d3e570f4fe2ff",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "group": 0,
+        "track": 0
+      }
+    },
+    "bgm117": {
+      "url": "/music/shenmue1/bgm117-b1e8f48091cede2a-180s.ogg",
+      "label": "Hisaka's request",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "b1e8f48091cede2af2d5a764e3461aaa00aa7b09a661f9c6584f2e2979d56c73",
+        "file": "BGM117.SND",
+        "container": "DTPK",
+        "bankSha256": "897b9cd0edc5e6c9559372d821495e4a9cbb456d0ce73636df712b88424932a1",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM117.SND",
+            "sha256": "897b9cd0edc5e6c9559372d821495e4a9cbb456d0ce73636df712b88424932a1"
+          }
+        ]
+      },
+      "sha256": "f5325d3402ce7350eea2164782b8fe2ebe55237f6439c2397ee3f6f6666c25dd"
+    },
+    "tym001": {
+      "url": "/music/shenmue1/tym001-4112e0bde97510fb-180s.ogg",
+      "label": "Fuku and the translated letter",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "4112e0bde97510fb01552b1aff964c7da0e1f5aa37f937dcea8e8aaf941c2af7",
+        "file": "TYM001.SND",
+        "container": "DTPK",
+        "bankSha256": "690eb1ddf1dea95217d0b40166694cc92c760315852cf68f846078501e488b99",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8060000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/TYM001.SND",
+            "sha256": "690eb1ddf1dea95217d0b40166694cc92c760315852cf68f846078501e488b99"
+          }
+        ]
+      },
+      "sha256": "3eb9e2aa29cd2dfa9cf47dd7dc45eaf589c0eba3e086973c5e75acf985f48ff7"
+    },
+    "bgm090": {
+      "url": "/music/shenmue1/bgm090-14d7d98f3a65dbba-180s.ogg",
+      "label": "Goro distracts the harbor guards",
+      "durationSeconds": 180,
+      "loop": true,
+      "source": {
+        "id": "14d7d98f3a65dbba1ae21948bc2204359be53b88322a98d44e537dd2470c6ea8",
+        "file": "BGM090.SND",
+        "container": "DTPK",
+        "bankSha256": "992af480c514a9cf59f5aed24a4499d84c9497dab90f6054b5e9532fa2bb2dc6",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A83F0000",
+        "driverSha256": "3f88553a52a6d1af0b988ea3f41800178988350721bd7422a570dc3e4e369915",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/BGM090.SND",
+            "sha256": "992af480c514a9cf59f5aed24a4499d84c9497dab90f6054b5e9532fa2bb2dc6"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/BGM090.SND",
+            "sha256": "992af480c514a9cf59f5aed24a4499d84c9497dab90f6054b5e9532fa2bb2dc6"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/BGM090.SND",
+            "sha256": "992af480c514a9cf59f5aed24a4499d84c9497dab90f6054b5e9532fa2bb2dc6"
+          }
+        ]
+      },
+      "sha256": "765c5bc68951c626cdaa9b7c5d2ed207a20f0d32a571b3c6a295ae11a86c07c5"
     }
   },
   "worlds": {
@@ -487,5 +1763,33 @@
       "mappingKind": "user-selected-soundtrack",
       "evidence": "The supplied Forklift Racing soundtrack file was selected specifically for the /play race zone."
     }
+  },
+  "selections": {
+    "1:FRE0000.SND": "story-select-962fdebb00407c33",
+    "1:FRE0100.SND": "story-select-2957c0fa3dead3d9",
+    "1:FRE0200.SND": "story-select-9c5a742864a550da",
+    "1:FRE0300.SND": "story-select-a4c8195a3ec30fea",
+    "1:FRE0400.SND": "story-select-a4c8195a3ec30fea",
+    "1:FRE0500.SND": "story-select-a75a5cc46f0a7405",
+    "1:FRE0600.SND": "story-select-9c5a742864a550da",
+    "1:FRE0700.SND": "story-select-3ad81718f09127f8",
+    "1:FRE0800.SND": "story-select-2957c0fa3dead3d9",
+    "1:FRE0900.SND": "story-select-fe0220977ad84a7e",
+    "1:FRE1000.SND": "story-select-976476cd9e99aa98",
+    "2:FRE1100.SND": "story-select-9d208ce53348843f",
+    "2:FRE1200.SND": "story-select-6b477902f582d211",
+    "2:FRE1300.SND": "story-select-ee0f8362854b9c51",
+    "2:FRE1400.SND": "story-select-9c5a742864a550da",
+    "2:FRE1500.SND": "story-select-976476cd9e99aa98",
+    "2:FRE1600.SND": "story-select-eb5e4f71321343c7",
+    "2:FRE1700.SND": "story-select-0e5837dbaca05004",
+    "2:FRE1800.SND": "story-select-6e13902ff126f775",
+    "2:FRE1900.SND": "story-select-c0a8a55184ad0e45",
+    "3:FRE2000.SND": "story-select-6d51c8074b82090c",
+    "3:FRE2100.SND": "story-select-6d51c8074b82090c",
+    "3:FRE2200.SND": "story-select-6d51c8074b82090c",
+    "3:FRE2300.SND": "story-select-6d51c8074b82090c",
+    "3:FRE2400.SND": "story-select-51e03368c0be285d",
+    "2:YKM005.SND": "story-select-40d5bd82b4c339ab"
   }
 }

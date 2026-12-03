@@ -306,6 +306,8 @@ export function GamepadSettings() {
 }
 
 const GRAPHICS_SELECTS = [
+  { key: 'graphicsMode', label: 'Graphics mode', set: value => graphicsPreferences.setGraphicsMode(value),
+    options: [['enhanced', 'Enhanced'], ['classic', 'Classic']] },
   { key: 'antiAliasing', label: 'Anti-aliasing', set: value => graphicsPreferences.setAntiAliasing(value),
     options: [['off', 'Off'], ['fxaa', 'FXAA'], ['msaa2', '2× MSAA'], ['msaa4', '4× MSAA']] },
   { key: 'textureFiltering', label: 'Texture filtering', set: value => graphicsPreferences.setTextureFiltering(value),
@@ -335,6 +337,13 @@ export function GraphicsSettings() {
           </Flex>
         </SettingsRow>
       ))}
+      <PreferenceCheckbox
+        label="Remember graphics mode on login"
+        checked={state.rememberGraphicsMode}
+        onCheckedChange={(checked) => {
+          graphicsPreferences.setRememberGraphicsMode(checked);
+        }}
+      />
       <PreferenceCheckbox label="Enable Mipmaps" checked={state.mipmaps}
         onCheckedChange={checked => graphicsPreferences.setMipmaps(checked)} />
       <PreferenceCheckbox label="Dynamically Adjust Render Resolution" checked={state.dynamicResolution}

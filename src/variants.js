@@ -124,8 +124,19 @@ export function updateModelVisibility(sceneState = state) {
       for (const node of [root, ...root.getDescendants(false)]) {
         const textureId = String(node.metadata?.mt5TextureId || "").toLowerCase();
         if (!controlledSet.has(textureId)) continue;
+        // Even an enabled winter overlay is not immutable scenery. Keep its
+        // native texture identity through batching so summer can hide it later.
+        node.metadata.environmentSurfaceVariant = true;
         node.setEnabled(activeSet.has(textureId));
       }
+    }
+  }
+
+  // Dynamic winter snow ground overlay for Hazuki Residence Grounds (JHD0).
+  const isWinter = (seasonPresets[sceneState.currentSeason]?.index ?? 0) === 1;
+  for (const root of sceneState.currentMeshes) {
+    if (root?.metadata?.hazukiWinterGround) {
+      root.setEnabled(isWinter);
     }
   }
 }

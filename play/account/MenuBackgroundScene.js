@@ -1,19 +1,25 @@
 import * as BABYLON from "@babylonjs/core";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
 import newYokosukaLogoUrl from "../assets/account/new-yokosuka-logo.png?url";
+import { UE_SKY_TEXTURES } from "../../src/rendering/AtmosphericSkyDome.js";
 import {
   MENU_BACKGROUND_COLOR,
+  MENU_NIGHT_BACKGROUND_COLOR,
   menuBackgroundLayout,
 } from "./menuBackgroundLayout.js";
 import {
   ACCOUNT_MENU_FADE_SECONDS,
   ACCOUNT_MENU_VISIBILITY_EVENT,
+  ENTRY_THEME_CHANGE_EVENT,
   accountMenuIsVisible,
+  getEntryTheme,
+  readStoredEntryTheme,
 } from "./AccountMenuPresentation.js";
 
 const WORDMARK_ASPECT_RATIO = 926 / 350;
+const THEME_TRANSITION_SECONDS = 0.35;
 
-function createCloudMaterial(scene) {
+function createCloudMaterial(scene, starTexture) {
   const material = new BABYLON.ShaderMaterial(
     "menu_cloud_material",
     scene,
@@ -35,6 +41,10 @@ function createCloudMaterial(scene) {
         varying vec2 vUV;
         uniform float time;
         uniform float aspect;
+        uniform float darkMode;
+        uniform sampler2D starTex;
+
+        const float TWO_PI = 6.28318530718;
 
         float hash(vec2 point) {
           point = fract(point * vec2(123.34, 456.21));
@@ -78,7 +88,8 @@ function createCloudMaterial(scene) {
         }
 
         void main(void) {
-          vec2 point = vUV - 0.5;
+          vec2 centered = vUV - 0.5;
+          vec2 point = centered;
           point.x *= aspect;
           point += vec2(13.7, -8.4);
 
@@ -94,24 +105,88 @@ function createCloudMaterial(scene) {
             0.82,
             fbm(point * 3.4 + vec2(-time * 0.006, 12.8))
           );
-          vec3 cloudShadow = vec3(0.70, 0.82, 0.98);
-          vec3 cloudColor = mix(
-            cloudShadow,
+
+          // Day sky (classic Shenmue blue + sunlit white clouds)
+          vec3 daySky = vec3(76.0 / 255.0, 115.0 / 255.0, 241.0 / 255.0);
+          vec3 dayCloudShadow = vec3(0.70, 0.82, 0.98);
+          vec3 dayCloudColor = mix(
+            dayCloudShadow,
             vec3(1.0),
             0.28 + illumination * 0.72
           );
-          gl_FragColor = vec4(cloudColor, density);
+          vec3 dayFinal = mix(daySky, dayCloudColor, density);
+
+          if (darkMode <= 0.001) {
+            gl_FragColor = vec4(dayFinal, 1.0);
+            return;
+          }
+
+          // Night sky matching AtmosphericSkyDome night preset (indigo zenith -> slate horizon)
+          float elev = clamp(vUV.y, 0.0, 1.0);
+          vec3 nightZenith = vec3(0.036, 0.056, 0.150);
+          vec3 nightMid = vec3(0.058, 0.088, 0.212);
+          vec3 nightHorizon = vec3(0.095, 0.138, 0.270);
+          vec3 nightSky = mix(
+            nightHorizon,
+            nightMid,
+            smoothstep(0.0, 0.48, elev)
+          );
+          nightSky = mix(
+            nightSky,
+            nightZenith,
+            smoothstep(0.42, 1.0, elev)
+          );
+
+          // Dual-layer twinkling starfield using the in-game UE T_Sky_Stars texture
+          vec2 starPlane = centered;
+          starPlane.x *= aspect;
+          vec2 drift = vec2(time * 0.00055, time * 0.00018);
+          vec2 starUV1 = starPlane * 1.45 + vec2(0.13, 0.27) + drift;
+          vec2 starUV2 = vec2(
+            starPlane.x * 0.86 - starPlane.y * 0.51,
+            starPlane.x * 0.51 + starPlane.y * 0.86
+          ) * 2.15 + vec2(0.41, 0.19) + drift * 0.7;
+          float s1 = texture2D(starTex, starUV1).r;
+          float s2 = texture2D(starTex, starUV2).r;
+          float stars = max(pow(s1, 2.15), pow(s2, 2.55) * 0.62);
+
+          float starHash = fract(
+            sin(dot(floor(starUV1 * 512.0), vec2(127.1, 311.7))) * 43758.5453
+          );
+          float twinkle = 0.82 + 0.18 * sin(time * (1.2 + starHash * 1.4) + starHash * TWO_PI);
+          vec3 starTint = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.94, 0.82), starHash);
+          float starHorizonFade = smoothstep(0.02, 0.26, elev);
+
+          // Sparse moonlit wisps of night cloud gently veiling stars behind them
+          float sparseVolume = smoothstep(0.34, 0.88, volume);
+          float nightCloudAlpha = 0.42 * (1.0 - exp(-sparseVolume * 1.85));
+          vec3 nightCloudShadow = vec3(0.045, 0.072, 0.165);
+          vec3 nightCloudLit = vec3(0.145, 0.205, 0.350);
+          vec3 nightCloudColor = mix(
+            nightCloudShadow,
+            nightCloudLit,
+            0.22 + illumination * 0.78
+          );
+
+          vec3 nightFinal = nightSky;
+          nightFinal += starTint * stars * twinkle * starHorizonFade * 1.15 * (1.0 - nightCloudAlpha * 0.88);
+          nightFinal = mix(nightFinal, nightCloudColor, nightCloudAlpha);
+
+          gl_FragColor = vec4(mix(dayFinal, nightFinal, darkMode), 1.0);
         }
       `,
     },
     {
       attributes: ["position", "uv"],
-      uniforms: ["worldViewProjection", "time", "aspect"],
-      needAlphaBlending: true,
+      uniforms: ["worldViewProjection", "time", "aspect", "darkMode"],
+      samplers: ["starTex"],
+      needAlphaBlending: false,
     },
   );
   material.backFaceCulling = false;
-  material.alphaMode = BABYLON.Engine.ALPHA_COMBINE;
+  if (starTexture) {
+    material.setTexture("starTex", starTexture);
+  }
   return material;
 }
 
@@ -128,6 +203,8 @@ export class MenuBackgroundScene {
     this.reducedInterfaceMotion = reducedInterfaceMotion;
     this.elapsedSeconds = 0;
     this.previousTime = performance.now();
+    this.darkModeTarget = getEntryTheme() === "dark" ? 1 : 0;
+    this.darkModeBlend = this.darkModeTarget;
     this.scene = new BABYLON.Scene(engine);
     this.scene.clearColor = new BABYLON.Color4(
       MENU_BACKGROUND_COLOR.red,
@@ -146,13 +223,24 @@ export class MenuBackgroundScene {
     this.camera.setTarget(BABYLON.Vector3.Zero());
     this.scene.activeCamera = this.camera;
 
+    this.starTexture = new BABYLON.Texture(
+      UE_SKY_TEXTURES.stars,
+      this.scene,
+      false,
+      false,
+      BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+    );
+    this.starTexture.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
+    this.starTexture.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+
     this.cloudPlane = BABYLON.MeshBuilder.CreatePlane(
       "menu_clouds",
       { width: 2, height: 2 },
       this.scene,
     );
     this.cloudPlane.position.z = 0;
-    this.cloudMaterial = createCloudMaterial(this.scene);
+    this.cloudMaterial = createCloudMaterial(this.scene, this.starTexture);
+    this.cloudMaterial.setFloat("darkMode", this.darkModeBlend);
     this.cloudPlane.material = this.cloudMaterial;
 
     this.logoRoot = new BABYLON.TransformNode(
@@ -256,9 +344,48 @@ export class MenuBackgroundScene {
     );
     this.wordmarkTexture.hasAlpha = true;
     this.wordmarkMaterial.opacityTexture = this.wordmarkTexture;
+    this.wordmarkPlane.alphaIndex = 2;
     this.wordmarkPlane.material = this.wordmarkMaterial;
+
+    // Dark-mode backdrop shadow planes behind the wordmark so bright white
+    // script stays crisp over both the starry sky and Phoenix filigree.
+    this.wordmarkShadowMaterial = new BABYLON.StandardMaterial(
+      "menu_new_yokosuka_wordmark_shadow_material",
+      this.wordmarkScene,
+    );
+    this.wordmarkShadowMaterial.disableLighting = true;
+    this.wordmarkShadowMaterial.diffuseColor = new BABYLON.Color3(0.01, 0.02, 0.06);
+    this.wordmarkShadowMaterial.emissiveColor = new BABYLON.Color3(0.01, 0.02, 0.06);
+    this.wordmarkShadowMaterial.specularColor = BABYLON.Color3.Black();
+    this.wordmarkShadowMaterial.backFaceCulling = false;
+    this.wordmarkShadowMaterial.transparencyMode =
+      BABYLON.Material.MATERIAL_ALPHABLEND;
+    this.wordmarkShadowMaterial.opacityTexture = this.wordmarkTexture;
+    this.wordmarkShadowMaterial.alpha = 0;
+
+    const shadowOffsets = [
+      [0.0, -0.008],
+      [-0.006, 0.004],
+      [0.006, 0.004],
+      [0.0, -0.014],
+    ];
+    this.wordmarkShadowPlanes = shadowOffsets.map(([dx, dy], idx) => {
+      const plane = BABYLON.MeshBuilder.CreatePlane(
+        `menu_new_yokosuka_wordmark_shadow_${idx}`,
+        { width: 1, height: 1 },
+        this.wordmarkScene,
+      );
+      plane.position.set(dx, -0.04 + dy, 0.02 + idx * 0.002);
+      plane.alphaIndex = 1;
+      plane.material = this.wordmarkShadowMaterial;
+      return plane;
+    });
+
     this.wordmarkTargetAlpha = accountMenuIsVisible() ? 0 : 0.9;
     this.wordmarkMaterial.alpha = this.wordmarkTargetAlpha;
+
+    this.applyThemeBlend(this.darkModeBlend);
+
     this.onAccountMenuVisibility = (event) => {
       this.wordmarkTargetAlpha = event.detail?.visible ? 0 : 0.9;
     };
@@ -267,11 +394,67 @@ export class MenuBackgroundScene {
       this.onAccountMenuVisibility,
     );
 
+    this.onEntryThemeChange = (event) => {
+      const nextTheme = event.detail?.theme || getEntryTheme();
+      this.darkModeTarget = nextTheme === "dark" ? 1 : 0;
+    };
+    window.addEventListener(
+      ENTRY_THEME_CHANGE_EVENT,
+      this.onEntryThemeChange,
+    );
+
+    this.colorSchemeMedia = window.matchMedia?.("(prefers-color-scheme: dark)") || null;
+    this.onColorSchemeChange = (event) => {
+      if (readStoredEntryTheme()) return;
+      this.darkModeTarget = event.matches ? 1 : 0;
+    };
+    this.colorSchemeMedia?.addEventListener?.("change", this.onColorSchemeChange);
+
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas.parentElement);
     this.renderLoop = () => this.render();
     this.readinessRevision = 0;
     this.resize();
+  }
+
+  applyThemeBlend(t) {
+    this.cloudMaterial.setFloat("darkMode", t);
+    this.scene.clearColor.r = MENU_BACKGROUND_COLOR.red
+      + (MENU_NIGHT_BACKGROUND_COLOR.red - MENU_BACKGROUND_COLOR.red) * t;
+    this.scene.clearColor.g = MENU_BACKGROUND_COLOR.green
+      + (MENU_NIGHT_BACKGROUND_COLOR.green - MENU_BACKGROUND_COLOR.green) * t;
+    this.scene.clearColor.b = MENU_BACKGROUND_COLOR.blue
+      + (MENU_NIGHT_BACKGROUND_COLOR.blue - MENU_BACKGROUND_COLOR.blue) * t;
+
+    // Soften the spinning Phoenix emblem into a moody, translucent moonlit
+    // watermark at night so the title script reads effortlessly over it.
+    const logoR = 1.0 + (0.48 - 1.0) * t;
+    const logoG = 1.0 + (0.62 - 1.0) * t;
+    const logoB = 1.0 + (0.86 - 1.0) * t;
+    this.logoMaterial.diffuseColor.set(logoR, logoG, logoB);
+    this.logoMaterial.emissiveColor.set(logoR, logoG, logoB);
+    this.logoMaterial.alpha = 1.0 + (0.34 - 1.0) * t;
+    this.logoGlow.intensity = 0.2 + (0.08 - 0.2) * t;
+
+    const depthR = 0.16 + (0.03 - 0.16) * t;
+    const depthG = 0.3 + (0.06 - 0.3) * t;
+    const depthB = 0.5 + (0.16 - 0.5) * t;
+    const depthAlpha = 0.24 + (0.09 - 0.24) * t;
+    for (const plane of this.logoDepthPlanes) {
+      plane.material.diffuseColor.set(depthR, depthG, depthB);
+      plane.material.emissiveColor.set(depthR, depthG, depthB);
+      plane.material.alpha = depthAlpha;
+    }
+
+    // Crisp luminous white wordmark with dark backdrop shadow in night mode;
+    // classic black wordmark with no shadow in day mode.
+    const wordmarkR = 0.97 * t;
+    const wordmarkG = 0.98 * t;
+    const wordmarkB = 1.0 * t;
+    this.wordmarkMaterial.diffuseColor.set(wordmarkR, wordmarkG, wordmarkB);
+    this.wordmarkMaterial.emissiveColor.set(wordmarkR, wordmarkG, wordmarkB);
+    this.wordmarkShadowMaterial.alpha =
+      (this.wordmarkMaterial.alpha / 0.9) * 0.62 * t;
   }
 
   resize() {
@@ -288,11 +471,15 @@ export class MenuBackgroundScene {
     this.wordmarkCamera.orthoTop = layout.orthoTop;
     this.cloudPlane.scaling.set(layout.aspect, 1, 1);
     this.logoRoot.scaling.set(layout.logoSize, layout.logoSize, 1);
+    const wordmarkHeight = layout.wordmarkWidth / WORDMARK_ASPECT_RATIO;
     this.wordmarkPlane.scaling.set(
       layout.wordmarkWidth,
-      layout.wordmarkWidth / WORDMARK_ASPECT_RATIO,
+      wordmarkHeight,
       1,
     );
+    for (const plane of this.wordmarkShadowPlanes) {
+      plane.scaling.set(layout.wordmarkWidth, wordmarkHeight, 1);
+    }
     this.cloudMaterial.setFloat("aspect", layout.aspect);
   }
 
@@ -326,6 +513,19 @@ export class MenuBackgroundScene {
       : (0.9 / ACCOUNT_MENU_FADE_SECONDS) * frameSeconds;
     this.wordmarkMaterial.alpha += Math.sign(alphaDifference)
       * Math.min(Math.abs(alphaDifference), alphaStep);
+    this.wordmarkShadowMaterial.alpha =
+      (this.wordmarkMaterial.alpha / 0.9) * 0.62 * this.darkModeBlend;
+
+    const themeDifference = this.darkModeTarget - this.darkModeBlend;
+    if (Math.abs(themeDifference) > 1e-4) {
+      const themeStep = this.reducedInterfaceMotion
+        ? Math.abs(themeDifference)
+        : (1 / THEME_TRANSITION_SECONDS) * frameSeconds;
+      this.darkModeBlend += Math.sign(themeDifference)
+        * Math.min(Math.abs(themeDifference), themeStep);
+      this.applyThemeBlend(this.darkModeBlend);
+    }
+
     this.cloudMaterial.setFloat("time", this.elapsedSeconds);
     this.logoRoot.rotation.z = -this.elapsedSeconds * Math.PI / 120;
     this.scene.render();
@@ -341,6 +541,11 @@ export class MenuBackgroundScene {
       ACCOUNT_MENU_VISIBILITY_EVENT,
       this.onAccountMenuVisibility,
     );
+    window.removeEventListener(
+      ENTRY_THEME_CHANGE_EVENT,
+      this.onEntryThemeChange,
+    );
+    this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
     this.wordmarkScene.dispose();
     this.scene.dispose();
   }

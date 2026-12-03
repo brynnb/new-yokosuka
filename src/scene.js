@@ -287,13 +287,16 @@ export function createScene() {
 }
 
 export function fitCameraToMeshes(meshes) {
+  const character = Boolean(meshes[0]?.metadata?.viewerCharacterName);
   const scene = state.scene;
   let min = new BABYLON.Vector3(Infinity, Infinity, Infinity);
   let max = new BABYLON.Vector3(-Infinity, -Infinity, -Infinity);
   let foundMesh = false;
 
   meshes.forEach((m) => {
-    const boundingInfo = m.getHierarchyBoundingVectors(true);
+    const boundingInfo = m.getHierarchyBoundingVectors(true, node => !character || (
+      node.isEnabled() && node.isVisible !== false && node.visibility !== 0
+    ));
     // Sanity check for massive/empty bounds
     if (boundingInfo.min.x !== Infinity && !isNaN(boundingInfo.min.x)) {
       if (
@@ -322,7 +325,12 @@ export function fitCameraToMeshes(meshes) {
 
   // HEURISTIC: For medium-sized models (buildings/chunks), place camera AT specific point
   // This is useful for browsing world map chunks that are pre-positioned.
-  if (size >= 5 && size < 50) {
+  if (character) {
+    const camera = scene.activeCamera;
+    const distance = Math.max((max.y - min.y) * 0.68 / Math.tan(camera.fov / 2), size * 0.94);
+    camera.setTarget(center);
+    setCameraPosition(camera, new BABYLON.Vector3(center.x, center.y, center.z - distance));
+  } else if (size >= 5 && size < 50) {
     scene.activeCamera.setTarget(center);
     setCameraPosition(
       scene.activeCamera,

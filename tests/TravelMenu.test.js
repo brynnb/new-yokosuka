@@ -4,6 +4,7 @@ import exploration from '../play/data/shenmue2-exploration-worlds.json' with {ty
 
 import {
   CUTSCENE_SELECTIONS,
+  INTRO_CUTSCENE_SELECTIONS,
   SHENMUE_II_TRAVEL_DESTINATIONS,
   TRAVEL_DESTINATION_GROUPS,
   TRAVEL_DESTINATIONS,
@@ -44,12 +45,21 @@ test("travel dropdown groups every destination by game", () => {
   ]);
 });
 
-test("cutscene dropdown preserves the curated scene order", () => {
+test("sidebar offers only the four opening cutscenes in sequence", () => {
+  assert.deepEqual(INTRO_CUTSCENE_SELECTIONS.map(([id]) => id), [
+    "S1-OP02-00", "S1-000", "S1-OP00-MAIL", "S1-OP00-DREAM",
+  ]);
+  assert.ok(INTRO_CUTSCENE_SELECTIONS.every((entry) => CUTSCENE_SELECTIONS.includes(entry)));
+});
+
+test("internal cutscene catalog preserves the curated scene order", () => {
   assert.deepEqual(CUTSCENE_SELECTIONS, [
     ["S1-HOUO-01", "Phoenix Mirror — Ryo and Fuku-san"],
     ["S1-TOKI-01", "Chinese Letter — Xia Xiu Yu"],
     ["S1-OP02-00", "Opening Vision — Shenhua and the Hawk"],
     ["S1-000", "Introduction — Iwao's Murder"],
+    ["S1-OP00-MAIL", "Introduction — Ine-san Collects the Mail"],
+    ["S1-OP00-DREAM", "Introduction — Lan Di Dream and Awakening"],
     ["S1-DRAUTH-01", "DRAUTH — Sequence 1"],
     ["S1-DRAUTH-02", "DRAUTH — Sequence 2"],
     ["S1-YQ14-01", "Heartbeats Alley — Confrontation"],
@@ -68,7 +78,7 @@ test("cutscene dropdown preserves the curated scene order", () => {
     ]),
     ["S1-DNOZ-01", "Nozomi's Confession"],
     ["S1-DNOZ-02", "Nozomi's Tears"],
-    ["S1-TGMA-01", "Fuku-san's Letter"],
+    ["S1-TGMA-01", "Fuku-san — The Chinese Letter"],
     ...Array.from({ length: 8 }, (_, index) => [
       `S1-JHW0-${String(index + 1).padStart(2, "0")}`,
       `Fuku-san's Move Training — Sequence ${index + 1}`,

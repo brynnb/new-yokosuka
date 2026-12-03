@@ -6,7 +6,7 @@
     "schedules": "play/data/scheduled-actors/*.json",
     "operationOneEvidence": "tools/evidence/scheduled-actor-operation-one-motion-evidence.json"
   },
-  "evidenceBoundary": "FUN_0c092f14 resolves operation 0x02, 0x1a, linked-interaction, and nonzero operation 0x30 action-controller values through the executable's process-wide registered bank ranges; the operation code does not select a bank. The live Disc-1 registry maps (0x0000,0x0618) to the process-wide MOTION bank and (0x8000,0x8358) to M_MOBJ, with exclusive bounds and one-based request IDs. Operation 0x01 handler 0x0c11f948 copies its movement operand verbatim into actor current motion +0x06. Its 24 source values therefore resolve directly through those same registered ranges to 24 exact MOTION/M_MOBJ sequences; there is no hand-authored browser movement-family table and no invented M_MBAS entry/exit substitution. Operation 0x1c's secondary-control word is the actor motion request used while its authored secondary object owns the route; reviewed forklift captures match those words exactly at actor +0x06. Subtype-1 operation 0x17 selects one of its first two control values using the native PRNG modulo two; both authored candidates are retained in this manifest. Unresolved states remain unanimated rather than using a guessed clip. Operation 0x19 directly submits operand one to controller request 0x0c10d77c through handler 0x0c11f804; its nonzero requests are included and zero tears the request down. Operation 0x30 handler 0x0c11f026 submits its nonzero operand through the same 0x0c10d77c request path in controller mode 7; 0x0c10d7f6 then resolves that operand through FUN_0c092f14. Its zero form calls 0x0c11efd2 and removes the action controller. Operation 0x35 writes the operation-1 route-completion override at actor +0x1c0. The route handler stores the resolved state at +0xf4 and installs it into current motion +0x06 when movement completes; nonzero overrides are included exactly. Native helper 0x0c114cd4 derives operation-1 path step from the active motion's horizontal root displacement and frame span; movement profiles retain that per-update value and the native looping span.",
+  "evidenceBoundary": "FUN_0c092f14 resolves operation 0x02, 0x1a (including paired secondary control motions and nested operation-0x16 subordinate-stream records), linked-interaction, and nonzero operation 0x30 action-controller values through the executable's process-wide registered bank ranges; the operation code does not select a bank. The live Disc-1 registry maps (0x0000,0x0618) to the process-wide MOTION bank and (0x8000,0x8358) to M_MOBJ, with exclusive bounds and one-based request IDs. Operation 0x01 handler 0x0c11f948 copies its movement operand verbatim into actor current motion +0x06. Its 24 source values therefore resolve directly through those same registered ranges to 24 exact MOTION/M_MOBJ sequences; there is no hand-authored browser movement-family table and no invented M_MBAS entry/exit substitution. Operation 0x1c's secondary-control word is the actor motion request used while its authored secondary object owns the route; reviewed forklift captures match those words exactly at actor +0x06. Subtype-1 operation 0x17 selects one of its first two control values using the native PRNG modulo two; both authored candidates are retained in this manifest. Unresolved states remain unanimated rather than using a guessed clip. Operation 0x19 directly submits operand one to controller request 0x0c10d77c through handler 0x0c11f804; its nonzero requests are included and zero tears the request down. Operation 0x30 handler 0x0c11f026 submits its nonzero operand through the same 0x0c10d77c request path in controller mode 7; 0x0c10d7f6 then resolves that operand through FUN_0c092f14. Its zero form calls 0x0c11efd2 and removes the action controller. Operation 0x35 writes the operation-1 route-completion override at actor +0x1c0. The route handler stores the resolved state at +0xf4 and installs it into current motion +0x06 when movement completes; nonzero overrides are included exactly. Native helper 0x0c114cd4 derives operation-1 path step from the active motion's horizontal root displacement and frame span; movement profiles retain that per-update value and the native looping span.",
   "registeredStateRanges": [
     {
       "bank": "free",
@@ -421,6 +421,11 @@
         "name": "DEB_HAKUSHU_LP_F"
       },
       {
+        "motionId": 32792,
+        "index": 23,
+        "name": "DEB_ISDA_SIT_LP_F"
+      },
+      {
         "motionId": 32793,
         "index": 24,
         "name": "DEB_KYOROKYORO_BACK_LP_F"
@@ -464,6 +469,11 @@
         "motionId": 32807,
         "index": 38,
         "name": "DEB_TUKURU_PIZA_TALK_ACTION_LP_F"
+      },
+      {
+        "motionId": 32808,
+        "index": 39,
+        "name": "DEB_TUKURU_PIZA_TALK_LP_F"
       },
       {
         "motionId": 32810,
@@ -621,6 +631,11 @@
         "name": "GAK_TALK_YOROKOBU_LP_F"
       },
       {
+        "motionId": 32852,
+        "index": 83,
+        "name": "GAK_TATI_KOSITE_LP_F"
+      },
+      {
         "motionId": 32853,
         "index": 84,
         "name": "GAK_TATI_LP_F"
@@ -666,6 +681,11 @@
         "name": "JIJ_BIKESHOP_B_LP_F"
       },
       {
+        "motionId": 32877,
+        "index": 108,
+        "name": "JIJ_BOO_ONECUP_LP_F"
+      },
+      {
         "motionId": 32878,
         "index": 109,
         "name": "JIJ_FKO_STAND_KYORO_LP_F"
@@ -674,6 +694,11 @@
         "motionId": 32879,
         "index": 110,
         "name": "JIJ_FKO_STAND_TALK_LP_F"
+      },
+      {
+        "motionId": 32881,
+        "index": 112,
+        "name": "JIJ_GRKN_ONECUP_LP_F"
       },
       {
         "motionId": 32882,
@@ -716,6 +741,16 @@
         "name": "JIJ_JIJ_WALK_ARM_LP"
       },
       {
+        "motionId": 32898,
+        "index": 129,
+        "name": "JIJ_JJI_TALK_SUWARU_NAGUSAMERU_LP_F"
+      },
+      {
+        "motionId": 32899,
+        "index": 130,
+        "name": "JIJ_KAIWA_NEMURI_LP_F"
+      },
+      {
         "motionId": 32900,
         "index": 131,
         "name": "JIJ_KIZAMU_LP_F"
@@ -724,6 +759,11 @@
         "motionId": 32901,
         "index": 132,
         "name": "JIJ_LYO_TORIKAGO_NOZOKU_LP_F"
+      },
+      {
+        "motionId": 32902,
+        "index": 133,
+        "name": "JIJ_LYU_SIT_MIMAWASU_LP_F"
       },
       {
         "motionId": 32903,
@@ -764,6 +804,11 @@
         "motionId": 32911,
         "index": 142,
         "name": "JIJ_NABEFURI_ST_F"
+      },
+      {
+        "motionId": 32912,
+        "index": 143,
+        "name": "JIJ_NERU_ONECUP_LP_F"
       },
       {
         "motionId": 32915,
@@ -836,6 +881,11 @@
         "name": "JIJ_SIKOMI_TALK_LP_F"
       },
       {
+        "motionId": 32930,
+        "index": 161,
+        "name": "JIJ_SINBUN_TALK_SIT_LP_F"
+      },
+      {
         "motionId": 32931,
         "index": 162,
         "name": "JIJ_SINBUN_YOMU_SIT_LP_F"
@@ -864,6 +914,11 @@
         "motionId": 32936,
         "index": 167,
         "name": "JIJ_SIT_AGURA_ST_F"
+      },
+      {
+        "motionId": 32939,
+        "index": 170,
+        "name": "JIJ_SIT_LP_F"
       },
       {
         "motionId": 32940,
@@ -901,6 +956,11 @@
         "name": "JIJ_TABAKO_LP_F"
       },
       {
+        "motionId": 32947,
+        "index": 178,
+        "name": "JIJ_TALK_ACTION_KOSITE_LP_F"
+      },
+      {
         "motionId": 32948,
         "index": 179,
         "name": "JIJ_TALK_ACTION_OLD_LP_F"
@@ -909,6 +969,21 @@
         "motionId": 32949,
         "index": 180,
         "name": "JIJ_TALK_LP_F"
+      },
+      {
+        "motionId": 32950,
+        "index": 181,
+        "name": "JIJ_TALK_LP_WAPPENSHOP_F"
+      },
+      {
+        "motionId": 32951,
+        "index": 182,
+        "name": "JIJ_TALK_ONECUP_LP_F"
+      },
+      {
+        "motionId": 32952,
+        "index": 183,
+        "name": "JIJ_TALK_TABAKO_LP_F"
       },
       {
         "motionId": 32953,
@@ -959,6 +1034,11 @@
         "motionId": 32962,
         "index": 193,
         "name": "JIJ_YKHI_MIHARI_LP_F"
+      },
+      {
+        "motionId": 32963,
+        "index": 194,
+        "name": "JIJ_YKHI_TATI_KOSITE_LP_F"
       },
       {
         "motionId": 32965,
@@ -1021,6 +1101,11 @@
         "name": "OTH_BTN_TALK_MILK_LP_HB_F"
       },
       {
+        "motionId": 32991,
+        "index": 222,
+        "name": "OTH_BTN_TALK_SHAKER_LP_F"
+      },
+      {
         "motionId": 32992,
         "index": 223,
         "name": "OTH_CHU_MITERU_TOBAKU_LP_F"
@@ -1046,6 +1131,11 @@
         "name": "OTH_ECHO_MATIAWASE_MIMAWASU_LP_F"
       },
       {
+        "motionId": 32998,
+        "index": 229,
+        "name": "OTH_EIR_UTOUTO_LP_02323E"
+      },
+      {
         "motionId": 32999,
         "index": 230,
         "name": "OTH_FRG_NADAMERU_LP_F"
@@ -1064,6 +1154,16 @@
         "motionId": 33003,
         "index": 234,
         "name": "OTH_FUK_KAIWA_LP_F"
+      },
+      {
+        "motionId": 33006,
+        "index": 237,
+        "name": "OTH_GAMECENTER_TALK_LP_F"
+      },
+      {
+        "motionId": 33007,
+        "index": 238,
+        "name": "OTH_GST_TALK_45_LP_SAKE_F"
       },
       {
         "motionId": 33008,
@@ -1096,6 +1196,11 @@
         "name": "OTH_HIJI_F"
       },
       {
+        "motionId": 33015,
+        "index": 246,
+        "name": "OTH_JONO_SIT_NOMU_LP_F"
+      },
+      {
         "motionId": 33016,
         "index": 247,
         "name": "OTH_KAMAE_EN_F"
@@ -1119,6 +1224,11 @@
         "motionId": 33020,
         "index": 251,
         "name": "OTH_LOOK_PUNF_LP_F"
+      },
+      {
+        "motionId": 33022,
+        "index": 253,
+        "name": "OTH_MAN_ARAU_EN_F"
       },
       {
         "motionId": 33023,
@@ -1146,9 +1256,24 @@
         "name": "OTH_MAN_NOBI_LP_F"
       },
       {
+        "motionId": 33028,
+        "index": 259,
+        "name": "OTH_MAN_SIT_YAKUZA_LP_F"
+      },
+      {
         "motionId": 33029,
         "index": 260,
         "name": "OTH_MAN_TALK_AGOTE_LP"
+      },
+      {
+        "motionId": 33031,
+        "index": 262,
+        "name": "OTH_MAN_TALK_CAUNTER_LP"
+      },
+      {
+        "motionId": 33032,
+        "index": 263,
+        "name": "OTH_MAN_TALK_CAUNTER_LP_H75_F"
       },
       {
         "motionId": 33033,
@@ -1176,9 +1301,24 @@
         "name": "OTH_MAN_TALK_NADAMERU_KABAN_LP_F"
       },
       {
+        "motionId": 33040,
+        "index": 271,
+        "name": "OTH_MAN_TALK_SUSI_LP_F"
+      },
+      {
+        "motionId": 33041,
+        "index": 272,
+        "name": "OTH_MAN_TALK_SUWARU_YOROKOBU_LP_F"
+      },
+      {
         "motionId": 33042,
         "index": 273,
         "name": "OTH_MAN_TALK_YAKUZA_LP_F"
+      },
+      {
+        "motionId": 33043,
+        "index": 274,
+        "name": "OTH_MAN_TATI_YUDERU_LP_F"
       },
       {
         "motionId": 33044,
@@ -1231,6 +1371,11 @@
         "name": "OTH_RIDE_FORKLIFT_LP_F"
       },
       {
+        "motionId": 33061,
+        "index": 292,
+        "name": "OTH_SAJO_TALK_CAUNTER_LP_H75_F"
+      },
+      {
         "motionId": 33062,
         "index": 293,
         "name": "OTH_SEIZA_EN_F"
@@ -1271,6 +1416,16 @@
         "name": "OTH_SEIZA_SYAKYO_ST_F"
       },
       {
+        "motionId": 33071,
+        "index": 302,
+        "name": "OTH_SIT_DESK_CLO_LP_F"
+      },
+      {
+        "motionId": 33074,
+        "index": 305,
+        "name": "OTH_SIT_LP_F"
+      },
+      {
         "motionId": 33076,
         "index": 307,
         "name": "OTH_SJO_HUKU_END_GLASS_SAGASESANTOU"
@@ -1286,6 +1441,11 @@
         "name": "OTH_SJO_HUKU_ST_GLASS_SAGASESANTOU"
       },
       {
+        "motionId": 33079,
+        "index": 310,
+        "name": "OTH_SOBA_SIT_DESK_CLO_LP_F"
+      },
+      {
         "motionId": 33080,
         "index": 311,
         "name": "OTH_SOJI_MOP_LP_F"
@@ -1294,6 +1454,31 @@
         "motionId": 33082,
         "index": 313,
         "name": "OTH_SUSIYA_NIGIRU_LP_F"
+      },
+      {
+        "motionId": 33083,
+        "index": 314,
+        "name": "OTH_SUSIYA_TALK_LP_F"
+      },
+      {
+        "motionId": 33084,
+        "index": 315,
+        "name": "OTH_SUSIYA_TALK_NIGIRU_LP_F"
+      },
+      {
+        "motionId": 33085,
+        "index": 316,
+        "name": "OTH_TABERU_RAAMEN_CLO_EN_F"
+      },
+      {
+        "motionId": 33086,
+        "index": 317,
+        "name": "OTH_TABERU_RAAMEN_CLO_LP_F"
+      },
+      {
+        "motionId": 33087,
+        "index": 318,
+        "name": "OTH_TABERU_RAAMEN_CLO_ST_F"
       },
       {
         "motionId": 33088,
@@ -1379,6 +1564,11 @@
         "motionId": 33104,
         "index": 335,
         "name": "OTH_THO_TALK_STAND_YANKII_LP_F"
+      },
+      {
+        "motionId": 33106,
+        "index": 337,
+        "name": "OTH_TKSA_SIT_WORK_LP_F"
       },
       {
         "motionId": 33107,
@@ -1621,6 +1811,11 @@
         "name": "SIN_SKETCH_LP_F"
       },
       {
+        "motionId": 33184,
+        "index": 415,
+        "name": "SIN_SKETCH_TALK_LP_F"
+      },
+      {
         "motionId": 33185,
         "index": 416,
         "name": "SIN_SYABERU_LP_F"
@@ -1666,6 +1861,11 @@
         "name": "SYP_AKM_ODOROKU_LP_HISASIBURI"
       },
       {
+        "motionId": 33197,
+        "index": 428,
+        "name": "SYP_AKM_SIT_SOFA_LP_BAR"
+      },
+      {
         "motionId": 33198,
         "index": 429,
         "name": "SYP_ANK_YATAI_SEIRI_LP_F"
@@ -1696,6 +1896,21 @@
         "name": "SYP_B_SYABERU_LP_0123"
       },
       {
+        "motionId": 33204,
+        "index": 435,
+        "name": "SYP_EAT_PIZA_EN_F"
+      },
+      {
+        "motionId": 33205,
+        "index": 436,
+        "name": "SYP_EAT_PIZA_LP_F"
+      },
+      {
+        "motionId": 33206,
+        "index": 437,
+        "name": "SYP_EAT_PIZA_ST_F"
+      },
+      {
         "motionId": 33207,
         "index": 438,
         "name": "SYP_FKO_SIT_NEKOLOOK_LP_F"
@@ -1704,6 +1919,11 @@
         "motionId": 33208,
         "index": 439,
         "name": "SYP_FKO_STAND_TALK_LP_F"
+      },
+      {
+        "motionId": 33209,
+        "index": 440,
+        "name": "SYP_FUNIKI_TALK_EAT_PIZA_LP_F"
       },
       {
         "motionId": 33211,
@@ -1721,6 +1941,11 @@
         "name": "SYP_HAKUSHU_LP_F"
       },
       {
+        "motionId": 33214,
+        "index": 445,
+        "name": "SYP_HANATABA_TALK_LP_F"
+      },
+      {
         "motionId": 33215,
         "index": 446,
         "name": "SYP_HANATABA_TUKURI_LP_F"
@@ -1734,6 +1959,11 @@
         "motionId": 33217,
         "index": 448,
         "name": "SYP_ISYM_STAND_ARM_LP_F"
+      },
+      {
+        "motionId": 33218,
+        "index": 449,
+        "name": "SYP_IZAWA_STAND_TALK_LP_F"
       },
       {
         "motionId": 33219,
@@ -1816,6 +2046,16 @@
         "name": "SYP_MNA_TALK_LP_F"
       },
       {
+        "motionId": 33236,
+        "index": 467,
+        "name": "SYP_MSTA_TABERU_RAAMEN_EN_F"
+      },
+      {
+        "motionId": 33237,
+        "index": 468,
+        "name": "SYP_MSTA_TALK_LP_CAUNTER_F"
+      },
+      {
         "motionId": 33243,
         "index": 474,
         "name": "SYP_SEIRI_LP_F"
@@ -1824,6 +2064,11 @@
         "motionId": 33244,
         "index": 475,
         "name": "SYP_SEXY_WALK_LP_F"
+      },
+      {
+        "motionId": 33248,
+        "index": 479,
+        "name": "SYP_SIT_DESK_LP_F"
       },
       {
         "motionId": 33251,
@@ -1856,6 +2101,21 @@
         "name": "SYP_SYP_WALK_LP"
       },
       {
+        "motionId": 33273,
+        "index": 504,
+        "name": "SYP_TABERU_RAAMEN_EN_F"
+      },
+      {
+        "motionId": 33274,
+        "index": 505,
+        "name": "SYP_TABERU_RAAMEN_LP_F"
+      },
+      {
+        "motionId": 33275,
+        "index": 506,
+        "name": "SYP_TABERU_RAAMEN_ST_F"
+      },
+      {
         "motionId": 33276,
         "index": 507,
         "name": "SYP_TALK_ACTION_ONEGAI_F"
@@ -1871,6 +2131,11 @@
         "name": "SYP_TALK_B_SYORUI_LP_F"
       },
       {
+        "motionId": 33279,
+        "index": 510,
+        "name": "SYP_TALK_EAT_PIZA_LP_F"
+      },
+      {
         "motionId": 33282,
         "index": 513,
         "name": "SYP_TATI_LP_F"
@@ -1884,6 +2149,11 @@
         "motionId": 33285,
         "index": 516,
         "name": "SYP_TATI_TEKUMU_L_LP_F"
+      },
+      {
+        "motionId": 33286,
+        "index": 517,
+        "name": "SYP_TUMAMU_45_LP_SAKE"
       },
       {
         "motionId": 33287,
@@ -1909,6 +2179,26 @@
         "motionId": 33291,
         "index": 522,
         "name": "SYP_WOM_MIWATASU"
+      },
+      {
+        "motionId": 33292,
+        "index": 523,
+        "name": "SYP_WOM_MOTU_ZOUKIN_LP_F"
+      },
+      {
+        "motionId": 33293,
+        "index": 524,
+        "name": "SYP_WOM_NOMU_EN_CAUNTER_F"
+      },
+      {
+        "motionId": 33294,
+        "index": 525,
+        "name": "SYP_WOM_NOMU_LP_CAUNTER_F"
+      },
+      {
+        "motionId": 33295,
+        "index": 526,
+        "name": "SYP_WOM_NOMU_ST_CAUNTER_F"
       },
       {
         "motionId": 33296,
@@ -1976,6 +2266,11 @@
         "name": "YKI_BTN_HURU_SHAKER_ST_F"
       },
       {
+        "motionId": 33311,
+        "index": 542,
+        "name": "YKI_BTN_TALK_SHAKER_LP_F"
+      },
+      {
         "motionId": 33312,
         "index": 543,
         "name": "YKI_BXR_KUSSIN_EN_F"
@@ -2006,6 +2301,11 @@
         "name": "YKI_BXR_SHADOW_ST_F"
       },
       {
+        "motionId": 33318,
+        "index": 549,
+        "name": "YKI_BXR_TALK_ACTION_LP_F"
+      },
+      {
         "motionId": 33319,
         "index": 550,
         "name": "YKI_DAISYA_OSI_WALK_LP_F"
@@ -2026,6 +2326,16 @@
         "name": "YKI_DJUN_YUBISASI_F"
       },
       {
+        "motionId": 33323,
+        "index": 554,
+        "name": "YKI_EAT_BARGARSHOP_CLO_EN_F"
+      },
+      {
+        "motionId": 33324,
+        "index": 555,
+        "name": "YKI_EAT_BARGARSHOP_CLO_ST_F"
+      },
+      {
         "motionId": 33325,
         "index": 556,
         "name": "YKI_EAT_JIBETA_BENTO_EN_F"
@@ -2041,6 +2351,21 @@
         "name": "YKI_EAT_JIBETA_BENTO_ST_F"
       },
       {
+        "motionId": 33329,
+        "index": 560,
+        "name": "YKI_GAMECENTER_ASOBU_LP_F"
+      },
+      {
+        "motionId": 33331,
+        "index": 562,
+        "name": "YKI_GAMECENTER_ODOROKU_F"
+      },
+      {
+        "motionId": 33333,
+        "index": 564,
+        "name": "YKI_GST_TALK_45_LP_SAKE"
+      },
+      {
         "motionId": 33335,
         "index": 566,
         "name": "YKI_HDEI_TALK_NAGUSAMERU_LP_F"
@@ -2054,6 +2379,11 @@
         "motionId": 33337,
         "index": 568,
         "name": "YKI_HOI_SEIRI_NIKU_LP_F"
+      },
+      {
+        "motionId": 33338,
+        "index": 569,
+        "name": "YKI_HOI_STAND_TALK_LP_F"
       },
       {
         "motionId": 33339,
@@ -2096,9 +2426,19 @@
         "name": "YKI_IRERU_SAKE_TAKE_BOTTLE_F"
       },
       {
+        "motionId": 33347,
+        "index": 578,
+        "name": "YKI_IRERU_SAKE_TALK_LP_F"
+      },
+      {
         "motionId": 33348,
         "index": 579,
         "name": "YKI_JIBETA_BENTO_LP_F"
+      },
+      {
+        "motionId": 33349,
+        "index": 580,
+        "name": "YKI_JIM_SIGOTO_SIT_LP_F"
       },
       {
         "motionId": 33350,
@@ -2124,6 +2464,11 @@
         "motionId": 33354,
         "index": 585,
         "name": "YKI_KIM_STAND_TANA_LP_F"
+      },
+      {
+        "motionId": 33355,
+        "index": 586,
+        "name": "YKI_KTI_SIT_NOMU_LP_F"
       },
       {
         "motionId": 33356,
@@ -2186,9 +2531,29 @@
         "name": "YKI_MMR_SETUMEI_LP_F"
       },
       {
+        "motionId": 33368,
+        "index": 599,
+        "name": "YKI_MRA_BENTOU_LP_F"
+      },
+      {
+        "motionId": 33369,
+        "index": 600,
+        "name": "YKI_MTRI_TUMAMU_45_LP_SAKE_F"
+      },
+      {
         "motionId": 33370,
         "index": 601,
         "name": "YKI_MYU_KYORO_LP_F"
+      },
+      {
+        "motionId": 33372,
+        "index": 603,
+        "name": "YKI_NOMR_SUSIYA_TABERU_LP_F"
+      },
+      {
+        "motionId": 33373,
+        "index": 604,
+        "name": "YKI_NOMR_TABERU_RAAMEN_LP_F"
       },
       {
         "motionId": 33376,
@@ -2266,6 +2631,11 @@
         "name": "YKI_SEIRI_NIKU_LP_F"
       },
       {
+        "motionId": 33393,
+        "index": 624,
+        "name": "YKI_SGRH_SUSIYA_TABERU_LP_F"
+      },
+      {
         "motionId": 33394,
         "index": 625,
         "name": "YKI_SHN_STAND_KAMERA_ED_F"
@@ -2281,14 +2651,44 @@
         "name": "YKI_SHN_TALK_LP_F"
       },
       {
+        "motionId": 33398,
+        "index": 629,
+        "name": "YKI_SIT_DESK_CLO_LP_F"
+      },
+      {
+        "motionId": 33400,
+        "index": 631,
+        "name": "YKI_SIT_DESK_LP_F"
+      },
+      {
+        "motionId": 33402,
+        "index": 633,
+        "name": "YKI_SIT_LP_F"
+      },
+      {
+        "motionId": 33404,
+        "index": 635,
+        "name": "YKI_SJO_SIT_TABAKO_F"
+      },
+      {
         "motionId": 33405,
         "index": 636,
         "name": "YKI_SOJI_HAKI_LP_F"
       },
       {
+        "motionId": 33406,
+        "index": 637,
+        "name": "YKI_SRY_TALK_LP_F"
+      },
+      {
         "motionId": 33407,
         "index": 638,
         "name": "YKI_STAND_KEIBI_LP_F"
+      },
+      {
+        "motionId": 33408,
+        "index": 639,
+        "name": "YKI_SUSIYA_TALK_ACTION_B_LP_F"
       },
       {
         "motionId": 33410,
@@ -2299,6 +2699,41 @@
         "motionId": 33411,
         "index": 642,
         "name": "YKI_TABAKO_UNKO_LP_F"
+      },
+      {
+        "motionId": 33412,
+        "index": 643,
+        "name": "YKI_TABERU_RAAMEN_CLO_EN_F"
+      },
+      {
+        "motionId": 33413,
+        "index": 644,
+        "name": "YKI_TABERU_RAAMEN_CLO_LP_F"
+      },
+      {
+        "motionId": 33414,
+        "index": 645,
+        "name": "YKI_TABERU_RAAMEN_CLO_ST_F"
+      },
+      {
+        "motionId": 33415,
+        "index": 646,
+        "name": "YKI_TABERU_RAAMEN_EN_F"
+      },
+      {
+        "motionId": 33416,
+        "index": 647,
+        "name": "YKI_TABERU_RAAMEN_LP_F"
+      },
+      {
+        "motionId": 33417,
+        "index": 648,
+        "name": "YKI_TABERU_RAAMEN_ST_F"
+      },
+      {
+        "motionId": 33418,
+        "index": 649,
+        "name": "YKI_TAKI_SIT_LP_F"
       },
       {
         "motionId": 33419,
@@ -2331,6 +2766,11 @@
         "name": "YKI_TALK_JIBETA_BENTO_LP_F"
       },
       {
+        "motionId": 33427,
+        "index": 658,
+        "name": "YKI_TALK_RAAMEN_CLO_LP_F"
+      },
+      {
         "motionId": 33428,
         "index": 659,
         "name": "YKI_TALK_TYOUBO_TA_LP_F"
@@ -2339,6 +2779,11 @@
         "motionId": 33429,
         "index": 660,
         "name": "YKI_TALK_UNKO_LP_F"
+      },
+      {
+        "motionId": 33430,
+        "index": 661,
+        "name": "YKI_TASIKAMERU_HI_MAJAN_LP_F"
       },
       {
         "motionId": 33431,
@@ -2381,9 +2826,24 @@
         "name": "YKI_THO_TALK_STAND_YANKII_LP_F"
       },
       {
+        "motionId": 33445,
+        "index": 676,
+        "name": "YKI_TKM_THINK_A_LP_F"
+      },
+      {
+        "motionId": 33446,
+        "index": 677,
+        "name": "YKI_TKM_THINK_B_LP_F"
+      },
+      {
         "motionId": 33447,
         "index": 678,
         "name": "YKI_TMHN_KOSITE_LP_F"
+      },
+      {
+        "motionId": 33449,
+        "index": 680,
+        "name": "YKI_TORU_HI_MAJAN_LP_F"
       },
       {
         "motionId": 33450,
@@ -2461,6 +2921,11 @@
         "name": "GAK_TALK_OMEDETO_LP_F"
       },
       {
+        "motionId": 33472,
+        "index": 703,
+        "name": "JIJ_MURA_SIT_LP_F"
+      },
+      {
         "motionId": 33473,
         "index": 704,
         "name": "JIJ_RKKI_KYORO_LP_F"
@@ -2474,6 +2939,11 @@
         "motionId": 33475,
         "index": 706,
         "name": "OTH_OITUME_D_LP_F"
+      },
+      {
+        "motionId": 33476,
+        "index": 707,
+        "name": "OTH_WARAU_45_LP_SAKE_F"
       },
       {
         "motionId": 33477,
@@ -2526,9 +2996,24 @@
         "name": "YKI_SGRH_TATI_KOSITE_2_LP_F"
       },
       {
+        "motionId": 33487,
+        "index": 718,
+        "name": "JIJ_GRKN_SIT_LP_F"
+      },
+      {
+        "motionId": 33488,
+        "index": 719,
+        "name": "JIJ_MURA_SIT_MIMAWASU_LP_F"
+      },
+      {
         "motionId": 33489,
         "index": 720,
         "name": "OTH_MAN_STAND_TATAZUMI_AGOTE_LP_F"
+      },
+      {
+        "motionId": 33490,
+        "index": 721,
+        "name": "OTH_MAN_STAND_TATAZUMI_KATATEKOSI_LP_F"
       },
       {
         "motionId": 33491,
@@ -2554,6 +3039,16 @@
         "motionId": 33498,
         "index": 729,
         "name": "YKI_STAND_KEIBI2_LP_F"
+      },
+      {
+        "motionId": 33499,
+        "index": 730,
+        "name": "YKI_TATM_BARGARSHOP_CLO_EN_F"
+      },
+      {
+        "motionId": 33500,
+        "index": 731,
+        "name": "YKI_TATM_BARGARSHOP_CLO_ST_F"
       },
       {
         "motionId": 33503,
@@ -2601,6 +3096,16 @@
         "name": "YKI_KOMN_TALK_LP_F"
       },
       {
+        "motionId": 33513,
+        "index": 744,
+        "name": "YKI_MASR_SIT_UTAU_LP_F"
+      },
+      {
+        "motionId": 33514,
+        "index": 745,
+        "name": "YKI_MASR_SIT_UTAU_ST_F"
+      },
+      {
         "motionId": 33515,
         "index": 746,
         "name": "YKI_TAO_SYURI_LP_F"
@@ -2609,6 +3114,21 @@
         "motionId": 33516,
         "index": 747,
         "name": "OTH_TATI_LP_F"
+      },
+      {
+        "motionId": 33517,
+        "index": 748,
+        "name": "YKI_SAKENOMU_MJQ_SIT_EN_F"
+      },
+      {
+        "motionId": 33518,
+        "index": 749,
+        "name": "YKI_SAKENOMU_MJQ_SIT_LP_F"
+      },
+      {
+        "motionId": 33519,
+        "index": 750,
+        "name": "YKI_SAKENOMU_MJQ_SIT_ST_F"
       },
       {
         "motionId": 33520,
@@ -2681,6 +3201,11 @@
         "name": "YKI_MIMAWASU_HOSI_ST_F"
       },
       {
+        "motionId": 33534,
+        "index": 765,
+        "name": "JIJ_NOMU_ONECUP_LP_F"
+      },
+      {
         "motionId": 33535,
         "index": 766,
         "name": "SIN_ISYM_TATI_UDEGUMI_EN_F"
@@ -2704,6 +3229,21 @@
         "motionId": 33539,
         "index": 770,
         "name": "DEB_TYOUBO_TALK_ACTION_LP_F"
+      },
+      {
+        "motionId": 33540,
+        "index": 771,
+        "name": "OTH_SIT_BENTOU_LP_F"
+      },
+      {
+        "motionId": 33541,
+        "index": 772,
+        "name": "OTH_SKMT_SUSIYA_TABERU_LP_F"
+      },
+      {
+        "motionId": 33542,
+        "index": 773,
+        "name": "SYP_KAIWA_LP_SAKE_45"
       },
       {
         "motionId": 33543,
@@ -2749,6 +3289,11 @@
         "motionId": 33583,
         "index": 814,
         "name": "JIJ_OISI_SIT_MIMAWASU_LP_F"
+      },
+      {
+        "motionId": 33584,
+        "index": 815,
+        "name": "JIJ_TUBO_TALK_LP_F"
       },
       {
         "motionId": 33585,
@@ -2811,6 +3356,26 @@
         "name": "SYP_RYBI_TABAKO_LP_F"
       },
       {
+        "motionId": 33597,
+        "index": 828,
+        "name": "YKI_AKSK_EAT_PIZA_EN_F"
+      },
+      {
+        "motionId": 33598,
+        "index": 829,
+        "name": "YKI_AKSK_EAT_PIZA_LP_F"
+      },
+      {
+        "motionId": 33599,
+        "index": 830,
+        "name": "YKI_AKSK_EAT_PIZA_ST_F"
+      },
+      {
+        "motionId": 33600,
+        "index": 831,
+        "name": "YKI_AKSK_FUNIKI_TALK_EAT_PIZA_LP_F"
+      },
+      {
         "motionId": 33601,
         "index": 832,
         "name": "OTH_MAN_TALK_TEBURA_LP_F"
@@ -2831,6 +3396,11 @@
         "name": "OTH_DRUNK_LP_F"
       },
       {
+        "motionId": 33605,
+        "index": 836,
+        "name": "OTH_YOSI_UTOUTO_LP_F"
+      },
+      {
         "motionId": 33606,
         "index": 837,
         "name": "SYP_MISM_SOJI_LP_F"
@@ -2846,6 +3416,11 @@
         "name": "YKI_YOSI_KAZOERU_JYOUKYAKU_LP_F"
       },
       {
+        "motionId": 33609,
+        "index": 840,
+        "name": "YKI_YOSI_SIT_LP_F"
+      },
+      {
         "motionId": 33610,
         "index": 841,
         "name": "PNW_SUMI_SOJI_TALK_LP_F"
@@ -2856,6 +3431,21 @@
         "name": "SIN_ISYM_UDEGUMI_LP_F"
       },
       {
+        "motionId": 33612,
+        "index": 843,
+        "name": "YKI_EAT_BARGARSHOP_DRINK_LP_CLO_F"
+      },
+      {
+        "motionId": 33613,
+        "index": 844,
+        "name": "YKI_EAT_BARGARSHOP_EAT_LP_CLO_F"
+      },
+      {
+        "motionId": 33614,
+        "index": 845,
+        "name": "YKI_EAT_BARGARSHOP_LP_F"
+      },
+      {
         "motionId": 33615,
         "index": 846,
         "name": "PNW_KAGAMU2_EN_F"
@@ -2864,6 +3454,16 @@
         "motionId": 33616,
         "index": 847,
         "name": "YKI_HATR_GOLF_LP_F"
+      },
+      {
+        "motionId": 33617,
+        "index": 848,
+        "name": "YKI_MAJAN_LP_F"
+      },
+      {
+        "motionId": 33618,
+        "index": 849,
+        "name": "OTH_SIT_YAKUZA_LP_F"
       },
       {
         "motionId": 33619,
@@ -2879,6 +3479,16 @@
         "motionId": 33621,
         "index": 852,
         "name": "YKI_HATR_SOJI_HAKI_LP_F"
+      },
+      {
+        "motionId": 33622,
+        "index": 853,
+        "name": "YKI_TKM_THINK_TALK_LP_F"
+      },
+      {
+        "motionId": 33623,
+        "index": 854,
+        "name": "YKI_MASR_SIT_UTAU_EN2_F"
       }
     ]
   },
@@ -2906,6 +3516,7 @@
       "CAT_CAT_TATI_LP",
       "CAT_CAT_WALK_LP",
       "DEB_HAKUSHU_LP_F",
+      "DEB_ISDA_SIT_LP_F",
       "DEB_KYOROKYORO_BACK_LP_F",
       "DEB_KYOROKYORO_ETC_LP_F",
       "DEB_KYOROKYORO_SUIHEI_LP_F",
@@ -2916,6 +3527,7 @@
       "DEB_TUKURU_PIZA_FUNIKI_TALK_LP_F",
       "DEB_TUKURU_PIZA_LP_F",
       "DEB_TUKURU_PIZA_TALK_ACTION_LP_F",
+      "DEB_TUKURU_PIZA_TALK_LP_F",
       "DEB_TYOUBO_TALK_ACTION_LP_F",
       "DEB_WALK_LP",
       "DOG_DOG_FUSE_EN",
@@ -2952,6 +3564,7 @@
       "GAK_TALK_OKORU_LP_F",
       "GAK_TALK_OMEDETO_LP_F",
       "GAK_TALK_YOROKOBU_LP_F",
+      "GAK_TATI_KOSITE_LP_F",
       "GAK_TATI_LP_F",
       "GAK_TORIKAGO_NOZOKU_LP_F",
       "GAK_WALK_LP_F",
@@ -2961,8 +3574,11 @@
       "JIJ_BIKESHOP_A_LP_F",
       "JIJ_BIKESHOP_A_ST_F",
       "JIJ_BIKESHOP_B_LP_F",
+      "JIJ_BOO_ONECUP_LP_F",
       "JIJ_FKO_STAND_KYORO_LP_F",
       "JIJ_FKO_STAND_TALK_LP_F",
+      "JIJ_GRKN_ONECUP_LP_F",
+      "JIJ_GRKN_SIT_LP_F",
       "JIJ_HAL_SOUJI_TIRITORI_LP_F",
       "JIJ_HAL_TALK_TIRITORI_LP_F",
       "JIJ_HANDMOP_SUITYOKU_LP_F",
@@ -2973,16 +3589,23 @@
       "JIJ_JIJ_STAND_ARM_LP",
       "JIJ_JIJ_STAND_LP",
       "JIJ_JIJ_WALK_ARM_LP",
+      "JIJ_JJI_TALK_SUWARU_NAGUSAMERU_LP_F",
+      "JIJ_KAIWA_NEMURI_LP_F",
       "JIJ_KIZAMU_LP_F",
       "JIJ_LYO_TORIKAGO_NOZOKU_LP_F",
+      "JIJ_LYU_SIT_MIMAWASU_LP_F",
       "JIJ_MAN_YUDERU_LP_F",
       "JIJ_MIMAWASU_KYORO_LP_F",
       "JIJ_MIMAWASU_LP_WAPPENSHOP_F",
       "JIJ_MIMAWASU_SITA_LP_F",
       "JIJ_MIMAWASU_YOKO_LP_F",
+      "JIJ_MURA_SIT_LP_F",
+      "JIJ_MURA_SIT_MIMAWASU_LP_F",
       "JIJ_NABEFURI_EN_F",
       "JIJ_NABEFURI_LP_F",
       "JIJ_NABEFURI_ST_F",
+      "JIJ_NERU_ONECUP_LP_F",
+      "JIJ_NOMU_ONECUP_LP_F",
       "JIJ_NOSERU_DESK_YAKUZA_TALK_LP_F",
       "JIJ_OISI_SIT_MIMAWASU_LP_F",
       "JIJ_OJIGI_LIGHT_EN_F",
@@ -2999,12 +3622,14 @@
       "JIJ_SEIZA_LP_F",
       "JIJ_SEIZA_ST_F",
       "JIJ_SIKOMI_TALK_LP_F",
+      "JIJ_SINBUN_TALK_SIT_LP_F",
       "JIJ_SINBUN_YOMU_SIT_LP_F",
       "JIJ_SIT_AGURA_EN_F",
       "JIJ_SIT_AGURA_LP_F",
       "JIJ_SIT_AGURA_NEKOROBI_LP_F",
       "JIJ_SIT_AGURA_NEKOROBI_ST_F",
       "JIJ_SIT_AGURA_ST_F",
+      "JIJ_SIT_LP_F",
       "JIJ_SIT_MIMAWASU_LP_F",
       "JIJ_SIT_TALK_L_F",
       "JIJ_SOBAYA_NOBASU_EN_F",
@@ -3012,8 +3637,12 @@
       "JIJ_SOBAYA_NOBASU_ST_F",
       "JIJ_SYU_BUSYOKU_LP_F",
       "JIJ_TABAKO_LP_F",
+      "JIJ_TALK_ACTION_KOSITE_LP_F",
       "JIJ_TALK_ACTION_OLD_LP_F",
       "JIJ_TALK_LP_F",
+      "JIJ_TALK_LP_WAPPENSHOP_F",
+      "JIJ_TALK_ONECUP_LP_F",
+      "JIJ_TALK_TABAKO_LP_F",
       "JIJ_TAO_SYURI_LP_F",
       "JIJ_TATI_2_LP_F",
       "JIJ_TATI_LP_F",
@@ -3023,9 +3652,11 @@
       "JIJ_TATI_TUNAGI_LP_F",
       "JIJ_TEK_MIHARI_LP_F",
       "JIJ_TUBO_MIGAKU_LP_F",
+      "JIJ_TUBO_TALK_LP_F",
       "JIJ_YAMA_LOOK_PUNF_LP_F",
       "JIJ_YAMA_LOOK_SAWARU_PUNF_LP_F",
       "JIJ_YKHI_MIHARI_LP_F",
+      "JIJ_YKHI_TATI_KOSITE_LP_F",
       "JIJ_YNG_WALK_LP_F",
       "KOD_KAIMONO_LP_F",
       "KOD_KOD_WALK_LP",
@@ -3042,12 +3673,14 @@
       "OTH_BTN_HURU_SHAKER_LP_F",
       "OTH_BTN_HURU_SHAKER_ST_F",
       "OTH_BTN_TALK_MILK_LP_HB_F",
+      "OTH_BTN_TALK_SHAKER_LP_F",
       "OTH_CHU_MITERU_TOBAKU_LP_F",
       "OTH_CUT_SUSINETA_SUSIYA_EN_F",
       "OTH_CUT_SUSINETA_SUSIYA_LP_F",
       "OTH_CUT_SUSINETA_SUSIYA_ST_F",
       "OTH_DRUNK_LP_F",
       "OTH_ECHO_MATIAWASE_MIMAWASU_LP_F",
+      "OTH_EIR_UTOUTO_LP_02323E",
       "OTH_ENKI_MIHARI_KAIWA_LP_F",
       "OTH_ENKI_OITUME_LP_F",
       "OTH_FRG_NADAMERU_LP_F",
@@ -3056,8 +3689,10 @@
       "OTH_FUK_HOUKIHAKU_LP_TUBA_F",
       "OTH_FUK_HOUKIHAKU_TATI_LP_F",
       "OTH_FUK_KAIWA_LP_F",
+      "OTH_GAMECENTER_TALK_LP_F",
       "OTH_GIC_AGURA_LP_F",
       "OTH_GJBM_MIHARI_LP_F",
+      "OTH_GST_TALK_45_LP_SAKE_F",
       "OTH_HANA_KAMERA_ED_F",
       "OTH_HANA_KAMERA_LP_F",
       "OTH_HANA_KAMERA_ST_F",
@@ -3066,26 +3701,35 @@
       "OTH_HIJI_F",
       "OTH_HIRI_MIMAWASU_CAUNTER_LP_H75_F",
       "OTH_HTU_HOUKI_SOUJI_TALK_LP_F",
+      "OTH_JONO_SIT_NOMU_LP_F",
       "OTH_KAMAE_EN_F",
       "OTH_KAMAE_LP_F",
       "OTH_KAMAE_ST_F",
       "OTH_KASA_UDE_MONOMOTI_LP_F",
       "OTH_LOOK_PUNF_LP_F",
+      "OTH_MAN_ARAU_EN_F",
       "OTH_MAN_KANASIMU_LP_F",
       "OTH_MAN_MIAGERU_LP_F",
       "OTH_MAN_MIMAWASU_CAUNTER_LP",
       "OTH_MAN_MIMAWASU_CAUNTER_LP_H75_F",
       "OTH_MAN_NOBI_LP_F",
+      "OTH_MAN_SIT_YAKUZA_LP_F",
       "OTH_MAN_STAND_TATAZUMI_AGOTE_LP_F",
+      "OTH_MAN_STAND_TATAZUMI_KATATEKOSI_LP_F",
       "OTH_MAN_TALK_AGOTE_LP",
+      "OTH_MAN_TALK_CAUNTER_LP",
+      "OTH_MAN_TALK_CAUNTER_LP_H75_F",
       "OTH_MAN_TALK_IJIIJI_LP_C",
       "OTH_MAN_TALK_IRAIRA_LP_C",
       "OTH_MAN_TALK_KOSITE_LP",
       "OTH_MAN_TALK_LP_NADAMERU_KAIWA",
       "OTH_MAN_TALK_NADAMERU_KABAN_LP_F",
+      "OTH_MAN_TALK_SUSI_LP_F",
+      "OTH_MAN_TALK_SUWARU_YOROKOBU_LP_F",
       "OTH_MAN_TALK_TEBURA_LP_F",
       "OTH_MAN_TALK_WAKARANAI_LP_F",
       "OTH_MAN_TALK_YAKUZA_LP_F",
+      "OTH_MAN_TATI_YUDERU_LP_F",
       "OTH_MAN_YUDERU_EN_F",
       "OTH_MAN_YUDERU_LP_F",
       "OTH_MAN_YUDERU_ST_F",
@@ -3097,6 +3741,7 @@
       "OTH_OTH_WALK_LP",
       "OTH_REJI_LP_F",
       "OTH_RIDE_FORKLIFT_LP_F",
+      "OTH_SAJO_TALK_CAUNTER_LP_H75_F",
       "OTH_SEIZA_EN_F",
       "OTH_SEIZA_LP_F",
       "OTH_SEIZA_READ_LP_F",
@@ -3105,11 +3750,22 @@
       "OTH_SEIZA_SYAKYO_EN_F",
       "OTH_SEIZA_SYAKYO_LP_F",
       "OTH_SEIZA_SYAKYO_ST_F",
+      "OTH_SIT_BENTOU_LP_F",
+      "OTH_SIT_DESK_CLO_LP_F",
+      "OTH_SIT_LP_F",
+      "OTH_SIT_YAKUZA_LP_F",
       "OTH_SJO_HUKU_END_GLASS_SAGASESANTOU",
       "OTH_SJO_HUKU_LP_GLASS_SAGASESANTOU",
       "OTH_SJO_HUKU_ST_GLASS_SAGASESANTOU",
+      "OTH_SKMT_SUSIYA_TABERU_LP_F",
+      "OTH_SOBA_SIT_DESK_CLO_LP_F",
       "OTH_SOJI_MOP_LP_F",
       "OTH_SUSIYA_NIGIRU_LP_F",
+      "OTH_SUSIYA_TALK_LP_F",
+      "OTH_SUSIYA_TALK_NIGIRU_LP_F",
+      "OTH_TABERU_RAAMEN_CLO_EN_F",
+      "OTH_TABERU_RAAMEN_CLO_LP_F",
+      "OTH_TABERU_RAAMEN_CLO_ST_F",
       "OTH_TALK_ACTION_YOROKOBU_F",
       "OTH_TALK_UNKO_LP_F",
       "OTH_TANA_BUSSYOKU_LP_F",
@@ -3129,6 +3785,7 @@
       "OTH_THO_SIT_STAND_YANKII_F",
       "OTH_THO_SIT_YANKII_LP_F",
       "OTH_THO_TALK_STAND_YANKII_LP_F",
+      "OTH_TKSA_SIT_WORK_LP_F",
       "OTH_TOMH_TALK_IRAIRA_LP_F",
       "OTH_TOM_STAND_A_LP_F",
       "OTH_TOM_STAND_B_LP_F",
@@ -3137,7 +3794,9 @@
       "OTH_TYUKEN_F",
       "OTH_UNKOSUWARI_TALK_YOROKOBU_LP_F",
       "OTH_WALK_DRUNK_LP_F",
+      "OTH_WARAU_45_LP_SAKE_F",
       "OTH_YOBIKOMI_D_LP_F",
+      "OTH_YOSI_UTOUTO_LP_F",
       "OTH_YSKT_TATI_KOSITE_2_LP_F",
       "PNW_DOSUDOSU_WALK_LP_F",
       "PNW_GJBF_TATI_NORINORI_LP_F",
@@ -3191,6 +3850,7 @@
       "SIN_SIN_WALK_LP",
       "SIN_SIT_YANKI_LP",
       "SIN_SKETCH_LP_F",
+      "SIN_SKETCH_TALK_LP_F",
       "SIN_SYABERU_LP_F",
       "SIN_TATI_KOSITE_LP_F",
       "SIN_TATI_LP_F",
@@ -3201,6 +3861,7 @@
       "SIN_YOROKOBU_LP_HISASIBURI_F",
       "SYP_AKMI_KAIWA_LP_SAKE_45",
       "SYP_AKM_ODOROKU_LP_HISASIBURI",
+      "SYP_AKM_SIT_SOFA_LP_BAR",
       "SYP_ANK_YATAI_SEIRI_LP_F",
       "SYP_ARI_STAND_LP_F",
       "SYP_ARI_TABAKO_F",
@@ -3208,14 +3869,21 @@
       "SYP_A_SYABERU_LP_F",
       "SYP_B_SYABERU_LP_0123",
       "SYP_B_SYABERU_LP_F",
+      "SYP_EAT_PIZA_EN_F",
+      "SYP_EAT_PIZA_LP_F",
+      "SYP_EAT_PIZA_ST_F",
       "SYP_FKO_SIT_NEKOLOOK_LP_F",
       "SYP_FKO_STAND_TALK_LP_F",
+      "SYP_FUNIKI_TALK_EAT_PIZA_LP_F",
       "SYP_GTE_SEIRI_LP_F",
       "SYP_HAITATU_OJIGI_LP_F",
       "SYP_HAKUSHU_LP_F",
+      "SYP_HANATABA_TALK_LP_F",
       "SYP_HANATABA_TUKURI_LP_F",
       "SYP_HISA_STAND_TALK_LP_F",
       "SYP_ISYM_STAND_ARM_LP_F",
+      "SYP_IZAWA_STAND_TALK_LP_F",
+      "SYP_KAIWA_LP_SAKE_45",
       "SYP_KASA_UDE_MONOMOTI_LP_F",
       "SYP_KIMONO_TATI_LP_F",
       "SYP_KOBAI_KYAKUYOBI_LP_F",
@@ -3234,35 +3902,51 @@
       "SYP_MISM_SOJI_LP_F",
       "SYP_MNA_MIRU_PUNFLET_LP_F",
       "SYP_MNA_TALK_LP_F",
+      "SYP_MSTA_TABERU_RAAMEN_EN_F",
+      "SYP_MSTA_TALK_LP_CAUNTER_F",
       "SYP_READ_BOOK_LP_F",
       "SYP_RYBI_STAND_LP_F",
       "SYP_RYBI_TABAKO_LP_F",
       "SYP_SEIRI_LP_F",
       "SYP_SEXY_WALK_LP_F",
       "SYP_SGA_MAEGAMI_KAIWA_LP_F",
+      "SYP_SIT_DESK_LP_F",
       "SYP_SKI_MAYOU_LP_F",
       "SYP_SOJI_EN_F",
       "SYP_SOJI_NEW_LP_F",
       "SYP_SOJI_ST_F",
       "SYP_SYP_STAND_LP",
       "SYP_SYP_WALK_LP",
+      "SYP_TABERU_RAAMEN_EN_F",
+      "SYP_TABERU_RAAMEN_LP_F",
+      "SYP_TABERU_RAAMEN_ST_F",
       "SYP_TALK_ACTION_ONEGAI_F",
       "SYP_TALK_ACTION_WARAU_F",
       "SYP_TALK_B_SYORUI_LP_F",
+      "SYP_TALK_EAT_PIZA_LP_F",
       "SYP_TATI_LP_F",
       "SYP_TATI_TEKUMU_LP_F",
       "SYP_TATI_TEKUMU_L_LP_F",
+      "SYP_TUMAMU_45_LP_SAKE",
       "SYP_WARAU_LP_SAKE_45",
       "SYP_WOM_HUKU_ZOUKIN_EN_F",
       "SYP_WOM_HUKU_ZOUKIN_LP_F",
       "SYP_WOM_HUKU_ZOUKIN_ST_F",
       "SYP_WOM_MIRU_TOKEI_LP",
       "SYP_WOM_MIWATASU",
+      "SYP_WOM_MOTU_ZOUKIN_LP_F",
+      "SYP_WOM_NOMU_EN_CAUNTER_F",
+      "SYP_WOM_NOMU_LP_CAUNTER_F",
+      "SYP_WOM_NOMU_ST_CAUNTER_F",
       "SYP_WOM_ORIRU_BUS_F",
       "SYP_WOM_TALK_ATAMA_LP_F",
       "SYP_WOM_TALK_IJIIJI_LP_F",
       "SYP_YLK_TALK_LP_HANATABA",
       "SYP_YOKO_STAND_TABAKO_LP_F",
+      "YKI_AKSK_EAT_PIZA_EN_F",
+      "YKI_AKSK_EAT_PIZA_LP_F",
+      "YKI_AKSK_EAT_PIZA_ST_F",
+      "YKI_AKSK_FUNIKI_TALK_EAT_PIZA_LP_F",
       "YKI_AMERICAN_RIDER_LP_F",
       "YKI_ASA_SENOBISURU_F",
       "YKI_ATAMAKAKI_LP_F",
@@ -3272,12 +3956,14 @@
       "YKI_BTN_HURU_SHAKER_EN_F",
       "YKI_BTN_HURU_SHAKER_LP_F",
       "YKI_BTN_HURU_SHAKER_ST_F",
+      "YKI_BTN_TALK_SHAKER_LP_F",
       "YKI_BXR_KUSSIN_EN_F",
       "YKI_BXR_KUSSIN_LP_F",
       "YKI_BXR_KUSSIN_ST_F",
       "YKI_BXR_SHADOW_EN_F",
       "YKI_BXR_SHADOW_LP_F",
       "YKI_BXR_SHADOW_ST_F",
+      "YKI_BXR_TALK_ACTION_LP_F",
       "YKI_DAISYA_OSI_WALK_LP_F",
       "YKI_DAISYA_TALK_LP_F",
       "YKI_DJUN_TATI_2_LP_F",
@@ -3286,12 +3972,20 @@
       "YKI_DJUN_YUBISASI_F",
       "YKI_DJUN_YUBISASI_ST_F",
       "YKI_DRUNK_LP_F",
+      "YKI_EAT_BARGARSHOP_CLO_EN_F",
+      "YKI_EAT_BARGARSHOP_CLO_ST_F",
+      "YKI_EAT_BARGARSHOP_DRINK_LP_CLO_F",
+      "YKI_EAT_BARGARSHOP_EAT_LP_CLO_F",
+      "YKI_EAT_BARGARSHOP_LP_F",
       "YKI_EAT_JIBETA_BENTO_EN_F",
       "YKI_EAT_JIBETA_BENTO_LP_F",
       "YKI_EAT_JIBETA_BENTO_ST_F",
       "YKI_FLD6_RIDE_FORKLIFT_LP_F",
       "YKI_FLD9_RIDE_FORKLIFT_LP_F",
       "YKI_FLDE_RIDE_FORKLIFT_LP_F",
+      "YKI_GAMECENTER_ASOBU_LP_F",
+      "YKI_GAMECENTER_ODOROKU_F",
+      "YKI_GST_TALK_45_LP_SAKE",
       "YKI_HAITATU_OJIGI_LP_F",
       "YKI_HATR_GOLF_LP_F",
       "YKI_HATR_SOJI_HAKI_LP_F",
@@ -3299,6 +3993,7 @@
       "YKI_HDEI_TALK_TEBURA_LP_F",
       "YKI_HDEI_TATI_KOSITE_2_LP_F",
       "YKI_HOI_SEIRI_NIKU_LP_F",
+      "YKI_HOI_STAND_TALK_LP_F",
       "YKI_HOND_TATI_NORINORI_LP_F",
       "YKI_IRAIRA_LP_F",
       "YKI_IRERU_SAKE_EN_F",
@@ -3307,7 +4002,9 @@
       "YKI_IRERU_SAKE_PUT_BOTTLE_F",
       "YKI_IRERU_SAKE_ST_F",
       "YKI_IRERU_SAKE_TAKE_BOTTLE_F",
+      "YKI_IRERU_SAKE_TALK_LP_F",
       "YKI_JIBETA_BENTO_LP_F",
+      "YKI_JIM_SIGOTO_SIT_LP_F",
       "YKI_JIM_SIGOTO_SIT_WORK_LP_F",
       "YKI_JOE_TALK_IRAIRA_LP_F",
       "YKI_KASA_UDE_MONOMOTI_LP_F",
@@ -3316,12 +4013,17 @@
       "YKI_KIGEN_WARUI_F_0400",
       "YKI_KIM_STAND_TANA_LP_F",
       "YKI_KOMN_TALK_LP_F",
+      "YKI_KTI_SIT_NOMU_LP_F",
       "YKI_KUSHAMI_LP_F",
       "YKI_KYSN_TATI_KOSITE_2_LP_F",
       "YKI_LOOKUP_DOWN_F",
       "YKI_LOOKUP_LP_F",
+      "YKI_MAJAN_LP_F",
       "YKI_MAN_TALK_ACTION_MOTARERU_EN_KABE_F",
       "YKI_MAN_TALK_ACTION_MOTARERU_LP_KABE_F",
+      "YKI_MASR_SIT_UTAU_EN2_F",
+      "YKI_MASR_SIT_UTAU_LP_F",
+      "YKI_MASR_SIT_UTAU_ST_F",
       "YKI_MATIAWASE_MIMAWASU_LP_F",
       "YKI_MIMAWASU_HOSI_EN_F",
       "YKI_MIMAWASU_HOSI_LP_F",
@@ -3332,7 +4034,11 @@
       "YKI_MIMAWASU_UE_LP_F",
       "YKI_MIMAWASU_USIRO_LP_F",
       "YKI_MMR_SETUMEI_LP_F",
+      "YKI_MRA_BENTOU_LP_F",
+      "YKI_MTRI_TUMAMU_45_LP_SAKE_F",
       "YKI_MYU_KYORO_LP_F",
+      "YKI_NOMR_SUSIYA_TABERU_LP_F",
+      "YKI_NOMR_TABERU_RAAMEN_LP_F",
       "YKI_NOZOKU_KAGAMI_LP_F",
       "YKI_OJIGI_EN_F",
       "YKI_OJIGI_LP_F",
@@ -3341,6 +4047,9 @@
       "YKI_RADIOTAISOU_A_LP_F",
       "YKI_RADIOTAISOU_B_LP_F",
       "YKI_RUN_MARATHON_LP",
+      "YKI_SAKENOMU_MJQ_SIT_EN_F",
+      "YKI_SAKENOMU_MJQ_SIT_LP_F",
+      "YKI_SAKENOMU_MJQ_SIT_ST_F",
       "YKI_SAMUI_HOSI_LP_F",
       "YKI_SATO_TATI_KOSITE_2_LP_F",
       "YKI_SCB_TALK_KANASIMU_HUKURO_LP_F",
@@ -3350,38 +4059,60 @@
       "YKI_SCB_TALK_OMEDETOU_HUKURO_LP_F",
       "YKI_SCB_TALK_YOROKOBU_HUKURO_LP_F",
       "YKI_SEIRI_NIKU_LP_F",
+      "YKI_SGRH_SUSIYA_TABERU_LP_F",
       "YKI_SGRH_TATI_KOSITE_2_LP_F",
       "YKI_SHN_STAND_KAMERA_ED_F",
       "YKI_SHN_STAND_KAMERA_LP_F",
       "YKI_SHN_TALK_LP_F",
+      "YKI_SIT_DESK_CLO_LP_F",
+      "YKI_SIT_DESK_LP_F",
+      "YKI_SIT_LP_F",
+      "YKI_SJO_SIT_TABAKO_F",
       "YKI_SOJI_HAKI_LP_F",
+      "YKI_SRY_TALK_LP_F",
       "YKI_STAND_KEIBI2_LP_F",
       "YKI_STAND_KEIBI_LP_F",
+      "YKI_SUSIYA_TALK_ACTION_B_LP_F",
       "YKI_TABAKO_LP_F",
       "YKI_TABAKO_UNKO_LP_F",
+      "YKI_TABERU_RAAMEN_CLO_EN_F",
+      "YKI_TABERU_RAAMEN_CLO_LP_F",
+      "YKI_TABERU_RAAMEN_CLO_ST_F",
+      "YKI_TABERU_RAAMEN_EN_F",
+      "YKI_TABERU_RAAMEN_LP_F",
+      "YKI_TABERU_RAAMEN_ST_F",
+      "YKI_TAKI_SIT_LP_F",
       "YKI_TALK_ACTION_MAAMAA_LP_F",
       "YKI_TALK_ACTION_MATE_F",
       "YKI_TALK_ACTION_PORIPORI_F",
       "YKI_TALK_ACTION_TEWOFURU_F",
       "YKI_TALK_ACTION_UNAZUKI_LP_F",
       "YKI_TALK_JIBETA_BENTO_LP_F",
+      "YKI_TALK_RAAMEN_CLO_LP_F",
       "YKI_TALK_TURIDOUGU_LP_F",
       "YKI_TALK_TYOUBO_TA_LP_F",
       "YKI_TALK_UNKO_LP_F",
       "YKI_TANA_BUSSYOKU_LP_F",
       "YKI_TAO_SYURI_LP_F",
+      "YKI_TASIKAMERU_HI_MAJAN_LP_F",
       "YKI_TATI_2_LP_F",
       "YKI_TATI_DRUNK_LP_F",
       "YKI_TATI_KOSITE_2_LP_F",
       "YKI_TATI_KOSITE_LP_F",
       "YKI_TATI_KOSITE_L_LP_F",
       "YKI_TATI_UDEGUMI_LP_F",
+      "YKI_TATM_BARGARSHOP_CLO_EN_F",
+      "YKI_TATM_BARGARSHOP_CLO_ST_F",
       "YKI_TATM_MIHARI_LP_F",
       "YKI_THO_TALK_STAND_YANKII_LP_F",
+      "YKI_TKM_THINK_A_LP_F",
+      "YKI_TKM_THINK_B_LP_F",
+      "YKI_TKM_THINK_TALK_LP_F",
       "YKI_TMHN_KOSITE_LP_F",
       "YKI_TMHN_TABAKO_LP_F",
       "YKI_TMHN_TATI_2_LP_F",
       "YKI_TOMH_TATI_KOSITE_2_LP_F",
+      "YKI_TORU_HI_MAJAN_LP_F",
       "YKI_TURI_TATI_LP_F",
       "YKI_TYMK_RIDE_FORKLIFT_LP_F",
       "YKI_TYOUBO_CTA_LP_F",
@@ -3397,7 +4128,8 @@
       "YKI_WAGON_TALK_ACTION_LP_F",
       "YKI_WALK_DRUNK_LP_F",
       "YKI_YJIH_TATI_KOSITE_2_LP_F",
-      "YKI_YOSI_KAZOERU_JYOUKYAKU_LP_F"
+      "YKI_YOSI_KAZOERU_JYOUKYAKU_LP_F",
+      "YKI_YOSI_SIT_LP_F"
     ]
   }
 }

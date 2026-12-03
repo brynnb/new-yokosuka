@@ -23,6 +23,7 @@ function captureRoot(root) {
           root.rotationQuaternion.w,
         ]
       : null,
+    enabled: typeof root.isEnabled === "function" ? root.isEnabled(false) : null,
   };
 }
 
@@ -36,15 +37,19 @@ function restoreRoot(root, snapshot) {
   } else {
     root.rotationQuaternion = null;
   }
+  if (typeof snapshot.enabled === "boolean" && typeof root.setEnabled === "function") {
+    root.setEnabled(snapshot.enabled);
+  }
   root.computeWorldMatrix?.(true);
 }
 
-function captureRenderVisibility(model) {
-  const root = model?.renderRoot;
+function captureRenderVisibility(model, fallbackRoot = null) {
+  const root = model?.renderRoot || fallbackRoot;
   if (!root || typeof root.isEnabled !== "function" || typeof root.setEnabled !== "function") {
     return null;
   }
-  return Object.freeze({ root, enabled: root.isEnabled() });
+  // Snapshot the node's own flag, not its parent's transient native flag.
+  return Object.freeze({ root, enabled: root.isEnabled(false) });
 }
 
 function restoreRenderVisibility(snapshot) {
@@ -147,6 +152,7 @@ export class NativeAseqBabylonActors {
     ignoredActorTags = [],
     sceneObjects = null,
     packageActors = null,
+    resolveObjectWorldPosition = null,
     playerActorAliases = [],
     requirePlayer = true,
     preservePlayerOnComplete = true,
@@ -180,6 +186,7 @@ export class NativeAseqBabylonActors {
     this.sceneObjects = sceneObjects;
     this.sceneObjectTags = new Set(sceneObjects?.actorTags || []);
     this.packageActors = packageActors;
+    this.resolveObjectWorldPosition = resolveObjectWorldPosition;
     this.packageActorTags = new Set(packageActors?.actorTags || []);
     if (this.sceneObjectTags.size > 0 && (
       typeof sceneObjects?.begin !== "function"
@@ -246,7 +253,10 @@ export class NativeAseqBabylonActors {
       normalized.length === 0
       || new Set(normalized).size !== normalized.length
       || normalized.filter(value => this.#isPlayerTag(value)).length > 1
-      || (this.requirePlayer
+      // The enclosing program owns the full cast. Individual shots may omit
+      // Ryo (including aliases such as AKID); hide his render hierarchy below
+      // instead of rejecting a valid NPC-only shot.
+      || (this.requirePlayer && !this.program
         && normalized.filter(value => this.#isPlayerTag(value)).length !== 1)
     ) {
       throw new Error("AUTH actor list has invalid player ownership");
@@ -261,18 +271,22 @@ export class NativeAseqBabylonActors {
       throw new Error(`AUTH player ${activePlayerTag} is outside program ownership`);
     }
     const player = ownsPlayer
-      ? (this.program?.player || this.getPlayerModel())
+      ? (this.program?.player?.model || this.getPlayerModel())
       : null;
     if (ownsPlayer && (!player?.root || !player?.loader || !player?.renderRoot)) {
       throw new Error("AUTH player model is unavailable");
     }
     const playerSnapshot = player ? captureRoot(player.root) : null;
+    // Direct authored Yarn staging also uses this primitive, without the
+    // cutscene director's visibility setup. Borrow the hidden first-person
+    // render hierarchy explicitly and restore it at the same lease boundary.
+    const visiblePlayer = ownsPlayer && !this.program ? captureRenderVisibility(player) : null;
     // The gameplay avatar remains loaded while a cutscene plays. A shot that
     // does not declare AKIR must explicitly borrow its render visibility;
     // otherwise the last player pose is left standing in shots owned only by
     // other actors. Keep the root/collider intact and hide only the render
     // hierarchy, restoring its exact prior state at the shot boundary.
-    const hiddenPlayer = ownsPlayer ? null : captureRenderVisibility(
+    const hiddenPlayer = ownsPlayer || this.program ? null : captureRenderVisibility(
       this.getPlayerModel(),
     );
     const scheduledCodes = this.scheduledActorCodes(normalized);
@@ -334,6 +348,7 @@ export class NativeAseqBabylonActors {
           "package actor",
         );
       }
+      if (this.program) this.#setProgramShotVisibility(normalized);
     } catch (error) {
       const cleanupErrors = [];
       for (const [begun, end, label] of [
@@ -380,8 +395,12 @@ export class NativeAseqBabylonActors {
       owner,
       actorTags: normalized,
       activePlayerTag,
-      player: player ? { ...player, snapshot: playerSnapshot } : null,
+      // A lease snapshots the transform, not the presentation model. Copying
+      // the model makes each shot allocate a different model-owned cloth state
+      // over the same meshes and capture another shot's detached GPU buffers.
+      player: player ? { model: player, root: player.root, snapshot: playerSnapshot } : null,
       hiddenPlayer,
+      visiblePlayer,
       scheduled: new Map([...scheduledMap].map(([actorCode, actor]) => [
         actorCode,
         { ...actor, snapshot: captureRoot(actor.root) },
@@ -389,6 +408,7 @@ export class NativeAseqBabylonActors {
       sceneObjects: sceneObjectMap,
       packageActors: packageActorMap,
     };
+    visiblePlayer?.root.setEnabled(true);
     return true;
   }
 
@@ -413,6 +433,10 @@ export class NativeAseqBabylonActors {
 
     const activePlayerTag = normalized.find(value => this.#isPlayerTag(value)) || null;
     const player = activePlayerTag ? this.getPlayerModel() : null;
+    // Programs can use a separate cinematic body (for example sleepwear Ryo)
+    // and never declare the gameplay avatar. Own its render visibility anyway;
+    // otherwise it stays at its last world pose throughout those shots.
+    const hiddenPlayer = activePlayerTag ? null : captureRenderVisibility(this.getPlayerModel());
     if (activePlayerTag && (!player?.root || !player?.loader || !player?.renderRoot)) {
       throw new Error("AUTH program player model is unavailable");
     }
@@ -520,14 +544,17 @@ export class NativeAseqBabylonActors {
       owner,
       actorTags: normalized,
       activePlayerTag,
-      player: player ? { ...player, snapshot: captureRoot(player.root) } : null,
+      player: player ? { model: player, root: player.root, snapshot: captureRoot(player.root) } : null,
+      hiddenPlayer,
       scheduled: scheduledMap,
       sceneObjects: sceneObjectMap,
       packageActors: packageActorMap,
       scheduledBegun,
       sceneObjectsBegun,
       packageActorsBegun,
+      hiddenRenders: new Map(),
     };
+    hiddenPlayer?.root.setEnabled(false);
     return true;
   }
 
@@ -574,7 +601,7 @@ export class NativeAseqBabylonActors {
       return scope.player ? {
         actorCode: actorTag,
         root: scope.player.root,
-        model: scope.player,
+        model: scope.player.model,
       } : null;
     }
     const activeActor = scope
@@ -599,7 +626,7 @@ export class NativeAseqBabylonActors {
       records.set(program.activePlayerTag, {
         actorCode: program.activePlayerTag,
         root: program.player.root,
-        model: program.player,
+        model: program.player.model,
       });
     }
     for (const actors of [
@@ -638,7 +665,7 @@ export class NativeAseqBabylonActors {
   }
 
   get ownsPlayerProgram() {
-    return Boolean(this.program?.player);
+    return Boolean(this.program?.player || this.program?.hiddenPlayer);
   }
 
   componentWorldPosition(actorTagValue, selector) {
@@ -650,6 +677,11 @@ export class NativeAseqBabylonActors {
     }
     const retained = this.retainedActorComponents.get(actorTag)?.get(selector);
     return retained ? [...retained] : null;
+  }
+
+  objectWorldPosition(objectTag) {
+    return this.resolveObjectWorldPosition?.(objectTag)
+      || this.componentWorldPosition(objectTag, -1);
   }
 
   resetPresentationState() {
@@ -683,16 +715,24 @@ export class NativeAseqBabylonActors {
     const preservePlayerTransform = successful
       && (this.preservePlayerOnComplete || Boolean(this.program));
     const errors = [];
-    if (active.player && !preservePlayerTransform) {
+    if (active.player) {
       try {
-        restoreRoot(active.player.root, active.player.snapshot);
-        this.syncPlayerTransform();
+        if (!preservePlayerTransform) {
+          restoreRoot(active.player.root, active.player.snapshot);
+          this.syncPlayerTransform();
+        } else if (
+          typeof active.player.snapshot.enabled === "boolean"
+          && typeof active.player.root.setEnabled === "function"
+        ) {
+          active.player.root.setEnabled(active.player.snapshot.enabled);
+        }
       } catch (error) {
         errors.push(error);
       }
     }
     try {
       restoreRenderVisibility(active.hiddenPlayer);
+      restoreRenderVisibility(active.visiblePlayer);
     } catch (error) {
       errors.push(error);
     }
@@ -743,6 +783,16 @@ export class NativeAseqBabylonActors {
       throw new Error("AUTH actor program cannot end during activity ownership");
     }
     const errors = [];
+    try {
+      this.#restoreProgramRenderVisibility();
+    } catch (error) {
+      errors.push(error);
+    }
+    try {
+      restoreRenderVisibility(program.hiddenPlayer);
+    } catch (error) {
+      errors.push(error);
+    }
     if (program.packageActorsBegun) {
       try {
         if (this.packageActors.endProgram(owner) !== true) {
@@ -789,6 +839,43 @@ export class NativeAseqBabylonActors {
     return true;
   }
 
+  #restoreProgramRenderVisibility() {
+    for (const snapshot of this.program.hiddenRenders.values()) {
+      restoreRenderVisibility(snapshot);
+    }
+    this.program.hiddenRenders.clear();
+  }
+
+  #setProgramShotVisibility(actorTags) {
+    this.#restoreProgramRenderVisibility();
+    const declared = new Set(actorTags);
+    const characters = [
+      ...(this.program.player ? [{
+        actorCode: this.program.activePlayerTag,
+        model: this.program.player.model,
+        root: this.program.player.root,
+      }] : []),
+      ...this.program.scheduled.values(),
+      ...this.program.packageActors.values(),
+    ];
+    // A program lease retains the cast and their last authored poses, not
+    // permission to draw every character in every AUTH. Apply the same shot
+    // visibility rule to NPCs as to Ryo. Persistent scenery is deliberately
+    // excluded: its visibility is governed by native scene-object state.
+    // Retain this mask between shots so asynchronous preparation cannot flash
+    // the entire cast back into the outgoing camera. The next begin switches
+    // masks synchronously; program cleanup restores the original flags.
+    for (const actor of characters) {
+      if (declared.has(actor.actorCode)) continue;
+      const snapshot = captureRenderVisibility(actor.model, actor.root);
+      if (!snapshot) throw new Error(`AUTH actor ${actor.actorCode} render visibility is unavailable`);
+      if (!this.program.hiddenRenders.has(snapshot.root)) {
+        this.program.hiddenRenders.set(snapshot.root, snapshot);
+        snapshot.root.setEnabled(false);
+      }
+    }
+  }
+
   #actor(owner, actorTagValue) {
     if (this.active?.owner !== owner) return null;
     const actorTag = String(actorTagValue || "").toUpperCase();
@@ -796,7 +883,7 @@ export class NativeAseqBabylonActors {
       if (!this.active.player) return null;
       return {
         root: this.active.player.root,
-        model: this.active.player,
+        model: this.active.player.model,
       };
     }
     return this.active.sceneObjects.get(actorTag)
@@ -817,7 +904,7 @@ export class NativeAseqBabylonActors {
       return program.player ? {
         actorCode: actorTag,
         root: program.player.root,
-        model: program.player,
+        model: program.player.model,
       } : null;
     }
     return program.sceneObjects.get(actorTag)
@@ -832,16 +919,30 @@ export class NativeAseqBabylonActors {
   }
 }
 
+function float32FromWord(word) {
+  if (!Number.isInteger(word)) return 0;
+  const buffer = new ArrayBuffer(4);
+  const view = new DataView(buffer);
+  view.setUint32(0, word >>> 0, true);
+  const value = view.getFloat32(0, true);
+  return Number.isFinite(value) ? value : 0;
+}
+
 export class NativeAseqBabylonCamera {
-  constructor(camera, { minZ = 0.02 } = {}) {
+  constructor(camera, { minZ = 0.02, maxMinZ = 0.1, readCameraShake = null } = {}) {
     if (!camera?.position || typeof camera.setTarget !== "function") {
       throw new TypeError("AUTH Babylon camera is unavailable");
     }
     if (!Number.isFinite(minZ) || minZ <= 0) {
       throw new TypeError("AUTH Babylon camera minZ must be positive");
     }
+    if (!Number.isFinite(maxMinZ) || maxMinZ < minZ) {
+      throw new TypeError("AUTH Babylon camera maxMinZ must be at least minZ");
+    }
     this.camera = camera;
     this.minZ = minZ;
+    this.maxMinZ = maxMinZ;
+    this.readCameraShake = typeof readCameraShake === "function" ? readCameraShake : null;
     this.active = null;
     this.program = null;
   }
@@ -891,7 +992,15 @@ export class NativeAseqBabylonCamera {
     return true;
   }
 
-  apply(owner, pose) {
+  currentPose() {
+    const eye = this.camera.position;
+    const target = this.camera.getTarget();
+    return {positionX:-eye.x,positionY:eye.y,positionZ:eye.z,
+      targetX:-target.x,targetY:target.y,targetZ:target.z,
+      roll:0,perspective:this.camera.fov*180/Math.PI};
+  }
+
+  apply(owner, pose, { frame: authFrame = 0 } = {}) {
     if (this.active?.owner !== owner) return false;
     const frame = nativeEventCameraBrowserFrame({
       position: [pose.positionX, pose.positionY, pose.positionZ],
@@ -908,6 +1017,31 @@ export class NativeAseqBabylonCamera {
       frame.rollRadians,
     );
     if (!upVector) return false;
+    // Apply Dreamcast 0x00d8 camera-shake envelope when active. Deterministic
+    // frame-indexed oscillation preserves scrubbing/replay reproducibility.
+    const shake = this.readCameraShake?.();
+    if (shake) {
+      const retention = float32FromWord(shake.retentionWord);
+      const hAmp = float32FromWord(shake.horizontalAmplitudeWord);
+      const vAmp = float32FromWord(shake.verticalAmplitudeWord);
+      if (retention > 0 && (Math.abs(hAmp) > 1e-6 || Math.abs(vAmp) > 1e-6)) {
+        const forward = target.subtract(position);
+        if (forward.lengthSquared() > 1e-12) {
+          forward.normalize();
+          const right = BABYLON.Vector3.Cross(upVector, forward);
+          if (right.lengthSquared() > 1e-12) {
+            right.normalize();
+            const phase = Number.isFinite(authFrame) ? authFrame : 0;
+            const scale = 0.01;
+            const dx = Math.sin(phase * 2.3561945) * hAmp * scale;
+            const dy = Math.cos(phase * 3.14159265 + 0.7) * vAmp * scale;
+            const offset = right.scale(dx).addInPlace(upVector.scale(dy));
+            position.addInPlace(offset);
+            target.addInPlace(offset);
+          }
+        }
+      }
+    }
     this.camera.position.copyFrom(position);
     this.camera.setTarget(target);
     // Babylon mutates upVector when TargetCamera.rotation.z changes and keeps
@@ -918,6 +1052,20 @@ export class NativeAseqBabylonCamera {
     this.camera.rotation.z = 0;
     this.camera.upVector.copyFrom(upVector);
     this.camera.fov = frame.perspectiveRadians;
+    // Adapt minZ to the shot's camera-to-target distance so wide and medium
+    // shots retain 5x better depth precision than 0.02 m (avoiding Z-fighting
+    // in WebGL's 24-bit depth buffer), while capping at 0.10 m and scaling by
+    // 0.08x so over-the-shoulder shots (where a foreground head sits ~0.17 m
+    // from the lens even when the target is 1 m+ away) never clip into heads.
+    const savedMinZ = this.program?.snapshot?.minZ ?? this.active.snapshot.minZ;
+    const baseMinZ = Number.isFinite(savedMinZ) && savedMinZ > 0
+      ? Math.min(savedMinZ, this.maxMinZ)
+      : this.maxMinZ;
+    const targetDistance = BABYLON.Vector3.Distance(position, target);
+    this.camera.minZ = Math.max(
+      this.minZ,
+      Math.min(baseMinZ, targetDistance * 0.08),
+    );
     return true;
   }
 

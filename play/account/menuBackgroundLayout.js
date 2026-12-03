@@ -4,6 +4,12 @@ export const MENU_BACKGROUND_COLOR = Object.freeze({
   blue: 241 / 255,
 });
 
+export const MENU_NIGHT_BACKGROUND_COLOR = Object.freeze({
+  red: 13 / 255,
+  green: 21 / 255,
+  blue: 48 / 255,
+});
+
 export function menuBackgroundLayout(width, height) {
   const safeWidth = Math.max(1, Number(width) || 1);
   const safeHeight = Math.max(1, Number(height) || 1);

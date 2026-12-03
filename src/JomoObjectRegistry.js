@@ -1,6 +1,10 @@
 import { DRAWER_OPEN_DISTANCE } from "./RuntimeObjectAnimation.js";
 import { JOMO_POSITION_X_PAIRS } from "./generated/JomoObjectActionBindings.js";
 import { oldWarehouseDoorRole } from "./OldWarehouseDoors.js";
+import authoredStoryObjects from "../play/data/authored-story-talks.json" with {type:"json"};
+
+const STORY_OBJECT_LABELS = new Map(authoredStoryObjects.objects.filter(object=>object.label)
+  .map(object=>[`${object.area}:${object.object}`,object.label]));
 
 // The native selector trace proves that these paired leaves translate on X.
 // The SCN3 action-route number is not an MT5 node flag, so pair it with the
@@ -70,6 +74,17 @@ const BETD_INSPECT_LABEL_BY_MODEL = Object.freeze({
   "S1_BETD_GART201G.MT5": "Hazuki dojo sign",
   "S1_BETD_KAKS505G.MT5": "Hanging scroll",
   "S1_BETD_KAKS509G.MT5": "Hanging scroll",
+});
+
+const BETD_INTERACTION_EMOTE_BY_MODEL = Object.freeze({
+  "S1_BETD_DKTR101G.MT5": "jomoDojoBow",
+});
+
+const JOMO_INTERACTION_EMOTE_BY_MODEL = Object.freeze({
+  "S1_JOMO_HIMT203G.MT5": "jomoLightCord",
+  "S1_JOMO_HIMT204G.MT5": "jomoLightCord",
+  "S1_JOMO_BUTM408G.MT5": "jomoAltarPray",
+  "S1_JOMO_DOUK300G.MT5": "jomoLookDougi",
 });
 
 const D000_INSPECT_LABEL_BY_MODEL = Object.freeze({
@@ -206,6 +221,20 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
     };
   }
   if (
+    model === "S1_JOMO_FUTS301G.MT5"
+    && objectTag === "FUT1"
+  ) {
+    // Dreamcast JOMO room initialization and wakeup routines (0x5992c, 0x5cc74,
+    // 0x5d7e0, 0x5de54, 0x5e468) call op 0x001f("FUT1", 2) to hide the lumpy
+    // occupied-bed blanket while op 0x001f("FUT2", 1) keeps the flat made cover
+    // visible. Only the sleeping/dreaming branch (0x78ab4) swaps FUT1 on.
+    return {
+      kind: "state-dependent-cutscene-prop",
+      initiallyEnabled: false,
+      evidence: "jomo-object-operation-trace.json",
+    };
+  }
+  if (
     model === "S1_D000_OMG_WAGS500G.MT5"
     && objectTag === "WAGK"
   ) {
@@ -225,10 +254,14 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
     };
   }
   if (BETD_INSPECT_LABEL_BY_MODEL[model]) {
-    return {
+    const behavior = {
       kind: "inspect",
       label: BETD_INSPECT_LABEL_BY_MODEL[model],
     };
+    if (BETD_INTERACTION_EMOTE_BY_MODEL[model]) {
+      behavior.interactionEmoteId = BETD_INTERACTION_EMOTE_BY_MODEL[model];
+    }
+    return behavior;
   }
   if (D000_INSPECT_LABEL_BY_MODEL[model]) {
     const behavior = {
@@ -420,10 +453,61 @@ export function jomoObjectBehavior(model, objectTag, evidence = {}) {
   if (model === "S1_JOMO_CLKS501G.MT5" && objectTag === "TOKE") {
     return { kind: "alarm-clock" };
   }
+  const sourceArea=/^S[1-3]_([A-Z0-9]{4})_/.exec(model)?.[1];
+  const storyLabel=STORY_OBJECT_LABELS.get(`${sourceArea}:${objectTag}`);
   if (INSPECT_MODELS.has(model)) {
+    const behavior = {
+      kind: "inspect",
+      label: INSPECT_LABEL_BY_TAG[objectTag] || storyLabel || "Examine",
+    };
+    if (JOMO_INTERACTION_EMOTE_BY_MODEL[model]) {
+      behavior.interactionEmoteId = JOMO_INTERACTION_EMOTE_BY_MODEL[model];
+    }
+    return behavior;
+  }
+  // Ordinary authored object use shares this classifier with gameplay and
+  // scenery preparation, so a quest prop stays individually pickable rather
+  // than being silently baked into static scenery. Its Yarn route owns state.
+  if (evidence.authoredStoryProp === true) {
+    if (typeof evidence.initiallyEnabled !== "boolean") throw Error(`Missing authored Story visibility ${model}:${objectTag}`);
+    return {kind: storyLabel ? "inspect" : "passive-scenery", label: storyLabel,
+      initiallyEnabled: evidence.initiallyEnabled, evidence: "authored-story-objects.json"};
+  }
+  if(storyLabel)return {kind:"inspect",label:storyLabel,evidence:"authored-story-talks.json"};
+  if (
+    model === "S3_JD00_TELM404G.MT5"
+    || model === "S3_JD00_TELM405G.MT5"
+    || model === "S2_MFSY_TELM404G.MT5"
+    || model === "S2_MFSY_TELM405G.MT5"
+  ) {
     return {
       kind: "inspect",
-      label: INSPECT_LABEL_BY_TAG[objectTag] || "Examine",
+      label: "Telephone booth",
+      interactionEmoteId: "streetPhoneBooth",
+    };
+  }
+  if (model === "S2_MFSY_B05K201G.MT5" && objectTag === "ISU_") {
+    return {
+      kind: "inspect",
+      label: "Chair",
+      interactionEmoteId: "jomoChairSit",
+    };
+  }
+  if (model === "S1_JHD0_KAKS5ORG.MT5" && /^KAK\d$/i.test(objectTag || "")) {
+    return {
+      kind: "inspect",
+      label: "Dojo scroll",
+      interactionEmoteId: "jomoDojoBow",
+    };
+  }
+  if (/^S1_JHD0_KOIR/i.test(model) && /^KOI\d$/i.test(objectTag || "")) {
+    return {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
     };
   }
   // Every live JOMO TASK tag identifies an authored scene object even when

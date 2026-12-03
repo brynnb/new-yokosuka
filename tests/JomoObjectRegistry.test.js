@@ -1,7 +1,57 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import authoredTalks from "../play/data/authored-story-talks.json" with {type:"json"};
+import storyObjects from "../play/data/authored-story-objects.json" with {type:"json"};
+import jomoPlacements from "../play/data/jomo-runtime-placements.json" with {type:"json"};
+
+test("authored object labels use the shared classifier and preserve native mechanics",()=>{
+  const objects=authoredTalks.objects.filter(o=>o.label);
+  assert.ok(objects.length>=2);
+  for(const object of objects){
+    const model=object.area==="JOMO"?"S1_JOMO_KHKO105G.MT5":`S1_${object.area}_KHKS500G.MT5`;
+    assert.equal(jomoObjectBehavior(model,object.object).label,object.label);
+  }
+  assert.equal(jomoObjectBehavior("S1_JOMO_HIKR101G.MT5","IWWH").kind,"drawer");
+  assert.equal(jomoObjectBehavior("S1_JHD0_KHKS500G.MT5","another-tag").kind,"none");
+});
+
+test("Story food, letter and scrolls use original placements and the shared picker",()=>{
+  for(const [tag,model,label] of [["knib","S1_JOMO_NIPK302G.MT5","Dried fish"],["kmil","S1_JOMO_MLKS301G.MT5","Milk"],
+    ["TEGA","S1_JOMO_MALS530G.MT5","Iwao's letter"],["imk1","S1_JOMO_MKIS3C1G.MT5","Twin Blades scroll"],["bkgu","S1_JOMO_KAGT211G.MT5","Basket"]]){
+    const matches=jomoPlacements.placements.filter(p=>p.runtime?.objectTag===tag);
+    assert.equal(matches.length,1);
+    assert.equal(matches[0].model,model);
+    assert.equal(jomoObjectBehavior(model,tag).label,label);
+    assert.equal(jomoObjectBehavior(model,tag).kind,"inspect");
+  }
+});
+
+test("reviewed authored props retain declared initial visibility while native mechanics retain priority",()=>{
+  for(const placement of storyObjects.placements){
+    const behavior=jomoObjectBehavior(placement.model,placement.runtime.objectTag,placement.runtime);
+    assert.equal(behavior.initiallyEnabled,placement.runtime.initiallyEnabled);
+    const route=authoredTalks.objects.find(o=>o.area===placement.area&&o.object===placement.runtime.objectTag);
+    assert.equal(behavior.kind,route?"inspect":"passive-scenery");
+  }
+  assert.throws(()=>jomoObjectBehavior("S2_YDB1_PNX02M1G.MT5","HOKY",{authoredStoryProp:true}),/Missing authored Story visibility/);
+});
 import { DRAWER_OPEN_DISTANCE } from "../src/RuntimeObjectAnimation.js";
 import { jomoObjectBehavior } from "../src/JomoObjectRegistry.js";
+
+test("classifies JD00/MFSY phone booths, MKSG chair, and JHD0 dojo scrolls as inspectable", () => {
+  assert.deepEqual(
+    jomoObjectBehavior("S3_JD00_TELM404G.MT5", "TBOX"),
+    { kind: "inspect", label: "Telephone booth", interactionEmoteId: "streetPhoneBooth" },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S2_MFSY_B05K201G.MT5", "ISU_"),
+    { kind: "inspect", label: "Chair", interactionEmoteId: "jomoChairSit" },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KAKS5ORG.MT5", "KAK3"),
+    { kind: "inspect", label: "Dojo scroll", interactionEmoteId: "jomoDojoBow" },
+  );
+});
 
 test("classifies the recovered JOMO drawer families", () => {
   assert.deepEqual(
@@ -158,6 +208,14 @@ test("uses the offline selector-10 trace for all paired position-X panels", () =
 test("does not infer mechanical animation from the shared task callback alone", () => {
   assert.deepEqual(
     jomoObjectBehavior("S1_JOMO_FUTS301G.MT5", "FUT1"),
+    {
+      kind: "state-dependent-cutscene-prop",
+      initiallyEnabled: false,
+      evidence: "jomo-object-operation-trace.json",
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JOMO_FUTS302G.MT5", "FUT2"),
     { kind: "inspect", label: "Examine" },
   );
   assert.deepEqual(
@@ -465,5 +523,34 @@ test("adds the proven native node spin to TKOK and TKOL only", () => {
     jomoObjectBehavior("S1_D000_OMG_TKO0102G.MT5", "TKON")
       .initiallyEnabled,
     true,
+  );
+});
+
+test("attaches pond swimming ambient animation to JHD0 koi placements only", () => {
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR101G.MT5", "KOI0"),
+    {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR1Y1G.MT5", "KOI4"),
+    {
+      kind: "none",
+      ambientAnimation: {
+        kind: "jhd0-koi-pond-swim",
+        pondId: "jhd0",
+        autoPlay: true,
+      },
+    },
+  );
+  assert.deepEqual(
+    jomoObjectBehavior("S1_JHD0_KOIR101G.MT5", "PROP"),
+    { kind: "none" },
   );
 });

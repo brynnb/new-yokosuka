@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {mapTransitionForDoor} from "../src/MapTransitions.js";
+import {jomoObjectBehavior} from "../src/JomoObjectRegistry.js";
 
 import {
   WORLDS,
@@ -35,7 +37,7 @@ test("all 25 reverse-backed Shenmue I interiors contain one exact return door", 
   assert.equal(interiors.length, 25);
   for (const world of interiors) {
     const returnDoors = world.placements.filter(
-      (placement) => placement.runtime.nativeInteriorDoor,
+      placement => placement.runtime.nativeInteriorDoor && placement.runtime.nativeRecordFileOffset,
     );
     assert.equal(returnDoors.length, 1, world.id);
   }
@@ -57,7 +59,7 @@ test("confirmed non-Dobuita interiors use native maps, spawns, and collision are
     assert.equal(world.prefix, prefix);
     assert.equal(world.interior, true);
     assert.deepEqual(world.spawn.asArray(), spawn);
-    assert.equal(world.placements.length, 1);
+    assert.equal(world.placements.filter(p => p.runtime.nativeInteriorDoor).length, worldId === "ms8s" ? 3 : 1);
     assert.equal(world.placements[0].runtime.nativeInteriorDoor, true);
   }
   assert.equal(WORLDS.mkyu.placements[0].runtime.nativeStaticTransition, true);
@@ -129,5 +131,37 @@ test("recovered Dobuita interiors use canonical map names", () => {
   ) {
     assert.notEqual(world.label, world.nativeArea);
     assert.notEqual(world.japaneseLabel, world.label);
+  }
+});
+
+test("Warehouse No. 8 restores three physical upper hinges with one harbor exit", () => {
+  const doors = WORLDS.ms8s.placements.filter(p => p.runtime.nativeInteriorDoor);
+  assert.deepEqual(doors.map(door => door.runtime.staticDoorIndex), [0,1,2]);
+  assert.deepEqual(doors.map(door => door.runtime.objectTag), ["MS8S_DOOR", null, null]);
+  assert.deepEqual(doors.map(door => door.runtime.staticDoorResourceName), Array(3).fill("MS8S_DOOR"));
+  assert.deepEqual(doors.map(door=>Boolean(mapTransitionForDoor({
+    worldId:"ms8s", model:door.model, ...door.runtime,
+  }))), [true,false,false]);
+  for (const door of doors) {
+    assert.equal(door.model, "S2_MS8S_DR02_026.MT5");
+    assert.equal(jomoObjectBehavior(door.model, door.runtime.objectTag, door.runtime).kind, "d000-door");
+  }
+});
+
+
+test("Warehouse No. 8 places both invoice envelopes and both documents on the original desks", () => {
+  const props = WORLDS.ms8s.placements.filter(p => p.runtime.authoredStoryProp);
+  const byTag = new Map(props.map(p => [p.runtime.objectTag, p]));
+  assert.deepEqual([...byTag.keys()].sort(), ["FUT0", "FUT1", "SHO0", "SHO1"]);
+  for (const [placement, model, position, rotation] of [
+    [byTag.get("FUT0"), "S2_MS8S_FUTS5K9G.MT5", [-24.01, 5.04, 137.21], [90, 180, 0]],
+    [byTag.get("FUT1"), "S2_MS8S_FUTS5D8G.MT5", [-27.33, 5.032, 139.11], [0, 299.99817, 0]],
+    [byTag.get("SHO0"), "S2_MS8S_SHO0G00G.MT5", [-24.4, 5.032, 137.48], [0, 25486 * 360 / 65536, 0]],
+    [byTag.get("SHO1"), "S2_MS8S_SHO0G00G.MT5", [-27.96, 5.032, 139.79], [0, 61895 * 360 / 65536, 0]],
+  ]) {
+    assert.equal(placement.model, model);
+    assert.equal(placement.runtime.initiallyEnabled, true);
+    placement.position.forEach((value, index) => assert.ok(Math.abs(value - position[index]) < 0.00001));
+    placement.rotationDegrees.forEach((value, index) => assert.ok(Math.abs(value - rotation[index]) < 0.00001));
   }
 });

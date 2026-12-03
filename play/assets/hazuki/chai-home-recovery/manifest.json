@@ -1,0 +1,298 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_home_ticket_pack.mjs",
+  "source": {
+    "disc": 2,
+    "format": "loose-files",
+    "members": [
+      {
+        "name": "A0173.AUTH",
+        "path": "disc2/SCENE/02/JOMO/MAPINFO.BIN",
+        "sourceOffset": 734772,
+        "sourceSha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe",
+        "byteLength": 3628,
+        "sha256": "345482a8010ea23f04e26016f3fe65a2bac701559a7f951446af75940b6779e8"
+      },
+      {
+        "name": "M_0173.MOTN",
+        "path": "disc2/SCENE/02/JOMO/COMMON02.PKS",
+        "sourceSha256": "916aab45137cf340516a1cdd2ee61540e7c6562a1e92c5f932e9055ae0db3b89",
+        "archiveMember": "M_0173.MOTN",
+        "byteLength": 19812,
+        "sha256": "feafae82942d0a72d975956eb3e9503b317f92cb88f5dfcf244adcab62c56e7a"
+      },
+      {
+        "name": "YKD_M.CHRM",
+        "path": "disc2/SCENE/02/JOMO/COMMON02.PKS",
+        "sourceSha256": "916aab45137cf340516a1cdd2ee61540e7c6562a1e92c5f932e9055ae0db3b89",
+        "archiveMember": "YKD_M.CHRM",
+        "byteLength": 66472,
+        "sha256": "082f0d23f82c418961811590d2331e769e470c2a25c822b854aa16f5c7241b02"
+      },
+      {
+        "name": "YKD_FTBL.BIN",
+        "path": "disc2/SCENE/02/JOMO/COMMON02.PKS",
+        "sourceSha256": "916aab45137cf340516a1cdd2ee61540e7c6562a1e92c5f932e9055ae0db3b89",
+        "archiveMember": "YKD_FTBL.BIN",
+        "byteLength": 5912,
+        "sha256": "ef16c91d14e864d2d0ef6830ff1a370f66bdfeaee6711a22f0912ce4ad2b42d6"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "docs/design/story-ticket-journey.md",
+    "resourceName": "A0173",
+    "variant": "",
+    "selectionRule": "Exact embedded AUTH selected by authored chapter order. Slot 0 is a package-local handle, not a recovered native story selector."
+  },
+  "audioManifest": "public/audio/world/chai-home-recovery/manifest.json",
+  "sceneObjects": {
+    "FUT1": {
+      "model": "FUTS301G",
+      "objectTag": "FUT1",
+      "browserFilename": "S1_JOMO_FUTS301G.MT5",
+      "lifecycle": {
+        "kind": "room-script-persistent"
+      },
+      "initialPresentation": {
+        "position": [
+          19.188601,
+          0.608,
+          4.379
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "sourceBinding": {
+        "evidence": "tools/evidence/a0173-native-bedding.json"
+      }
+    },
+    "FUT2": {
+      "model": "FUTS302G",
+      "objectTag": "FUT2",
+      "browserFilename": "S1_JOMO_FUTS302G.MT5",
+      "lifecycle": {
+        "kind": "room-script-persistent"
+      },
+      "initialPresentation": {
+        "position": [
+          18.995001,
+          -10,
+          4.391
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "sourceBinding": {
+        "callback": "0x60c50",
+        "savePosition": "0x60c70",
+        "setPosition": "0x60cbc",
+        "restorePosition": "0x60f8c"
+      }
+    }
+  },
+  "packageActors": {
+    "FUKU": {
+      "label": "Masayuki Fukuhara",
+      "modelCode": "FUK_M",
+      "browserFilename": "FUK_M.CHRM",
+      "assetFormat": "MT5",
+      "characterScale": 1,
+      "assetPath": "play/assets/characters/FUK_M.CHRM",
+      "textureAssetPath": "play/assets/characters/FUK_textures.bin"
+    },
+    "AKIR": {
+      "label": "Ryo Hazuki",
+      "modelCode": "YKD_M",
+      "browserFilename": "YKD_M.CHRM",
+      "assetFormat": "MT5",
+      "characterScale": 1,
+      "assetPath": "play/assets/hazuki/chai-home-recovery/YKD_M.CHRM",
+      "textureAssetPath": "play/assets/hazuki/chai-home-recovery/YKD_textures.bin"
+    }
+  },
+  "facialAssets": {
+    "AKIR": {
+      "actorTag": "AKIR",
+      "bodyModelCode": "YKD_M",
+      "faceCode": "YKD",
+      "attachmentRenderKey": -67,
+      "faceRootRenderKey": 3,
+      "eyeRenderKeys": [
+        77,
+        78
+      ],
+      "model": {
+        "path": "play/assets/hazuki/chai-home-recovery/YKD_F.MT5",
+        "byteLength": 156808,
+        "sha256": "9d90eee53400ab16c63f45584559ae7288cea2ef1b7a3b7a5f9b471106fc9aea"
+      },
+      "table": {
+        "path": "play/assets/hazuki/chai-home-recovery/YKD_FTBL.BIN",
+        "byteLength": 5912,
+        "sha256": "ef16c91d14e864d2d0ef6830ff1a370f66bdfeaee6711a22f0912ce4ad2b42d6"
+      },
+      "poses": {
+        "path": "play/assets/hazuki/chai-home-recovery/ykd-talk-poses.generated.json",
+        "byteLength": 296098,
+        "sha256": "a525fe93bf61ca785c51adfd0eb6b3b9c117ae5e64e69e929a12c9d58ec03648",
+        "actorTag": "AKI_"
+      }
+    }
+  },
+  "actorTags": [
+    "AKIR",
+    "FUKU"
+  ],
+  "motionBanks": [
+    {
+      "bank": 25,
+      "path": "play/assets/hazuki/chai-home-recovery/M_0173.MOTN",
+      "byteLength": 19812,
+      "sha256": "feafae82942d0a72d975956eb3e9503b317f92cb88f5dfcf244adcab62c56e7a",
+      "sequenceIndexBase": 128
+    }
+  ],
+  "outputs": [
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/M_0173.MOTN",
+      "byteLength": 19812,
+      "sha256": "feafae82942d0a72d975956eb3e9503b317f92cb88f5dfcf244adcab62c56e7a"
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/A0173.AUTH",
+      "byteLength": 3628,
+      "sha256": "345482a8010ea23f04e26016f3fe65a2bac701559a7f951446af75940b6779e8"
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/YKD_M.CHRM",
+      "byteLength": 66472,
+      "sha256": "082f0d23f82c418961811590d2331e769e470c2a25c822b854aa16f5c7241b02"
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/YKD_FTBL.BIN",
+      "byteLength": 5912,
+      "sha256": "ef16c91d14e864d2d0ef6830ff1a370f66bdfeaee6711a22f0912ce4ad2b42d6"
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/YKD_textures.bin",
+      "byteLength": 165248,
+      "sha256": "9c6419493c298726052bde776f3757f8813fc47beaf58d9fee4773a0d495841d"
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/YKD_F.MT5",
+      "byteLength": 156808,
+      "sha256": "9d90eee53400ab16c63f45584559ae7288cea2ef1b7a3b7a5f9b471106fc9aea",
+      "source": {
+        "path": "disc2/SCENE/02/MODEL/FACE/YKD_F.MT5"
+      }
+    },
+    {
+      "path": "play/assets/hazuki/chai-home-recovery/ykd-talk-poses.generated.json",
+      "byteLength": 296098,
+      "sha256": "a525fe93bf61ca785c51adfd0eb6b3b9c117ae5e64e69e929a12c9d58ec03648",
+      "source": {
+        "path": "play/assets/introduction/op00-dream/ykd-talk-poses.generated.json"
+      }
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "A0173/A0173.AUTH",
+      "archiveMember": "A0173.AUTH",
+      "byteLength": 3628,
+      "sha256": "345482a8010ea23f04e26016f3fe65a2bac701559a7f951446af75940b6779e8",
+      "durationFrames": 600,
+      "durationSeconds": 20.016666412353516,
+      "frameCount": 18,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 5,
+        "voice": 4,
+        "sound": 11
+      },
+      "actors": [
+        "AKIR",
+        "FUKU"
+      ],
+      "nativeSceneObjectStates": [
+        {
+          "actorTag": "FUT1",
+          "presented": false
+        },
+        {
+          "actorTag": "FUT2",
+          "presented": true
+        }
+      ],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 25,
+          "sequenceIndex": 128,
+          "motionName": "AKI_AT1_NERU_CHAIBATTLEMAKE_0100",
+          "startFrame": 251,
+          "endFrame": 460
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 1,
+          "motionBank": 25,
+          "sequenceIndex": 129,
+          "motionName": "IWA_FUK_AT1_NERU_CHAIBATTLEMAKE_0100",
+          "startFrame": 251,
+          "endFrame": 605
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 211,
+          "motionBank": 25,
+          "sequenceIndex": 130,
+          "motionName": "AKI_AT1_NERU_CHAIBATTLEMAKE_0100_2",
+          "startFrame": 501,
+          "endFrame": 645
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 356,
+          "motionBank": 25,
+          "sequenceIndex": 128,
+          "motionName": "AKI_AT1_NERU_CHAIBATTLEMAKE_0100",
+          "startFrame": 596,
+          "endFrame": 834
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 356,
+          "motionBank": 25,
+          "sequenceIndex": 129,
+          "motionName": "IWA_FUK_AT1_NERU_CHAIBATTLEMAKE_0100",
+          "startFrame": 616,
+          "endFrame": 792
+        }
+      ]
+    }
+  ]
+}

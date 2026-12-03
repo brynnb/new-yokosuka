@@ -51,18 +51,28 @@ function playbackKind(name) {
 }
 
 /** Exact parser for the node-oriented MOTN stream consumed by the TMNM route. */
-export function parseTmnmMotion(input) {
+export function parseTmnmMotion(input, { sequenceIndices } = {}) {
   const view = viewOf(input);
   const indexOffset = uint32(view, 0, "index offset");
   const namesOffset = uint32(view, 4, "name-table offset");
   const dataOffset = uint32(view, 8, "data offset");
-  const sequenceCount = view.getUint8(12) - 1;
+  // Mixed banks can encode a native resource ID in the attributes word.
+  // A contiguous name-pointer table gives its actual length in that case.
+  const firstName = uint32(view, namesOffset, "first name");
+  const nameCount = (firstName - namesOffset) / 4;
+  const sequenceCount = Number.isInteger(nameCount) && nameCount > 0
+    && firstName <= dataOffset && indexOffset + nameCount * 8 <= namesOffset
+    ? nameCount : view.getUint8(12) - 1;
   const declaredSize = uint32(view, 16, "declared size");
   if (sequenceCount <= 0 || declaredSize !== view.byteLength) {
     throw new Error("TMNM header is invalid");
   }
   const sequences = [];
-  for (let index = 0; index < sequenceCount; index += 1) {
+  const indices = sequenceIndices ?? Array.from({length:sequenceCount}, (_, index) => index);
+  if (!Array.isArray(indices) || indices.some(index => !Number.isInteger(index) || index < 0 || index >= sequenceCount)) {
+    throw new RangeError("TMNM sequence index is outside its bank");
+  }
+  for (const index of indices) {
     const sequenceOffset = dataOffset + uint32(view, indexOffset + index * 8, "sequence offset");
     const name = stringAt(view, uint32(view, namesOffset + index * 4, "name offset"));
     const durationFrames = view.getUint16(sequenceOffset, true);
@@ -101,7 +111,7 @@ export function parseTmnmMotion(input) {
   return Object.freeze({ view, sequences: Object.freeze(sequences) });
 }
 
-function sampleChannel(motion, channel, frame) {
+function sampleChannel(motion, channel, frame, { angle = false } = {}) {
   if ("constant" in channel) return channel.constant;
   const clamped = Math.max(0, Math.floor(frame));
   const offset = channel.pointer + clamped * 2;
@@ -111,7 +121,12 @@ function sampleChannel(motion, channel, frame) {
   if (fraction === 0) return first;
   if (offset + 4 > motion.view.byteLength) return first;
   const second = channel.decode(motion.view.getUint16(offset + 2, true));
-  return first + (second - first) * fraction;
+  let delta = second - first;
+  if (angle) {
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+  }
+  return first + delta * fraction;
 }
 
 export function sampleTmnmSequence(motion, sequence, frame) {
@@ -132,7 +147,12 @@ export function sampleTmnmSequence(motion, sequence, frame) {
       sx: scale[0], sy: scale[1], sz: scale[2],
       ...Object.fromEntries(Object.entries(node)
         .filter(([key]) => key !== "scale")
-        .map(([key, value]) => [key, sampleChannel(motion, value, sampledFrame)])),
+        .map(([key, value]) => [
+          key,
+          sampleChannel(motion, value, sampledFrame, {
+            angle: key === "rx" || key === "ry" || key === "rz",
+          }),
+        ])),
     });
   });
 }

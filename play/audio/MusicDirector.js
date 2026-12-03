@@ -1,4 +1,6 @@
-import { applyMediaElementAudio } from "./MediaElementAudio.js";
+import { applyMediaElementAudio, createGameAudio } from "./MediaElementAudio.js";
+import { resolveRuntimeAssetUrl } from "../../src/RuntimeAssets.js";
+import { isAudioPermissionError } from "./BrowserAudioPlayback.js";
 
 export const PLAY_MUSIC_VOLUME_STORAGE_KEY = "new-yokosuka.music-volume";
 export const PLAY_MUSIC_MUTED_STORAGE_KEY = "new-yokosuka.music-muted";
@@ -36,7 +38,7 @@ function savePreference(storage, key, value) {
 
 export class PlayMusicDirector {
   constructor({
-    audioFactory = () => new Audio(),
+    audioFactory = () => createGameAudio("", { recovery: "resume" }),
     storage = globalThis.localStorage,
     requestFrame = (callback) => requestAnimationFrame(callback),
     cancelFrame = (handle) => cancelAnimationFrame(handle),
@@ -90,13 +92,17 @@ export class PlayMusicDirector {
         );
       }
     }
+    for (const [selection, track] of Object.entries(manifest.selections ?? {})) {
+      if (!manifest.tracks[track]) throw new Error(`Music selection ${selection} references missing track ${track}.`);
+    }
     this.manifest = manifest;
     this.#syncWorld();
     this.#emitState();
   }
 
-  setWorld(worldId, { preserveTemporary = false } = {}) {
+  setWorld(worldId, { preserveTemporary = false, selection } = {}) {
     this.worldId = worldId;
+    this.selection = selection;
     this.#syncWorld({ interruptTemporary: !preserveTemporary });
     this.#emitState();
   }
@@ -162,14 +168,16 @@ export class PlayMusicDirector {
       }
       const playResult = entry.audio.play();
       playResult?.catch?.((error) => {
-        console.warn(`[${this.audioLabel}] playback could not resume`, error);
+        if (!isAudioPermissionError(error) && error.name !== "AbortError") {
+          console.warn(`[${this.audioLabel}] playback could not resume`, error);
+        }
       });
     }
     this.#emitState();
     return true;
   }
 
-  playTemporaryTrack(trackId, { gain = 1, loop = false } = {}) {
+  playTemporaryTrack(trackId, { gain = 1, loop = false } = {}, owner = null) {
     if (!this.unlocked || !this.manifest) return false;
     const track = this.manifest.tracks[trackId];
     if (!track) return false;
@@ -179,6 +187,7 @@ export class PlayMusicDirector {
       gain: clamp(gain),
       loop: Boolean(loop),
       temporary: true,
+      owner,
     });
     if (!loop) {
       next.audio.onended = () => {
@@ -195,26 +204,68 @@ export class PlayMusicDirector {
     return true;
   }
 
-  stopTemporaryTrack(trackId = null) {
-    if (
-      !this.current?.temporary
-      || (trackId !== null && this.current.trackId !== trackId)
-    ) {
-      return false;
-    }
-    this.current.audio.onended = null;
-    this.current.audio.pause();
-    this.current.audio.removeAttribute?.("src");
-    this.current = null;
-    this.#syncWorld();
-    this.#emitState();
+  seekTemporaryBySeconds(seconds) {
+    const entry = this.current;
+    if (!entry?.temporary || !Number.isFinite(seconds) || seconds < 0) return false;
+    const duration = entry.audio.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return false;
+    const next = entry.audio.currentTime + seconds;
+    entry.audio.currentTime = entry.audio.loop ? next % duration : Math.min(next, duration);
     return true;
   }
 
-  stopTemporaryTrack(trackId = null) {
+  seekTemporaryToSeconds(seconds) {
+    const entry = this.current;
+    if (!entry?.temporary || !Number.isFinite(seconds) || seconds < 0) return false;
+    this.#clearPendingSeek(entry);
+    const applyWithDuration = duration => {
+      if (this.current !== entry) return;
+      if (!entry.audio.loop && seconds >= duration) {
+        this.stopTemporaryTrack(entry.trackId, entry.owner);
+        return;
+      }
+      entry.audio.currentTime = entry.audio.loop ? seconds % duration : Math.min(seconds, duration);
+    };
+    const duration = entry.audio.duration;
+    if (Number.isFinite(duration) && duration > 0) {
+      applyWithDuration(duration);
+      return true;
+    }
+    // Track metadata may still be loading (for example when a rewind starts a
+    // cue while paused). Pin the requested offset immediately and reconcile
+    // loop wrap or non-loop expiration once loadedmetadata arrives.
+    entry.audio.currentTime = seconds;
+    if (typeof entry.audio.addEventListener === "function") {
+      const onLoadedMetadata = () => {
+        this.#clearPendingSeek(entry);
+        const loadedDuration = entry.audio.duration;
+        if (Number.isFinite(loadedDuration) && loadedDuration > 0) {
+          applyWithDuration(loadedDuration);
+        }
+      };
+      entry.pendingSeekCleanup = () => {
+        entry.audio.removeEventListener?.("loadedmetadata", onLoadedMetadata);
+      };
+      entry.audio.addEventListener("loadedmetadata", onLoadedMetadata, { once: true });
+    }
+    return true;
+  }
+
+  #clearPendingSeek(entry) {
+    if (!entry?.pendingSeekCleanup) return;
+    entry.pendingSeekCleanup();
+    entry.pendingSeekCleanup = null;
+  }
+
+  ownsTemporaryTrack(trackId, owner) {
+    return Boolean(this.current?.temporary && this.current.trackId === trackId && this.current.owner === owner);
+  }
+
+  stopTemporaryTrack(trackId = null, owner = null) {
     if (
       !this.current?.temporary
       || (trackId && this.current.trackId !== trackId)
+      || (owner !== null && this.current.owner !== owner)
     ) return false;
     this.#stopPlayback();
     this.#syncWorld();
@@ -223,7 +274,7 @@ export class PlayMusicDirector {
   }
 
   getState() {
-    const assignment = this.manifest?.worlds?.[this.worldId] || null;
+    const assignment = this.#worldAssignment();
     const trackId = this.current?.trackId || assignment?.track || null;
     const track = trackId
       ? this.manifest.tracks[trackId]
@@ -239,6 +290,7 @@ export class PlayMusicDirector {
       label: track?.label || "Music unavailable",
       playing: Boolean(this.current),
       playbackPaused: this.playbackPaused,
+      temporary: Boolean(this.current?.temporary),
     };
   }
 
@@ -247,17 +299,30 @@ export class PlayMusicDirector {
     if (this.fadeHandle !== null) this.cancelFrame(this.fadeHandle);
     this.fadeHandle = null;
     if (this.current) {
+      this.#clearPendingSeek(this.current);
       this.current.audio.onended = null;
       this.current.audio.pause();
       this.current.audio.removeAttribute?.("src");
       this.current = null;
     }
     if (this.outgoing) {
+      this.#clearPendingSeek(this.outgoing);
       this.outgoing.audio.onended = null;
       this.outgoing.audio.pause();
       this.outgoing.audio.removeAttribute?.("src");
       this.outgoing = null;
     }
+  }
+
+  #worldAssignment() {
+    const base = this.manifest?.worlds?.[this.worldId];
+    if (this.selection === undefined) return base;
+    const track = this.manifest?.selections?.[this.selection];
+    if (!this.manifest) return null;
+    if (!track || !this.manifest.tracks[track]) {
+      throw new Error(`Music selection ${this.selection} is missing from the manifest.`);
+    }
+    return { ...base, track };
   }
 
   #syncWorld({ interruptTemporary = false } = {}) {
@@ -267,7 +332,7 @@ export class PlayMusicDirector {
     }
     if (!this.unlocked || !this.manifest) return;
     if (this.current?.temporary && !interruptTemporary) return;
-    const assignment = this.manifest.worlds[this.worldId];
+    const assignment = this.#worldAssignment();
     if (!assignment) {
       this.#stopPlayback();
       return;
@@ -298,6 +363,7 @@ export class PlayMusicDirector {
     this.fadeHandle = null;
     for (const entry of [this.current, this.outgoing]) {
       if (!entry) continue;
+      this.#clearPendingSeek(entry);
       entry.audio.onended = null;
       entry.audio.pause();
       entry.audio.removeAttribute?.("src");
@@ -312,6 +378,7 @@ export class PlayMusicDirector {
     gain,
     loop,
     temporary,
+    owner = null,
   }) {
     const audio = this.audioFactory();
     audio.preload = "auto";
@@ -326,14 +393,20 @@ export class PlayMusicDirector {
       trackId,
       gain,
       temporary,
+      owner,
     };
     const previous = this.current;
-    if (previous) previous.audio.onended = null;
+    if (previous) {
+      this.#clearPendingSeek(previous);
+      previous.audio.onended = null;
+    }
     this.current = next;
     if (!this.playbackPaused) {
       const playResult = audio.play();
       playResult?.catch?.((error) => {
-        console.warn(`[${this.audioLabel}] playback could not start`, error);
+        if (!isAudioPermissionError(error) && error.name !== "AbortError") {
+          console.warn(`[${this.audioLabel}] playback could not start`, error);
+        }
       });
     }
     this.#crossfade(previous, next);
@@ -410,4 +483,3 @@ export class PlayMusicDirector {
     this.onStateChange(this.getState());
   }
 }
-import { resolveRuntimeAssetUrl } from "../../src/RuntimeAssets.js";

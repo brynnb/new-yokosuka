@@ -1,0 +1,261 @@
+{
+  "schema": "new-yokosuka-enhanced-potted-plants-v1",
+  "worlds": {
+    "exterior": {
+      "replacedMaterialNames": [
+        "prepared_26",
+        "prepared_27"
+      ],
+      "replacedLayerHashes": [
+        "4dd675ff590b",
+        "e2144487f48b",
+        "901a0d42f064"
+      ],
+      "placements": [
+        {
+          "id": "shelf_west_bot_left",
+          "model": "bonsai_pine_stoneware",
+          "pos": [8.52, 0.494, 5.608],
+          "size": [0.36, 0.39, 0.22],
+          "rotY": 0.04
+        },
+        {
+          "id": "shelf_west_bot_right",
+          "model": "potted_aloe_terracotta",
+          "pos": [9.28, 0.494, 5.608],
+          "size": [0.27, 0.28, 0.26],
+          "rotY": 0.85
+        },
+        {
+          "id": "shelf_west_mid_left",
+          "model": "bonsai_maple_celadon",
+          "pos": [8.48, 0.744, 5.848],
+          "size": [0.38, 0.36, 0.25],
+          "rotY": 0.14
+        },
+        {
+          "id": "shelf_west_mid_right",
+          "model": "bonsai_juniper_round",
+          "pos": [9.26, 0.744, 5.848],
+          "size": [0.28, 0.40, 0.26],
+          "rotY": 2.85
+        },
+        {
+          "id": "shelf_west_top_left",
+          "model": "bonsai_juniper_rect",
+          "pos": [8.54, 0.994, 6.088],
+          "size": [0.27, 0.44, 0.25],
+          "rotY": -0.15
+        },
+        {
+          "id": "shelf_west_top_right",
+          "model": "potted_orchid_ivory",
+          "pos": [9.30, 0.994, 6.088],
+          "size": [0.34, 0.43, 0.24],
+          "rotY": 0.10
+        },
+        {
+          "id": "shelf_east_bot_left",
+          "model": "potted_cactus_slate",
+          "pos": [10.38, 0.494, 5.531],
+          "size": [0.24, 0.32, 0.24],
+          "rotY": 0.55
+        },
+        {
+          "id": "shelf_east_bot_right",
+          "model": "bonsai_money_indigo",
+          "pos": [11.12, 0.494, 5.524],
+          "size": [0.33, 0.38, 0.24],
+          "rotY": -0.22
+        },
+        {
+          "id": "shelf_east_mid_left",
+          "model": "bonsai_juniper_rect",
+          "pos": [10.36, 0.744, 5.771],
+          "size": [0.28, 0.41, 0.25],
+          "rotY": 2.75
+        },
+        {
+          "id": "shelf_east_mid_right",
+          "model": "potted_herbs_terracotta",
+          "pos": [11.14, 0.744, 5.764],
+          "size": [0.26, 0.34, 0.25],
+          "rotY": 1.40
+        },
+        {
+          "id": "shelf_east_top_left",
+          "model": "bonsai_pine_stoneware",
+          "pos": [10.42, 0.994, 6.011],
+          "size": [0.37, 0.43, 0.22],
+          "rotY": 3.12
+        },
+        {
+          "id": "shelf_east_top_right",
+          "model": "bonsai_maple_indigo",
+          "pos": [11.18, 0.994, 6.004],
+          "size": [0.35, 0.39, 0.28],
+          "rotY": -0.35
+        },
+        {
+          "id": "veranda_entrance_north",
+          "model": "floor_money_terracotta",
+          "pos": [5.62, 0.0, -0.91],
+          "size": [0.68, 1.32, 0.64],
+          "rotY": 1.25
+        },
+        {
+          "id": "veranda_entrance_south",
+          "model": "floor_shrub_slate",
+          "pos": [5.48, 0.0, -2.15],
+          "size": [0.66, 1.22, 0.66],
+          "rotY": 2.60
+        }
+      ]
+    },
+    "dcha": {
+      "spatialHideRules": [
+        {
+          "box": [-1.45, -0.05, 0.20, -0.15, 1.55, 1.50],
+          "maxTriSpan": 1.25,
+          "texIds": [
+            "d695ca926330425f",
+            "d5a5d3926530425f",
+            "c991c0926630425f"
+          ]
+        },
+        {
+          "box": [-1.02, 0.30, 0.60, -0.60, 1.42, 1.06],
+          "maxTriSpan": 0.95,
+          "texIds": [
+            "d59bc4926330425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "ajiichi_dining_plant",
+          "model": "floor_money_terracotta",
+          "pos": [-0.81, 0.0, 0.84],
+          "size": [0.76, 1.36, 0.72],
+          "rotY": 0.65
+        }
+      ]
+    },
+    "dbhb": {
+      "spatialHideRules": [
+        {
+          "box": [-3.35, -0.05, -1.05, -2.05, 1.50, 0.25],
+          "maxTriSpan": 1.25,
+          "texIds": [
+            "df9ecd9ba174425f",
+            "d59dca926139425f",
+            "d095cf926139425f",
+            "cba3c0926139425f",
+            "dea3cd926831425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "heartbeats_corner_plant",
+          "model": "floor_shrub_slate",
+          "pos": [-2.68, 0.0, -0.40],
+          "size": [0.74, 1.28, 0.74],
+          "rotY": 0.85
+        }
+      ]
+    },
+    "dslt": {
+      "spatialHideRules": [
+        {
+          "box": [-6.00, -0.05, -4.50, -4.75, 1.50, -3.20],
+          "maxTriSpan": 1.25,
+          "texIds": [
+            "a6d6c0926735425f",
+            "cba3c0926139425f",
+            "d095cf926139425f",
+            "d59dca926139425f",
+            "d99ed3926237425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "slothouse_corner_plant",
+          "model": "floor_money_ceramic",
+          "pos": [-5.37, 0.0, -3.85],
+          "size": [0.74, 1.30, 0.74],
+          "rotY": 0.45
+        }
+      ]
+    },
+    "dykz": {
+      "spatialHideRules": [
+        {
+          "box": [-4.75, -0.05, 1.50, -3.45, 1.55, 2.85],
+          "maxTriSpan": 1.25,
+          "texIds": [
+            "cba3c0926139425f",
+            "a6d6c0926735425f",
+            "d095cf926139425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "nagai_office_plant",
+          "model": "floor_money_ceramic",
+          "pos": [-4.11, 0.0, 2.18],
+          "size": [0.74, 1.32, 0.74],
+          "rotY": 1.95
+        }
+      ]
+    },
+    "dsli": {
+      "spatialHideRules": [
+        {
+          "box": [2.70, -0.05, -4.50, 3.68, 1.10, -3.45],
+          "maxTriSpan": 1.0,
+          "texIds": [
+            "dea3cd926831425f",
+            "d59dca926139425f",
+            "d095cf926139425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "bar_linda_corner_plant",
+          "model": "floor_shrub_slate",
+          "pos": [3.18, 0.0, -4.00],
+          "size": [0.58, 0.94, 0.58],
+          "rotY": 2.35
+        }
+      ]
+    },
+    "dpiz": {
+      "spatialHideRules": [
+        {
+          "box": [-4.65, -0.05, -1.20, -3.50, 1.80, -0.05],
+          "maxTriSpan": 1.2,
+          "texIds": [
+            "d496cd926a38425f",
+            "d496cd926b38425f",
+            "d496cd926738425f",
+            "d496cd926938425f",
+            "d496cd926838425f"
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "id": "pizzeria_dining_plant",
+          "model": "floor_money_terracotta",
+          "pos": [-4.09, 0.0, -0.63],
+          "size": [0.80, 1.58, 0.76],
+          "rotY": 0.35
+        }
+      ]
+    }
+  }
+}

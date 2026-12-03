@@ -1,9 +1,19 @@
+import * as BABYLON from "@babylonjs/core";
 import {
   mt5BrowserRotation,
   rotationWithAxis,
   setSourceOrderRotation,
 } from "../../src/Mt5InteractionRotation.js";
 import { evaluateD000TkoSpin } from "../../src/RuntimeObjectAnimation.js";
+import {
+  createKoiSwimSchool,
+  evaluateKoiRigPose,
+  JHD0_KOI_POND_SPEC,
+  KOI_RENDER_NODE_KEYS,
+  stepKoiSwimSchool,
+} from "../../src/KoiPondAnimation.js";
+
+const KOI_RIG_NODE_KEY_LIST = Object.freeze(Object.values(KOI_RENDER_NODE_KEYS));
 
 export class InspectableInteractions {
   constructor({
@@ -15,6 +25,11 @@ export class InspectableInteractions {
     setMetadata,
     showNotice = null,
     clearNotice = null,
+    resolvePose = () => null,
+    approach = null,
+    setMovementLocked = () => {},
+    purchase = null,
+    inspection = null,
   }) {
     this.dom = dom;
     this.signedRenderKey = signedRenderKey;
@@ -24,8 +39,15 @@ export class InspectableInteractions {
     this.setMetadata = setMetadata;
     this.showNotice = showNotice;
     this.clearNotice = clearNotice;
+    this.resolvePose = resolvePose;
+    this.approach = approach;
+    this.setMovementLocked = setMovementLocked;
+    this.purchase = purchase;
+    this.inspection = inspection;
+    this.active = null;
     this.entries = [];
     this.ambientAnimations = [];
+    this.koiSchools = new Map();
     this.hintTimeout = null;
   }
 
@@ -45,6 +67,9 @@ export class InspectableInteractions {
   registerAmbient(root, behavior) {
     const animation = behavior.ambientAnimation;
     if (!animation || animation.autoPlay === false) return null;
+    if (animation.kind === "jhd0-koi-pond-swim") {
+      return this.#registerKoiAmbient(root, animation);
+    }
     const node = (root._mt5Nodes || []).find(
       (candidate) => (
         this.signedRenderKey(candidate) === animation.renderNodeKey
@@ -66,7 +91,54 @@ export class InspectableInteractions {
     return runtimeAnimation;
   }
 
+  #registerKoiAmbient(root, animation) {
+    const pondId = animation.pondId || "jhd0";
+    let group = this.koiSchools.get(pondId);
+    if (!group) {
+      group = {
+        pond: JHD0_KOI_POND_SPEC,
+        entries: [],
+        school: null,
+      };
+      this.koiSchools.set(pondId, group);
+    }
+    const rigNodes = new Map();
+    for (const candidate of root._mt5Nodes || []) {
+      const key = this.signedRenderKey(candidate);
+      if (KOI_RIG_NODE_KEY_LIST.includes(key) && candidate.mesh && !rigNodes.has(key)) {
+        rigNodes.set(key, {
+          mesh: candidate.mesh,
+          bindRotation: mt5BrowserRotation(candidate.mesh),
+        });
+      }
+    }
+    const placementRotY = root._runtimePlacementRecord?.rotationDegrees?.[1];
+    const initialYaw = Number.isFinite(placementRotY)
+      ? BABYLON.Tools.ToRadians(placementRotY)
+      : (root.rotationQuaternion?.toEulerAngles?.().y ?? root.rotation?.y ?? 0);
+    const entry = {
+      root,
+      tag: root.metadata?.runtimeObject?.objectTag || `KOI${group.entries.length}`,
+      rigNodes,
+      initial: {
+        tag: root.metadata?.runtimeObject?.objectTag || `KOI${group.entries.length}`,
+        x: root.position?.x ?? group.pond.center[0],
+        y: root.position?.y ?? -0.4,
+        z: root.position?.z ?? group.pond.center[1],
+        yaw: initialYaw,
+        scale: root.scaling?.x || 2,
+      },
+    };
+    group.entries.push(entry);
+    group.school = createKoiSwimSchool(
+      group.entries.map((item) => item.initial),
+      group.pond,
+    );
+    return entry;
+  }
+
   update(deltaSeconds) {
+    this.inspection?.update(deltaSeconds);
     for (const animation of this.ambientAnimations) {
       animation.elapsed += deltaSeconds;
       if (animation.kind === "d000-tko-node-spin") {
@@ -79,6 +151,45 @@ export class InspectableInteractions {
               + evaluateD000TkoSpin(animation.elapsed),
           ),
         );
+      }
+    }
+    for (const group of this.koiSchools.values()) {
+      const { school, entries } = group;
+      if (!school || entries.length === 0) continue;
+      for (let i = 0; i < entries.length; i += 1) {
+        const root = entries[i].root;
+        school.fishes[i].active = Boolean(
+          root
+          && !root.isDisposed?.()
+          && root.isEnabled?.() !== false
+          && !root.metadata?.nativeAseqSceneObject,
+        );
+      }
+      stepKoiSwimSchool(school, deltaSeconds);
+      for (let i = 0; i < entries.length; i += 1) {
+        const fish = school.fishes[i];
+        if (!fish.active) continue;
+        const { root, rigNodes } = entries[i];
+        const pose = evaluateKoiRigPose(fish);
+        root.position.set(fish.x, fish.y, fish.z);
+        root.rotation.setAll(0);
+        root.rotationQuaternion ||= BABYLON.Quaternion.Identity();
+        BABYLON.Quaternion.RotationYawPitchRollToRef(
+          fish.yaw + pose.headYawOffset,
+          fish.pitch,
+          fish.roll,
+          root.rotationQuaternion,
+        );
+        for (const [key, offsets] of Object.entries(pose.nodes)) {
+          const rigNode = rigNodes.get(Number(key));
+          if (!rigNode) continue;
+          const [bx, by, bz] = rigNode.bindRotation;
+          setSourceOrderRotation(rigNode.mesh, [
+            bx + offsets[0],
+            by + offsets[1],
+            bz + offsets[2],
+          ]);
+        }
       }
     }
   }
@@ -97,8 +208,12 @@ export class InspectableInteractions {
     }, 1800);
   }
 
-  inspect(inspectable) {
-    if (!inspectable) return;
+  get busy() {
+    return this.active !== null;
+  }
+
+  async inspect(inspectable) {
+    if (!inspectable || this.busy) return false;
     this.showHint(
       inspectable.label === "Examine" && inspectable.objectTag
         ? `Examine · ${inspectable.objectTag}`
@@ -107,12 +222,75 @@ export class InspectableInteractions {
     const emote = this.runtimeEmotes.find(
       (candidate) => candidate.id === inspectable.interactionEmoteId,
     ) || this.fallbackEmotes.find((candidate) => candidate.id === "thinking");
-    if (emote) this.playEmote(emote, null, { inspectable });
+    if (!emote) return false;
+    let interaction = null;
+    try {
+      const pose = this.resolvePose(inspectable);
+      if (!pose) return this.playEmote(emote, null, { inspectable });
+      if (emote.id !== inspectable.interactionEmoteId) {
+        throw new Error("This interaction's animation is unavailable.");
+      }
+      interaction = { emote, abort: new AbortController(), phase: "approaching" };
+      this.active = interaction;
+      this.setMovementLocked(true);
+      this.inspection?.begin(interaction.abort.signal, inspectable);
+      await this.approach(pose, interaction.abort.signal);
+      // A world change can dispose this interaction while its approach is
+      // awaiting cancellation. It must not start a clip or unlock a new owner.
+      if (this.active !== interaction) return false;
+      if (this.purchase) {
+        interaction.phase = 'purchasing';
+        interaction.purchase = await this.purchase(inspectable);
+        if (this.active !== interaction) return false;
+        if (interaction.purchase) this.inspection?.prepare(interaction.purchase);
+      }
+      interaction.phase = "animating";
+      if (!this.playEmote(emote, null, { inspectable })) {
+        throw new Error("This interaction's animation is unavailable.");
+      }
+      return true;
+    } catch (error) {
+      if (interaction && this.active !== interaction) return false;
+      if (interaction) this.release();
+      this.showHint(error.message || "Could not start this interaction.");
+      return false;
+    }
+  }
+
+  finishAnimation(emote) {
+    if (this.active?.phase === "animating" && this.active.emote.id === emote?.id) {
+      const purchase = this.active.purchase;
+      if (purchase && this.inspection) {
+        const interaction = this.active;
+        interaction.phase = 'inspecting';
+        void this.inspection.show(purchase).catch(error => {
+          if (this.active === interaction && !interaction.abort.signal.aborted) {
+            this.showHint(`Collected: ${purchase.itemName}. Could not show the toy: ${error.message}`);
+          }
+        }).finally(() => {
+          if (this.active === interaction) this.release();
+        });
+        return;
+      }
+      this.release();
+      if (purchase?.itemName) this.showHint(`Collected: ${purchase.itemName} — see Collection`);
+    }
+  }
+
+  release() {
+    const interaction = this.active;
+    if (!interaction) return;
+    this.active = null;
+    interaction.abort.abort();
+    this.inspection?.close();
+    this.setMovementLocked(false);
   }
 
   clear() {
+    this.release();
     this.entries.length = 0;
     this.ambientAnimations.length = 0;
+    this.koiSchools.clear();
     if (this.hintTimeout !== null) {
       window.clearTimeout(this.hintTimeout);
       this.hintTimeout = null;

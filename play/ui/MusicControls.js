@@ -9,7 +9,9 @@ export class MusicControls {
   constructor({
     dom,
     manifestUrl = "/music/manifest.json",
-    fetchManifest = (url) => fetch(url),
+    // Mutable policy data must revalidate when a new client adds selections.
+    // The large audio files themselves still use immutable asset URLs.
+    fetchManifest = (url) => fetch(url, { cache: "no-cache" }),
     directorFactory = (options) => new PlayMusicDirector(options),
     masterMuted = false,
     overallVolume = 1,
@@ -70,19 +72,35 @@ export class MusicControls {
     if (!this.disposed) this.director.setWorld(worldId, options);
   }
 
-  playTemporaryTrack(trackId, options) {
-    if (this.disposed) return false;
-    return this.director.playTemporaryTrack(trackId, options);
+  isTemporaryTrackPlaying() {
+    return this.director.getState().temporary;
   }
 
-  stopTemporaryTrack(trackId) {
+  playTemporaryTrack(trackId, options, owner = null) {
     if (this.disposed) return false;
-    return this.director.stopTemporaryTrack(trackId);
+    return this.director.playTemporaryTrack(trackId, options, owner);
+  }
+
+  ownsTemporaryTrack(trackId, owner) {
+    return !this.disposed && this.director.ownsTemporaryTrack(trackId, owner);
+  }
+
+  stopTemporaryTrack(trackId, owner = null) {
+    if (this.disposed) return false;
+    return this.director.stopTemporaryTrack(trackId, owner);
   }
 
   setPlaybackPaused(paused) {
     if (this.disposed) return false;
     return this.director.setPlaybackPaused(paused);
+  }
+
+  seekTemporaryBySeconds(seconds) {
+    return !this.disposed && this.director.seekTemporaryBySeconds(seconds);
+  }
+
+  seekTemporaryToSeconds(seconds) {
+    return !this.disposed && this.director.seekTemporaryToSeconds(seconds);
   }
 
   setMasterMuted(muted) {

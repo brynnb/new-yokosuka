@@ -34,8 +34,22 @@ jobs:
       - name: Test multiplayer client
         run: node --test tests/MultiplayerClient.test.js tests/RemotePlayerManager.test.js
 
+      - name: Test cutscene review comments and playback
+        run: node --test tests/CutsceneReviewComments.test.js tests/StoryCutsceneReviewRuntime.test.js
+
+      - name: Verify versioned runtime metadata
+        run: node --test tests/RuntimeAssets.test.js
+
+      - name: Verify build-pinned scenery catalog
+        run: node tools/assets/scenery-publication.mjs check
+
       - name: Test atomic frontend releases
         run: node --test tests/FrontendRelease.test.js tests/LuckyBreakPackage.test.js
+
+      # The full MT7 retail-model suite requires locally extracted game files.
+      # Converter tests use synthetic fixtures and run in a clean checkout.
+      - name: Test model converter and MT5 loader
+        run: node --test tests/Mt5ToMt7.test.js tests/Mt5Loader.test.js
 
       - name: Build project
         env:
@@ -100,24 +114,38 @@ jobs:
           ssh "${SSH_OPTS[@]}" "$REMOTE" "chmod 755 /tmp/new-yokosuka-frontend-release; mkdir -p '$APP_DIR/releases'"
           tar czf - -C dist . | ssh "${SSH_OPTS[@]}" "$REMOTE" "/tmp/new-yokosuka-frontend-release stage '$APP_DIR' '$RELEASE_ID'"
 
-          # Keep browser documents fresh while caching content-hashed bundles.
+          # Caddy is shared with other games. Require its installed cache policy
+          # rather than reloading it for an unchanged frontend deployment;
+          # a reload closes WebSockets when stream_close_delay is unset.
           scp "${SSH_OPTS[@]}" deploy/new-yokosuka-cache.caddy "${REMOTE}:/tmp/new-yokosuka-cache.caddy"
-          ssh "${SSH_OPTS[@]}" "$REMOTE" "sudo install -m 0644 /tmp/new-yokosuka-cache.caddy /etc/caddy/new-yokosuka-cache.caddy; sudo grep -qF 'import /etc/caddy/new-yokosuka-cache.caddy' /etc/caddy/Caddyfile; sudo caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile"
+          ssh "${SSH_OPTS[@]}" "$REMOTE" "set -e; sudo cmp /tmp/new-yokosuka-cache.caddy /etc/caddy/new-yokosuka-cache.caddy; sudo grep -qF 'import /etc/caddy/new-yokosuka-cache.caddy' /etc/caddy/Caddyfile; sudo caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile"
 
           # The backend is deployed from its own repository. Refuse to expose a
           # new client release while that separately managed service is unhealthy.
           ssh "${SSH_OPTS[@]}" "$REMOTE" "curl --fail --silent --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8084/healthz"
+          # A GET proves the write-only feedback endpoint is installed without
+          # creating a public test submission during release verification.
+          REVIEW_API_HEADERS=$(ssh "${SSH_OPTS[@]}" "$REMOTE" "curl --silent --show-error --output /dev/null --dump-header - http://127.0.0.1:8084/api/cutscene-review/feedback")
+          if ! grep -qE '^HTTP/[^ ]+ 405' <<< "$REVIEW_API_HEADERS" ||
+             ! grep -qiE '^allow: POST, DELETE[[:space:]]*$' <<< "$REVIEW_API_HEADERS"; then
+            echo "::error::Deploy the cutscene-review feedback server and migration before the client"
+            exit 1
+          fi
+          if ! grep -qF '<title>Cutscene Review' dist/story-review/index.html; then
+            echo "::error::Story Review entry is missing from the frontend build"
+            exit 1
+          fi
 
           # Capture the exact content-hashed play entry before changing the live
           # release. Vite intentionally does not preserve source entry names.
-          ASSET_PATH=$(grep -oE '/assets/[A-Za-z0-9_-]+\.js' dist/play/index.html | head -n 1)
+          ASSET_PATH=$(sed -nE 's@^[[:space:]]*<script[[:space:]]+type="module"[^>]*[[:space:]]src="(/assets/[A-Za-z0-9_-]+\.js)"[^>]*>.*$@\1@p; T; q' dist/play/index.html)
           if [[ -z "$ASSET_PATH" ]]; then
             echo "::error::The built play page has no JavaScript entry asset"
             exit 1
           fi
 
-          # Atomically expose the completed frontend and load the validated cache policy.
-          ssh "${SSH_OPTS[@]}" "$REMOTE" "set -e; /tmp/new-yokosuka-frontend-release activate '$APP_DIR' '$RELEASE_ID'; sudo systemctl reload caddy"
+          # The static root is unchanged; the symlink switch needs no proxy reload.
+          ssh "${SSH_OPTS[@]}" "$REMOTE" "/tmp/new-yokosuka-frontend-release activate '$APP_DIR' '$RELEASE_ID'"
 
           # Verify the public cache contract as part of every deployment.
           if ! {
@@ -127,12 +155,20 @@ jobs:
               https://www.newyokosuka.com/play/ &&
             grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-play-headers &&
             grep -qF "$ASSET_PATH" /tmp/new-yokosuka-play-document &&
+            curl --fail --silent --show-error --retry 8 --retry-delay 1 \
+              -D /tmp/new-yokosuka-review-headers \
+              -o /tmp/new-yokosuka-review-document \
+              https://www.newyokosuka.com/story-review/index.html &&
+            grep -qi '^cache-control: no-cache, must-revalidate' /tmp/new-yokosuka-review-headers &&
+            grep -qF '<title>Cutscene Review' /tmp/new-yokosuka-review-document &&
+            grep -qF "$ASSET_PATH" /tmp/new-yokosuka-review-document &&
             curl --fail --silent --show-error \
               -D /tmp/new-yokosuka-asset-headers -o /dev/null \
               "https://www.newyokosuka.com$ASSET_PATH" &&
             grep -qi '^cache-control: public, max-age=31536000, immutable' /tmp/new-yokosuka-asset-headers;
           }; then
-            ssh "${SSH_OPTS[@]}" "$REMOTE" "set -e; /tmp/new-yokosuka-frontend-release rollback '$APP_DIR' '$RELEASE_ID'; sudo systemctl reload caddy"
+            echo "::error::The live play page, Story Review entry, or cache policy failed release verification"
+            ssh "${SSH_OPTS[@]}" "$REMOTE" "/tmp/new-yokosuka-frontend-release rollback '$APP_DIR' '$RELEASE_ID'"
             exit 1
           fi
 

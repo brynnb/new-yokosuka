@@ -73,6 +73,17 @@ exterior/Yamanose variant associated with the bad-ending scene.
 Machine-readable evidence is in
 `tools/evidence/jomo-front-door-map-transition.json`.
 
+The surrounding Disc 1 JOMO controller (`0x436d8`) is retained as research
+data. The live browser route animates the door and applies the verified map
+transition; it does not run this Dreamcast controller or reproduce the
+shoe-changing choreography. The controller's `0x017d` motion argument `0x59`
+at `0x43afe` resolves to `AKI_AKI_STAND_LP` (the preparation pose). A separate
+call at `0x43ce6` invokes the interaction manager for `AKIR` with descriptor
+13; that descriptor's indirect record 14 provides a position but does not
+identify which of the original shoe-changing clips to play or when to swap
+the rendered footwear. Those bindings remain to be verified before adding
+the original presentation to the browser exit.
+
 ## Offline all-disc catalog
 
 `tools/worlds/extract_map_transition_catalog.py` applies the proven operation
@@ -579,6 +590,17 @@ MS08's MAPINFO supplies an exact entrance-door transform at browser coordinate
 a local literal map-transition operation, so the browser reverse edge to
 MKSG is an intentional reconstruction. Full provenance is in
 `tools/evidence/mksg-warehouse-door-transitions.json`.
+
+Exploration travel into MKSG uses the settled `AKIR` pose from the same
+`20260724-164607-frame-972` capture: browser position
+`(-4.619426727294922, 0, -7.9173688888549805)`, yaw `45°`. RAM task
+`0x8c4afae0` stores native XYZ at `+0x28/+0x2c/+0x30` and yaw at `+0x38`;
+the evidence record includes the RAM hash. This is a captured safe exploration
+pose, not a claim that a particular native entry number selects it. The former
+hand-set travel point `(60, 0, -9)` has no supporting geometry in either the
+original or prepared map. The scenery validator now checks actual player
+support and native wall clearance at travel spawns, rather than just equality
+between the two loaders.
 
 A real Disc 3 forklift-race save supplied a settled MA00 population. The
 browser now uses the captured five-forklift grid, Mark transform, ten active

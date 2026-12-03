@@ -1179,3 +1179,128 @@ test("schedule variant selection preserves the observed default without flags", 
     "story",
   );
 });
+
+test("operation 0x16 evaluates subordinate seated motions, timers, and local props while waiting", () => {
+  const definition = {
+    actorCode: "ECHO",
+    nativeDefaultMotionStateId: 0x8143,
+    nativeDefaultPathSpeedPerGameSecond: 0.04,
+    journeys: [{
+      startSecond: 3600,
+      operations: [
+        { operation: 8, area: "DBYO" },
+        {
+          operation: 0x16,
+          targetCode: "BYO2",
+          activationSecond: 10800,
+          minimumDelaySeconds: 300,
+          waitingPlacement: {
+            leafIndex: 1,
+            position: [-0.4367, 0, -3.1768],
+            transformControlWord: 20935,
+          },
+          linkedPlacement: {
+            position: [-2, 0, -3],
+          },
+          subordinateStream: {
+            records: [
+              {
+                recordIndex: 0,
+                operation: 0x2d,
+                requiredControllerState: 4,
+                objectCode: "ITEM",
+                locationCode: "DA12",
+                placementMode: 10,
+                runtimePosition: [-0.04, 0.75, -0.65],
+                browserPosition: [0.04, 0.75, -0.65],
+                transformControlWords: [0, 32768, 0],
+              },
+              {
+                recordIndex: 1,
+                operation: 0x1a,
+                requiredControllerState: 5,
+                motionStateId: -32496, // 0x8110 OTH_MAN_TALK_SUSI_LP_F
+                motionControlValue: 0x8278, // YKI_SIT_DESK_LP_F
+              },
+              {
+                recordIndex: 2,
+                operation: 0x07,
+                requiredControllerState: 5,
+                durationSeconds: 300,
+              },
+              {
+                recordIndex: 3,
+                operation: 0x10,
+                requiredControllerState: 5,
+                objectCode: "ITM2",
+                locationCode: "EA08",
+                placementMode: 1,
+                runtimePosition: [0.1, 0.02, -0.08],
+                browserPosition: [-0.1, 0.02, -0.08],
+                transformControlWords: [0, 0, 0],
+              },
+              {
+                recordIndex: 4,
+                operation: 0x1a,
+                requiredControllerState: 5,
+                motionStateId: -32128, // 0x8280 YKI_SUSIYA_TALK_ACTION_B_LP_F
+                motionControlValue: 0x8278,
+              },
+              {
+                recordIndex: 5,
+                operation: 0x07,
+                requiredControllerState: 5,
+                durationSeconds: 300,
+              },
+              {
+                recordIndex: 6,
+                operation: 0x11,
+                requiredControllerState: 5,
+                objectCode: "ITM2",
+              },
+              {
+                recordIndex: 7,
+                operation: 0x2e,
+                requiredControllerState: 6,
+                objectCode: "ITEM",
+              },
+            ],
+          },
+        },
+        { operation: 4 },
+      ],
+    }],
+  };
+  const at = (secondsAfterStart) => scheduledDescriptorState(
+    definition,
+    new Date(Date.UTC(1986, 0, 1, 1, 0, secondsAfterStart)),
+    { DBYO: "dbyo" },
+  );
+
+  // First 300s window: state-4 ITEM registered, first seated motion active, ITM2 not yet attached.
+  const firstWindow = at(60);
+  assert.equal(firstWindow.operation, 0x16);
+  assert.equal(firstWindow.motionStateId, -32496);
+  assert.equal(firstWindow.motionBank, "mobj");
+  assert.deepEqual(firstWindow.localObjects.map(o => o.objectCode), ["ITEM"]);
+  assert.equal(firstWindow.operation16Controller.subordinateEvaluation.motionControlValue, 0x8278);
+
+  // Second 300s window: ITM2 attached and second seated talk gesture active.
+  const secondWindow = at(360);
+  assert.equal(secondWindow.motionStateId, -32128);
+  assert.deepEqual(secondWindow.localObjects.map(o => o.objectCode).sort(), ["ITEM", "ITM2"]);
+
+  // After full 600s cycle wraps back into first 300s window: back to first motion without ITM2.
+  const wrappedWindow = at(660);
+  assert.equal(wrappedWindow.motionStateId, -32496);
+  assert.deepEqual(wrappedWindow.localObjects.map(o => o.objectCode), ["ITEM"]);
+
+  // Gate release after 10800s clears subordinate props and advances to op 4.
+  const released = scheduledDescriptorState(
+    definition,
+    new Date(Date.UTC(1986, 0, 1, 3, 5, 0)),
+    { DBYO: "dbyo" },
+  );
+  assert.equal(released.operation, 4);
+  assert.deepEqual(released.localObjects, []);
+});

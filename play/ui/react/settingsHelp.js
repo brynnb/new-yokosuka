@@ -13,6 +13,8 @@ export const SETTINGS_HELP = {
   'Look Deadzone': 'Sets how far the look stick must travel before the camera turns. Raise this if the camera drifts while the stick is resting.',
   'Look Sensitivity': 'Adjusts how quickly the camera turns with the controller.',
   'Invert Vertical Look': 'Reverses the vertical camera direction on the controller.',
+  'Graphics mode': 'Enhanced uses the atmospheric skybox, HD textures, and full upward look in first person; Classic uses the original sky textures and camera limits.',
+  'Remember graphics mode on login': 'Skips the graphics mode picker when signing in and reuses your selected mode automatically.',
   'Anti-aliasing': 'Smooths object and transparent texture edges. FXAA is fastest. MSAA preserves more detail; 4× gives the cleanest edges at the highest GPU cost.',
   'Texture filtering': 'Controls texture clarity at steep angles and long distances. Higher filtering improves angled textures while mipmaps are enabled.',
   'Render resolution': 'Caps the number of pixels rendered on high-DPI displays. Standard avoids extra high-DPI rendering. Low prioritizes performance.',

@@ -1,4 +1,6 @@
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
+import { Quaternion } from "@babylonjs/core";
+
 const MODEL_CODE = /^[A-Z0-9_]{3,8}$/;
 
 function text(value, label) {
@@ -23,7 +25,7 @@ function restoreRoot(root, snapshot) {
   root.rotation.set(...snapshot.rotation);
   root.scaling.set(...snapshot.scaling);
   if (snapshot.quaternion) {
-    root.rotationQuaternion ||= { set() {} };
+    root.rotationQuaternion ||= Quaternion.Identity();
     root.rotationQuaternion.set(...snapshot.quaternion);
   } else {
     root.rotationQuaternion = null;
@@ -61,9 +63,12 @@ function normalizeVariant(actorTag, value, common = value) {
 
 /** Owns exact character bodies supplied by a cutscene archive, not world NPCs. */
 export class NativeAseqPackageActorRuntime {
-  constructor({ definitions, instantiate } = {}) {
+  constructor({ definitions, instantiate, acquireScheduledSuppression = null } = {}) {
     if (!definitions || Array.isArray(definitions) || typeof instantiate !== "function") {
       throw new TypeError("AUTH package actors require definitions and an instantiator");
+    }
+    if (acquireScheduledSuppression !== null && typeof acquireScheduledSuppression !== "function") {
+      throw new TypeError("AUTH scheduled suppression requires an ownership adapter");
     }
     this.definitions = new Map(Object.entries(definitions).map(([key, value]) => {
       const actorTag = key.toUpperCase();
@@ -138,14 +143,23 @@ export class NativeAseqPackageActorRuntime {
     }
     this.actorTags = new Set(this.definitions.keys());
     this.instantiate = instantiate;
+    this.acquireScheduledSuppression=acquireScheduledSuppression;
+    this.suppressionReleases=new Map();
     this.records = new Map();
     this.variantRecords = new Map();
+    this.worldRoots = [];
     this.active = null;
     this.program = null;
   }
 
-  async load() {
+  async load(worldRoots = []) {
     this.clear();
+    // A cinematic body may replace the same logical object already resident
+    // as a world placement (for example the shrine kitten). Keep the resident
+    // intact, but give its visibility to the same program lease as its body.
+    this.worldRoots = worldRoots.filter(root => this.actorTags.has(
+      root.metadata?.runtimeObject?.objectTag,
+    ));
     const definitions = [...this.definitions.values()].flatMap(definition => (
       definition.variants.map(variant => Object.freeze({
         ...variant,
@@ -228,8 +242,10 @@ export class NativeAseqPackageActorRuntime {
         [...this.variantRecords.get(actorTag).values()]
           .map(record => [record, captureRoot(record.root)])
       ))),
+      worldVisibility: this.program ? [] : this.#hideWorldRoots(new Set(tags),owner),
     };
-    for (const record of records) record.root.setEnabled(true);
+    try{for(const record of records)record.root.setEnabled(true);}
+    catch(error){try{this.end(owner,"failed");}catch(cleanup){throw new AggregateError([error,cleanup],"Package actor preparation cleanup failed");}throw error;}
     return records;
   }
 
@@ -255,6 +271,7 @@ export class NativeAseqPackageActorRuntime {
           .flatMap(variants => [...variants.values()])
           .map(record => [record, captureRoot(record.root)]),
       ),
+      worldVisibility: this.#hideWorldRoots(this.actorTags,owner),
     };
     return records;
   }
@@ -281,18 +298,18 @@ export class NativeAseqPackageActorRuntime {
 
   end(owner, reason = "stopped") {
     if (this.active?.owner !== owner) return false;
+    const active=this.active;this.active=null;
     const preserve = Boolean(
       this.program && (reason === "complete" || reason === "replaced"),
     );
-    if (!preserve) {
-      for (const [record, snapshot] of this.active.snapshots) {
+    try{if (!preserve) {
+      for (const [record, snapshot] of active.snapshots) {
         restoreRoot(record.root, snapshot);
       }
-      for (const [actorTag, record] of this.active.selectedRecords) {
+      for (const [actorTag, record] of active.selectedRecords) {
         this.records.set(actorTag, record);
       }
-    }
-    this.active = null;
+    }}finally{this.#restoreWorldRoots(owner,active.worldVisibility);}
     return true;
   }
 
@@ -301,11 +318,12 @@ export class NativeAseqPackageActorRuntime {
     if (this.active) {
       throw new Error("AUTH package-actor program cannot end during activity ownership");
     }
-    for (const [record, snapshot] of this.program.snapshots) {
+    const program=this.program;this.program=null;
+    try{for (const [record, snapshot] of program.snapshots) {
       restoreRoot(record.root, snapshot);
     }
-    this.records = new Map(this.program.selectedRecords);
-    this.program = null;
+    this.records = new Map(program.selectedRecords);
+    }finally{this.#restoreWorldRoots(owner,program.worldVisibility);}
     return true;
   }
 
@@ -317,6 +335,27 @@ export class NativeAseqPackageActorRuntime {
     }
     this.records.clear();
     this.variantRecords.clear();
+    this.worldRoots = [];
+  }
+
+  #hideWorldRoots(tags,owner) {
+    const release=this.acquireScheduledSuppression?.(owner,[...tags]);
+    if(release)this.suppressionReleases.set(owner,release);
+    const snapshots=[];
+    try{
+      for(const root of this.worldRoots.filter(root=>tags.has(root.metadata.runtimeObject.objectTag))){
+        snapshots.push([root,root.isEnabled()]);root.setEnabled(false);
+      }
+      return snapshots;
+    }catch(error){this.#restoreWorldRoots(owner,snapshots);throw error;}
+  }
+
+  #restoreWorldRoots(owner,snapshots) {
+    const errors=[];
+    for(const [root,enabled]of snapshots)try{if(!root.isDisposed?.())root.setEnabled(enabled);}catch(error){errors.push(error);}
+    const release=this.suppressionReleases.get(owner);this.suppressionReleases.delete(owner);
+    try{release?.();}catch(error){errors.push(error);}
+    if(errors.length)throw new AggregateError(errors,"Package actor visibility cleanup failed");
   }
 }
 

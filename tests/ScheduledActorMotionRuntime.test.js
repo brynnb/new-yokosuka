@@ -62,6 +62,9 @@ test("named native locomotion clips load as a reusable runtime resource", async 
   assert.equal(motionRuntime.sequences.has("mobj:DOG_DOG_RUN_LP"), true);
   assert.equal(motionRuntime.movementNames.has("mobj:CAT_CAT_TATI_LP"), false);
   assert.equal(motionRuntime.movementNames.has("mobj:DOG_DOG_RUN_LP"), true);
+  assert.equal(motionRuntime.namedDurationSeconds({bank:"mobj",name:"CAT_CAT_TATI_LP"}),
+    motionRuntime.sequences.get("mobj:CAT_CAT_TATI_LP").durationFrames/30);
+  assert.throws(()=>motionRuntime.namedDurationSeconds({bank:"mobj",name:"UNLOADED"}),/No loaded motion duration/);
 });
 
 async function loadCharacter(filename, characterRigMode = "baked") {
@@ -226,7 +229,7 @@ test("a moving carrier reuses the ordinary native walking clip", async () => {
       characterRuntime,
       fetchArrayBuffer: async (url) => fileArrayBuffer(
         url === "MOTION.BIN"
-          ? "dist/motion/MOTION.BIN"
+          ? ".disc-work/runtime-motion/MOTION.BIN"
           : "play/assets/scheduled-actors/M_MOBJ.BIN"
       ),
       bankUrls: {
@@ -713,4 +716,40 @@ test("every packaged nonzero native default resolves and is preloaded", () => {
       `${actor.actorCode} default ${selection.bank}:${selection.name} must preload`,
     );
   }
+});
+
+test("operation 0x16 subordinate seated M_MOBJ clips resolve and preload into world requirements", () => {
+  assert.deepEqual(
+    scheduledActorMotionSelection({ operation: 0x16, motionStateId: -32496 }),
+    { bank: "mobj", name: "OTH_MAN_TALK_SUSI_LP_F", loop: true },
+  );
+  assert.deepEqual(
+    scheduledActorMotionSelection({ operation: 0x16, motionStateId: 0x8278 }),
+    { bank: "mobj", name: "YKI_SIT_DESK_LP_F", loop: true },
+  );
+  assert.deepEqual(
+    scheduledActorMotionSelection({ operation: 0x16, motionStateId: -32606 }),
+    { bank: "mobj", name: "JIJ_SINBUN_TALK_SIT_LP_F", loop: true },
+  );
+  assert.deepEqual(
+    scheduledActorMotionSelection({ operation: 0x16, motionStateId: 0x80ab }),
+    { bank: "mobj", name: "JIJ_SIT_LP_F", loop: true },
+  );
+  const requirements = scheduledActorMotionRequirements([{
+    actorCode: "ECHO",
+    journeys: [{
+      operations: [{
+        operation: 0x16,
+        subordinateStream: {
+          records: [
+            { operation: 0x1a, motionStateId: -32496, motionControlValue: 0x8278 },
+            { operation: 0x02, motionStateId: -32606 },
+          ],
+        },
+      }],
+    }],
+  }]);
+  assert.ok(requirements.mobj.includes("OTH_MAN_TALK_SUSI_LP_F"));
+  assert.ok(requirements.mobj.includes("YKI_SIT_DESK_LP_F"));
+  assert.ok(requirements.mobj.includes("JIJ_SINBUN_TALK_SIT_LP_F"));
 });

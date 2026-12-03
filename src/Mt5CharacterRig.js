@@ -1,3 +1,18 @@
+// JKA's original hierarchy labels both feet 18. The sibling JKB outfit
+// confirms that the foot below leg 22 belongs to route 23.
+export function repairYoungRyoFootRoute(nodes, modelIdentity) {
+  if (!/(?:^|[/_])JKA_M(?:\.(?:CHRM|MT5))?$/i.test(modelIdentity)) return;
+  const key = node => node.flag & 0xffff;
+  if (nodes.some(node => key(node) === 23)) return;
+  const byAddr = new Map(nodes.map(node => [node.addr, node]));
+  const feet = nodes.filter(node => node.model && key(node) === 18);
+  if (feet.length !== 2) return;
+  const parentKey = node => key(byAddr.get(node.parentAddr) ?? { flag: 0 });
+  if (!feet.some(node => parentKey(node) === 17)) return;
+  const otherFoot = feet.find(node => parentKey(node) === 22);
+  if (otherFoot) otherFoot.flag = ((otherFoot.flag & 0xffff0000) | 23) >>> 0;
+}
+
 export function isCharacterRig(nodes, readFourCC) {
   if (nodes.length < 20) return false;
   const rootTag = readFourCC(nodes[0]?.unk1 || 0);
@@ -7,6 +22,146 @@ export function isCharacterRig(nodes, readFourCC) {
   const firstModelRotX = Math.round(firstModelNode.rot.x / (Math.PI / 2));
   const firstModelRotZ = Math.round(firstModelNode.rot.z / (Math.PI / 2));
   return firstModelRotX === 1 && firstModelRotZ === 1;
+}
+
+// One position per authored node, not per UV duplicate. Both baked body
+// posing and CPU-solved cloth use this rule without changing topology or UVs.
+// The caller owns buffer uploads and any normal policy (linings oppose skin).
+export function weldCharacterRigSeamPositions(groups) {
+  const positionsByChild = new Map();
+  for (const group of groups) {
+    const positionByNode = new Map();
+    for (const vertex of group) {
+      if (!positionsByChild.has(vertex.child)) {
+        positionsByChild.set(vertex.child, vertex.child.getVerticesData("position"));
+      }
+      const positions = positionsByChild.get(vertex.child);
+      const offset = vertex.vertexIndex * 3;
+      if (!positions || offset + 2 >= positions.length) continue;
+      if (!positionByNode.has(vertex.nodeIndex)) {
+        positionByNode.set(vertex.nodeIndex, { sum: [0, 0, 0], count: 0 });
+      }
+      const node = positionByNode.get(vertex.nodeIndex);
+      for (let axis = 0; axis < 3; axis++) node.sum[axis] += positions[offset + axis];
+      node.count++;
+    }
+    const nodePositions = [...positionByNode.values()].map(node =>
+      node.sum.map(value => value / node.count));
+    if (nodePositions.length < 2) continue;
+    const blended = [0, 1, 2].map(axis =>
+      nodePositions.reduce((sum, point) => sum + point[axis], 0) / nodePositions.length);
+    for (const vertex of group) {
+      const positions = positionsByChild.get(vertex.child);
+      const offset = vertex.vertexIndex * 3;
+      if (!positions || offset + 2 >= positions.length) continue;
+      for (let axis = 0; axis < 3; axis++) positions[offset + axis] = blended[axis];
+    }
+  }
+  return positionsByChild;
+}
+
+export function buildMt5SourceVertexOwners(nodes) {
+  const owners = new Map();
+  if (!Array.isArray(nodes)) return owners;
+  nodes.forEach((node, nodeIndex) => {
+    const model = node?.model;
+    if (
+      !model
+      || !Number.isInteger(model.vertexBase)
+      || !Number.isInteger(model.nbVertex)
+      || model.nbVertex <= 0
+    ) {
+      return;
+    }
+    const entry = { nodeIndex, node };
+    for (let i = 0; i < model.nbVertex; i += 1) {
+      owners.set(model.vertexBase + i, entry);
+    }
+  });
+  return owners;
+}
+
+// MT7 meshes store local vertices without cross-node parent indices, so seam
+// groups come from spatial matching. Two defects appear when clustering solely
+// by bind position:
+// 1. A double-sided garment node can place both an exterior vertex and an
+//    opposing-normal interior lining vertex at the exact same position; only
+//    the side agreeing with the adjacent node belongs to the cross-node seam.
+//    Single-sided sharp/collar creases (where a node has no opposing duplicate)
+//    must stay intact so neck/wrist seams do not open.
+// 2. When a parent node meets two or more sibling child nodes at one point
+//    (for example palm + two fingers, or torso + shoulder + hip), blending all
+//    nodes equally couples siblings together. Binding that multi-child junction
+//    strictly to the common parent keeps the seam watertight with zero sibling
+//    cross-pulling.
+export function refineMt7SeamGroup(group, parentIndexOf) {
+  if (!Array.isArray(group) || group.length < 2) return null;
+  const byNode = new Map();
+  for (const vertex of group) {
+    if (!byNode.has(vertex.nodeIndex)) byNode.set(vertex.nodeIndex, []);
+    byNode.get(vertex.nodeIndex).push(vertex);
+  }
+  if (byNode.size < 2) return null;
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const hasNormal = (v) => (
+    Array.isArray(v.sourceNormal)
+    && v.sourceNormal.length === 3
+    && v.sourceNormal.every(Number.isFinite)
+    && Math.hypot(...v.sourceNormal) > 1e-6
+  );
+
+  // Exclude only opposing-hemisphere lining copies on nodes that already carry
+  // a forward-agreeing vertex at the same seam point.
+  const filtered = [];
+  for (const [nodeIndex, nodeVerts] of byNode) {
+    const otherNormals = [];
+    for (const [otherIndex, otherVerts] of byNode) {
+      if (otherIndex === nodeIndex) continue;
+      for (const v of otherVerts) {
+        if (hasNormal(v)) otherNormals.push(v.sourceNormal);
+      }
+    }
+    if (otherNormals.length === 0 || nodeVerts.length < 2) {
+      filtered.push(...nodeVerts);
+      continue;
+    }
+    const maxDots = nodeVerts.map((v) => (
+      hasNormal(v)
+        ? Math.max(...otherNormals.map((n) => dot(v.sourceNormal, n)))
+        : 1
+    ));
+    const hasForwardSide = maxDots.some((d) => d >= 0);
+    if (!hasForwardSide) {
+      filtered.push(...nodeVerts);
+      continue;
+    }
+    nodeVerts.forEach((v, idx) => {
+      if (maxDots[idx] >= -0.5) filtered.push(v);
+    });
+  }
+
+  const remainingNodes = [...new Set(filtered.map((v) => v.nodeIndex))];
+  if (remainingNodes.length < 2) return null;
+
+  // Detect a common parent shared by two or more sibling child nodes.
+  let commonParentNodeIndex = null;
+  if (remainingNodes.length > 2 && typeof parentIndexOf === "function") {
+    const nodeSet = new Set(remainingNodes);
+    const roots = remainingNodes.filter((idx) => !nodeSet.has(parentIndexOf(idx)));
+    if (roots.length === 1) {
+      const root = roots[0];
+      const allDirectChildren = remainingNodes.every(
+        (idx) => idx === root || parentIndexOf(idx) === root,
+      );
+      if (allDirectChildren) commonParentNodeIndex = root;
+    }
+  }
+
+  return {
+    vertices: filtered,
+    commonParentNodeIndex,
+  };
 }
 
 export function findCharacterRigSeamGroups(

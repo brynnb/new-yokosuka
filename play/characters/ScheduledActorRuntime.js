@@ -1,4 +1,5 @@
 import * as BABYLON from "@babylonjs/core";
+import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
 import { clearWorldSceneAssets } from "../../src/rendering/SceneResources.js";
 import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
@@ -34,8 +35,9 @@ import {
 import scheduledActorLocalObjectModels
   from "../data/scheduledActorLocalObjectModels.js";
 import {
-  nativeClothStateForModel,
-} from "./NativeClothBabylonPresentation.js";
+  updateNativeCharacterSecondaryMotion,
+  releaseNativeCharacterSecondaryMotion,
+} from "./NativeCharacterSecondaryMotion.js";
 import {
   loadNativeCharacterModel,
   nativeCharacterGroundOffset,
@@ -333,7 +335,10 @@ export function scheduledActorFacingYaw(position, target) {
   const deltaX = target[0] - position[0];
   const deltaZ = target[2] - position[2];
   if (deltaX === 0 && deltaZ === 0) return null;
-  return Math.atan2(deltaX, deltaZ);
+  // Character models face local -Z, just as the scheduled-route root yaw
+  // below adds PI to its travel heading. Using the heading directly here
+  // makes every NPC turn its back to the player during FACE/look_at_actor.
+  return Math.atan2(deltaX, deltaZ) + Math.PI;
 }
 
 export function scheduledActorModelScaleCorrection(
@@ -367,6 +372,28 @@ export function scheduledActorGroundOffset(root, clearance = 0.003) {
   return nativeCharacterGroundOffset(root, clearance);
 }
 
+const SCHEDULED_ACTOR_SEATED_PELVIS_RATIO = 0.8;
+
+export function scheduledActorPoseUsesNativeFloorBaseline(model) {
+  const standingPelvisY = (
+    model?.latestControllerFamily?.nodes?.[0]?.defaultPosition?.[1]
+  );
+  const posedPelvisY = model?.latestControllerMatrices?.[0]?.[13];
+  if (
+    !Number.isFinite(standingPelvisY)
+    || standingPelvisY <= 0.1
+    || !Number.isFinite(posedPelvisY)
+  ) {
+    return false;
+  }
+  // Native MOTN sequences already author Y = 0 as the floor. When the actor is
+  // kneeling, squatting, sitting, or lying down (pelvis well below standing
+  // height), re-grounding to the lowest vertex lifts stiff garment hems like
+  // Fuku-san's hakama cuffs onto stilts and pulls chair-seated actors (such as
+  // Nagai with feet on his desk) straight down through their seats.
+  return (posedPelvisY / standingPelvisY) < SCHEDULED_ACTOR_SEATED_PELVIS_RATIO;
+}
+
 export function scheduledActorDebugIdentity(node) {
   const selection = scheduledActorSelection(node);
   return selection
@@ -378,6 +405,14 @@ export function scheduledActorSelection(node) {
   for (let current = node; current; current = current.parent) {
     const metadata = current.metadata;
     if (!metadata?.scheduledActorInstanceId) continue;
+    // Render pieces and helper boxes copy the identity for picking. Their
+    // transform is not the actor owner: retain the highest matching parent.
+    let root = current;
+    for (let parent = current.parent; parent; parent = parent.parent) {
+      const parentId = parent.metadata?.scheduledActorInstanceId;
+      if (parentId && parentId !== metadata.scheduledActorInstanceId) break;
+      if (parentId === metadata.scheduledActorInstanceId) root = parent;
+    }
     return {
       name: (
         metadata.scheduledActorLabel
@@ -386,10 +421,101 @@ export function scheduledActorSelection(node) {
       ),
       id: metadata.scheduledActorInstanceId,
       actorCode: metadata.scheduledActor || null,
-      root: current,
+      root,
     };
   }
   return null;
+}
+
+function pickOverlappingActorBodies(selections, ray) {
+  let nearest = null;
+  const a = BABYLON.Vector3.Zero(), b = BABYLON.Vector3.Zero(), c = BABYLON.Vector3.Zero();
+  for (const selection of selections) {
+    for (const mesh of selection.root.getChildMeshes(false)) {
+      if (!mesh.isEnabled() || !mesh.isVisible || mesh.visibility <= 0
+        || mesh.metadata?.scheduledActorDebugSelectionProxy
+        || mesh.metadata?.scheduledActorOcclusionProxy) continue;
+      const indices = mesh.getIndices();
+      if (!indices?.length) continue;
+      // Babylon's ordinary ray test sees the bind vertices of shader-skinned
+      // NPCs. Resolve only overlapping click candidates against the current
+      // skeleton/morph pose, without baking it into their rendering buffers.
+      const positions = mesh.getPositionData(true, true);
+      if (!positions) continue;
+      const world = mesh.computeWorldMatrix(true);
+      const localRay = BABYLON.Ray.Transform(ray, world.clone().invert());
+      for (let index = 0; index < indices.length; index += 3) {
+        BABYLON.Vector3.FromArrayToRef(positions, indices[index] * 3, a);
+        BABYLON.Vector3.FromArrayToRef(positions, indices[index + 1] * 3, b);
+        BABYLON.Vector3.FromArrayToRef(positions, indices[index + 2] * 3, c);
+        const hit = localRay.intersectsTriangle(a, b, c);
+        if (!hit || hit.distance < 0) continue;
+        const point = BABYLON.Vector3.TransformCoordinates(localRay.origin.add(localRay.direction.scale(hit.distance)), world);
+        const distance = BABYLON.Vector3.Distance(ray.origin, point);
+        if (!nearest || distance < nearest.distance) nearest = { selection, distance };
+      }
+    }
+  }
+  return nearest?.selection || null;
+}
+
+// Babylon's geometric picking ignores texture alpha. For the retained RGBA
+// textures used by Shenmue scenery, only treat a cutout as solid when every
+// nearby texel is fully opaque. Unknown formats/transforms stay permissive.
+function opaqueVertexAlphaAtPick(pick, mesh) {
+  if (!mesh.hasVertexAlpha || mesh.useVertexColors === false) return true;
+  const colors = mesh.getVerticesData?.(BABYLON.VertexBuffer.ColorKind);
+  const indices = mesh.getIndices?.();
+  const vertexCount = mesh.getTotalVertices?.();
+  const faceOffset = pick.faceId * 3;
+  if (!colors || !indices || colors.length !== vertexCount * 4
+    || !Number.isInteger(pick.faceId) || faceOffset < 0
+    || faceOffset + 2 >= indices.length) return false;
+  return [0, 1, 2].every(index => colors[indices[faceOffset + index] * 4 + 3] === 1);
+}
+
+function opaqueDiffuseAtPick(pick, mesh, material) {
+  const texture = material.diffuseTexture;
+  const internal = texture?.getInternalTexture?.();
+  const pixels = internal?._bufferView;
+  const size = texture?.getSize?.();
+  const uv = pick.getTextureCoordinates?.();
+  if (material.getClassName?.() !== "StandardMaterial" || material.opacityTexture
+    || material.opacityFresnelParameters || !opaqueVertexAlphaAtPick(pick, mesh)
+    || !texture?.hasAlpha || texture.coordinatesIndex !== 0
+    || texture.level !== 1 || texture.uOffset !== 0 || texture.vOffset !== 0
+    || texture.uScale !== 1 || texture.vScale !== 1
+    || texture.uAng !== 0 || texture.vAng !== 0 || texture.wAng !== 0
+    || !(pixels instanceof Uint8Array) || !size?.width || !size?.height
+    || pixels.length !== size.width * size.height * 4
+    || !Number.isFinite(uv?.x) || !Number.isFinite(uv?.y)) return false;
+  const { width, height } = size;
+  const x = Math.floor(uv.x * width), y = Math.floor(uv.y * height);
+  // Avoid sampler wrap and edge ambiguity. Check both vertical orientations
+  // because texture upload policies can flip a retained source buffer.
+  if (x < 1 || x >= width - 1 || y < 1 || y >= height - 1) return false;
+  for (const centerY of [y, height - 1 - y]) {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (pixels[((centerY + dy) * width + x + dx) * 4 + 3] !== 255) return false;
+    }
+  }
+  return true;
+}
+
+// A proxy is intentionally generous, but it must not win through a solid
+// foreground surface. Unknown or partially transparent pixels remain clickable.
+function opaqueForegroundDistance(pick, directSelection) {
+  const mesh = pick?.pickedMesh;
+  const material = mesh?.material;
+  if (directSelection || !pick?.hit || !Number.isFinite(pick.distance)
+    || !mesh?.isVisible || mesh.visibility !== 1 || !mesh.isEnabled?.()
+    || !material || material.alpha !== 1 || material.disableColorWrite
+    || typeof material.needAlphaTesting !== "function"
+    || typeof material.needAlphaBlending !== "function") return null;
+  if ((material.needAlphaTesting() || material.needAlphaBlending()
+    || material.needAlphaBlendingForMesh?.(mesh))
+    && !opaqueDiffuseAtPick(pick, mesh, material)) return null;
+  return pick.distance;
 }
 
 export function pickScheduledActorSelection(
@@ -402,21 +528,52 @@ export function pickScheduledActorSelection(
   const directSelection = scheduledActorSelection(
     directPick?.pickedMesh,
   );
-  if (directSelection) return directSelection;
+  if (directSelection && !directPick.pickedMesh.skeleton
+    && !directPick.pickedMesh.metadata?.scheduledActorDebugSelectionProxy
+    && !directPick.pickedMesh.metadata?.scheduledActorOcclusionProxy) return directSelection;
+  // A real interactive surface is a stronger target than the invisible NPC
+  // selection proxy behind it. Otherwise a merchant's generous proxy steals
+  // clicks on the book/phone on their counter. Keep the proxy fallback for
+  // noninteractive wall overlays and bind-pose character pieces.
+  for (let node = directPick?.pickedMesh; node; node = node.parent) {
+    if (Object.keys(node.metadata || {}).some(key => (
+      key.startsWith("interactive") && node.metadata[key]
+    ))) return null;
+  }
   // POINTERPICK reports only the nearest general-purpose hit. Re-pick against
   // the actor proxy so a wall overlay or bind-pose character piece cannot
   // steal the interaction.
-  const actorPick = scene?.pick?.(
+  const actorPicks = scene.multiPick(
     pointerX,
     pointerY,
     (mesh) => Boolean(
       mesh.metadata?.scheduledActorDebugSelectionProxy
+      && mesh.isEnabled()
       && scheduledActorSelection(mesh)
     ),
-    false,
     camera,
-  );
-  return scheduledActorSelection(actorPick?.pickedMesh);
+  ) || [];
+  actorPicks.sort((a, b) => a.distance - b.distance);
+  const foregroundDistance = opaqueForegroundDistance(directPick, directSelection);
+  if (foregroundDistance !== null) {
+    // Bounding-box hits before the wall can still represent visible actors;
+    // only discard proxy candidates which are completely behind the hit.
+    for (let i = actorPicks.length - 1; i >= 0; i--) {
+      if (actorPicks[i].distance > foregroundDistance + 1e-4) actorPicks.splice(i, 1);
+    }
+  }
+  const selections = new Map(actorPicks.map(hit => {
+    const selection = scheduledActorSelection(hit.pickedMesh);
+    return [selection.id, selection];
+  }));
+  if (selections.size > 1) {
+    const ray = scene.createPickingRay(pointerX, pointerY, BABYLON.Matrix.Identity(), camera);
+    const body = pickOverlappingActorBodies(selections.values(), ray);
+    if (body) return body;
+  }
+  // Retain the generous single-actor target and bind-pose fallback. The
+  // precise pose work above happens only on a click with overlapping actors.
+  return scheduledActorSelection(actorPicks[0]?.pickedMesh) || directSelection;
 }
 
 export function pickScheduledActorDebugIdentity(
@@ -787,10 +944,18 @@ function scheduledActorOcclusionMaterial(scene) {
   material.disableDepthWrite = true;
   material.backFaceCulling = false;
   SCHEDULED_ACTOR_OCCLUSION_MATERIALS.set(scene, material);
+  // The scene survives travel, but world cleanup releases this material with
+  // its last proxy. A WeakMap alone keeps returning the disposed material on
+  // the next visit, silently disabling the GPU visibility queries.
+  material.onDisposeObservable.addOnce(() => {
+    if (SCHEDULED_ACTOR_OCCLUSION_MATERIALS.get(scene) === material) {
+      SCHEDULED_ACTOR_OCCLUSION_MATERIALS.delete(scene);
+    }
+  });
   return material;
 }
 
-function createScheduledActorOcclusionProxy(
+export function createScheduledActorOcclusionProxy(
   scene,
   actorRoot,
   renderRoot,
@@ -871,6 +1036,45 @@ export function scheduledActorModelShouldAnimate(
   return !scheduledActorModelIsOccluded(model);
 }
 
+/** Presentation cadence only: movement and the clip clock still run every frame. */
+export function scheduledActorPresentationStep(entry, {
+  model, motionKey, visible, distanceSquared, deltaSeconds, fullRate = false,
+}) {
+  if (!visible) {
+    entry.presentationClock = null;
+    return null;
+  }
+  // These are visual-quality tiers in browser world units, not source-game
+  // scheduling rules. Nearby/dialogue/vehicle actors keep full render cadence;
+  // distant poses sample the current clip at 30, 15, or 8 Hz, never slowed playback.
+  const interval = fullRate || distanceSquared <= 12 * 12
+    ? 0
+    : distanceSquared <= 28 * 28
+      ? 1 / 30
+      : distanceSquared <= 44 * 44
+        ? 1 / 15
+        : 1 / 8;
+  const clock = entry.presentationClock;
+  const seconds = Math.max(0, deltaSeconds);
+  if (!clock || clock.model !== model || clock.motionKey !== motionKey) {
+    entry.presentationClock = {model, motionKey, elapsed: 0, sincePose: 0};
+    // First appearance, model/motion changes and visibility recovery must not
+    // wait for a cadence tick or catch up time spent hidden/off-map.
+    return seconds;
+  }
+  clock.elapsed += seconds;
+  clock.sincePose += seconds;
+  if (interval > 0 && clock.elapsed + 1e-9 < interval) return null;
+  const poseSeconds = clock.sincePose;
+  clock.elapsed = interval > 0
+    ? Math.max(0, clock.elapsed - Math.floor((clock.elapsed + 1e-9) / interval) * interval)
+    : 0;
+  clock.sincePose = 0;
+  // Cloth and secondary-motion solvers need all visible elapsed time since
+  // the last pose, not just this frame's delta (which would slow their clocks).
+  return poseSeconds;
+}
+
 export function scheduledActorModelIsOccluded(model) {
   const proxy = model?.occlusionMesh;
   return Boolean(
@@ -909,6 +1113,16 @@ export function scheduledActorModelBlocksCamera(
     || !target
     || !cameraPosition
   ) return false;
+  // Cheap world-position distance pre-check avoids forcing proxy.computeWorldMatrix(true)
+  // on dozens of distant actors every frame.
+  const parentPos = proxy.parent?.position;
+  if (parentPos) {
+    const dx = parentPos.x - cameraPosition.x;
+    const dy = parentPos.y - cameraPosition.y;
+    const dz = parentPos.z - cameraPosition.z;
+    const maxRadius = maximumCameraDistance + 4;
+    if (dx * dx + dy * dy + dz * dz > maxRadius * maxRadius) return false;
+  }
   const offset = cameraPosition.subtract(target);
   const distance = offset.length();
   if (!Number.isFinite(distance) || distance <= 1e-6) return false;
@@ -1003,6 +1217,7 @@ function captureAttachedRootState(root) {
 function thawAttachedRoot(root) {
   for (const node of [root, ...root.getDescendants(false)]) {
     node.unfreezeWorldMatrix?.();
+    if ("doNotSyncBoundingInfo" in node) node.doNotSyncBoundingInfo = false;
   }
 }
 
@@ -1096,6 +1311,7 @@ export class ScheduledActorRuntime {
     getGameDate = null,
     getCameraOcclusionTarget = null,
     getCameraFadeEnabled = null,
+    isActorPresent = () => true,
     networkState = null,
     motionRuntime = null,
     debugPickable = false,
@@ -1113,6 +1329,7 @@ export class ScheduledActorRuntime {
     this.getGameDate = getGameDate;
     this.getCameraOcclusionTarget = getCameraOcclusionTarget;
     this.getCameraFadeEnabled = getCameraFadeEnabled;
+    this.isActorPresent = isActorPresent;
     this.networkState = networkState;
     this.motionRuntime = motionRuntime;
     this.debugPickable = debugPickable;
@@ -1120,9 +1337,10 @@ export class ScheduledActorRuntime {
     this.entries = [];
     this.dialogueFacingTargets = new Map();
     this.activityActorOwners = new Map();
+    this.activityActorSuppressions = new Map();
     this.localObjectOwners = new Map();
     this.localObjectTemplates = new Map();
-    this.nativeClothStates = new Set();
+    this.secondaryMotionModels = new Set();
     this.loadedWorldId = null;
     this.loadController = null;
     this.modelQueue = Promise.resolve();
@@ -1130,6 +1348,7 @@ export class ScheduledActorRuntime {
 
   clear() {
     this.loadController?.abort();
+    for(const lease of this.activityActorSuppressions.values())lease.release();
     for (const owner of new Set(this.activityActorOwners.values())) {
       this.endActivityActors(owner);
     }
@@ -1144,13 +1363,13 @@ export class ScheduledActorRuntime {
       this.releaseLocalObjects(entry);
       entry.secondaryObject?.root.setEnabled(false);
     }
-    for (const cloth of this.nativeClothStates) cloth.release();
+    for (const model of this.secondaryMotionModels) releaseNativeCharacterSecondaryMotion(model);
     this.entries = [];
     this.dialogueFacingTargets.clear();
     this.activityActorOwners.clear();
     this.localObjectOwners.clear();
     this.localObjectTemplates.clear();
-    this.nativeClothStates.clear();
+    this.secondaryMotionModels.clear();
     this.loadedWorldId = null;
   }
 
@@ -1158,7 +1377,7 @@ export class ScheduledActorRuntime {
     return this.loadedWorldId || this.getActiveWorldId();
   }
 
-  dialogueActor(actorCode, preferredInstanceId = null) {
+  matchingActorEntries(actorCode, preferredInstanceId = null) {
     const normalizedActorCode = String(actorCode || "").toUpperCase();
     const matches = this.entries.filter((entry) => {
       const instanceId = entry.definition.instanceId
@@ -1166,6 +1385,17 @@ export class ScheduledActorRuntime {
       return entry.definition.actorCode === normalizedActorCode
         && (!preferredInstanceId || instanceId === preferredInstanceId);
     });
+    // One actor may have mutually exclusive shared and personal Story poses.
+    // Explicit instance IDs keep their existing semantics; otherwise resolve
+    // the single eligible pose, without choosing between ambiguous residents.
+    return matches.length>1&&!preferredInstanceId
+      ? matches.filter(entry=>this.isActorPresent?.(entry.definition,this.getGameDate?.())!==false)
+      : matches;
+  }
+
+  dialogueActor(actorCode, preferredInstanceId = null) {
+    const normalizedActorCode = String(actorCode || "").toUpperCase();
+    const matches = this.matchingActorEntries(normalizedActorCode,preferredInstanceId);
     if (matches.length !== 1) return null;
     const entry = matches[0];
     if (!entry.defaultModel && entry.models?.size === 0) return null;
@@ -1182,12 +1412,7 @@ export class ScheduledActorRuntime {
 
   dialogueActorModel(actorCode, preferredInstanceId = null) {
     const normalizedActorCode = String(actorCode || "").toUpperCase();
-    const matches = this.entries.filter((entry) => {
-      const instanceId = entry.definition.instanceId
-        || entry.definition.actorCode;
-      return entry.definition.actorCode === normalizedActorCode
-        && (!preferredInstanceId || instanceId === preferredInstanceId);
-    });
+    const matches = this.matchingActorEntries(normalizedActorCode,preferredInstanceId);
     if (matches.length !== 1) return null;
     const entry = matches[0];
     const models = [...new Set([
@@ -1206,7 +1431,7 @@ export class ScheduledActorRuntime {
       throw new TypeError("scheduled activity actors must be a non-empty unique list");
     }
     return normalized.map(actorCode => {
-      const matches = this.entries.filter(entry => entry.definition.actorCode === actorCode);
+      const matches = this.matchingActorEntries(actorCode);
       if (matches.length !== 1) {
         throw new Error(`scheduled activity actor ${actorCode} is not unique`);
       }
@@ -1242,11 +1467,57 @@ export class ScheduledActorRuntime {
     return true;
   }
 
+  acquireActivityActorIsolation(owner, retainedActorCodes) {
+    const retained = new Set(retainedActorCodes.map(code => String(code).toUpperCase()));
+    // Reuse suppression so asynchronous model loads and later schedule updates
+    // cannot turn a background NPC back on during an isolated cinematic stage.
+    const hidden = this.entries.map(entry => entry.definition.actorCode)
+      .filter(code => !retained.has(code));
+    return this.acquireActivityActorSuppression(owner, hidden);
+  }
+
+  acquireActivityActorSuppression(owner, actorCodes) {
+    if (owner == null || this.activityActorSuppressions.has(owner)) {
+      throw new Error("Invalid scheduled actor suppression owner");
+    }
+    const codes = new Set(actorCodes.map(code => String(code).toUpperCase()));
+    if (codes.has("") || [...this.activityActorSuppressions.values()].some(
+      lease => [...codes].some(code => lease.codes.has(code)),
+    )) throw new Error("Scheduled actor suppression conflicts with an existing owner");
+    const entries = this.entries.filter(entry => codes.has(entry.definition.actorCode));
+    if (entries.some(entry => entry.activityPresentation)) {
+      throw new Error("Cannot suppress an activity-owned actor");
+    }
+    const snapshots = new Map();
+    const lease = { codes, release: () => {
+      if (this.activityActorSuppressions.get(owner) !== lease) return false;
+      this.activityActorSuppressions.delete(owner);
+      const errors = [];
+      for (const [root, enabled] of snapshots) {
+        try { if (!root.isDisposed?.()) root.setEnabled(enabled); }
+        catch (error) { errors.push(error); }
+      }
+      if (errors.length) throw new AggregateError(errors, "Scheduled suppression cleanup failed");
+      return true;
+    } };
+    this.activityActorSuppressions.set(owner, lease);
+    try {
+      for (const entry of entries) for (const root of new Set([
+        entry.root, ...entry.modelRoots.values(), entry.secondaryObject?.root,
+      ].filter(Boolean))) {
+        snapshots.set(root, root.isEnabled(false));
+        root.setEnabled(false);
+      }
+    } catch (error) { lease.release(); throw error; }
+    return lease.release;
+  }
+
   beginActivityActors(owner, actorCodes) {
     if (owner === null || owner === undefined) {
       throw new TypeError("scheduled activity actors require an owner");
     }
     const entries = this.activityEntries(actorCodes);
+    if(entries.some(entry=>[...this.activityActorSuppressions.values()].some(lease=>lease.codes.has(entry.definition.actorCode))))throw new Error("Scheduled actor is replaced by a cinematic body");
     if ([...this.activityActorOwners.values()].includes(owner)) {
       throw new Error("scheduled activity owner is already active");
     }
@@ -1286,12 +1557,32 @@ export class ScheduledActorRuntime {
         root: model.root,
         model,
         snapshot: captureActivityRoot(model.root),
+        renderSnapshot: {
+          enabled: model.renderRoot?.isEnabled?.(false),
+          occlusionCulled: Boolean(model.occlusionRenderCulled),
+          cameraFaded: Boolean(model.cameraFadeState),
+        },
       };
     });
-    for (const actor of selected) {
-      actor.entry.activityPresentation = actor;
-      this.activityActorOwners.set(actor.instanceId, owner);
-      actor.root.setEnabled(true);
+    try {
+      for (const actor of selected) {
+        actor.entry.activityPresentation = actor;
+        this.activityActorOwners.set(actor.instanceId, owner);
+        actor.root.setEnabled(true);
+        // Ambient GPU occlusion disables renderRoot independently of placement.
+        // updateEntry skips activity-owned actors, so a previously hidden body
+        // would otherwise stay invisible throughout the scene. Cinematic
+        // ownership also excludes close-camera fading until the actor is released.
+        setScheduledActorOcclusionCulled(actor.model, false);
+        actor.model.renderRoot?.setEnabled?.(true);
+        setScheduledActorCameraFade(actor.model, false);
+      }
+    } catch(error) {
+      try { this.endActivityActors(owner); }
+      catch(cleanupError) {
+        throw new AggregateError([error,cleanupError],"Scheduled activity acquisition cleanup failed");
+      }
+      throw error;
     }
     return selected.map(({ actorCode, instanceId, root, model }) => ({
       actorCode,
@@ -1322,14 +1613,25 @@ export class ScheduledActorRuntime {
       ) === owner
     ));
     if (entries.length === 0) return false;
+    const errors=[];
     for (const entry of entries) {
       const activity = entry.activityPresentation;
-      restoreActivityRoot(activity.root, activity.snapshot);
+      // Release every state owner even if a disposed mesh/material rejects one
+      // restoration. A failed cleanup must not leave actors permanently leased.
+      for(const restore of [
+        ()=>setScheduledActorCameraFade(activity.model,activity.renderSnapshot.cameraFaded),
+        ()=>setScheduledActorOcclusionCulled(activity.model,activity.renderSnapshot.occlusionCulled),
+        ()=>{if(typeof activity.renderSnapshot.enabled==="boolean")activity.model.renderRoot.setEnabled(activity.renderSnapshot.enabled);},
+        ()=>restoreActivityRoot(activity.root,activity.snapshot),
+      ]) {
+        try { restore(); } catch(error) { errors.push(error); }
+      }
       this.activityActorOwners.delete(activity.instanceId);
       entry.activityPresentation = null;
       entry.motionKey = null;
       entry.motionElapsedSeconds = 0;
     }
+    if(errors.length)throw new AggregateError(errors,"Scheduled activity cleanup failed");
     return true;
   }
 
@@ -1350,7 +1652,7 @@ export class ScheduledActorRuntime {
   setDialogueFacingTarget(
     instanceId,
     target,
-    { activate = false, source = null } = {},
+    { activate = false, source = null, useDefaultIdle = false } = {},
   ) {
     if (typeof instanceId !== "string" || !instanceId) {
       throw new TypeError("scheduled actor FACE target requires an instance ID");
@@ -1364,18 +1666,23 @@ export class ScheduledActorRuntime {
         "scheduled actor FACE target requires three finite coordinates",
       );
     }
-    const entryExists = this.entries.some(
+    const entry = this.entries.find(
       entry => (
         (entry.definition.instanceId || entry.definition.actorCode)
         === instanceId
       ),
     );
-    if (!entryExists) return false;
+    if (!entry) return false;
+    const defaultIdleMotionId = entry.definition.nativeDefaultMotionStateId;
+    if (useDefaultIdle && !scheduledActorMotionSelection({ motionStateId: defaultIdleMotionId })) {
+      throw new Error(`No original default idle for dialogue actor ${instanceId}`);
+    }
     const previous = this.dialogueFacingTargets.get(instanceId);
     this.dialogueFacingTargets.set(instanceId, {
       target: [...target],
       offset: null,
       active: Boolean(activate || previous?.active),
+      ...(useDefaultIdle ? { defaultIdleMotionId } : {}),
       source: source ? { ...source } : null,
     });
     return true;
@@ -1433,17 +1740,26 @@ export class ScheduledActorRuntime {
     return needed ? scheduledActorModelCode(definition, authoritative) : undefined;
   }
 
+  modelAssetUrls(definition, modelDefinition) {
+    if(!modelDefinition.modelCode)return {modelUrl:null,texturePackUrl:null};
+    const source=modelDefinition.modelCode===definition.modelCode?definition:modelDefinition;
+    if(Boolean(source.assetPath)!==Boolean(source.textureAssetPath))throw Error(`Incomplete actor model/texture source ${definition.actorCode}`);
+    if(source.assetPath){
+      // Archive-owned cinematic/fight actors must retain their exact registered
+      // model and texture pairing, not guess a global HUMANS filename.
+      return {modelUrl:runtimeAssetUrl(source.assetPath),texturePackUrl:runtimeAssetUrl(source.textureAssetPath)};
+    }
+    return {
+      modelUrl:this.bundledCharacterAsset(this.bundledCharacterModels,`${modelDefinition.modelCode}.CHRM`,definition.characterAssetDirectory),
+      texturePackUrl:this.bundledCharacterAsset(this.bundledCharacterTextures,modelDefinition.textureFile||`${modelDefinition.modelCode.replace(/_[ML]$/,"")}_textures.bin`,definition.characterAssetDirectory),
+    };
+  }
+
   async prefetchModel(definition, code, signal, priority = 0) {
     if (!code) return;
     const model = definition.modelOverrides?.find(row => row.modelCode === code)
       || definition;
-    await Promise.all([
-      this.bundledCharacterAsset(this.bundledCharacterModels,
-        `${code}.CHRM`, definition.characterAssetDirectory),
-      this.bundledCharacterAsset(this.bundledCharacterTextures,
-        model.textureFile || `${code.replace(/_[ML]$/, "")}_textures.bin`,
-        definition.characterAssetDirectory),
-    ].map(url => this.fetchArrayBuffer(url, {signal, priority})));
+    await Promise.all(Object.values(this.modelAssetUrls(definition,model)).map(url => this.fetchArrayBuffer(url, {signal, priority})));
   }
 
   async prefetch(definitions, worldId, signal) {
@@ -1555,8 +1871,13 @@ export class ScheduledActorRuntime {
     const source = this.prefetchModel(entry.definition, code, entry.signal, 1)
       .then(() => null, error => error);
     const pending = this.modelQueue.then(async () => {
-      // Even cached assets must not rebuild every NPC in one microtask burst.
-      await new Promise(resolve => setTimeout(resolve, 0));
+      // Spread live-streamed NPC assembly across animation frames so entering a
+      // dense street like Dobuita does not burst dozens of model builds into one frame.
+      await new Promise(resolve => (
+        typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame(resolve)
+          : setTimeout(resolve, 0)
+      ));
       entry.signal.throwIfAborted();
       const error = await source;
       if (error) throw error;
@@ -1904,10 +2225,16 @@ export class ScheduledActorRuntime {
       && staticAttachment,
     );
     const active = forkliftActive || staticActive;
-    for (const candidate of entry.models?.values() || []) {
-      candidate.renderRoot.position.copyFrom(
-        candidate.standingRenderPosition,
+    // Only undo translation owned by this attachment when its driver leaves
+    // or changes model. Ordinary NPCs retain their entire last animation pose
+    // between cadence ticks: resetting every render root here erased S2's
+    // native vertical motion on skipped ticks and made the body vibrate.
+    const previousDriver = secondary?.driverModel;
+    if (previousDriver && (!forkliftActive || previousDriver !== model)) {
+      previousDriver.renderRoot.position.copyFrom(
+        previousDriver.standingRenderPosition,
       );
+      secondary.driverModel = null;
     }
     actorRoot.metadata.scheduledActorSecondaryObjectActive =
       forkliftActive;
@@ -1945,6 +2272,7 @@ export class ScheduledActorRuntime {
     model.renderRoot.position.addInPlace(
       scheduledForkliftDriverHorizontalOffset(),
     );
+    secondary.driverModel = model;
     // The selected CHRM remains the visible driver while its secondary object
     // is active. This is explicit because model-override schedules normally
     // toggle entire render roots as phases change.
@@ -1976,24 +2304,7 @@ export class ScheduledActorRuntime {
   async loadModel(definition, modelDefinition, signal = null) {
     const isHumansActor = Boolean(modelDefinition.modelCode);
     const isMt7Character = definition.characterAssetFormat === "MT7";
-    const modelUrl = isHumansActor
-      ? this.bundledCharacterAsset(
-        this.bundledCharacterModels,
-        `${modelDefinition.modelCode}.CHRM`,
-        definition.characterAssetDirectory,
-      )
-      : null;
-    const texturePackUrl = isHumansActor
-      ? this.bundledCharacterAsset(
-        this.bundledCharacterTextures,
-        modelDefinition.textureFile
-          || (
-            `${modelDefinition.modelCode.replace(/_[ML]$/, "")}`
-            + "_textures.bin"
-          ),
-        definition.characterAssetDirectory,
-      )
-      : null;
+    const {modelUrl,texturePackUrl}=this.modelAssetUrls(definition,modelDefinition);
     const [modelBuffer, texturePack] = await Promise.all([
       modelUrl
         ? this.fetchArrayBuffer(modelUrl, {signal, priority: 1})
@@ -2152,19 +2463,32 @@ export class ScheduledActorRuntime {
         entry,
         deltaSeconds,
         frustumPlanes,
+        cameraPosition,
       );
-      for (const model of new Set([
-        entry.defaultModel,
-        ...(entry.models?.values() || []),
-      ])) {
+      const allowFade = !entry.activityPresentation && cameraFadeEnabled && entry.root?.isEnabled?.();
+      const defaultModel = entry.defaultModel;
+      if (defaultModel) {
         setScheduledActorCameraFade(
-          model,
-          cameraFadeEnabled && scheduledActorModelBlocksCamera(
-            model,
+          defaultModel,
+          allowFade && scheduledActorModelBlocksCamera(
+            defaultModel,
             cameraOcclusionTarget,
             cameraPosition,
           ),
         );
+      }
+      if (entry.models?.size) {
+        for (const model of entry.models.values()) {
+          if (!model || model === defaultModel) continue;
+          setScheduledActorCameraFade(
+            model,
+            allowFade && scheduledActorModelBlocksCamera(
+              model,
+              cameraOcclusionTarget,
+              cameraPosition,
+            ),
+          );
+        }
       }
     }
   }
@@ -2173,8 +2497,24 @@ export class ScheduledActorRuntime {
     entry,
     deltaSeconds,
     frustumPlanes = null,
+    cameraPosition = null,
   ) {
-    if (entry.activityPresentation) return;
+    if (entry.activityPresentation) {
+      entry.presentationClock = null;
+      return;
+    }
+    // A package body replaces this resident; ambient updates must not turn
+    // its old body back on behind the cinematic copy each frame.
+    const gameDate = this.getGameDate?.();
+    if (this.isActorPresent(entry.definition, gameDate) === false || this.activityActorSuppressions.size && [...this.activityActorSuppressions.values()].some(
+      lease => lease.codes.has(entry.definition.actorCode),
+    )) {
+      for (const root of new Set([
+        entry.root, ...entry.modelRoots.values(), entry.secondaryObject?.root,
+      ].filter(Boolean))) root.setEnabled(false);
+      entry.presentationClock = null;
+      return;
+    }
     const { definition } = entry;
     const authoritativeState = this.networkState?.stateFor(
       definition.instanceId || definition.actorCode,
@@ -2183,7 +2523,6 @@ export class ScheduledActorRuntime {
       entry.localRouteDistance += Math.max(0, deltaSeconds)
         * Math.max(0, definition.localLoopRoute.speed || 0);
     }
-    const gameDate = this.getGameDate?.();
     const gameSecond = gameDate instanceof Date && !Number.isNaN(gameDate.valueOf())
       ? gameDate.getUTCHours() * 3600
         + gameDate.getUTCMinutes() * 60
@@ -2254,6 +2593,7 @@ export class ScheduledActorRuntime {
     );
     const selectedCode = scheduledActorModelCode(definition, routeState);
     if ((actorActive || secondaryAttachmentActive) && entry.pendingModels && !entry.models.has(selectedCode)) {
+      entry.presentationClock = null;
       this.requestEntryModel(entry, selectedCode);
       for (const candidate of entry.modelRoots.values()) candidate.setEnabled(false);
       return;
@@ -2284,6 +2624,7 @@ export class ScheduledActorRuntime {
       candidate.setEnabled(actorActive && candidate === root);
     }
     if (!actorActive && !secondaryAttachmentActive) {
+      entry.presentationClock = null;
       this.releaseLocalObjects(entry);
       entry.secondaryObject?.root.setEnabled(false);
       if (entry.secondaryObject) {
@@ -2307,6 +2648,7 @@ export class ScheduledActorRuntime {
       routeState,
     );
     if (!actorActive) {
+      entry.presentationClock = null;
       this.releaseLocalObjects(entry);
       entry.visualYaw = null;
       entry.visualYawRoot = null;
@@ -2374,9 +2716,26 @@ export class ScheduledActorRuntime {
         entry.visualYaw = dialogueYaw;
       }
     }
+    // Translated conversations explicitly opt into the actor's original idle.
+    // FACE alone only turns a native actor: it must not silently rewrite a
+    // native script's motion. Exact conversation gestures remain separate.
+    // Do not replace a moving or vehicle-owned pose with a standing animation.
+    // Dialogue facing does not own the authoritative route/vehicle position.
+    const dialogueIdle = dialogueFacing?.active && !routeState?.moving
+      && !secondaryObjectActive && dialogueFacing.defaultIdleMotionId;
+    // Static personal/room residents do not receive a network route state.
+    // When their original default idle is known, use that same registered
+    // motion instead of leaving the body in its unanimated bind pose.
+    const standingState = !routeState && definition.nativeDefaultMotionStateId
+      ? {operation:2,moving:false,motionStateId:definition.nativeDefaultMotionStateId}
+      : routeState;
+    const motionState = dialogueIdle
+      ? { ...routeState, operation: 2, moving: false, actionControllerId: 0,
+          motionStateId: dialogueIdle }
+      : standingState;
     const motion = model?.characterAssetFormat === "MT7"
-      ? scheduledActorShenmue2MotionSelection(model, routeState)
-      : scheduledActorMotionSelection(routeState);
+      ? scheduledActorShenmue2MotionSelection(model, motionState)
+      : scheduledActorMotionSelection(motionState);
     const modelCode = scheduledActorModelCode(definition, routeState);
     const motionKey = motion
       ? `${modelCode || "default"}:${motion.bank}:${motion.name}:${motion.playbackRate || 1}`
@@ -2393,10 +2752,16 @@ export class ScheduledActorRuntime {
       model,
       !inFrustum || occluded,
     );
-    const applied = inFrustum && !occluded
+    const poseSeconds = scheduledActorPresentationStep(entry, {
+      model, motionKey, visible: inFrustum && !occluded, deltaSeconds,
+      distanceSquared: cameraPosition
+        ? BABYLON.Vector3.DistanceSquared(root.position, cameraPosition) : 0,
+      fullRate: Boolean(dialogueFacing?.active || secondaryObjectActive),
+    });
+    const applied = poseSeconds !== null
       ? this.motionRuntime?.apply(
         model,
-        routeState,
+        motionState,
         entry.motionElapsedSeconds,
       )
       : false;
@@ -2428,34 +2793,64 @@ export class ScheduledActorRuntime {
       // doing this every frame would erase authored body motion and add
       // unnecessary bounding work.
       root.computeWorldMatrix(true);
-      const gpuPoseMinimumY = animatedBounds?.minimum?.[1] ?? Infinity;
-      const minimumY = Number.isFinite(gpuPoseMinimumY)
-        ? root.position.y + gpuPoseMinimumY * root.scaling.y
-        : scheduledActorMinimumWorldY(root, {
-          refresh: false,
-        });
-      if (Number.isFinite(minimumY)) {
-        const correction = routeState.position[1] + 0.003 - minimumY;
-        root.metadata.scheduledActorGroundOffset += correction;
-        root.position.y += correction;
+      const groundY = routeState?.position?.[1] ?? definition.position?.[1];
+      if (scheduledActorPoseUsesNativeFloorBaseline(model)) {
+        if (!Number.isFinite(groundY)) {
+          throw new Error(
+            `Missing ground position for animated actor ${definition.actorCode}`,
+          );
+        }
+        root.metadata.scheduledActorGroundOffset = 0;
+        root.position.y = groundY;
         root.computeWorldMatrix(true);
+      } else {
+        // Upright poses align the actor's standing soles to the authored floor
+        // using exact non-cloth GPU-skinned vertices instead of the fast
+        // 8-corner frustum AABB or unsimulated dynamic cloth skirts.
+        const exactPoseMinimumY = typeof model?.loader?.characterRigPoseMinimumY === "function"
+          ? model.loader.characterRigPoseMinimumY(model.renderRoot, {
+            includeCloth: false,
+          })
+          : Infinity;
+        const gpuPoseMinimumY = Number.isFinite(exactPoseMinimumY)
+          ? exactPoseMinimumY
+          : (animatedBounds?.minimum?.[1] ?? Infinity);
+        const minimumY = Number.isFinite(gpuPoseMinimumY)
+          ? root.position.y + (
+            (model?.renderRoot?.position?.y || 0) + gpuPoseMinimumY
+          ) * root.scaling.y
+          : scheduledActorMinimumWorldY(root, {
+            refresh: false,
+          });
+        if (Number.isFinite(minimumY)) {
+          if (!Number.isFinite(groundY)) {
+            throw new Error(
+              `Missing ground position for animated actor ${definition.actorCode}`,
+            );
+          }
+          const correction = groundY + 0.003 - minimumY;
+          root.metadata.scheduledActorGroundOffset += correction;
+          root.position.y += correction;
+          root.computeWorldMatrix(true);
+        }
       }
       entry.groundedMotionKey = motionKey;
     }
-    this.updateLocalObjects(entry, root, model, routeState);
-    root.computeWorldMatrix(true);
+    // Work props must not remain attached to a standing conversation pose.
+    // The untouched schedule reattaches them when this scoped override ends.
+    if (dialogueIdle) this.releaseLocalObjects(entry);
+    else this.updateLocalObjects(entry, root, model, routeState);
+    if (inFrustum && !occluded) {
+      root.computeWorldMatrix(true);
+    }
     if (
-      inFrustum
-      && !occluded
+      poseSeconds !== null
       && model?.characterAssetFormat !== "MT7"
       && model?.loader
       && model?.renderRoot
     ) {
-      const cloth = nativeClothStateForModel(model);
-      if (cloth.active) {
-        cloth.update(deltaSeconds);
-        this.nativeClothStates.add(cloth);
-      }
+      updateNativeCharacterSecondaryMotion(model, poseSeconds);
+      this.secondaryMotionModels.add(model);
     }
   }
 }

@@ -7,7 +7,7 @@ import { MotnLoader } from "../../src/MotnLoader.js";
 import {
   SCHEDULED_ACTOR_MOTION_BANK_RANGES,
   resolveScheduledActorMotionState,
-  scheduledActorInteractionMotionCandidates,
+  scheduledActorOperationMotionIds,
 } from "../../src/ScheduledActorMotionRegistry.js";
 
 const repoRoot = path.resolve(
@@ -70,50 +70,7 @@ function scheduledOperations() {
 function stateRows(operations, bank, namesByIndex) {
   const states = new Map();
   for (const operation of operations) {
-    const motionStateIds = (
-      operation.operation === 0x09
-      && Number.isInteger(operation.nativeDefaultMotionStateId)
-    )
-      ? [operation.nativeDefaultMotionStateId]
-      : operation.operation === 0x01
-      ? [Number.parseInt(operation.movementMode, 16)]
-      : operation.operation === 0x17
-      ? scheduledActorInteractionMotionCandidates(operation.controlValues)
-      : (
-          operation.operation === 0x1c
-          && Number.isInteger(operation.secondaryControlWord)
-        )
-        ? [operation.secondaryControlWord]
-      : (
-          operation.operation === 0x30
-          && operation.actionControllerId
-        )
-        ? [operation.actionControllerId]
-      : (
-          operation.operation === 0x35
-          && (
-            operation.routeCompletionMotionOverrideId
-            || operation.routeCompletionDefaultIdleCandidateMotionIds
-          )
-        )
-        ? (
-            operation.routeCompletionMotionOverrideId
-              ? [operation.routeCompletionMotionOverrideId]
-              : operation.routeCompletionDefaultIdleCandidateMotionIds
-                || []
-          )
-      : (
-          operation.operation === 0x02
-          || operation.operation === 0x19
-          || operation.operation === 0x1a
-        )
-        ? (
-            operation.operation === 0x19
-            && operation.motionStateControlWord === 0
-          )
-          ? []
-          : [operation.motionStateId]
-        : [];
+    const motionStateIds = scheduledActorOperationMotionIds(operation);
     for (const motionStateId of motionStateIds) {
       const resolved = resolveScheduledActorMotionState(motionStateId);
       if (resolved?.bank === bank) {
@@ -195,8 +152,9 @@ const result = {
       "tools/evidence/scheduled-actor-operation-one-motion-evidence.json",
   },
   evidenceBoundary: (
-    "FUN_0c092f14 resolves operation 0x02, 0x1a, linked-interaction, and "
-    + "nonzero operation 0x30 action-controller values "
+    "FUN_0c092f14 resolves operation 0x02, 0x1a (including paired secondary "
+    + "control motions and nested operation-0x16 subordinate-stream records), "
+    + "linked-interaction, and nonzero operation 0x30 action-controller values "
     + "through the executable's process-wide registered bank ranges; the "
     + "operation code does not select a bank. The live Disc-1 registry maps "
     + "(0x0000,0x0618) to the process-wide MOTION bank and "

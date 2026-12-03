@@ -30,6 +30,24 @@ const op02Manifest = JSON.parse(
   fs.readFileSync("play/assets/introduction/op02/manifest.json", "utf8"),
 );
 
+test("reviewed AUTH motion substitution reaches playback and rejects missing target clips", async()=>{
+  const arrival=JSON.parse(fs.readFileSync("play/assets/harbor/bus-arrival/manifest.json","utf8"));
+  const audio=JSON.parse(fs.readFileSync("public/audio/world/harbor-bus-arrival/manifest.json","utf8"));
+  const runtimeFor=manifest=>createNativeAseqActivityRuntime({manifest,audioManifest:audio,loadAsset:path=>fs.readFileSync(path),presentation:{beginActivity:()=>({}),advanceActivity:()=>true,endActivity:()=>true}});
+  const nativeRuntime=runtimeFor(arrival),nativeRecord=nativeRuntime.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}}),nativePrepared=await nativeRuntime.prepare(nativeRecord);
+  const bank2Walks=nativePrepared.motions.filter(m=>m.actorTag==="EXT1"&&m.motionBank===2&&m.sequenceIndex===222);
+  assert.ok(bank2Walks.length>10&&bank2Walks.every(m=>m.motionName==="AKI_AKI_WALK_SP1_LP"),"bank 2 resolves natively via sourceSequenceBase 512");
+  const substituted=structuredClone(arrival);
+  substituted.activities[0].authoredMotionSubstitutions=[{actorTag:"EXT1",sourceBank:2,sourceIndex:222,targetBank:0,targetIndex:101,reason:"Test authored motion substitution"}];
+  const runtime=runtimeFor(substituted),record=runtime.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}}),prepared=await runtime.prepare(record);
+  const changed=prepared.motions.filter(m=>m.authoredMotionSubstitution);
+  assert.ok(changed.length>10);assert.ok(changed.every(m=>m.actorTag==="EXT1"&&m.motionName==="AKI_AKI_WALK_LP"&&m.authoredMotionSubstitution.sourceIndex===222));
+  assert.ok(prepared.sequence.motions.some(m=>m.actorTag==="EXT1"&&m.motionBank===2&&m.sequenceIndex===222),"source AUTH remains unchanged");
+  const invalid=structuredClone(substituted);invalid.activities[0].authoredMotionSubstitutions[0].targetIndex=9999;
+  const bad=runtimeFor(invalid),badRecord=bad.catalog.resolve({slot:0,binding:{kind:"map-embedded-slot",activityId:"YBUSFLY/SEQDATAD.AUTH"}});
+  await assert.rejects(bad.prepare(badRecord),/unresolved motion/);
+});
+
 function harness({ rejectFrame = null } = {}) {
   const calls = [];
   const runtime = createNativeAseqActivityRuntime({
@@ -116,6 +134,23 @@ test("canonical AUTH activities enrich every native presentation cue", () => {
   assert.equal(frames.at(-1).commands[0].mode, 0);
 });
 
+test("same-frame detailed and body hand cues retain their native call order", () => {
+  const vectors = Array.from({ length: 19 }, () => [0, 0, 0]);
+  const frames = enrichNativeAseqActivityFrames({
+    record: { activityId: "mixed-hands", durationFrames: 10,
+      nativeHandPoseCues: [{ frame: 0, actorTag: "AKIR", side: "right",
+        durationNativeTicks: 1, poseTableOffset: "0x100", sourceOrder: 1 }],
+      nativeBodyHandPoseCues: [{ frame: 0, actorTag: "AKIR", channel: 2,
+        targetIndex: 8, durationNativeTicks: 16, releaseDetailed: true, sourceOrder: 0 }],
+    },
+    sequence: { actors: ["AKIR"] }, frames: [{ frame: 0, commands: [{ name: "camera" }] }],
+    metadata: validateNativeAseqActivityMetadata({ actorTags: ["AKIR"],
+      nativeHandPoseTables: { "0x100": { vectors } } }),
+  });
+  assert.deepEqual(frames[0].commands.map(command => command.name), ["camera", "body-hand-pose", "hand-pose"]);
+  assert.equal(frames[0].commands[1].releaseDetailed, true);
+});
+
 test("AUTH activity lifecycle hooks bracket presentation ownership", async () => {
   const order = [];
   const runtime = createNativeAseqActivityRuntime({
@@ -141,7 +176,10 @@ test("AUTH activity lifecycle hooks bracket presentation ownership", async () =>
     presentation: {
       prepare() { order.push(["presentation-prepare"]); return true; },
       beginActivity() { order.push(["presentation-begin"]); return {}; },
-      advanceActivity() { return true; },
+      advanceActivity() {
+        assert.equal(order.at(-1)[0], "activity-advanced", "parameter writes precede presentation");
+        return true;
+      },
       endActivity() { return true; },
     },
   });
@@ -356,7 +394,7 @@ test("AUTH cancellation prevents further parsing and presentation and allows a c
 test("selected programs preserve complete OP00 and OP02 shot dependencies", () => {
   const pack = JSON.parse(fs.readFileSync("play/data/events/nativeEventPrograms.generated.json", "utf8"));
   for (const [previewId, ownerId, file, count] of [
-    ["preview-s1-000", "S1-OP00-A0114", "play/assets/introduction/op00/manifest.json", 24],
+    ["preview-s1-000", "S1-OP00-A0114", "play/assets/introduction/op00/manifest.json", 25],
     ["preview-s1-op02-00", "S1-OP02-00", "play/assets/introduction/op02/manifest.json", 7],
   ]) {
     const catalog = new NativeAseqActivityCatalog(JSON.parse(fs.readFileSync(file, "utf8")));
@@ -499,6 +537,7 @@ test("AUTH activity runtime loads exact resources and advances authored frames",
   });
   assert.deepEqual(started, {
     activityId: "DRAUTH/SEQDATA1.AUTH",
+    actors: ["AKIR", "SMTH", "HARY", "TONY", "SERA", "JONZ"],
     slot: 0,
     binding: {
       primaryPointer: 0xb138a,
@@ -624,8 +663,10 @@ test("AUTH activity runtime rollback ends the exact owned presentation", async (
 });
 
 test("the complete first DRAUTH sequence crosses the reusable presentation boundary", async () => {
-  const counts = { transforms: 0, motions: 0, cameras: 0, audio: 0 };
+  const counts = { transforms: 0, motions: 0, cameras: 0, audio: 0, hands: 0 };
   const presentation = createNativeAseqPresentationRuntime({
+    hands: { prepare: () => true, begin: () => true, apply: () => true, end: () => true,
+      play: () => (counts.hands += 1, true) },
     actors: {
       begin: () => true,
       applyTransform: () => (counts.transforms += 1, true),
@@ -666,6 +707,9 @@ test("the complete first DRAUTH sequence crosses the reusable presentation bound
   assert.equal(counts.cameras, activity.durationFrames + 1);
   assert.ok(counts.motions > activity.durationFrames);
   assert.equal(counts.audio, 44);
+  const record = manifest.activities.find(activity => activity.slot === 0);
+  assert.equal(counts.hands, (record.nativeHandPoseCues?.length || 0)
+    + (record.nativeBodyHandPoseCues?.length || 0) + (record.nativeHandComponentCues?.length || 0));
 });
 
 test("all BUSS branches resolve shared motion, sound-only audio, and cleanup", async () => {

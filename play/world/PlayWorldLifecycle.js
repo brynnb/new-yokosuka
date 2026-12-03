@@ -12,13 +12,18 @@ import { YOU_ARCADE_INTERACTIONS } from "../config/arcadeFixtures.js";
 import { MJQ_POOL_INTERACTION } from "../config/pool.js";
 import { VOID_RESET_HEIGHT } from "../config/locations.js";
 import { isPersistentPlayerWorld } from "../state/PlayerPersistence.js";
+import { effectiveAvatar } from "../account/PlayModeSession.js";
 import { bindShenmue2NativeDoors } from "./Shenmue2NativeDoors.js";
 import {
   createArcadeInteractionAnchors,
   createMapTransitionInteractionAnchors,
   createPoolInteractionAnchor,
 } from "./WorldCollision.js";
-import { clearWorldSceneAssets, clearWorldSceneBeforeLighting } from "../../src/rendering/SceneResources.js";
+import {
+  clearWorldSceneAssets,
+  clearWorldSceneBeforeLighting,
+  freezeStaticWorldMaterials,
+} from "../../src/rendering/SceneResources.js";
 
 export class PlayWorldLifecycle {
   constructor({
@@ -50,6 +55,7 @@ export class PlayWorldLifecycle {
     interactionManager,
     dobuitaInteractionProps,
     doorInteractions,
+    onPlayerPoseReset = null,
     setInteractionMetadata,
     poolRuntime,
     worldSounds,
@@ -102,6 +108,7 @@ export class PlayWorldLifecycle {
       interactionManager,
       dobuitaInteractionProps,
       doorInteractions,
+      onPlayerPoseReset,
       setInteractionMetadata,
       poolRuntime,
       worldSounds,
@@ -218,7 +225,7 @@ export class PlayWorldLifecycle {
     }
   }
 
-  async initializeLoadedWorld({ world, environment, loaded, signal }) {
+  async initializeLoadedWorld({ world, environment, loaded, signal, nativeArrival = null }) {
     if (this.playerRuntime.prepareWorld) await this.playerRuntime.prepareWorld(world, signal);
     this.worldRuntime.ensureLoadActive(signal);
     const controller = this.getController();
@@ -226,9 +233,12 @@ export class PlayWorldLifecycle {
     this.worldEnvironment.setWeatherOccluders(this.sceneState.currentMeshes);
     this.worldEnvironment.applyWeather(environment.precipitation);
     await this.nativeStoryRuntime.activateWorld(
-      world, this.sceneState.currentMeshes, signal,
+      world, this.sceneState.currentMeshes, signal, { nativeArrival },
     );
     this.worldRuntime.ensureLoadActive(signal);
+    if (world.assetFormat !== "MT7") {
+      freezeStaticWorldMaterials(this.scene, this.sceneState.currentMeshes);
+    }
     this.playerRuntime.syncFootwear();
     applyGlobalWaterTimeOfDay(
       this.worldRuntime.water,
@@ -292,7 +302,7 @@ export class PlayWorldLifecycle {
         ? null
         : this.worldRuntime.activeWorld.id,
       {
-        preserveTemporary: this.audio.ninePmMusicCue
+        preserveTemporary: this.audio.dailyMusicCue
           .isEligible(this.worldRuntime.activeWorld.id),
       },
     );
@@ -310,11 +320,20 @@ export class PlayWorldLifecycle {
       this.worldRuntime.activeWorld.id,
       controller.collider.position,
     );
+    this.onPlayerPoseReset?.(
+      this.worldRuntime.activeWorld,
+      controller.collider.position,
+    );
     if (persist) this.persistPlayerLocation();
   }
 
   syncCombat() {
-    const active = this.worldRuntime.activeWorld === this.worlds.mfbt;
+    // The same original streets now host authored Story fights. Exploration's
+    // local practice encounter must not run beside the server-owned encounter
+    // or display its controls over a story film. Mode changes re-sync via the
+    // existing WorldRuntime selection boundary, even when the map is unchanged.
+    const active = this.worldRuntime.activeWorld === this.worlds.mfbt
+      && this.accountSession?.character?.playMode !== "story";
     this.dom.app.classList.toggle("combat-mode", active);
     this.playerRuntime.combat?.setActive(active);
   }
@@ -334,6 +353,10 @@ export class PlayWorldLifecycle {
       this.worldRuntime.spawnYaw,
     );
     this.clearActiveEmote();
+    this.onPlayerPoseReset?.(
+      this.worldRuntime.activeWorld,
+      controller.collider.position,
+    );
     this.multiplayerRuntime.markPresenceDirty();
     this.persistPlayerLocation();
     return true;
@@ -345,10 +368,66 @@ export class PlayWorldLifecycle {
     return this.multiplayerRuntime.publishPresence(true);
   }
 
+  capturePlayerReturnState() {
+    const controller = this.getController();
+    if (!controller || !this.worldRuntime.ready || this.worldRuntime.switching
+      || this.playerRuntime.characterSwitching) {
+      throw new Error("Wait for the current world or avatar to finish loading.");
+    }
+    return {
+      world: this.worldRuntime.activeWorld,
+      avatarId: this.playerRuntime.activeCharacterId,
+      position: this.actorRoot.position.asArray(),
+      yaw: this.actorRoot.rotation.y,
+      controllerState: controller.captureTravelState(),
+      cameraYaw: controller.cameraYaw,
+    };
+  }
+
+  async restorePlayerReturnState(snapshot, { signal } = {}) {
+    signal?.throwIfAborted();
+    await this.loadingScreen.begin(snapshot.world, signal);
+    signal?.throwIfAborted();
+    const character = this.characterById.get(snapshot.avatarId);
+    await this.playerRuntime.switchCharacter(character, { persist: false, signal });
+    signal?.throwIfAborted();
+    if (this.playerRuntime.activeCharacterId !== snapshot.avatarId) {
+      throw new Error(`Could not restore selected character ${snapshot.avatarId}`);
+    }
+    const loaded = await this.worldRuntime.select(snapshot.world, {
+      debugSpawn: { position: snapshot.position, yaw: snapshot.yaw },
+      controllerState: snapshot.controllerState,
+      persistLocation: false,
+      reveal: false,
+    });
+    signal?.throwIfAborted();
+    if (!loaded) throw new Error(`Could not return to ${snapshot.world.label || snapshot.world.id}.`);
+    // select() normally grounds travel arrivals. A preview must also preserve
+    // an exact elevated/no-clip position, plus the player's independent camera.
+    this.restorePlayerPose(snapshot);
+  }
+
+  restorePlayerPose(snapshot) {
+    if(this.worldRuntime.activeWorld!==snapshot.world||this.playerRuntime.activeCharacterId!==snapshot.avatarId)throw new Error("Player pose return context changed");
+    this.resetPlayer(this.vectorFromArray(snapshot.position), snapshot.yaw, {
+      persist: false, snapToTerrain: false,
+    });
+    const controller = this.getController();
+    controller.restoreTravelState(snapshot.controllerState);
+    controller.cameraYaw = snapshot.cameraYaw;
+    controller.updateCamera(1);
+    this.multiplayerRuntime.markPresenceDirty();
+  }
+
   async initialize({
     initialWorldOverride = null,
+    initialPlacement = null,
+    initialNativeArrival = null,
     fetchServerState = true,
     persistInitialLocation = true,
+    reveal = true,
+    loadingPresentation = null,
+    signal = null,
     fetchInitialServerWorldState,
   } = {}) {
     const savedCharacter = this.accountSession.character;
@@ -359,7 +438,7 @@ export class PlayWorldLifecycle {
       ? serverSavedWorld
       : null;
     const savedAvatar = savedCharacter
-      ? this.characterById.get(savedCharacter.avatarId)
+      ? this.characterById.get(effectiveAvatar(savedCharacter))
       : null;
     const savedLocation = savedWorld ? {
       world: savedWorld,
@@ -375,15 +454,35 @@ export class PlayWorldLifecycle {
         ? this.worlds.interior
         : this.worlds.exterior);
     const initialCharacter = savedAvatar || this.characterById.get("ryo");
-    this.playerRuntime.setInitialCharacter(initialCharacter.id);
-    this.loadingScreen.setWorld(initialWorld);
+    // Cover avatar restoration as well as the subsequent world download when
+    // returning from an opening/preview. The old scene may already be gone.
+    await this.loadingScreen.begin(initialWorld, signal, loadingPresentation);
+    signal?.throwIfAborted();
+    // Menu previews/opening cinematics may already have loaded Ryo. Restore
+    // the selected avatar through the normal replacement path in that case.
+    if (this.getController()) {
+      await this.playerRuntime.switchCharacter(initialCharacter, { persist: false });
+      // Interactive switching reports failures without rejecting. Startup must
+      // not publish a cinematic stand-in as the selected player's avatar.
+      if (this.playerRuntime.activeCharacterId !== initialCharacter.id) {
+        throw new Error(`Could not restore selected character ${initialCharacter.id}`);
+      }
+    } else {
+      this.playerRuntime.setInitialCharacter(initialCharacter.id);
+    }
+    signal?.throwIfAborted();
     const loaded = await this.worldRuntime.initialize(initialWorld, {
       beforeLoad: fetchServerState ? fetchInitialServerWorldState : null,
-      savedPosition: savedLocation?.world === initialWorld
-        ? savedLocation.position
-        : null,
-      savedYaw: savedLocation?.yaw,
+      // Story arrivals override a newly created character's default location.
+      // Reset both player and camera inside world loading, before its reveal.
+      savedPosition: initialPlacement
+        ? this.vectorFromArray(initialPlacement.position)
+        : savedLocation?.world === initialWorld ? savedLocation.position : null,
+      savedYaw: initialPlacement ? initialPlacement.yaw : savedLocation?.yaw,
       persistLocation: false,
+      reveal,
+      loadingPresentation,
+      nativeArrival: initialNativeArrival ?? initialPlacement?.nativeArrival ?? null,
     });
     if (this.multiplayerRuntime.sessionReplaced) return;
     if (!loaded && !this.getController()) {

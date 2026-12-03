@@ -1,5 +1,9 @@
 import * as BABYLON from "@babylonjs/core";
 
+// Enhanced first-person allows looking nearly straight up (~87 deg) while
+// staying just shy of -PI/2 so the camera view matrix never hits gimbal flip.
+export const ENHANCED_FIRST_PERSON_MIN_PITCH = -1.52;
+
 export const DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS = Object.freeze({
     walkSpeed: 1.55,
     runSpeed: 6.35,
@@ -40,6 +44,7 @@ export const DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS = Object.freeze({
     cameraPitch: 0.24,
     cameraMinPitch: -0.35,
     cameraMaxPitch: 1.05,
+    firstPersonMinPitch: null,
     cameraSensitivity: 0.0025,
     touchCameraSensitivity: 0.004,
     touchPinchStepPixels: 24,
@@ -550,58 +555,6 @@ export function nativeCollisionPositionClear(
             pointSegmentDistanceSquared2d(point, ...segment)
                 >= clearanceSquared
         ));
-}
-
-export function nativeCollisionRecoveryPathClear(
-    meshes,
-    startPosition,
-    endPosition,
-    playerRadius,
-    margin = 0,
-    epsilon = 1e-4,
-) {
-    const start = [startPosition.x, startPosition.z];
-    const end = [endPosition.x, endPosition.z];
-    const clearance = Math.max(0, playerRadius + margin);
-    const finiteHeights = [startPosition.y, endPosition.y]
-        .filter(Number.isFinite);
-    const lowerY = finiteHeights.length > 0
-        ? Math.min(...finiteHeights) - NATIVE_COLLISION_VERTICAL_EPSILON
-        : null;
-    const upperY = finiteHeights.length > 0
-        ? Math.max(...finiteHeights) + NATIVE_COLLISION_PLAYER_HEIGHT
-            + NATIVE_COLLISION_VERTICAL_EPSILON
-        : null;
-    const segments = activeNativeCollisionSegments(meshes, lowerY, upperY);
-    const contacts = new Set();
-
-    for (const segment of segments) {
-        if (
-            pointSegmentDistanceSquared2d(start, ...segment)
-            < Math.max(0, clearance - epsilon) ** 2
-        ) contacts.add(segment);
-        if (
-            pointSegmentDistanceSquared2d(end, ...segment)
-            < clearance ** 2
-        ) return false;
-    }
-
-    // A recovery may leave boundaries already intersecting the player, but it
-    // may not tunnel through any other authored boundary on the way out.
-    const sweptClearanceSquared = Math.max(0, clearance - epsilon) ** 2;
-    return segments.every((segment) => {
-        const sweptDistanceSquared = segmentDistanceSquared2d(
-            start,
-            end,
-            ...segment,
-        );
-        if (contacts.has(segment)) {
-            // The path may begin within the player's radial clearance, but
-            // its center may never cross the contacted boundary itself.
-            return sweptDistanceSquared > epsilon ** 2;
-        }
-        return sweptDistanceSquared >= sweptClearanceSquared;
-    });
 }
 
 export function nativeCollisionDisplacementAllowed(

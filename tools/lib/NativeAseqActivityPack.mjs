@@ -14,11 +14,60 @@ import {
   resolveAuthMotions,
 } from "../../src/AuthSequence.js";
 import { MotnLoader } from "../../src/MotnLoader.js";
+import { parseNativeHandRig } from "../../src/NativeHandRig.js";
 
 const MANIFEST_SCHEMA = "new-yokosuka-aseq-activity-pack-v1";
 
+// Native slots are mutable resource handles, not shot identities. Resolve
+// them during generation; the browser only consumes exact activity IDs.
+export function compileNativeAseqAttachedObjects(definitions, activities) {
+  return Object.fromEntries(Object.entries(definitions).map(([tag, definition]) => [tag, {
+    ...definition,
+    ...Object.fromEntries(["attachments", "presentation", "nodeTransforms", "worldTransforms"]
+      .filter(key => definition[key])
+      .map(key => [key, definition[key].map(cue => {
+        const matches = activities.filter(activity => cue.activityId
+          ? activity.activityId === cue.activityId
+          : activity.slot === cue.activitySlot);
+        if (matches.length !== 1) {
+          throw new Error(`${tag} ${key} requires one exact activity; found ${matches.length}`);
+        }
+        return { ...cue, activityId: matches[0].activityId };
+      })])),
+  }]));
+}
+
 export function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+// Both packed CHRM hands and global MT5 hands carry the original root render
+// key and vertex count. Derive those rather than copying another actor's rig
+// layout: e.g. Nozomi has 299 vertices, while the common male rig has 306.
+export function describeNativeAseqHandAssets({ actorTag, bodyModelCode, handCode,
+  left, right, rig, texturePack,
+}) {
+  if (texturePack && (!texturePack.path || !Number.isSafeInteger(texturePack.byteLength)
+    || texturePack.byteLength <= 0 || !/^[a-f0-9]{64}$/.test(texturePack.sha256 || ""))) {
+    throw Error(`${actorTag} HAND textures require a path, byte length and SHA-256`);
+  }
+  const model = asset => {
+    const { bytes, ...metadata } = asset;
+    const root = bytes.readUInt32LE(8), mesh = bytes.readUInt32LE(root + 4);
+    return { rootRenderKey: bytes.readInt16LE(root), vertexCount: bytes.readUInt32LE(mesh + 8),
+      model: { ...metadata, byteLength: bytes.length, sha256: sha256(bytes) } };
+  };
+  const l = model(left), r = model(right);
+  if (l.vertexCount !== r.vertexCount) throw Error(`${actorTag} HAND vertex counts differ`);
+  const layout = parseNativeHandRig(rig.bytes, { vertexCount: l.vertexCount });
+  const { bytes, ...rigMetadata } = rig;
+  return { actorTag, bodyModelCode, handCode, bodyHandRenderKeys: { left: -66, right: -65 },
+    left: { rootRenderKey: l.rootRenderKey, model: l.model },
+    right: { rootRenderKey: r.rootRenderKey, model: r.model },
+    rig: { ...rigMetadata, byteLength: bytes.length, sha256: sha256(bytes),
+      vertexCount: layout.vertexCount, transformNodeCount: layout.transformNodeCount, pointerOffsets: layout.pointerOffsets },
+    ...(texturePack ? { texturePack } : {}),
+  };
 }
 
 function sourceBytes(input) {
@@ -133,12 +182,35 @@ function motionSource(config, definition, memberByName) {
   return Object.freeze({ bytes, path: definition.assetPath, outputFilename: null });
 }
 
+const GLOBAL_MOTION_BIN_SHA256 = "aca6a41b967b9f9f92ad847c9495e780058b8194e359bca9a9c2763b0d337b23";
+
+function effectiveMotionParseOptions(definition, source) {
+  const options = { ...(definition.parseOptions || {}) };
+  // Retail global MOTION.BIN partitions banks 0..15 in 256-sequence strides
+  // (bank * 256). Derive sourceSequenceBase automatically so callers cannot
+  // silently resolve bank 2+ indices against bank 0.
+  const isGlobalMotionBin = sha256(source.bytes) === GLOBAL_MOTION_BIN_SHA256
+    || path.basename(definition.sourcePath || "") === "MOTION.BIN";
+  if (
+    isGlobalMotionBin
+    && Number.isInteger(definition.bank)
+    && definition.bank > 0
+    && definition.bank < 16
+    && options.sourceSequenceBase === undefined
+  ) {
+    options.sourceSequenceBase = definition.bank * 256;
+  }
+  return options;
+}
+
 function motionPackages(config, memberByName) {
   const packages = new Map();
   const sources = new Map();
+  const parseOptionsByBank = new Map();
   for (const definition of config.motionBanks) {
     const source = motionSource(config, definition, memberByName);
-    const parsed = MotnLoader.parse(source.bytes, definition.parseOptions || {});
+    const parseOptions = effectiveMotionParseOptions(definition, source);
+    const parsed = MotnLoader.parse(source.bytes, parseOptions);
     for (const expectation of definition.expectedSequences || []) {
       const sequence = parsed.sequences.find(item => item.index === expectation.index);
       if (
@@ -156,8 +228,9 @@ function motionPackages(config, memberByName) {
     }
     packages.set(definition.bank, parsed);
     sources.set(definition.bank, source);
+    parseOptionsByBank.set(definition.bank, parseOptions);
   }
-  return Object.freeze({ packages, sources });
+  return Object.freeze({ packages, sources, parseOptionsByBank });
 }
 
 function compileActivity(config, expectation, memberByName, packages) {
@@ -189,6 +262,9 @@ function compileActivity(config, expectation, memberByName, packages) {
   }
   return Object.freeze({
     slot: expectation.slot,
+    ...(expectation.binding ? { binding: expectation.binding } : {}),
+    ...(expectation.hiddenActors ? { hiddenActors: expectation.hiddenActors } : {}),
+    ...(expectation.authoredMotionSubstitutions ? { authoredMotionSubstitutions: expectation.authoredMotionSubstitutions } : {}),
     primaryPointer: expectation.primaryPointer,
     secondaryPointer: expectation.secondaryPointer,
     activityId: `${config.resourceName}/${expectation.file}`,
@@ -200,14 +276,57 @@ function compileActivity(config, expectation, memberByName, packages) {
     frameCount: sequence.frames.length,
     commandCounts: counts,
     actors: sequence.actors,
+    ...(expectation.browserMapVisibility ? {
+      browserMapVisibility: expectation.browserMapVisibility,
+    } : {}),
+    ...(expectation.browserBackgroundColor ? {
+      browserBackgroundColor: expectation.browserBackgroundColor,
+    } : {}),
+    ...(expectation.browserIsolatedStage ? { browserIsolatedStage: true } : {}),
+    ...(expectation.browserIsolatedEnvironment !== undefined
+      ? { browserIsolatedEnvironment: expectation.browserIsolatedEnvironment } : {}),
+    ...(expectation.browserLightingPresetIndex !== undefined
+      ? { browserLightingPresetIndex: expectation.browserLightingPresetIndex } : {}),
+    ...(expectation.browserLightingOverride
+      ? { browserLightingOverride: expectation.browserLightingOverride } : {}),
+    ...(expectation.browserStagePrecipitation !== undefined
+      ? { browserStagePrecipitation: expectation.browserStagePrecipitation } : {}),
+    ...(expectation.programPresentationCues ? {programPresentationCues:expectation.programPresentationCues} : {}),
+    ...(expectation.nativeStageSetup ? { nativeStageSetup: expectation.nativeStageSetup } : {}),
+    ...(expectation.nativeSoundCommandCues
+      ? { nativeSoundCommandCues: expectation.nativeSoundCommandCues }
+      : {}),
+    ...(expectation.nativeScriptSoundCues?.length
+      ? { nativeScriptSoundCues: expectation.nativeScriptSoundCues }
+      : {}),
+    ...(expectation.nativeInitialHiddenObjects?.length
+      ? { nativeInitialHiddenObjects: expectation.nativeInitialHiddenObjects }
+      : {}),
     ...(expectation.nativeHandPoseCues
       ? { nativeHandPoseCues: expectation.nativeHandPoseCues }
       : {}),
+    ...(expectation.nativeHandMotionCues
+      ? { nativeHandMotionCues: expectation.nativeHandMotionCues }
+      : {}),
+    ...(expectation.nativeTelephoneCues?.length
+      ? { nativeTelephoneCues: expectation.nativeTelephoneCues } : {}),
     ...(expectation.nativeBodyHandPoseCues
       ? { nativeBodyHandPoseCues: expectation.nativeBodyHandPoseCues }
       : {}),
+    ...(expectation.nativeHandComponentCues
+      ? { nativeHandComponentCues: expectation.nativeHandComponentCues }
+      : {}),
+    ...(expectation.nativeHandComponentLimitations?.length
+      ? { nativeHandComponentLimitations: expectation.nativeHandComponentLimitations }
+      : {}),
+    ...(expectation.nativeHandCleanupHelpers?.length
+      ? { nativeHandCleanupHelpers: expectation.nativeHandCleanupHelpers }
+      : {}),
     ...(expectation.nativeFaceClipCues
       ? { nativeFaceClipCues: expectation.nativeFaceClipCues }
+      : {}),
+    ...(expectation.nativeFaceRecordParamCues?.length
+      ? { nativeFaceRecordParamCues: expectation.nativeFaceRecordParamCues }
       : {}),
     ...(expectation.nativeFaceControllerCues
       ? { nativeFaceControllerCues: expectation.nativeFaceControllerCues }
@@ -215,8 +334,20 @@ function compileActivity(config, expectation, memberByName, packages) {
     ...(expectation.nativeFaceGazeCues
       ? { nativeFaceGazeCues: expectation.nativeFaceGazeCues }
       : {}),
+    ...(expectation.nativeActorLookPointCues
+      ? { nativeActorLookPointCues: expectation.nativeActorLookPointCues }
+      : {}),
+    ...(expectation.nativeScreenFadeCues?.length
+      ? { nativeScreenFadeCues: expectation.nativeScreenFadeCues }
+      : {}),
+    ...(expectation.nativeMapLayerCues?.length
+      ? { nativeMapLayerCues: expectation.nativeMapLayerCues }
+      : {}),
     ...(expectation.nativeSceneObjectStates
       ? { nativeSceneObjectStates: expectation.nativeSceneObjectStates }
+      : {}),
+    ...(expectation.authoredSceneObjectOpacityTracks
+      ? { authoredSceneObjectOpacityTracks: expectation.authoredSceneObjectOpacityTracks }
       : {}),
     ...(expectation.nativeDetailedHandDefaults
       ? { nativeDetailedHandDefaults: expectation.nativeDetailedHandDefaults }
@@ -229,6 +360,11 @@ function compileActivity(config, expectation, memberByName, packages) {
       motionName: event.motionName,
       startFrame: event.startFrame,
       endFrame: event.endFrame,
+      ...(event.sampleFrameOffset ? {
+        sampleFrameOffset: event.sampleFrameOffset,
+        frameBasis: "rebased-whole-clip-window",
+        sourceDurationFrames: event.motionDurationFrames,
+      } : {}),
     })),
   });
 }
@@ -239,9 +375,17 @@ export function buildNativeAseqActivityPack(config) {
   let memberByName;
   if (looseSources) {
     const members = looseSources.map((definition, index) => {
-      const bytes = readFileSync(definition.sourcePath);
+      const source = readFileSync(definition.sourcePath);
+      if (definition.sourceSha256 && sha256(source) !== definition.sourceSha256) {
+        throw new Error(`${config.resourceName} source ${definition.sourcePath} changed`);
+      }
+      const bytes = definition.archiveMember
+        ? parseIpacActivityArchive(source, definition.name).members.find(member => member.name === definition.archiveMember)?.bytes
+        : definition.sourceOffset === undefined ? source : source.subarray(
+            definition.sourceOffset, definition.sourceOffset + definition.byteLength,
+          );
       if (
-        bytes.length !== definition.byteLength
+        !bytes || bytes.length !== definition.byteLength
         || sha256(bytes) !== definition.sha256
       ) throw new Error(`${config.resourceName} loose member ${definition.name} changed`);
       return Object.freeze({ index, name: definition.name, extension: path.extname(definition.name).slice(1), bytes });
@@ -343,9 +487,12 @@ export function buildNativeAseqActivityPack(config) {
     source: looseSources ? {
       disc: config.disc,
       format: "loose-files",
-      members: looseSources.map(({ name, sourceManifestPath: sourcePath, byteLength, sha256: digest }) => ({
+      members: looseSources.map(({ name, sourceManifestPath: sourcePath, sourceOffset, sourceSha256, archiveMember, byteLength, sha256: digest }) => ({
         name,
         path: sourcePath,
+        ...(sourceOffset === undefined ? {} : { sourceOffset }),
+        ...(sourceSha256 ? { sourceSha256 } : {}),
+        ...(archiveMember ? { archiveMember } : {}),
         byteLength,
         sha256: digest,
       })),
@@ -367,9 +514,16 @@ export function buildNativeAseqActivityPack(config) {
       ? { playerActorAliases: config.playerActorAliases }
       : {}),
     ...(config.sceneObjects ? { sceneObjects: config.sceneObjects } : {}),
+    ...(config.mapLayers ? { mapLayers: config.mapLayers } : {}),
+    ...(config.mapGeometryMasks ? { mapGeometryMasks: config.mapGeometryMasks } : {}),
+    ...(config.clothTracks ? { clothTracks: config.clothTracks } : {}),
+    ...(config.nodeMotion ? { nodeMotion: config.nodeMotion } : {}),
     ...(config.packageActors ? { packageActors: config.packageActors } : {}),
-    ...(config.attachedObjects ? { attachedObjects: config.attachedObjects } : {}),
+    ...(config.attachedObjects ? {
+      attachedObjects: compileNativeAseqAttachedObjects(config.attachedObjects, activities),
+    } : {}),
     ...(config.handAssets ? { handAssets: config.handAssets } : {}),
+    ...(config.handMotionArchives ? { handMotionArchives: config.handMotionArchives } : {}),
     ...(config.facialAssets ? { facialAssets: config.facialAssets } : {}),
     ...(config.nativeHandPoseTables
       ? { nativeHandPoseTables: config.nativeHandPoseTables }
@@ -381,11 +535,16 @@ export function buildNativeAseqActivityPack(config) {
     actorTags: [...new Set(activities.flatMap(activity => activity.actors))],
     motionBanks: config.motionBanks.map(definition => {
       const source = motion.sources.get(definition.bank);
+      const parseOptions = motion.parseOptionsByBank.get(definition.bank) || {};
       return {
         bank: definition.bank,
         path: source.path,
         byteLength: source.bytes.length,
         sha256: sha256(source.bytes),
+        ...(parseOptions.sequenceIndexBase !== undefined
+          ? { sequenceIndexBase: parseOptions.sequenceIndexBase } : {}),
+        ...(parseOptions.sourceSequenceBase ? { sourceSequenceBase: parseOptions.sourceSequenceBase } : {}),
+        ...(definition.source ? { source: definition.source } : {}),
       };
     }),
     outputs: [...new Map(

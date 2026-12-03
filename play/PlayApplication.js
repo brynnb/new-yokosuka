@@ -1,4 +1,5 @@
 import * as BABYLON from "@babylonjs/core";
+import { setCutsceneReviewSession, updateCutsceneReviewTransport } from "./ui/react/cutsceneReviewStore.js";
 import { fetchAssetBuffer as fetchArrayBuffer } from "../src/AssetCache.js";
 import {
   applyGlobalWaterTimeOfDay,
@@ -13,14 +14,18 @@ import {
 import {
   applyTimeOfDay,
   applyTimeOfDayLighting,
+  clearStoryAmbientFill,
 } from "../src/lighting.js";
 import { RYO_YK_RENDER_MATRIX_ROUTES } from "../src/RuntimeMatrixRecording.js";
 import { StuckMovementDetector } from "../src/StuckMovementDetector.js";
 import state from "../src/state.js";
+import {scheduledActorStoryVisible} from "../src/ScheduledActorPresentation.js";
 import {
   DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+  ENHANCED_FIRST_PERSON_MIN_PITCH,
 } from "../src/ThirdPersonController.js";
 import { updateModelVisibility } from "../src/variants.js";
+import { GAME_DAY_MS } from "../src/WorldTime.js";
 import {
   CHARACTER_BY_ID,
   SELECTABLE_CHARACTERS,
@@ -63,6 +68,15 @@ import {
   openPoolChooser,
 } from "./ui/react/poolStore.js";
 import { TravelTransitions } from "./world/TravelTransitions.js";
+import { TransitionVignetteRuntime } from "./world/TransitionVignetteRuntime.js";
+import { EverydayAuthVignetteRuntime } from "./world/EverydayAuthVignetteRuntime.js";
+import { WorldActionVignetteRuntime } from "./world/WorldActionVignetteRuntime.js";
+import {
+  SpatialActionTriggerRuntime,
+  expectedOutdoorFootwearForWorldPosition,
+} from "./world/SpatialActionTriggerRuntime.js";
+import { GenkanShoeChoreography } from "./world/GenkanShoeChoreography.js";
+import { storyTravelRestriction } from "./world/StoryTravelRestrictions.js";
 import {
   ScheduledSceneObjectRuntime,
 } from "./world/ScheduledSceneObjectRuntime.js";
@@ -89,6 +103,9 @@ import {
 import {
   createNativeDialogueAssembly,
 } from "./dialogue/NativeDialogueAssembly.js";
+import {
+  createTalkCameraDirector,
+} from "./camera/TalkCameraDirector.js";
 import {
   createNativePlayerSceneAssembly,
   createNativeRoomScriptAssembly,
@@ -143,6 +160,8 @@ import {
 import {
   PlayMultiplayerAdapter,
 } from "./multiplayer/PlayMultiplayerAdapter.js";
+import { ContractMismatchMonitor } from "./multiplayer/ContractMismatchBanner.js";
+import { CLIENT_SERVER_CONTRACT } from "virtual:new-yokosuka-contract";
 import {
   SCRIPT_DEBUG_SCENARIOS,
   scriptDebugScenarioById,
@@ -156,12 +175,19 @@ import {
 import {
   createScriptEventAssembly,
 } from "./scripts/ScriptEventAssembly.js";
+import { StoryRegionRuntime } from "./scripts/StoryRegionRuntime.js";
+import {nativePrimaryStateOneAvailable} from "./events/NativePrimaryRuntimeState.js";
+import { warehouseDirectorAvailable } from "./scripts/WarehouseVisitClock.js";
+import { StoryFrameHandoff } from "./scripts/StoryFrameHandoff.js";
+import {StoryObjectPresentation} from "./scripts/StoryObjectPresentation.js";
 import { NativeStoryRuntime } from "./scripts/NativeStoryRuntime.js";
 import {
   CutscenePreviewRuntime,
 } from "./cutscenes/CutscenePreviewRuntime.js";
 import { CombatHud } from "./combat/CombatHud.js";
 import { accountSession } from "./account/AccountSession.js";
+import { PlayModeSession } from "./account/PlayModeSession.js";
+import { NEW_CHARACTER_OPENING_ARRIVAL, needsNewCharacterOpening, playNewCharacterOpening } from "./cutscenes/NewCharacterOpening.js";
 import { PlayLoopRuntime } from "./PlayLoopRuntime.js";
 import { PlaySceneRuntime } from "./PlaySceneRuntime.js";
 import { PlaySimulationRuntime } from "./PlaySimulationRuntime.js";
@@ -172,11 +198,19 @@ const RENDER_MATRIX_BY_KEY = new Map(RYO_YK_RENDER_MATRIX_ROUTES);
 // Runtime state belongs to one application lifetime. Keep cross-domain wiring
 // here; domain modules own the player, world, story, and network behavior.
 function createPlayRuntime() {
+  let playModeSession = null;
   const LOCAL_DEBUG = import.meta.env.DEV && [
     "127.0.0.1",
     "localhost",
     "::1",
   ].includes(window.location.hostname);
+  const contractMonitor = new ContractMismatchMonitor({
+    clientContract: CLIENT_SERVER_CONTRACT,
+    localDebug: LOCAL_DEBUG,
+  });
+  if (LOCAL_DEBUG) {
+    void contractMonitor.checkLocalDevServer();
+  }
   const MOBILE_UI_QUERY = window.matchMedia("(max-width: 850px)");
   const lifetime = new AbortController();
   let disposed = false;
@@ -184,6 +218,7 @@ function createPlayRuntime() {
   let controller = null;
   let poolRuntime = null;
   let audioRuntime = null;
+  let scriptEventDialoguePresenter = null;
   const interfaceRuntime = new PlayInterfaceAssembly({
     localDebug: LOCAL_DEBUG,
     getController: () => controller,
@@ -192,6 +227,7 @@ function createPlayRuntime() {
     getArcadeGames: () => arcadeGames,
     getForkliftMode: () => forkliftModeRuntime,
     getPoolRuntime: () => poolRuntime,
+    getStoryQtePresenter: () => scriptEventDialoguePresenter,
     resetAudio: () => {
       audioRuntime.musicControls.reset();
       audioRuntime.dialogueAudioControls.reset();
@@ -214,6 +250,11 @@ function createPlayRuntime() {
     dom,
     audioPreferences,
     dialogueAudioEnabled: generalPreferences.getState().dialogueAudio,
+    getCharacter: () => accountSession.character,
+    canPlayWorldMusicCue: () => Boolean(accountSession.character)
+      && worldRuntime.ready && !worldRuntime.switching
+      && !nativeCutsceneDirector?.active && !playModeSession?.pending
+      && !scriptEvents.combatRuntime.encounter && !playerRuntime.combat?.encounter,
     ninePmWorldIds: [
       WORLDS.exterior.id,
       WORLDS.yamanose.id,
@@ -240,7 +281,7 @@ function createPlayRuntime() {
     ambientDirector,
     dialogueAudio,
     dialogueAudioControls,
-    ninePmMusicCue,
+    explorationMusic,
   } = audioRuntime;
   const playerPersistence = new PlayerPersistence();
 
@@ -291,6 +332,8 @@ function createPlayRuntime() {
     getArcadeGames: () => arcadeGames,
     exitForklift: () => forkliftModeRuntime.exit(),
     exitCinemaSeat: () => cinemaSeatInteractions.exit(),
+    advanceCutscene: () => storyCutsceneReview?.advance() || nativeCutsceneDirector?.seekBySeconds(5),
+    skipCutscene: () => skipCutscene(),
   });
   mobileControls.initialize();
   const arcadeAssembly = new PlayArcadeAssembly({
@@ -305,6 +348,11 @@ function createPlayRuntime() {
     getSkybox: () => state.currentSkybox,
     getServerWallTimeMs: currentServerWallTimeMs,
     isPickerActive: () => trianglePicker.active || collisionPicker?.active,
+    isPresentationActive: () => Boolean(
+      !accountSession.character
+      || cutscenePreviewRuntime?.starting || cutscenePreviewRuntime?.active
+      || nativeCutsceneDirector?.active,
+    ),
     getController: () => controller,
     accountSession,
     mobileControls,
@@ -343,6 +391,25 @@ function createPlayRuntime() {
     getPlayerCollider: () => controller?.collider || null,
     getWorldEnvironment: () => worldEnvironment,
     synchronizeWorldTime,
+    onSeasonChange: mode => {
+      const seasonIdx = mode === "winter" ? 1 : mode === "summer" ? 0 : null;
+      worldEnvironment.setDebugSeasonIndex(seasonIdx);
+      synchronizeWorldTime();
+      if (worldRuntime.ready && !worldRuntime.switching && worldRuntime.activeWorld) {
+        const active = worldRuntime.activeWorld;
+        const pos = controller?.collider?.position;
+        const yaw = controller?.actorRoot?.rotation?.y;
+        void selectWorld(active, {
+          forceReload: true,
+          ...(pos ? {
+            debugSpawn: {
+              position: [pos.x, pos.y, pos.z],
+              yaw: Number.isFinite(yaw) ? yaw : active.yaw,
+            },
+          } : {}),
+        });
+      }
+    },
     refreshLoadingDateTime,
     setRunSpeedMultiplier: multiplier => {
       debugRunSpeedMultiplier = multiplier;
@@ -365,6 +432,7 @@ function createPlayRuntime() {
     collisionPicker,
     panel: debugPanel,
   } = debugAssembly;
+  let everydayAuthVignettes = null;
   const interactionAssembly = new PlayInteractionAssembly({
     scene,
     sceneState: state,
@@ -374,9 +442,14 @@ function createPlayRuntime() {
     signedRenderKey,
     getActorRoot: () => actorRoot,
     getCharacterRoot: () => playerRuntime.modelRoot,
-    getCharacterPoseAt: (clipState, tick) => characterRuntime.retarget(
-      playerRuntime.clipRoutesAt(clipState, tick),
-    ),
+    getCharacterRuntime: () => characterRuntime,
+    dialogueAudio,
+    getBinding: action => generalPreferences.binding(action),
+    getCharacterPoseAt: (clipState, tick) => {
+      const pose = playerRuntime.animation.clipPoseAt(clipState, tick);
+      return characterRuntime.retarget(new Map([...characterRuntime.renderMatrixByKey]
+        .map(([key, index]) => [key, pose[index]])));
+    },
     getController: () => controller,
     worldSounds,
     getMultiplayerClient: () => multiplayerRuntime.client,
@@ -390,6 +463,12 @@ function createPlayRuntime() {
     arcadeCoordinator,
     getPoolRuntime: () => poolRuntime,
     transientNotice,
+    onVendingPurchaseComplete: purchase => {
+      everydayAuthVignettes?.onVendingPurchaseCompleted({
+        worldId: worldRuntime.activeWorld?.id,
+        ...purchase,
+      });
+    },
     localDebug: LOCAL_DEBUG,
   });
   const {
@@ -423,20 +502,29 @@ function createPlayRuntime() {
   }
   function setCutscenePresentationActive(active) {
     document.body.classList.toggle("cutscene-active", Boolean(active));
+    mobileControls.setCutsceneActive(active || document.body.classList.contains("cutscene-starting"));
     setDialogueControlsActive("cutscene", active);
   }
 
   function setCutsceneStarting(active) {
     document.body.classList.toggle("cutscene-starting", Boolean(active));
+    mobileControls.setCutsceneActive(active || document.body.classList.contains("cutscene-active"));
   }
 
   let nativeCutsceneDirector = null;
   let nativeScriptedEventRuntime = null;
   let cutscenePreviewRuntime = null;
+  let storyCutsceneReview = null;
+  let reviewCutscenes = null;
+  let reviewControls = null;
+  let lastReviewClockUpdate = -Infinity;
+  let openingSequenceActive = false;
 
-  async function ensureCutscenePreviewCharacter() {
+  async function ensureCutscenePreviewCharacter({ signal } = {}) {
+    signal?.throwIfAborted();
     if (playerRuntime.activeCharacterId === "ryo") return true;
-    await switchCharacter(CHARACTER_BY_ID.get("ryo"), { persist: false });
+    await switchCharacter(CHARACTER_BY_ID.get("ryo"), { persist: false, signal });
+    signal?.throwIfAborted();
     if (playerRuntime.activeCharacterId !== "ryo") {
       throw new Error("Cutscene preview could not load Ryo's authored actor model");
     }
@@ -459,7 +547,6 @@ function createPlayRuntime() {
     hasPendingTransition: () => travelTransitions.pending,
     collapseSidebar: () => mobileControls.collapseSidebar(),
     beginLoading,
-    waitUntilLoadingPainted: signal => loadingScreen.waitUntilPainted(signal),
     loadWorldAssets,
     clearWorld: clearActiveWorldRuntime,
     initializeWorld: initializeLoadedWorld,
@@ -472,6 +559,7 @@ function createPlayRuntime() {
     syncAnimationMenu: syncAnimationMenuAvailability,
     syncCombat: syncCombatForActiveWorld,
     advanceLoading: advanceLoadingProgress,
+    warmScene: warmActiveWorldScene,
     finishLoading,
     showLoadingError: setLoadingError,
     persistLocation: persistPlayerLocation,
@@ -539,15 +627,22 @@ function createPlayRuntime() {
       Boolean(controller)
       && worldRuntime.ready
       && isPersistentPlayerWorld(worldRuntime.activeWorld)
+      && !cutscenePreviewRuntime?.gameplayPreview
+      && !playModeSession?.pending
     ),
     getPlayerPresence: () => multiplayerAdapter.playerPresence(),
     getVehiclePresence: () => multiplayerAdapter.vehiclePresence(),
-    onSessionReplaced: message => (
-      worldLifecycle.unloadForReplacedSession(message)
-    ),
+    onSessionReplaced: message => {
+      // Our own mode switch already owns input locking and full teardown.
+      // Other tabs still need the terminal screen, but do not flash it here.
+      if (playModeSession?.pending) return;
+      cutscenePreviewRuntime?.cancel("disposed");
+      worldLifecycle.unloadForReplacedSession(message);
+    },
   });
   let debugRunSpeedMultiplier = 1;
   const worldClock = new WorldClock({
+    getPlayMode: () => accountSession.character?.playMode,
     onClockChanged: () => arcadeAttractScreens.markClockChanged(),
   });
   const worldWeather = new WorldWeatherRuntime({ scene });
@@ -555,6 +650,10 @@ function createPlayRuntime() {
     clock: worldClock,
     weather: worldWeather,
     sceneState: state,
+    getNativeWeather: () => accountSession.character?.playMode === "story"
+      ? nativeRoomScriptRuntime?.readWeatherState() ?? null : null,
+    getNativeWeatherEnvironment: () => accountSession.character?.playMode === "story"
+      ? nativeRoomScriptRuntime?.readWeatherEnvironment() ?? null : null,
     getWorld: () => worldRuntime.activeWorld,
     getReady: () => worldRuntime.ready,
     isSwitching: () => worldRuntime.switching,
@@ -563,10 +662,44 @@ function createPlayRuntime() {
     getCutsceneLightingPreset: () => (
       nativeCutsceneDirector?.activeLightingPresetIndex ?? null
     ),
-    dailyMusicCue: ninePmMusicCue,
+    getCutscenePrecipitation: () => nativeCutsceneDirector?.activePrecipitation ?? null,
+    getCutsceneLightingOverride: () => nativeCutsceneDirector?.activeLightingOverride ?? null,
+    dailyMusicCue: explorationMusic,
+    onGameDateTick: (date, worldId) => {
+      everydayAuthVignettes?.updateGameDate(date, worldId);
+    },
     setWorldDate: date => worldHud.setWorldDate(date),
     updateDebugClock: ({ serverDate, date, clock }) => {
       if (!LOCAL_DEBUG) return;
+      const isStoryMode = accountSession.character?.playMode === "story";
+      if (isStoryMode) {
+        if (clock.debugHour !== null) clock.setDebugHour(null);
+        if (clock.debugSeasonIndex !== null) clock.setDebugSeasonIndex(null);
+        dom.debugTimeOfDay.value = String(
+          serverDate.getUTCHours() + serverDate.getUTCMinutes() / 60,
+        );
+        dom.debugTimeOfDay.disabled = true;
+        dom.debugTimeOfDay.title = "Disabled in Story mode; use Wait until in the sidebar.";
+        dom.debugTimeOfDayValue.value = `Story · ${formatGameTime(serverDate)}`;
+        dom.debugLiveClock.disabled = true;
+        if (dom.debugSeason) {
+          dom.debugSeason.value = "auto";
+          dom.debugSeason.disabled = true;
+        }
+        return;
+      }
+      if (dom.debugSeason) {
+        dom.debugSeason.disabled = false;
+        dom.debugSeason.value = clock.debugSeasonIndex === 1
+          ? "winter"
+          : clock.debugSeasonIndex === 0
+            ? "summer"
+            : "auto";
+      }
+      dom.debugTimeOfDay.title = "";
+      if (!dom.debugTimeOfDay.dataset.updating) {
+        dom.debugTimeOfDay.disabled = false;
+      }
       if (clock.debugHour === null) {
         dom.debugTimeOfDay.value = String(
           serverDate.getUTCHours() + serverDate.getUTCMinutes() / 60,
@@ -581,13 +714,13 @@ function createPlayRuntime() {
     showDayRollover: (world, date, signal) => (
       loadingScreen.showDayRollover(world, date, signal)
     ),
-    getMovementLocked: () => Boolean(controller?.movementLocked),
-    setMovementLocked: locked => controller?.setMovementLocked(locked),
+    acquireMovementLock: () => controller.acquireMovementLock(),
     updateSceneLighting: () => nativeSceneLighting.update(),
     applyTimeOfDay,
     updateModelVisibility,
     updateMapLayer: (date, changed) => worldMapLayerState.update(date, changed),
     applyTimeOfDayLighting,
+    clearStoryAmbientFill,
     applyWaterTimeOfDay: applyGlobalWaterTimeOfDay,
   });
   worldRuntime.setEnvironment(worldEnvironment);
@@ -623,6 +756,7 @@ function createPlayRuntime() {
       || actorRoot.position.add(new BABYLON.Vector3(0, 1.4, 0))
     ),
     getCameraFadeEnabled: () => !nativeCutsceneDirector?.active,
+    isActorPresent: (definition,gameDate) => scheduledActorStoryVisible(definition,accountSession.character,gameDate),
     networkState: scheduledActorNetworkState,
     localDebug: LOCAL_DEBUG,
     remoteAvatar: {
@@ -639,6 +773,7 @@ function createPlayRuntime() {
     locomotionRuntime: playableLocomotionRuntime,
     scheduledActors,
   } = characterAssembly;
+  let genkanShoeChoreography = null;
   // Player construction must precede menus and story adapters that read its
   // initial character and animation state synchronously.
   const playerRuntime = characterAssembly.createPlayer({
@@ -657,13 +792,15 @@ function createPlayRuntime() {
     getBinding: action => generalPreferences.binding(action),
     noClipEnabled: LOCAL_DEBUG,
     presentationMotionDefinitions: scriptEventPlayerMotionDefinitions,
-    applySupplementalPose: ({ frame, nextFrame, amount, state }) => {
+    applySupplementalPose: ({ frame, nextFrame, amount, state, tick }) => {
       dobuitaInteractionProps.update(frame, nextFrame, amount);
       vendingInteractions.updateProp(frame, nextFrame, amount, state);
+      genkanShoeChoreography?.updatePose({ state, tick });
     },
     onActionCue: event => worldSounds.handleActionCue(event),
     onEmoteCleared: (emote) => {
       dobuitaInteractionProps.restore();
+      inspectableInteractions.finishAnimation(emote);
       if (NETWORK_EMOTE_IDS.has(emote?.id)) {
         vendingInteractions.finishAnimation();
         multiplayerRuntime.markPresenceDirty();
@@ -680,7 +817,11 @@ function createPlayRuntime() {
     isReady: () => worldRuntime.ready,
     setActiveCharacter: characterId => selectionMenus.setActiveCharacter(characterId),
     shouldUseOutdoorFootwear: characterId => (
-      characterId === "ryo" && worldRuntime.activeWorld.id !== WORLDS.interior.id
+      characterId === "ryo"
+      && expectedOutdoorFootwearForWorldPosition(
+        worldRuntime.activeWorld,
+        controller?.collider?.position || actorRoot?.position || null,
+      )
     ),
     persistRunToggle,
     persistLocation: () => persistPlayerLocation(),
@@ -707,8 +848,54 @@ function createPlayRuntime() {
     onCutscene: cutsceneId => void cutscenePreviewRuntime.requestInGame(cutsceneId),
     onEmote: playEmote,
     onCharacter: switchCharacter,
+    onPlayMode: mode => playModeSession.switchTo(mode),
+    onStoryWait: async id => {
+      if (accountSession.character?.playMode !== "story" || !playModeSession?.canSwitch() || playModeSession.pending || scriptEventController.status !== "idle") {
+        transientNotice.show("Finish your current activity before waiting.");
+        return;
+      }
+      try {
+        const result = await scriptEventController.start({ kind:"activity",activity:id },{ area:worldRuntime.activeWorld.nativeArea });
+        if (result.outcome === "declined") transientNotice.show("That time has already passed today.");
+        else if (result.outcome === "rejected") transientNotice.show(result.error.message);
+      } catch (error) { transientNotice.show("Could not wait right now. Please try again."); }
+    },
     onSelectionCommitted: focusGameSurface,
   });
+  let nativeEventCameraRuntimeRef = null;
+  let scriptEventsRef = null;
+  const talkCameraDirector = createTalkCameraDirector({
+    camera,
+    getRaycastTarget: () => worldRuntime.raycastIndex || scene,
+    getPlayerActor: () => {
+      if (!playerRuntime.characterLoader || !playerRuntime.modelRoot) {
+        return actorRoot ? { root: actorRoot, model: null } : null;
+      }
+      const model = characterRuntime.presentationModel(
+        playerRuntime.characterLoader,
+        playerRuntime.modelRoot,
+        actorRoot,
+      );
+      return { root: actorRoot, model };
+    },
+    getScheduledActor: (code, preferredInstanceId) => {
+      const model = scheduledActors.dialogueActorModel(code, preferredInstanceId);
+      return model ? { root: model.root, model } : null;
+    },
+    getController: () => controller,
+    setPlayerModelVisible: visible => playerRuntime.setModelVisible(visible),
+    isExternalCameraActive: () => Boolean(
+      nativeEventCameraRuntimeRef?.activeRequest
+      || nativeCutsceneDirector?.active
+      || cutscenePreviewRuntime?.active,
+    ),
+    isStagedSceneActive: () => Boolean(
+      scriptEventsRef?.sceneStagingRuntime?.active,
+    ),
+  });
+  if (import.meta.env.DEV) {
+    window.__newYokosukaTalkCamera = talkCameraDirector;
+  }
   const nativeDialogue = createNativeDialogueAssembly({
     scheduledActors,
     networkState: scheduledActorNetworkState,
@@ -723,6 +910,7 @@ function createPlayRuntime() {
     dialogueAudio,
     setControlsActive: active => setDialogueControlsActive("native", active),
     transientNotice,
+    talkCameraDirector,
   });
   const {
     readActorRuntimeValue: readNativeDialogueActorRuntimeValue,
@@ -750,10 +938,23 @@ function createPlayRuntime() {
     roomMusic: nativeRoomMusicRuntime,
     cameraPresentation: nativeCameraPresentation,
   } = nativePlayerScene;
+  nativeEventCameraRuntimeRef = nativeEventCameraRuntime;
   const controlNativeActorLookPoint = createNativeActorLookPointSceneControl({
     getSceneState: () => nativeRoomScriptRuntime.sceneState,
   });
+  const storyFrameHandoff=new StoryFrameHandoff({
+    captureFrame:owner=>loadingScreen.captureFrame(owner),
+    releaseFrame:owner=>loadingScreen.releaseFrame(owner),
+    afterRender:signal=>new Promise((resolve,reject)=>{
+      if(signal?.aborted){reject(signal.reason);return;}
+      let observer;
+      const abort=()=>{scene.onAfterRenderObservable.remove(observer);reject(signal.reason);};
+      observer=scene.onAfterRenderObservable.addOnce(()=>{signal?.removeEventListener("abort",abort);resolve();});
+      signal?.addEventListener("abort",abort,{once:true});
+    }),
+  });
   nativeCutsceneDirector = createNativeCutsceneAssembly({
+    acquireEnvironmentIsolation: () => worldEnvironment.acquireIsolatedStage(),
     scene,
     camera,
     scheduledActors,
@@ -794,6 +995,17 @@ function createPlayRuntime() {
     getRoomScripts: () => nativeRoomScriptRuntime,
     getWorldId: () => worldRuntime.activeWorld.id,
     getPreviewRuntime: () => cutscenePreviewRuntime,
+    coverLoading: () => loadingScreen.cover(lifetime.signal),
+    finishLoading,
+    storyFrameHandoff,
+    programScreenFade: {
+      present: (owner, alpha, rgb) => {
+        if (!loadingScreen.canRender) return;
+        loadingScreen.presentStoryFade(owner, alpha, rgb);
+      },
+      clear: owner => loadingScreen.clearStoryOverlay(owner),
+    },
+    worldMapLayerState,
     transientNotice,
     getWorld: worldId => WORLDS[worldId],
     selectWorld,
@@ -805,6 +1017,7 @@ function createPlayRuntime() {
   const nativeSelectedObjectActionController =
     createNativeSelectedObjectActionController();
   const nativeRoomScriptRuntime = createNativeRoomScriptAssembly({
+    dialoguePersistence: nativeDialoguePersistence,
     scheduledActors,
     currentGameDate: currentServerGameDate,
     sceneResourceRegistry: nativeSceneResourceRegistry,
@@ -838,6 +1051,30 @@ function createPlayRuntime() {
     localDebug: LOCAL_DEBUG,
   });
   const scriptEvents = createScriptEventAssembly({
+    storyFrameHandoff,
+    beginCutsceneLoading: signal => loadingScreen.beginCutsceneLoading(signal),
+    screenFadeAdapters: {
+      present: (owner,alpha) => loadingScreen.presentStoryFade(owner,alpha),
+      clear: owner => loadingScreen.cancelStoryFade(owner),
+      handoff: owner => loadingScreen.takeStoryCover(owner),
+    },
+    acquireEnvironmentIsolation: () => worldEnvironment.acquireIsolatedStage(),
+    getCharacter: () => accountSession.character,
+    menuSounds,
+    playerRuntime,
+    onCombatStateChanged: snapshot => combatHud.update(snapshot),
+    scene,
+    musicControls,
+    getForklifts:()=>forkliftAssembly,
+    getController:()=>controller,
+    getBinding:action=>generalPreferences.binding(action),
+    camera,
+    getPlayerModel: () => characterRuntime.presentationModel(playerRuntime.characterLoader, playerRuntime.modelRoot, actorRoot),
+    syncPlayerTransform: () => controller?.collider?.position.copyFrom(actorRoot.position),
+    motionRuntime: scheduledActorMotionRuntime,
+    capturePlayerState:()=>worldLifecycle.capturePlayerReturnState(),
+    restorePlayerState:snapshot=>worldLifecycle.restorePlayerPose(snapshot),
+    cutsceneDirector: nativeCutsceneDirector,
     nativeRuntime: nativeScriptedEventRuntime,
     getArea: () => worldRuntime.activeWorld.nativeArea,
     dialoguePersistence: nativeDialoguePersistence,
@@ -861,8 +1098,7 @@ function createPlayRuntime() {
       actorRoot.position.z,
     ],
     cameraPresentation: nativeCameraPresentation,
-    getMovementLocked: () => Boolean(controller?.movementLocked),
-    setMovementLocked: locked => controller?.setMovementLocked(locked),
+    acquireMovementLock: () => controller.acquireMovementLock(),
     dom,
     dialogueAudio,
     setDialogueControlsActive: active => (
@@ -871,16 +1107,54 @@ function createPlayRuntime() {
     getMultiplayerClient: () => multiplayerRuntime.client,
     addSystemMessage: message => multiplayerRuntime.chat?.addSystem(message),
     transientNotice,
+    talkCameraDirector,
     localDebug: LOCAL_DEBUG,
   });
+  scriptEventsRef = scriptEvents;
   const {
     activityRunner: assembledActivityRunner,
-    dialoguePresenter: scriptEventDialoguePresenter,
+    dialoguePresenter: assembledScriptEventDialoguePresenter,
     controller: scriptEventController,
     automaticEvents: scriptAutomaticEventRuntime,
   } = scriptEvents;
+  scriptEventDialoguePresenter = assembledScriptEventDialoguePresenter;
   nativeScriptActivityRunner = assembledActivityRunner;
   const nativeStoryRuntime = new NativeStoryRuntime({
+    storyObjects: new StoryObjectPresentation({
+      getCharacter: () => accountSession.character,
+      getGameDate: currentServerGameDate,
+    }),
+    storyRegions: new StoryRegionRuntime({ controller: scriptEventController,
+      hasPrimaryControl: () => nativePrimaryStateOneAvailable(nativeRoomScriptRuntime.sceneState.readPrimaryRuntimeState()),
+      warehouseControls: () => {
+        const input = playInput.currentSnapshot;
+        const sceneState = nativeRoomScriptRuntime.sceneState;
+        const byte = offset => sceneState.readNativeField({offset, width: 1});
+        // 1ST_READ 0x0c0c983a: slot 0 requires an enabled controller, no
+        // 0x0194 suspension and either held controls or the FREE talk flag.
+        const activityEnabled = byte(0x0c224e2d) !== 0 && !byte(0x0c2178c3);
+        return {
+          paused: document.hidden || !controller || playUi.lockOwners.size > 0,
+          directorAvailable: warehouseDirectorAvailable(sceneState, activityEnabled),
+          occupied: controller?.movementLocked || nativeStoryRuntime.presentationActive || nativeScriptedEventRuntime.busy,
+          input: activityEnabled && input && (
+            input.value("turn") || input.value("moveX") || input.value("moveY")
+            || input.held("run") || input.held("nativePadActivity")
+          ),
+          freeConversation: activityEnabled && byte(0x0c20bfd9) === 1,
+          schedulerSlot: sceneState.readNativeField({offset: 0x1b8, width: 4}),
+        };
+      },
+      hasNativeFlag: index => nativeDialoguePersistence.sessionOptions()?.dialogueState.read(2, index) === 1,
+      getCharacter: () => accountSession.character,
+      acquireMovementLock: () => controller.acquireMovementLock(),
+      getGameDate: currentServerGameDate,
+      publishPresence: () => { multiplayerRuntime.markPresenceDirty(); return multiplayerRuntime.publishPresence(true); },
+      onError: error => { console.warn("Story region did not start:", error); transientNotice.show("This story scene could not start. Leave the area and approach again to retry."); },
+    }),
+    isStartupPresentationActive: () => openingSequenceActive
+      || Boolean(cutscenePreviewRuntime?.gameplayPreview || (reviewCutscenes && !accountSession.character)),
+    updateReview: deltaSeconds => storyCutsceneReview?.update(deltaSeconds),
     dialoguePersistence: nativeDialoguePersistence,
     dialogueOverlay: nativeDialogueOverlay,
     dialogueFaces: nativeDialogueFaces,
@@ -889,6 +1163,7 @@ function createPlayRuntime() {
     automaticEvents: scriptAutomaticEventRuntime,
     eventController: scriptEventController,
     cutscenes: nativeCutsceneDirector,
+    talkCameraDirector,
     sceneResources: nativeSceneResourceRegistry,
     mapClipState: nativeMapClipState,
     mapRenderPreparation: nativeMapRenderPreparationState,
@@ -920,6 +1195,15 @@ function createPlayRuntime() {
     selectWorld,
     enabled: LOCAL_DEBUG,
   });
+  function skipCutscene() {
+    if (cutscenePreviewRuntime?.cancel()) return true;
+    if (!nativeCutsceneDirector?.active) return false;
+    void nativeCutsceneDirector.end("user-cancelled").catch(error => {
+      console.error("Cutscene ending failed:", error);
+    });
+    return true;
+  }
+
   function handleDialogueControlKeyDown(event) {
     if (
       event.repeat
@@ -931,6 +1215,7 @@ function createPlayRuntime() {
         && !scriptEventDialoguePresenter.active
         && !nativeCutsceneDirector?.active
         && !cutscenePreviewRuntime?.starting
+        && !storyCutsceneReview?.active
       )
     ) {
       return;
@@ -951,11 +1236,7 @@ function createPlayRuntime() {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (stops) {
-      if (cutscenePreviewRuntime?.cancel()) return;
-      if (nativeCutsceneDirector?.active) {
-        nativeCutsceneDirector.stop("user-cancelled");
-        return;
-      }
+      if (skipCutscene()) return;
       if (scriptEventDialoguePresenter.active) {
         scriptEventController.cancel("user-cancelled");
         return;
@@ -965,6 +1246,7 @@ function createPlayRuntime() {
       }
       return;
     }
+    if (storyCutsceneReview?.advance()) return;
     if (nativeCutsceneDirector?.active) {
       nativeCutsceneDirector.seekBySeconds(5);
       return;
@@ -1010,6 +1292,10 @@ function createPlayRuntime() {
     placementRuntime,
     scheduledActors,
     scheduledSceneObjects,
+    // Development uses rebuildable local output; production pins immutable R2
+    // versions through the checked-in catalog. Keep the comparison switch.
+    preparedScenery: new URLSearchParams(window.location.search).get("scenery") !== "original"
+      ? {baseUrl: import.meta.env.DEV ? "/scenery-output" : null, allowMissing: import.meta.env.DEV} : null,
     onProgress: setLoadingProgress,
     beforePlacements: async (world, meshes) => {
       if (world.id === WORLDS.dobuita.id) {
@@ -1123,6 +1409,90 @@ function createPlayRuntime() {
     minimumDistance: 0.5,
     minimumVisibleSeconds: 0.5,
   });
+  const isDailyAllowanceAvailable = () => {
+    const character = accountSession.character;
+    if (character?.playMode !== "story") return false;
+    if (character.storyFlags?.["story.s1.first-allowance.completed"] !== true) return false;
+    const day = Math.floor((currentServerGameDate?.()?.getTime() ?? NaN) / GAME_DAY_MS);
+    if (!Number.isSafeInteger(day)) return false;
+    const receipt = character.allowanceLastPaidDay;
+    return !(Number.isSafeInteger(receipt) && receipt > 0 && receipt >= day);
+  };
+  genkanShoeChoreography = new GenkanShoeChoreography({
+    getWorld: () => worldRuntime.activeWorld,
+    getMeshes: () => state.currentMeshes,
+    setFootwearState: footwearState => playerRuntime.setOutdoorFootwearState(footwearState),
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+  });
+  const syncJomoGenkanShoes = (outdoorFootwear, details = {}) => {
+    genkanShoeChoreography.syncFloorShoes(outdoorFootwear, details);
+  };
+  const approachFootwearPose = (pose, signal) => {
+    if (!controller) return Promise.resolve();
+    playerRuntime.clearEmote();
+    return controller.approachTo(
+      new BABYLON.Vector3(pose.position[0], pose.position[1], pose.position[2]),
+      pose.yaw,
+      { signal },
+    );
+  };
+  const acquireVignetteThirdPersonView = () => (
+    controller?.acquireThirdPersonVignetteView?.() || null
+  );
+  const transitionVignettes = new TransitionVignetteRuntime({
+    playEmote,
+    approach: approachFootwearPose,
+    setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
+    onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
+    onFootwearChanged: syncJomoGenkanShoes,
+    isDailyAllowanceAvailable,
+    showHint: message => inspectableInteractions.showHint(message),
+  });
+  const spatialActionTriggers = new SpatialActionTriggerRuntime({
+    playEmote,
+    approach: approachFootwearPose,
+    setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
+    isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    isDailyAllowanceAvailable,
+    acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
+    onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
+    onFootwearChanged: syncJomoGenkanShoes,
+  });
+  const worldActionVignettes = new WorldActionVignetteRuntime({
+    playEmote,
+    showHint: message => inspectableInteractions.showHint(message),
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
+  });
+  everydayAuthVignettes = new EverydayAuthVignetteRuntime({
+    startCutscene: cutscene => nativeCutsceneDirector.start(cutscene),
+    canPlay: () => Boolean(
+      accountSession.character
+      && worldRuntime.ready
+      && !worldRuntime.switching
+      && !openingSequenceActive
+      && !controller?.movementLocked
+      && !nativeCutsceneDirector?.active
+      && !cutscenePreviewRuntime?.active
+      && !cutscenePreviewRuntime?.starting
+      && !playModeSession?.pending
+      && scriptEventController?.status === "idle"
+      && !scriptEvents?.combatRuntime?.encounter
+      && !playerRuntime.combat?.encounter
+      && !arcadeGames?.active
+      && !poolRuntime?.active
+      && !forkliftModeRuntime?.driving
+      && dialogueControlModes.size === 0,
+    ),
+    getGameDate: currentServerGameDate,
+    getCharacter: () => accountSession.character,
+    getWorldId: () => worldRuntime.activeWorld?.id,
+    onError: error => {
+      if (LOCAL_DEBUG) console.warn("Everyday AUTH vignette skipped:", error);
+    },
+  });
   const travelTransitions = new TravelTransitions({
     worlds: WORLDS,
     doorInteractions,
@@ -1130,6 +1500,11 @@ function createPlayRuntime() {
     isSwitchingWorld: () => worldRuntime.switching,
     selectWorld: (...args) => selectWorld(...args),
     persistPlayerLocation,
+    vignettes: transitionVignettes,
+    onTransitionArrived: transition => {
+      everydayAuthVignettes?.onTransitionArrived(transition);
+    },
+    getTransitionRestriction: transition => storyTravelRestriction(transition, accountSession.character),
     authorizeTransition: (transition) => {
       if (!multiplayerRuntime.client) {
         return Promise.reject(
@@ -1149,8 +1524,9 @@ function createPlayRuntime() {
       }
       return multiplayerRuntime.client.commitTransition(authorization);
     },
-    onTransitionDenied: ({ message }) => {
+    onTransitionDenied: ({ message, voiceAsset }) => {
       inspectableInteractions.showHint(message);
+      if (voiceAsset) dialogueAudio.playOneShot(voiceAsset);
     },
   });
 
@@ -1174,9 +1550,44 @@ function createPlayRuntime() {
     loadingScreen.setError(message);
   }
 
-  function beginLoading(world) {
+  function beginLoading(world, signal = null, presentation = null) {
     worldEnvironment.abortRollover();
-    loadingScreen.begin(world);
+    return loadingScreen.begin(world, signal, presentation);
+  }
+
+  function warmActiveWorldScene(signal = null) {
+    if (signal?.aborted || !controller || !scene || scene.isDisposed) return;
+    // Sweep 360 degrees around the spawn position while the opaque loading
+    // overlay still covers the canvas so newly visible materials compile their
+    // WebGL shaders behind the loading screen instead of hitching on first turn.
+    const WARMUP_BUDGET_MS = 650;
+    const startedAt = performance.now();
+    const runSweep = () => {
+      const savedYaw = controller.cameraYaw;
+      const syncSky = () => {
+        if (state.currentSkybox && !state.currentSkybox.isDisposed()) {
+          state.currentSkybox.position.copyFrom(camera.position);
+        }
+      };
+      try {
+        for (const offset of [Math.PI * 0.5, Math.PI, Math.PI * 1.5, 0]) {
+          if (signal?.aborted || performance.now() - startedAt >= WARMUP_BUDGET_MS) break;
+          controller.cameraYaw = savedYaw + offset;
+          controller.updateCamera(1);
+          syncSky();
+          scene.render(false, true);
+        }
+      } finally {
+        controller.cameraYaw = savedYaw;
+        controller.updateCamera(1);
+        syncSky();
+      }
+    };
+    if (typeof playLoop?.runWarmup === "function") {
+      playLoop.runWarmup(runSweep);
+    } else {
+      runSweep();
+    }
   }
 
   async function finishLoading(signal = null) {
@@ -1210,6 +1621,20 @@ function createPlayRuntime() {
   }
 
   async function fetchInitialServerWorldState() {
+    if (accountSession.character?.playMode === "story") {
+      // A connected story session already receives a live personal clock.
+      // Re-reading its last database checkpoint during travel would rewind it.
+      if (multiplayerRuntime.client?.connected && worldClock.worldState) return;
+      const result = await accountSession.request(
+        `/api/characters/${accountSession.character.id}/state`,
+        { signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(10000)]) },
+      );
+      if (!result.worldState) throw new Error("The server did not supply your story clock.");
+      worldEnvironment.setServerState(result.worldState);
+      worldEnvironment.synchronize({ applyScene: false });
+      refreshLoadingDateTime();
+      return;
+    }
     const loaded = await worldEnvironment.fetchInitial({
       timeoutMs: INITIAL_SERVER_CONNECT_TIMEOUT_MS,
     });
@@ -1254,8 +1679,9 @@ function createPlayRuntime() {
   }
 
 
-  async function switchCharacter(character, { persist = true } = {}) {
-    return playerRuntime.switchCharacter(character, { persist });
+  async function switchCharacter(character, options = {}) {
+    if (accountSession.character?.playMode === "story" && character.id !== "ryo") return false;
+    return playerRuntime.switchCharacter(character, options);
   }
 
   function applyAnimationFrame(amount = 0) {
@@ -1269,7 +1695,7 @@ function createPlayRuntime() {
   const combatHud = new CombatHud({
     dom,
     getController: () => controller,
-    getEncounter: () => playerRuntime.combat?.encounter,
+    getEncounter: () => scriptEvents.combatRuntime.encounter || playerRuntime.combat?.encounter,
   });
   combatHud.initialize();
 
@@ -1289,6 +1715,13 @@ function createPlayRuntime() {
     nativeActorTag: () => CHARACTER_BY_ID.get(
       playerRuntime.activeCharacterId,
     )?.nativeActorTag,
+    // A presentation can change rooms before the rendered host world changes.
+    // Do not borrow that room's actor property for the previous world's audio.
+    nativeActorStepRecord: ({ area, actorTag }) => (
+      actorTag && area === nativeRoomScriptRuntime.activeArea
+        ? nativeRoomScriptRuntime.sceneState.associatedRecords.readStepRecord(actorTag)
+        : null
+    ),
     cinemaSeatInteractions,
     worldSounds,
     forkliftNetwork,
@@ -1298,6 +1731,7 @@ function createPlayRuntime() {
     forkliftCargo,
     remoteForkliftSounds,
     travelTransitions,
+    spatialActionTriggers,
     stuckMovementDetector,
     recoverPlayerFromVoid,
     persistPlayerLocation,
@@ -1455,6 +1889,7 @@ function createPlayRuntime() {
   }
 
   function selectWorld(world, options = {}) {
+    dialogueAudio.stopOneShot();
     return worldRuntime.select(world, options);
   }
 
@@ -1533,6 +1968,36 @@ function createPlayRuntime() {
         event.preventDefault();
       }
     }
+    if (
+      event.code === "KeyT"
+      && !event.repeat
+      && !event.ctrlKey
+      && !event.metaKey
+      && !event.altKey
+      && tag !== "INPUT"
+      && tag !== "TEXTAREA"
+      && tag !== "SELECT"
+      && tag !== "BUTTON"
+      && worldRuntime.ready
+      && !worldRuntime.switching
+      && !controller?.movementLocked
+      && !arcadeGames?.active
+      && !poolRuntime?.active
+      && !forkliftModeRuntime?.driving
+      && !nativeCutsceneDirector?.active
+      && !cutscenePreviewRuntime?.active
+      && playUi.lockOwners.size === 0
+      && dialogueControlModes.size === 0
+      && scriptEventController?.status === "idle"
+      && !playerRuntime.combat?.encounter
+    ) {
+      const nowDate = currentServerGameDate();
+      const timeLabel = nowDate ? formatGameTime(nowDate) : null;
+      const result = worldActionVignettes.triggerById("check-watch", {
+        hint: timeLabel ? `Watch · ${timeLabel}` : undefined,
+      });
+      if (result?.played) event.preventDefault();
+    }
   }, { signal: lifetime.signal });
 
   worldLifecycle = new PlayWorldLifecycle({
@@ -1564,6 +2029,13 @@ function createPlayRuntime() {
     interactionManager,
     dobuitaInteractionProps,
     doorInteractions,
+    onPlayerPoseReset: (world, position) => {
+      playerRuntime.syncFootwear();
+      genkanShoeChoreography.syncFloorShoes(playerRuntime.isOutdoorFootwear(), {
+        animateShoeTurn: false,
+      });
+      spatialActionTriggers.reset(world?.id ?? null, position ?? null);
+    },
     setInteractionMetadata: (...args) => interactionAssembly.setMetadata(...args),
     poolRuntime,
     worldSounds,
@@ -1583,9 +2055,9 @@ function createPlayRuntime() {
     dom,
     travelTransitions,
     audio: {
-      musicControls,
+      musicControls: explorationMusic,
       ambientDirector,
-      ninePmMusicCue,
+      dailyMusicCue: explorationMusic,
     },
     setWorldEnvironmentState,
     setActiveWorldUi,
@@ -1599,6 +2071,8 @@ function createPlayRuntime() {
     vectorFromArray: values => BABYLON.Vector3.FromArray(values),
   });
   multiplayerAdapter = new PlayMultiplayerAdapter({
+    worldSounds,
+    worlds: WORLDS,
     multiplayerRuntime,
     worldRuntime,
     worldLifecycle,
@@ -1617,6 +2091,9 @@ function createPlayRuntime() {
     applyWorldState: setServerWorldState,
     synchronizeWorldTime,
     refreshLoadingDateTime,
+    onServerContract: (serverContract, character) => {
+      contractMonitor.checkWelcome(serverContract, character);
+    },
     vectorFromArray: values => BABYLON.Vector3.FromArray(values),
     arcadeWorldId: WORLDS.arcade.id,
   });
@@ -1627,7 +2104,11 @@ function createPlayRuntime() {
       getActorRoot: () => actorRoot,
       getCurrentGameDate: currentServerGameDate,
       getMultiplayerClient: () => multiplayerRuntime.client,
-      getPresentationOwned: () => nativeStoryRuntime.presentationActive,
+      getPresentationOwned: () => (
+        nativeStoryRuntime.presentationActive
+        || inspectableInteractions.busy
+        || spatialActionTriggers.active
+      ),
       getWorld: () => worldRuntime.activeWorld,
       nativeDialogueOverlay,
       nativeDialoguePersistence,
@@ -1663,7 +2144,9 @@ function createPlayRuntime() {
       poolRuntime,
       scene,
       travelTransitions,
+      worldActionVignettes,
       worldMapLayerState,
+      storyObjects: nativeStoryRuntime.storyObjects,
     },
   });
   debugPanel.initialize(
@@ -1746,6 +2229,7 @@ function createPlayRuntime() {
       roomScripts: nativeRoomScriptRuntime,
       eventController: scriptEventController,
       cutsceneDirector: nativeCutsceneDirector,
+      talkCamera: talkCameraDirector,
     },
     world: {
       runtime: worldRuntime,
@@ -1755,6 +2239,7 @@ function createPlayRuntime() {
       scheduledSceneObjects,
       interactions: interactionManager,
       travelTransitions,
+      spatialActionTriggers,
     },
     player: {
       getController: () => controller,
@@ -1792,6 +2277,11 @@ function createPlayRuntime() {
 
   function updateRenderFrame(timing) {
     presentationRuntime.update(timing);
+    genkanShoeChoreography?.update(timing.deltaSeconds);
+    if (reviewControls && performance.now() - lastReviewClockUpdate >= 100) {
+      lastReviewClockUpdate = performance.now();
+      updateCutsceneReviewTransport(reviewControls.readTransport());
+    }
   }
 
   const playLoop = new PlayLoopRuntime({
@@ -1802,7 +2292,7 @@ function createPlayRuntime() {
     fixedPostUpdate: () => forkliftModeRuntime.capturePhysicsPose(),
     frameUpdate: updateRenderFrame,
     render: () => scene.render(),
-    shouldRender: () => worldRuntime.ready,
+    shouldRender: () => worldRuntime.ready && loadingScreen.canRender,
     dispose: disposeRuntime,
     shouldAdaptResolution: () => worldRuntime.ready,
     adaptiveResolutionEnabled:
@@ -1812,11 +2302,14 @@ function createPlayRuntime() {
     ),
   });
   const unsubscribeDynamicResolutionPreference = graphicsPreferences.subscribe(
-    ({ dynamicResolution, renderResolution }) => {
+    ({ dynamicResolution, renderResolution, graphicsMode }) => {
       playLoop.setMaximumRenderPixelRatio(
         renderPixelRatioCap(renderResolution),
       );
       playLoop.setAdaptiveResolutionEnabled(dynamicResolution);
+      playerRuntime.controller?.setFirstPersonMinPitch(
+        graphicsMode === "enhanced" ? ENHANCED_FIRST_PERSON_MIN_PITCH : null,
+      );
     },
   );
   let playRuntimeStarted = false;
@@ -1835,7 +2328,7 @@ function createPlayRuntime() {
   }
 
   cutscenePreviewRuntime = new CutscenePreviewRuntime({
-    getCutscene: availableCutscene,
+    getCutscene: id => reviewCutscenes?.find(cutscene => cutscene.id === id) ?? availableCutscene(id),
     getWorld: worldId => WORLDS[worldId],
     getActiveWorld: () => worldRuntime.activeWorld,
     getController: () => controller,
@@ -1843,24 +2336,113 @@ function createPlayRuntime() {
     cancelWorld: () => worldRuntime.cancel(),
     initializeWorld: initialize,
     ensureCharacter: ensureCutscenePreviewCharacter,
+    captureGameplay: () => worldLifecycle.capturePlayerReturnState(),
+    restoreGameplay: (snapshot, options) => worldLifecycle.restorePlayerReturnState(snapshot, options),
+    showRecoveryError: setLoadingError,
     startDirector: (cutscene, options) => nativeCutsceneDirector.start(cutscene, options),
+    startAuthored: (cutscene, options) => {
+      // Some staging commands wait for a motion to finish. The frame loop
+      // must already be running before we can reveal their first posed frame.
+      loadingScreen.prepareReveal();
+      return storyCutsceneReview.start(cutscene, options);
+    },
     stopDirector: reason => nativeCutsceneDirector.stop(reason),
+    endDirector: reason => nativeCutsceneDirector.end(reason),
     dialoguePersistence: nativeDialoguePersistence,
     physicsReady: forkliftPhysicsReady,
     startPlayRuntime,
     disposeMenuBackground,
     setStarting: setCutsceneStarting,
+    beginLoading,
+    finishLoading,
     showNotice: text => transientNotice.show(text),
+  });
+
+  playModeSession = new PlayModeSession({
+    account: accountSession,
+    signal: lifetime.signal,
+    canSwitch: () => worldRuntime.ready && !worldRuntime.switching && !openingSequenceActive
+      && !controller?.movementLocked && !forkliftModeRuntime.driving
+      && !arcadeGames?.active && !poolRuntime.active
+      && !cutscenePreviewRuntime.active && !cutscenePreviewRuntime.starting
+      && !cutscenePreviewRuntime.gameplayPreview && dialogueControlModes.size === 0,
+    saveDialogue: () => nativeDialoguePersistence.save(),
+    lock: () => playUi.openModal("play-mode"),
+    unlock: () => playUi.closeModal("play-mode"),
+    onState: update => selectionMenus.setPlayModeState(update),
   });
 
   return {
     async start() {
       try {
+        const reviewPage = ["/story-review", "/story-review/", "/story-review/index.html"].includes(window.location.pathname)
+          || (import.meta.env.DEV && new URLSearchParams(window.location.search).get("cutscenes") === "1");
+        if (reviewPage) {
+          const [{ createStoryCutsceneReviewCatalog }, { StoryCutsceneReviewRuntime }, { default: voiceLines }] = await Promise.all([
+            import("./cutscenes/StoryCutsceneReviewCatalog.js"),
+            import("./cutscenes/StoryCutsceneReviewRuntime.js"),
+            import("./cutscenes/story-cutscene-review-lines.generated.json"),
+          ]);
+          reviewCutscenes = createStoryCutsceneReviewCatalog();
+          storyCutsceneReview = new StoryCutsceneReviewRuntime({
+            presentation: scriptEvents.presentation,
+            dialogue: scriptEvents.dialoguePresenter,
+            getStage: () => scriptEvents.sceneStagingRuntime.active,
+            voiceLines,
+            setActive: setCutscenePresentationActive,
+            setMusicPaused: paused => musicControls.setPlaybackPaused(paused),
+            cover: signal => loadingScreen.cover(signal),
+          });
+        }
         await Promise.all([
           accountSession.start({
-            previewCutscene: cutsceneId => (
-              cutscenePreviewRuntime.playFromMenu(cutsceneId)
-            ),
+            reviewCutscenes,
+            previewCutscene: async cutsceneId => {
+              const entry = reviewCutscenes?.find(cutscene => cutscene.id === cutsceneId);
+              const hour = entry?.review?.gameHour;
+              const previous = worldClock.worldState;
+              if (Number.isFinite(hour)) {
+                worldEnvironment.setServerState({ gameTimeMs: Date.UTC(1986, 11, 3) + hour * 3_600_000, paused: true });
+                synchronizeWorldTime();
+              }
+              if (entry) {
+                const player = entry.review?.kind === "authored" ? storyCutsceneReview : nativeCutsceneDirector;
+                reviewControls = {
+                  id: entry.id,
+                  label: entry.label,
+                  reviewNumber: entry.reviewNumber,
+                  readTransport: () => player.transportState(),
+                  setPaused: paused => player.setPaused(paused),
+                  captureCue: () => player.captureReviewCue?.(),
+                  jumpTo: async (positionMs, cue) => {
+                    const state = player.transportState();
+                    if (!state.active || state.seeking || !state.canPause) return false;
+                    if (!state.paused && !player.setPaused(true)) return false;
+                    const seconds = positionMs / 1000;
+                    if (player.seekToReviewTime) return player.seekToReviewTime(seconds, cue);
+                    const delta = seconds - player.transportState().elapsedSeconds;
+                    return Math.abs(delta) < 1 / 30 || await player.seekBySeconds(delta);
+                  },
+                  seek: seconds => void Promise.resolve()
+                    .then(() => player.seekBySeconds(seconds))
+                    .catch(error => transientNotice.show(error.message || "That frame could not be reached.")),
+                  exit: () => skipCutscene(),
+                };
+                lastReviewClockUpdate = -Infinity;
+                setCutsceneReviewSession(reviewControls);
+              }
+              try { await cutscenePreviewRuntime.playFromMenu(cutsceneId, { reviewTransport: Boolean(entry) }); }
+              finally {
+                if (entry) {
+                  reviewControls = null;
+                  setCutsceneReviewSession(null);
+                }
+                if (Number.isFinite(hour)) {
+                  worldEnvironment.setServerState(previous);
+                  synchronizeWorldTime();
+                }
+              }
+            },
           }),
           forkliftPhysicsReady,
         ]);
@@ -1870,9 +2452,39 @@ function createPlayRuntime() {
       }
       disposeMenuBackground();
       if (disposed) return;
-      initializeMultiplayer();
+      selectionMenus.setPlayModeState({
+        playMode: accountSession.character.playMode,
+        modeBusy: false, modeError: null,
+      });
       startPlayRuntime();
-      await initialize();
+      openingSequenceActive = needsNewCharacterOpening(accountSession.character);
+      if (openingSequenceActive) {
+        await playNewCharacterOpening({
+          character: accountSession.character,
+          playCutscene: id => cutscenePreviewRuntime.playFromMenu(id),
+          signal: lifetime.signal,
+        });
+        lifetime.signal.throwIfAborted();
+        const result = await accountSession.request(
+          `/api/characters/${accountSession.character.id}/opening-complete`, {
+          method: "POST",
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(10000)]),
+          body: JSON.stringify({ revision: accountSession.character.modeRevision }),
+        });
+        accountSession.applyWelcome(result.character);
+        await initialize({
+          initialNativeArrival: accountSession.character.playMode === "story"
+            ? NEW_CHARACTER_OPENING_ARRIVAL.nativeArrival : null,
+        });
+        lifetime.signal.throwIfAborted();
+        // Connect only after reaching the playable world. Cinematic positions
+        // and Ryo's temporary avatar must never become multiplayer presence.
+        initializeMultiplayer();
+        openingSequenceActive = false;
+      } else {
+        initializeMultiplayer();
+        await initialize();
+      }
     },
 
     showStartupError(error) {

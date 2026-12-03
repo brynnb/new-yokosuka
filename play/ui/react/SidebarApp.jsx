@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -8,12 +8,14 @@ import {
   Heading,
   IconButton,
   Select,
+  SegmentedControl,
   Text,
   Tooltip,
 } from "@radix-ui/themes";
 
 import { AvatarBrowserDialog } from "../../account/react/AvatarBrowserDialog.jsx";
 import {
+  INTRO_CUTSCENE_SELECTIONS,
   TRAVEL_DESTINATION_GROUPS,
 } from "./SidebarData.js";
 import {
@@ -22,15 +24,20 @@ import {
   useChatUiStore,
 } from "./chatStore.js";
 import { OnlinePlayersDialog } from "./OnlinePlayersDialog.jsx";
+import { graphicsPreferences } from "../../../src/rendering/GraphicsPreferences.js";
 import {
   DEFAULT_APPEARANCE_VALUE,
   focusGameAfterSidebarSelect,
   selectSidebarCharacter,
+  selectSidebarCutscene,
   selectSidebarEmote,
   selectSidebarTravel,
+  selectSidebarPlayMode,
+  selectSidebarStoryWait,
   setSidebarPickerOpen,
   useSidebarStore,
 } from "./sidebarStore.js";
+import storyTime from "../../data/story-time-transitions.json" with { type: "json" };
 
 function SidebarSelect({
   id,
@@ -111,6 +118,16 @@ function SidebarToggle() {
 }
 
 export function SidebarApp() {
+  const playMode = useSidebarStore(state => state.playMode);
+  const modeBusy = useSidebarStore(state => state.modeBusy);
+  const modeError = useSidebarStore(state => state.modeError);
+  const [graphicsMode, setGraphicsMode] = useState(
+    () => graphicsPreferences.getState().graphicsMode,
+  );
+  useEffect(
+    () => graphicsPreferences.subscribe(({ graphicsMode: next }) => setGraphicsMode(next)),
+    [],
+  );
   const [avatarBrowserOpen, setAvatarBrowserOpen] = useState(false);
   const connectionState = useChatUiStore((state) => state.connectionState);
   const playerCount = useChatUiStore((state) => state.playerCount);
@@ -175,12 +192,25 @@ export function SidebarApp() {
         <Card
           size="2"
           variant="surface"
-          aria-label="Travel, animation, and character selection"
+          aria-label="Travel, animation, cutscene, and character selection"
         >
           <Flex direction="column" gap="2">
+            <SegmentedControl.Root value={playMode} onValueChange={selectSidebarPlayMode}
+              aria-label="Play mode" disabled={modeBusy}>
+              <SegmentedControl.Item value="story">Story mode</SegmentedControl.Item>
+              <SegmentedControl.Item value="free_roam">Free roam</SegmentedControl.Item>
+            </SegmentedControl.Root>
+            {modeBusy && <Text size="1" role="status">Saving and changing mode…</Text>}
+            {modeError && <Text size="1" color="red" role="alert">{modeError}</Text>}
+            {playMode === "story" && <Text size="1" color="gray">Ryo · Personal story and clock</Text>}
+            {playMode === "story" && <SidebarSelect id="story-wait-button" placeholder="Wait until..." picker="wait" disabled={modeBusy}
+              onValueChange={selectSidebarStoryWait}>
+              {storyTime.transitions.filter(target=>target.id.startsWith("s1.wait.")).map(target => <Select.Item key={target.id} value={target.id}>{target.label}</Select.Item>)}
+            </SidebarSelect>}
             <SidebarSelect
               id="travel-button"
-              placeholder="Travel To..."
+              disabled={modeBusy}
+              placeholder="Travel to..."
               picker="travel"
               onValueChange={selectSidebarTravel}
             >
@@ -198,7 +228,7 @@ export function SidebarApp() {
             </SidebarSelect>
             <SidebarSelect
               id="animation-button"
-              placeholder="Select Emote..."
+              placeholder="Select emote..."
               picker="animation"
               disabled={animationDisabled}
               disabledReason={animationDisabledReason}
@@ -213,13 +243,26 @@ export function SidebarApp() {
               ))}
             </SidebarSelect>
             <SidebarSelect
+              id="cutscene-button"
+              disabled={modeBusy}
+              placeholder="Play cutscene..."
+              picker="cutscene"
+              onValueChange={selectSidebarCutscene}
+            >
+              {INTRO_CUTSCENE_SELECTIONS.map(([id, label]) => (
+                <Select.Item value={id} key={id}>
+                  {label}
+                </Select.Item>
+              ))}
+            </SidebarSelect>
+            <SidebarSelect
               id="character-button"
               placeholder="Select Appearance..."
               picker="character"
               value={activeCharacterId === defaultCharacterId
                 ? DEFAULT_APPEARANCE_VALUE
                 : activeCharacterId || DEFAULT_APPEARANCE_VALUE}
-              disabled={characterDisabled}
+              disabled={characterDisabled || playMode === "story" || modeBusy}
               onValueChange={selectSidebarCharacter}
             >
               <Select.Item value={DEFAULT_APPEARANCE_VALUE}>
@@ -247,7 +290,7 @@ export function SidebarApp() {
               type="button"
               color="gray"
               variant="soft"
-              disabled={characterDisabled}
+              disabled={characterDisabled || playMode === "story" || modeBusy}
               onClick={() => setAvatarBrowserOpen(true)}
             >
               Browse Avatars
@@ -276,7 +319,36 @@ export function SidebarApp() {
             >
               Inventory
             </Button>
+            <Button
+              id="collection-button"
+              type="button"
+              color="gray"
+              variant="soft"
+              aria-haspopup="dialog"
+              aria-controls="inventory-overlay"
+            >
+              Collection
+            </Button>
           </Grid>
+        </Card>
+        <Card size="1" variant="surface" aria-label="Graphics mode">
+          <Flex direction="column" gap="2">
+            <Text size="1" color="gray" weight="medium">
+              Graphics
+            </Text>
+            <SegmentedControl.Root
+              id="graphics-mode-toggle"
+              value={graphicsMode}
+              onValueChange={(value) => {
+                graphicsPreferences.setGraphicsMode(value);
+                focusGameAfterSidebarSelect();
+              }}
+              aria-label="Graphics mode"
+            >
+              <SegmentedControl.Item value="classic">Classic</SegmentedControl.Item>
+              <SegmentedControl.Item value="enhanced">Enhanced</SegmentedControl.Item>
+            </SegmentedControl.Root>
+          </Flex>
         </Card>
         <Card size="1" variant="surface" aria-label="Session and settings">
           <Grid columns="1fr 1fr" gap="2">

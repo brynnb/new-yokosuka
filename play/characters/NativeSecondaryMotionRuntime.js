@@ -3,20 +3,27 @@ import * as BABYLON from "@babylonjs/core";
 import {
   NativeArticulatedSurfaceMotion,
 } from "./NativeArticulatedSurfaceMotion.js";
+import { NativeSecondaryMotionSurface } from "./NativeSecondaryMotionSurface.js";
 import {
   NATIVE_OSAG_CHAIN_NODE_TYPE,
+  NATIVE_OSAG_RADIAL_SURFACE_NODE_TYPE,
   nativeSecondaryMotionNodeTypes,
   nativeSecondaryMotionProfile,
 } from "./NativeSecondaryMotionProfiles.js";
 import {
   buildNativeActorCollisionProxy,
   nativeSecondaryMotionCollisionProfile,
+  nativeSecondaryMotionRadialProfile,
   nativeSecondaryMotionNodeCollisionParameters,
   resolveNativeActorCollision,
 } from "./NativeSecondaryMotionCollision.js";
 
 const NATIVE_FRAME_SECONDS = 1 / 30;
+// Match CLTH's bounded catch-up policy; a stalled tab must not queue seconds
+// of secondary simulation before it can render again.
+const MAXIMUM_CATCH_UP_STEPS = 5;
 const EPSILON = 1e-8;
+const MODEL_STATES = new WeakMap();
 
 function nodeType(node) {
   return (node?.flag ?? -1) & 0xffff;
@@ -106,10 +113,11 @@ function constrainDirection(directionValue, restValue, maximumRadians) {
 export function buildNativeSecondaryMotionRestPoints(
   nodeWorldOrigins,
   nodeParameters,
+  singleNodeDirection = null,
 ) {
   if (
     !Array.isArray(nodeWorldOrigins)
-    || nodeWorldOrigins.length < 2
+    || nodeWorldOrigins.length < 1
     || nodeWorldOrigins.length !== nodeParameters?.length
   ) {
     throw new TypeError(
@@ -118,10 +126,11 @@ export function buildNativeSecondaryMotionRestPoints(
   }
   const points = [nodeWorldOrigins[0].clone()];
   for (let index = 0; index < nodeWorldOrigins.length; index += 1) {
-    const authoredDirection = index < nodeWorldOrigins.length - 1
+    const authoredDirection = nodeWorldOrigins.length === 1 ? singleNodeDirection
+      : index < nodeWorldOrigins.length - 1
       ? nodeWorldOrigins[index + 1].subtract(nodeWorldOrigins[index])
       : nodeWorldOrigins[index].subtract(nodeWorldOrigins[index - 1]);
-    if (authoredDirection.lengthSquared() <= EPSILON) {
+    if (!authoredDirection || authoredDirection.lengthSquared() <= EPSILON) {
       throw new Error("native secondary-motion segment direction is unavailable");
     }
     points.push(
@@ -135,14 +144,15 @@ export function buildNativeSecondaryMotionRestPoints(
 
 export function discoverNativeSecondaryMotionChains(
   modelRoot,
-  { nodeTypes = [NATIVE_OSAG_CHAIN_NODE_TYPE] } = {},
+  { nodeTypes = [NATIVE_OSAG_CHAIN_NODE_TYPE], includeSingleNodes = false } = {},
 ) {
   const supportedTypes = new Set(nodeTypes);
   const nodes = modelRoot?._mt5Nodes || [];
   const byAddress = new Map(nodes.map(node => [node.addr, node]));
   const roots = nodes.filter(node => (
     supportedTypes.has(nodeType(node))
-    && nodeType(byAddress.get(node.parentAddr)) !== nodeType(node)
+    && (nodeType(byAddress.get(node.parentAddr)) !== nodeType(node)
+      || byAddress.get(node.parentAddr)?.child !== node.addr)
   ));
   const chains = [];
   for (const root of roots) {
@@ -158,7 +168,7 @@ export function discoverNativeSecondaryMotionChains(
       visited.add(current.addr);
       current = byAddress.get(current.child);
     }
-    if (chain.length >= 2) chains.push(Object.freeze([...chain]));
+    if (chain.length >= (includeSingleNodes ? 1 : 2)) chains.push(Object.freeze([...chain]));
   }
   return Object.freeze(chains);
 }
@@ -324,7 +334,7 @@ export class NativeSecondaryMotionChain {
   }
 }
 
-class NativeSecondaryMotionModelState {
+export class NativeSecondaryMotionModelState {
   constructor(model) {
     this.model = model;
     this.collisionProfile = nativeSecondaryMotionCollisionProfile(
@@ -337,8 +347,14 @@ class NativeSecondaryMotionModelState {
       modelCode: model.modelCode,
       runtimeMode: this.runtimeMode,
     });
+    const bindMatrices = model.loader.characterRigWorldMatrices(model.renderRoot);
+    this.surfaces = (model.renderRoot._mt5Nodes || []).filter(node => (
+      nodeType(node) === NATIVE_OSAG_RADIAL_SURFACE_NODE_TYPE && node.model?.nbVertex > 0
+    )).map(node => new NativeSecondaryMotionSurface(model, node));
+    this.radialProfile = this.surfaces.length ? nativeSecondaryMotionRadialProfile(model.modelCode) : null;
     this.chains = discoverNativeSecondaryMotionChains(model.renderRoot, {
-      nodeTypes: supportedNodeTypes,
+      nodeTypes: supportedNodeTypes.filter(type => type !== NATIVE_OSAG_RADIAL_SURFACE_NODE_TYPE),
+      includeSingleNodes: true,
     }).map(
       (nodes, chainIndex) => {
         const profile = nativeSecondaryMotionProfile({
@@ -346,20 +362,27 @@ class NativeSecondaryMotionModelState {
           nodeType: nodeType(nodes[0]),
           runtimeMode: this.runtimeMode,
         });
-        const solver = profile.behavior === "articulated-surface"
+        const solver = ["articulated-surface", "angular-inertia"].includes(profile.behavior)
           ? new NativeArticulatedSurfaceMotion(nodes, profile)
           : new NativeSecondaryMotionChain(
               nodes,
               profile,
               Math.imul(chainIndex + 1, 0xc2b2ae35),
             );
-        return Object.freeze({ nodes, profile, solver });
+        // FUN_0c13161c sets mode bit 0x20 from the bind-world X sign. Children
+        // inherit that bit and increment the low-five-bit segment index.
+        const channel = bindMatrices.get(nodes[0].addr)[12] > 0 ? 1 : 0;
+        return { nodes, profile, solver, channel };
       },
     );
+    this.presentationOwner = null;
+    this.clockSeconds = 0;
+    this.localMatrices = null;
+    this.presentationKind = null;
   }
 
   get active() {
-    return this.chains.length > 0;
+    return this.chains.length > 0 || this.surfaces.length > 0;
   }
 
   baseMatrices() {
@@ -370,14 +393,85 @@ class NativeSecondaryMotionModelState {
   }
 
   restoreBasePose() {
+    for (const surface of this.surfaces) surface.release();
     return this.model.loader.applyCharacterRigResolvedWorldMatrices(
       this.model.renderRoot,
       this.baseMatrices(),
     );
   }
 
-  update() {
-    const { loader, renderRoot } = this.model;
+  reset() {
+    for (const surface of this.surfaces) surface.release();
+    for (const chain of this.chains) {
+      chain.solver = ["articulated-surface", "angular-inertia"].includes(chain.profile.behavior)
+        ? new NativeArticulatedSurfaceMotion(chain.nodes, chain.profile)
+        : new NativeSecondaryMotionChain(chain.nodes, chain.profile, chain.solver.turbulenceSeed);
+    }
+    this.clockSeconds = 0;
+    this.localMatrices = null;
+  }
+
+  beginPresentation(owner) {
+    if (owner == null) throw new TypeError("native secondary-motion owner is required");
+    if (this.presentationOwner !== null) return this.presentationOwner === owner;
+    if (this.presentationKind !== "auth") this.reset();
+    this.presentationKind = "auth";
+    this.presentationOwner = owner;
+    return true;
+  }
+
+  endPresentation(owner) {
+    if (this.presentationOwner !== owner) return false;
+    this.presentationOwner = null;
+    this.restoreBasePose();
+    return true;
+  }
+
+  release() {
+    if (this.presentationOwner !== null) return false;
+    this.reset();
+    this.presentationKind = null;
+    if (!this.model.renderRoot.isDisposed()) this.restoreBasePose();
+    return true;
+  }
+
+  update(deltaSeconds = NATIVE_FRAME_SECONDS, owner = null, controls = null) {
+    if (!this.active || (this.presentationOwner !== null && this.presentationOwner !== owner)) return false;
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) throw new TypeError("secondary-motion delta must be nonnegative");
+    if (owner === null && this.presentationKind !== "gameplay") {
+      this.reset();
+      this.presentationKind = "gameplay";
+    }
+    this.clockSeconds = Math.min(this.clockSeconds + deltaSeconds, NATIVE_FRAME_SECONDS * MAXIMUM_CATCH_UP_STEPS);
+    const steps = Math.floor((this.clockSeconds + 1e-10) / NATIVE_FRAME_SECONDS);
+    this.clockSeconds = Math.max(0, this.clockSeconds - steps * NATIVE_FRAME_SECONDS);
+    if (steps > 0 || this.localMatrices === null) {
+      let matrices;
+      for (let index = 0; index < Math.max(1, steps); index++) matrices = this.solve(controls);
+      return this.applyPose(matrices);
+    }
+    // Body animation re-applies the rig every render frame. Carry the latest
+    // solved special nodes with their current body attachment between ticks,
+    // without advancing a 30 Hz solver at the monitor's refresh rate.
+    const matrices = this.baseMatrices();
+    for (const [address, { local, anchor }] of this.localMatrices) {
+      matrices.set(address, multiplyMatrices(local, matrices.get(anchor)));
+    }
+    return this.applyPose(matrices);
+  }
+
+  applyPose(matrices) {
+    const applied = this.model.loader.applyCharacterRigResolvedWorldMatrices(this.model.renderRoot, matrices);
+    if (this.surfaces.length) {
+      const proxy = buildNativeActorCollisionProxy({ profile: this.radialProfile,
+        controllerFamily: this.model.latestControllerFamily, controllerMatrices: this.model.latestControllerMatrices,
+        spaceMatrix: renderSpace(this.model).computeWorldMatrix(true) });
+      for (const surface of this.surfaces) surface.update(proxy?.points[0], proxy?.worldScale);
+    }
+    return applied;
+  }
+
+  solve(controls) {
     const baseMatrices = this.baseMatrices();
     const resolvedMatrices = new Map(baseMatrices);
     const space = renderSpace(this.model);
@@ -391,6 +485,14 @@ class NativeSecondaryMotionModelState {
     });
 
     for (const chain of this.chains) {
+      if (chain.profile.behavior === "angular-inertia") {
+        chain.solver.resolveInertialMatrices(baseMatrices, resolvedMatrices, spaceMatrix);
+        continue;
+      }
+      if (chain.profile.controlled) {
+        chain.solver.resolveControlledMatrices(baseMatrices, resolvedMatrices, controls, chain.channel);
+        continue;
+      }
       const baseSourcePoints = chain.nodes.map((node) => {
         const matrix = baseMatrices.get(node.addr);
         if (!finiteMatrix(matrix)) {
@@ -418,10 +520,19 @@ class NativeSecondaryMotionModelState {
           });
         },
       );
-      const baseWorldPoints = buildNativeSecondaryMotionRestPoints(
-        baseSourcePoints.map(point => transformPoint(point, spaceMatrix)),
-        solverParameters,
-      );
+      let baseWorldPoints;
+      try {
+        baseWorldPoints = buildNativeSecondaryMotionRestPoints(
+          baseSourcePoints.map(point => transformPoint(point, spaceMatrix)),
+          solverParameters,
+          chain.nodes.length === 1 ? BABYLON.Vector3.TransformNormal(
+            new BABYLON.Vector3(chain.nodes[0].pos.x, chain.nodes[0].pos.y, chain.nodes[0].pos.z),
+            BABYLON.Matrix.FromArray(baseMatrices.get(chain.nodes[0].parentAddr)).multiply(spaceMatrix),
+          ) : null,
+        );
+      } catch (error) {
+        throw new Error(`${this.model.modelCode} OSAG 0x${nodeType(chain.nodes[0]).toString(16)} at 0x${chain.nodes[0].addr.toString(16)}: ${error.message}`, { cause: error });
+      }
       const collision = collisionProxy && nodeParameters
         ? {
             spans: collisionProxy.spans,
@@ -466,27 +577,51 @@ class NativeSecondaryMotionModelState {
       }
     }
 
-    return loader.applyCharacterRigResolvedWorldMatrices(
-      renderRoot,
-      resolvedMatrices,
-    );
+    this.localMatrices = new Map();
+    for (const { nodes } of this.chains) {
+      const anchor = nodes[0].parentAddr;
+      const inverse = BABYLON.Matrix.Invert(BABYLON.Matrix.FromArray(baseMatrices.get(anchor))).asArray();
+      for (const node of nodes) {
+        // An inactive scripted sleeve has no override at all. Preserve its
+        // exact authored body matrix instead of round-tripping it through an
+        // unnecessary inverse (and do not retain an earlier forced sleeve).
+        if (resolvedMatrices.get(node.addr) === baseMatrices.get(node.addr)) continue;
+        this.localMatrices.set(node.addr, {
+          anchor, local: multiplyMatrices(resolvedMatrices.get(node.addr), inverse),
+        });
+      }
+    }
+    return resolvedMatrices;
   }
 }
 
+export function nativeSecondaryMotionStateForModel(model, { create = true } = {}) {
+  let state = MODEL_STATES.get(model);
+  if (!state && create) {
+    state = new NativeSecondaryMotionModelState(model);
+    MODEL_STATES.set(model, state);
+  }
+  return state;
+}
+
 export class NativeSecondaryMotionPresentation {
-  constructor({ actors } = {}) {
+  constructor({ actors, readControls = () => null } = {}) {
     if (typeof actors?.activeActor !== "function") {
       throw new TypeError(
         "native secondary-motion presentation requires actor resolution",
       );
     }
     this.actors = actors;
+    this.readControls = readControls;
     this.modelStates = new WeakMap();
+    this.states = new Set();
     this.active = null;
   }
 
   reset() {
     if (this.active) return false;
+    for (const state of this.states) state.release();
+    this.states.clear();
     this.modelStates = new WeakMap();
     return true;
   }
@@ -505,10 +640,15 @@ export class NativeSecondaryMotionPresentation {
       ) continue;
       let state = this.modelStates.get(model);
       if (!state) {
-        state = new NativeSecondaryMotionModelState(model);
+        state = nativeSecondaryMotionStateForModel(model);
+        state.release();
         this.modelStates.set(model, state);
+        this.states.add(state);
       }
-      if (state.active && !states.includes(state)) states.push(state);
+      if (state.active && !states.includes(state)) {
+        if (!state.beginPresentation(owner)) throw new Error("native secondary-motion model is already owned");
+        states.push(state);
+      }
     }
     this.active = { owner, states };
     return true;
@@ -517,7 +657,7 @@ export class NativeSecondaryMotionPresentation {
   apply(owner) {
     if (this.active?.owner !== owner) return false;
     for (const state of this.active.states) {
-      if (state.update() !== true) return false;
+      if (state.update(NATIVE_FRAME_SECONDS, owner, this.readControls()) !== true) return false;
     }
     return true;
   }
@@ -526,7 +666,7 @@ export class NativeSecondaryMotionPresentation {
     if (this.active?.owner !== owner) return false;
     const states = this.active.states;
     this.active = null;
-    for (const state of states) state.restoreBasePose();
+    for (const state of states) state.endPresentation(owner);
     return true;
   }
 }

@@ -45,6 +45,7 @@ export class VendingInteractions {
     playEmote,
     runtimeEmotes,
     drinkProp,
+    onPurchaseComplete = null,
     documentRef = document,
   }) {
     this.dom = dom;
@@ -56,9 +57,13 @@ export class VendingInteractions {
     this.playEmote = playEmote;
     this.runtimeEmotes = runtimeEmotes;
     this.drinkProp = drinkProp;
+    this.onPurchaseComplete = typeof onPurchaseComplete === "function"
+      ? onPurchaseComplete
+      : null;
     this.document = documentRef;
     this.entries = [];
     this.active = null;
+    this.lastPurchase = null;
     this.pending = false;
     this.animating = false;
     this.generation = 0;
@@ -167,6 +172,7 @@ export class VendingInteractions {
       if (generation !== this.generation || entry !== this.active) return;
       this.pending = false;
       this.animating = true;
+      this.lastPurchase = { machine: entry.machine, product, result };
       this.close({ unlock: false });
       this.showHint(result.message || displayed.name);
       const emoteId = (
@@ -214,9 +220,14 @@ export class VendingInteractions {
 
   finishAnimation() {
     if (!this.animating) return;
+    const completedPurchase = this.lastPurchase;
+    this.lastPurchase = null;
     this.animating = false;
     this.drinkProp.hide();
     this.setMovementLocked(false);
+    if (completedPurchase) {
+      this.onPurchaseComplete?.(completedPurchase);
+    }
   }
 
   clear() {
@@ -227,6 +238,7 @@ export class VendingInteractions {
     this.pending = false;
     this.animating = false;
     this.active = null;
+    this.lastPurchase = null;
     this.entries.length = 0;
     this.setButtonsDisabled(false);
     this.dom.vendingOverlay.hidden = true;

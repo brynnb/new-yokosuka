@@ -7,10 +7,18 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <link rel="icon" type="image/gif" href="/favicon.gif" />
+    <link rel="canonical" href="https://newyokosuka.com/play/" />
     <title>Play Online — New Yokosuka</title>
     <link rel="stylesheet" href="./play.css" />
   </head>
   <body class="account-pending">
+    <script>
+      try {
+        if (sessionStorage.getItem("new-yokosuka.mode-resume.v1")) {
+          document.body.classList.remove("account-pending");
+        }
+      } catch {}
+    </script>
     <div id="account-ui-root" class="account-ui-booting">
       <section class="account-gate" aria-live="polite">
         <div class="account-shell account-shell-entry">
@@ -26,6 +34,7 @@
       </section>
     </div>
     <div id="settings-ui-root"></div>
+    <div id="cutscene-review-ui-root"></div>
     <div id="arcade-results-ui-root"></div>
     <div id="journal-ui-root"></div>
     <div id="inventory-ui-root"></div>
@@ -365,6 +374,16 @@
           </button>
           <label class="debug-range">
             <span class="debug-range-label">
+              <span>Season</span>
+            </span>
+            <select id="debug-season">
+              <option value="auto">Auto (Live)</option>
+              <option value="summer">Summer (Jul)</option>
+              <option value="winter">Winter (Snow)</option>
+            </select>
+          </label>
+          <label class="debug-range">
+            <span class="debug-range-label">
               <span>Run speed</span>
               <output id="debug-run-speed-value">1×</output>
             </span>
@@ -534,6 +553,16 @@
       <main class="viewport" id="canvas-container">
         <canvas id="renderCanvas" tabindex="-1"></canvas>
         <div id="pool-ui-root"></div>
+        <div class="dialogue-stack">
+        <section class="dialogue-panel dialogue-panel--controls" id="inspection-controls" aria-label="Toy inspection" aria-live="polite" hidden>
+          <div class="inspection-summary">
+            <strong id="inspection-item"></strong>
+            <span>A / D to rotate · Left or right drag to turn freely</span>
+          </div>
+          <button class="dialogue-option dialogue-option--key" id="inspection-close" type="button">
+            Close inspection <kbd id="inspection-close-key">X</kbd>
+          </button>
+        </section>
         <div
           class="dialogue-overlay"
           id="dialogue-overlay"
@@ -557,7 +586,11 @@
             <div class="dialogue-options" id="dialogue-options" hidden></div>
           </section>
         </div>
+        </div>
         <button id="sky-btn" type="button">Time: Day</button>
+        <div id="story-screen-fade" class="story-screen-fade" hidden aria-hidden="true"></div>
+        <canvas class="transition-frame" id="transition-frame" hidden aria-hidden="true"></canvas>
+        <div id="story-cutscene-loading" class="story-cutscene-loading" role="status" aria-label="Loading cutscene" aria-hidden="true"></div>
         <div class="map-loading awaiting-server" id="loading">
           <div class="loading-card" id="status-bar">
             <p class="loading-place-japanese" id="loading-place-japanese">芭月家</p>
@@ -589,10 +622,10 @@
         </button>
         <div id="player-status-ui-root"></div>
         <aside class="combat-hud" id="combat-hud" aria-label="Moves List" hidden>
-          <section class="combat-move-scroll">
-            <h2 id="combat-move-count">Moves List</h2>
+          <details class="combat-move-scroll">
+            <summary id="combat-move-count">Moves List</summary>
             <div id="combat-move-list"></div>
-          </section>
+          </details>
         </aside>
         <output
           class="combat-command-feedback"
@@ -670,6 +703,20 @@
           id="mobile-forklift-exit"
           type="button"
         >Exit Lift</button>
+        <div class="mobile-cutscene-controls" aria-label="Cutscene controls">
+          <button
+            class="mobile-cutscene-button"
+            id="mobile-cutscene-forward"
+            type="button"
+            aria-label="Skip forward five seconds"
+          >Skip 5s</button>
+          <button
+            class="mobile-cutscene-button"
+            id="mobile-cutscene-skip"
+            type="button"
+            aria-label="Skip cutscene"
+          >Skip scene</button>
+        </div>
         <div class="stuck-hint" id="stuck-hint" role="status" hidden>
           <span class="stuck-hint-desktop">
             Stuck? Type /stuck in chat
@@ -798,6 +845,14 @@
             <div class="hud-row forklift-control-row">
               <kbd data-control-binding="forkliftHorn">H</kbd>
               <span class="hud-label">Horn</span>
+            </div>
+            <div class="hud-row combat-control-row">
+              <kbd data-control-binding="combatTargetLeft">Q</kbd>
+              <span class="hud-label">Target left</span>
+            </div>
+            <div class="hud-row combat-control-row">
+              <kbd data-control-binding="combatTargetRight">E</kbd>
+              <span class="hud-label">Target right</span>
             </div>
             <div class="hud-row combat-control-row">
               <kbd data-control-binding="combatHand">J</kbd>
@@ -1059,6 +1114,7 @@
     </div>
 
     <div id="react-ui-root"></div>
+    <div id="audio-recovery-ui-root"></div>
     <script type="module" src="./ui/react/main.jsx"></script>
     <script type="module" src="./play.js"></script>
   </body>

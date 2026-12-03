@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as BABYLON from "@babylonjs/core";
+import {runtimeAssetUrl} from "../src/RuntimeAssets.js";
+import {scheduledActorStoryVisible} from "../src/ScheduledActorPresentation.js";
+import {storyPersonalActors} from "../play/data/story-personal-actors.js";
+import { clearWorldSceneAssets } from "../src/rendering/SceneResources.js";
 import {
+  createScheduledActorOcclusionProxy,
   applyScheduledActorAnimatedScale,
   pickScheduledActorDebugIdentity,
   pickScheduledActorSelection,
@@ -9,6 +14,7 @@ import {
   scheduledActorDebugIdentity,
   scheduledActorSelection,
   scheduledActorGroundOffset,
+  scheduledActorPoseUsesNativeFloorBaseline,
   scheduledActorFacingYaw,
   scheduledActorInterpolatedYaw,
   scheduledActorLocalObjectModel,
@@ -16,6 +22,7 @@ import {
   scheduledActorModelIsOccluded,
   scheduledActorModelIsInFrustum,
   scheduledActorModelShouldAnimate,
+  scheduledActorPresentationStep,
   scheduledActorModelBlocksCamera,
   scheduledActorModelScaleCorrection,
   scheduledActorSecondaryObjectCode,
@@ -26,6 +33,54 @@ import {
   setScheduledActorOcclusionCulled,
   updateScheduledActorDebugSelectionProxy,
 } from "../play/characters/ScheduledActorRuntime.js";
+
+test("personal Story residents follow each player's flags and calendar",()=>{
+  const megumi=storyPersonalActors.yamanose[0];
+  const time=hour=>new Date(Date.UTC(1986,11,5,hour));
+  const story=flags=>({playMode:"story",storyFlags:flags});
+  assert.equal(scheduledActorStoryVisible(megumi,story({}),time(12)),false);
+  assert.equal(scheduledActorStoryVisible(megumi,story({"story.s1.first-kitten.completed":true}),time(12)),true);
+  assert.equal(scheduledActorStoryVisible(megumi,story({"story.s1.first-kitten.completed":true,"story.s1.kitten-adopted.completed":true}),time(12)),false);
+  assert.equal(scheduledActorStoryVisible(megumi,{playMode:"free_roam",storyFlags:{"story.s1.first-kitten.completed":true}},time(12)),false);
+  assert.equal(scheduledActorStoryVisible(megumi,story({"story.s1.first-kitten.completed":true}),time(20)),false);
+  assert.equal(scheduledActorStoryVisible(megumi,story({"story.s1.first-kitten.completed":true}),null),false);
+});
+
+test("a personal Story placement replaces only that viewer's scheduled actor",()=>{
+  const personal=storyPersonalActors.sakuragaoka.find(actor=>actor.actorCode==="KAME"),regular={actorCode:"KAME"};
+  const story=flags=>({playMode:"story",storyFlags:flags}),request="story.s1.yamamoto-request.completed",done="story.s1.yamamoto-escort.completed";
+  for(const [character,visible] of [[story({}),"regular"],[story({[request]:true}),"personal"],[story({[request]:true,[done]:true}),"regular"],[{playMode:"free_roam",storyFlags:{[request]:true}},"regular"]]){
+    assert.equal(scheduledActorStoryVisible(regular,character),visible==="regular");
+    assert.equal(scheduledActorStoryVisible(personal,character),visible==="personal");
+    const runtime=Object.create(ScheduledActorRuntime.prototype);
+    runtime.entries=[{definition:regular,root:{position:{x:1,y:2,z:3}},defaultModel:{root:{isEnabled:()=>true}}},
+      {definition:personal,root:{position:{x:4,y:5,z:6}},defaultModel:{root:{isEnabled:()=>true}}}];runtime.getGameDate=()=>null;
+    runtime.isActorPresent=definition=>scheduledActorStoryVisible(definition,character);
+    assert.equal(runtime.activityEntries(["KAME"])[0].definition,visible==="regular"?regular:personal);
+    assert.deepEqual(runtime.dialogueActor("KAME").position,visible==="regular"?[1,2,3]:[4,5,6]);
+    assert.equal(runtime.dialogueActorModel("KAME"),runtime.activityEntries(["KAME"])[0].defaultModel);
+  }
+  const ambiguous=Object.create(ScheduledActorRuntime.prototype);
+  ambiguous.entries=[{definition:regular},{definition:personal}];ambiguous.isActorPresent=()=>true;
+  assert.throws(()=>ambiguous.activityEntries(["KAME"]),/not unique/);
+});
+
+test("archive-owned actor prefetch and assembly use the same registered model/texture pair",async()=>{
+  const runtime=Object.create(ScheduledActorRuntime.prototype),requests=[];
+  runtime.bundledCharacterAsset=()=>{throw Error("unexpected global character lookup");};
+  runtime.fetchArrayBuffer=async(url,options)=>{requests.push([url,options]);return new ArrayBuffer(0);};
+  const definition={actorCode:"DEB1",modelCode:"BTH_L",assetPath:"play/assets/harbor/mark-after-work-intro/BTH_L.CHRM",textureAssetPath:"play/assets/harbor/mark-after-work-intro/character-textures.bin"};
+  const expected={modelUrl:runtimeAssetUrl(definition.assetPath),texturePackUrl:runtimeAssetUrl(definition.textureAssetPath)};
+  // The default assembly record is deliberately compact; its source remains
+  // on the authoritative actor definition rather than getting guessed again.
+  assert.deepEqual(runtime.modelAssetUrls(definition,{modelCode:"BTH_L",isDefault:true}),expected);
+  const signal=new AbortController().signal;await runtime.prefetchModel(definition,"BTH_L",signal,1);
+  assert.deepEqual(requests,Object.values(expected).map(url=>[url,{signal,priority:1}]));
+  assert.throws(()=>runtime.modelAssetUrls({...definition,textureAssetPath:undefined},{modelCode:"BTH_L"}),/Incomplete actor/);
+  assert.throws(()=>runtime.modelAssetUrls({...definition,assetPath:"play/assets/not-registered.CHRM"},{modelCode:"BTH_L"}),/Unregistered runtime asset/);
+  runtime.bundledCharacterAsset=(_assets,name,directory="characters")=>`${directory}/${name}`;
+  assert.deepEqual(runtime.modelAssetUrls(definition,{modelCode:"OTHER_M",textureFile:"other.bin"}),{modelUrl:"characters/OTHER_M.CHRM",texturePackUrl:"characters/other.bin"});
+});
 
 async function activityStreamingHarness(t, { network = new Map(), beforeBuild = null } = {}) {
   const engine = new BABYLON.NullEngine();
@@ -71,6 +126,70 @@ test("script preparation loads only its absent resident and preserves world visi
   assert.equal(built[0].root.isEnabled(), false);
   await runtime.prepareActivityActors(["ONE"]);
   assert.equal(built.length, 1, "replays reuse the resident cache");
+});
+
+test("cinematic replacements suppress every ambient variant until the lease releases",async t=>{
+  const {runtime}=await activityStreamingHarness(t);
+  await runtime.prepareActivityActors(["ONE","TWO"]);
+  const entry=runtime.entries.find(e=>e.definition.actorCode==="ONE"),other=runtime.entries.find(e=>e.definition.actorCode==="TWO");
+  entry.root.setEnabled(true);other.root.setEnabled(true);
+  for(const reason of ["complete","cancelled","world-clear"]){
+    const owner={},release=runtime.acquireActivityActorSuppression(owner,["ONE","ABSENT"]);
+    assert.equal(entry.root.isEnabled(),false);assert.equal(other.root.isEnabled(),true);
+    runtime.updateEntry(entry,0);assert.equal(entry.root.isEnabled(),false);
+    assert.throws(()=>runtime.beginActivityActors({},["ONE"]),/replaced/);
+    assert.throws(()=>runtime.acquireActivityActorSuppression({},["ONE"]),/conflicts/);
+    if(reason==="world-clear")runtime.clear();else assert.equal(release(),true);
+    assert.equal(release(),false);assert.equal(entry.root.isEnabled(),true);assert.equal(runtime.activityActorSuppressions.size,0);
+  }
+});
+
+test("isolated stages retain their cast and suppress residents across model loads and replay", async t => {
+  const network = new Map(["ONE", "TWO"].map(id => [id, { worldId: "dobuita", x: 0, y: 0, z: 0, yaw: 0 }]));
+  const { runtime } = await activityStreamingHarness(t, { network });
+  await runtime.prepareActivityActors(["ONE"]);
+  const one = runtime.entries.find(e => e.definition.actorCode === "ONE");
+  const two = runtime.entries.find(e => e.definition.actorCode === "TWO");
+  const cast = {};
+  runtime.beginActivityActors(cast, ["ONE"]);
+  let heldProp;
+  for (let replay = 0; replay < 2; replay++) {
+    const release = runtime.acquireActivityActorIsolation({}, ["one", "ABSENT"]);
+    await runtime.prepareActivityActors(["TWO"]);
+    heldProp ||= new BABYLON.TransformNode("held-work-prop", runtime.scene);
+    heldProp.parent = two.root; // The ordinary local-object attachment contract.
+    runtime.updateEntry(one, 0); runtime.updateEntry(two, 0);
+    assert.equal(one.root.isEnabled(), true);
+    assert.equal(two.root.isEnabled(), false);
+    assert.equal(heldProp.isEnabled(), false);
+    assert.equal(release(), true); assert.equal(release(), false);
+    runtime.updateEntry(two, 0);
+    assert.equal(two.root.isEnabled(), true);
+    assert.equal(heldProp.isEnabled(), true);
+  }
+  runtime.endActivityActors(cast);
+  const replacement = runtime.acquireActivityActorSuppression({}, ["ONE"]);
+  const isolation = runtime.acquireActivityActorIsolation({}, ["ONE"]);
+  assert.equal(runtime.activityActorSuppressions.size, 2);
+  isolation();
+  assert.equal(one.root.isEnabled(), false, "stage release must not release the cinematic replacement");
+  replacement();
+  assert.equal(runtime.activityActorSuppressions.size, 0);
+});
+
+test("saved personal actor absence is reversible, per viewer, and does not hide another NPC or an owned film",async t=>{
+  const a={playMode:"story",storyFlags:{"story.s1.tom-farewell.completed":true}},b={playMode:"story",storyFlags:{}};
+  assert.equal(scheduledActorStoryVisible({actorCode:"TOM_"},a),false);
+  for(const [definition,character] of [[{actorCode:"TOM_"},b],[{actorCode:"TOMH"},a],[{actorCode:"TOM_",activityOnly:true},a],[{actorCode:"TOM_"},{...a,playMode:"free_roam"}]])assert.equal(scheduledActorStoryVisible(definition,character),true);
+  const network=new Map([["ONE",{worldId:"dobuita",x:0,y:0,z:0,yaw:0}]]),{runtime}=await activityStreamingHarness(t,{network});
+  await runtime.prepareActivityActors(["ONE"]);const entry=runtime.entries.find(e=>e.definition.actorCode==="ONE");
+  entry.definition={...entry.definition,actorCode:"TOM_",instanceId:"ONE"};
+  let viewer=a;runtime.isActorPresent=definition=>scheduledActorStoryVisible(definition,viewer);
+  runtime.updateEntry(entry,0);assert.equal(entry.root.isEnabled(),false);
+  viewer=b;runtime.updateEntry(entry,0);assert.equal(entry.root.isEnabled(),true);
+  viewer=a;const owner={};runtime.beginActivityActors(owner,["TOM_"]);runtime.updateEntry(entry,0);
+  assert.equal(entry.root.isEnabled(),true);runtime.endActivityActors(owner);runtime.updateEntry(entry,0);
+  assert.equal(entry.root.isEnabled(),false);
 });
 
 test("script preparation preserves the resident's active authored variant", async t => {
@@ -221,19 +340,24 @@ test("clearing a world disposes a late actor instead of attaching it to the next
   } finally { scene.dispose(); engine.dispose(); }
 });
 
-test("scheduled FACE yaw uses the browser actor-to-target direction", () => {
+test("scheduled FACE yaw points the model's local -Z toward the browser target", () => {
   assert.equal(
     scheduledActorFacingYaw([1, 0, 2], [1, 1.5, 6]),
-    0,
+    Math.PI,
   );
   assert.equal(
     scheduledActorFacingYaw([1, 0, 2], [4, 1.5, 2]),
-    Math.PI / 2,
+    3 * Math.PI / 2,
   );
   assert.equal(
     scheduledActorFacingYaw([1, 0, 2], [1, 1.5, 2]),
     null,
   );
+  for (const target of [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]]) {
+    const yaw = scheduledActorFacingYaw([0, 0, 0], target);
+    const forward = BABYLON.Vector3.TransformNormal(new BABYLON.Vector3(0, 0, -1), BABYLON.Matrix.RotationY(yaw));
+    assert.ok(BABYLON.Vector3.Dot(forward, BABYLON.Vector3.FromArray(target)) > 0.999);
+  }
 });
 
 test("scheduled actor objects resolve from the active world's source registry", () => {
@@ -405,16 +529,16 @@ test("scheduled actor debug picking retries past an unrelated direct hit", () =>
   const actorMesh = {
     parent: actorRoot,
     metadata: { scheduledActorDebugSelectionProxy: true },
+    isEnabled: () => true,
   };
   let predicateAcceptedActor = false;
   const scene = {
-    pick(x, y, predicate, fastCheck, camera) {
+    multiPick(x, y, predicate, camera) {
       assert.equal(x, 320);
       assert.equal(y, 180);
-      assert.equal(fastCheck, false);
       assert.equal(camera, "camera");
       predicateAcceptedActor = predicate(actorMesh);
-      return { pickedMesh: actorMesh };
+      return [{ pickedMesh: actorMesh, distance: 1 }];
     },
   };
 
@@ -449,8 +573,8 @@ test("scheduled actor selection exposes its actor root for interaction", () => {
   };
   const selection = pickScheduledActorSelection(
     {
-      pick() {
-        return { pickedMesh: actorMesh };
+      multiPick() {
+        return [{ pickedMesh: actorMesh, distance: 1 }];
       },
     },
     "camera",
@@ -460,6 +584,103 @@ test("scheduled actor selection exposes its actor root for interaction", () => {
 
   assert.equal(selection.actorCode, "HATO");
   assert.equal(selection.root, actorRoot);
+});
+
+test("NPC proxy fallback cannot steal a direct world interaction",()=>{
+  for(const key of ["interactiveInspectable","interactiveDrawer","interactiveVendingMachine","interactiveMapTransition"]){
+    let repicks=0;const root={metadata:{[key]:{}},parent:null};
+    const result=pickScheduledActorSelection({pick(){repicks++;throw Error("proxy stole the object");}},null,10,20,{hit:true,pickedMesh:{parent:root}});
+    assert.equal(result,null);assert.equal(repicks,0);
+  }
+});
+
+test("an opaque foreground surface blocks an NPC proxy without blocking transparent cutouts",()=>{
+  const actorRoot={metadata:{scheduledActor:"ITOI",scheduledActorInstanceId:"ITOI:example"},parent:null};
+  const proxy={parent:actorRoot,metadata:{scheduledActorDebugSelectionProxy:true},isEnabled:()=>true};
+  const scene={multiPick:()=>[{pickedMesh:proxy,distance:1.1}]};
+  const material={alpha:1,needAlphaTesting:()=>false,needAlphaBlending:()=>false};
+  const wall={parent:null,metadata:{},isVisible:true,visibility:1,isEnabled:()=>true,material};
+  const pick={hit:true,distance:.6,pickedMesh:wall};
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick),null);
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,{...pick,distance:2}).actorCode,"ITOI");
+  material.needAlphaTesting=()=>true;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  material.needAlphaTesting=()=>false;material.needAlphaBlending=()=>true;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  material.needAlphaBlending=()=>false;wall.isVisible=false;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  wall.isVisible=true;material.alpha=.5;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+});
+
+test("retained cutout textures block only when both possible sampled neighborhoods are opaque",()=>{
+  const root={metadata:{scheduledActor:"ITOI",scheduledActorInstanceId:"ITOI:example"},parent:null};
+  const proxy={parent:root,metadata:{scheduledActorDebugSelectionProxy:true},isEnabled:()=>true};
+  const scene={multiPick:()=>[{pickedMesh:proxy,distance:2}]};
+  const pixels=new Uint8Array(8*8*4).fill(255);
+  const texture={hasAlpha:true,coordinatesIndex:0,level:1,uOffset:0,vOffset:0,uScale:1,vScale:1,uAng:0,vAng:0,wAng:0,
+    getSize:()=>({width:8,height:8}),getInternalTexture:()=>({_bufferView:pixels})};
+  const material={alpha:1,diffuseTexture:texture,getClassName:()=>"StandardMaterial",needAlphaTesting:()=>false,needAlphaBlending:()=>true};
+  const wall={parent:null,metadata:{},isVisible:true,visibility:1,isEnabled:()=>true,material};
+  const pick={hit:true,distance:1,pickedMesh:wall,getTextureCoordinates:()=>({x:.5,y:.5})};
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick),null);
+  pixels[(4*8+4)*4+3]=0;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  pixels[(4*8+4)*4+3]=255;texture.uOffset=.1;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  texture.uOffset=0;pick.getTextureCoordinates=()=>({x:0,y:.5});
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+  pick.getTextureCoordinates=()=>({x:.5,y:.5});pick.faceId=0;
+  const colors=new Float32Array([1,1,1,1,1,1,1,1,1,1,1,1]);
+  wall.hasVertexAlpha=true;wall.useVertexColors=true;wall.getTotalVertices=()=>3;
+  wall.getIndices=()=>[0,1,2];wall.getVerticesData=()=>colors;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick),null);
+  colors[7]=.5;
+  assert.equal(pickScheduledActorSelection(scene,null,10,20,pick).actorCode,"ITOI");
+});
+
+test("overlapping NPC boxes resolve against the rendered skeletal pose without rewriting geometry", () => {
+  const engine = new BABYLON.NullEngine({renderWidth:512,renderHeight:512});
+  const scene = new BABYLON.Scene(engine);
+  const camera = new BABYLON.FreeCamera("camera",new BABYLON.Vector3(0,0,-10),scene);
+  camera.setTarget(BABYLON.Vector3.Zero());
+  const actor = (code,z) => {
+    const root = new BABYLON.TransformNode(code,scene);
+    root.position.z=z;root.metadata={scheduledActor:code,scheduledActorInstanceId:code};
+    const proxy=BABYLON.MeshBuilder.CreateBox(`${code}-proxy`,{width:8,height:3,depth:1},scene);
+    proxy.parent=root;proxy.isVisible=false;proxy.isPickable=false;
+    proxy.metadata={...root.metadata,scheduledActorDebugSelectionProxy:true};
+    const body=BABYLON.MeshBuilder.CreateBox(`${code}-body`,{size:1},scene);
+    body.parent=root;body.isPickable=false;
+    return {root,body,proxy};
+  };
+  try {
+    const front=actor("RNKT",0),back=actor("UNO_",2);
+    front.body.position.x=3; // Her generous box overlaps Tao, her body does not.
+    const positions=Array.from(back.body.getVerticesData("position"));
+    for(let i=1;i<positions.length;i+=3)positions[i]+=4; // Bind pose is not on the ray.
+    back.body.setVerticesData("position",positions);
+    const skeleton=new BABYLON.Skeleton("test","test",scene);
+    const bone=new BABYLON.Bone("root",skeleton,null,BABYLON.Matrix.Identity());
+    back.body.skeleton=skeleton;back.body.numBoneInfluencers=1;
+    const weights=new Float32Array(back.body.getTotalVertices()*4);
+    for(let i=0;i<weights.length;i+=4)weights[i]=1;
+    back.body.setVerticesData("matricesIndices",new Float32Array(weights.length));
+    back.body.setVerticesData("matricesWeights",weights);
+    bone.setPosition(new BABYLON.Vector3(0,-4,0));
+    scene.render();
+    assert.ok(scheduledActorSelection(front.proxy).root === front.root,"copied identity on a proxy must retain the real actor root");
+    assert.equal(pickScheduledActorSelection(scene,camera,256,256)?.actorCode,"UNO_");
+    assert.equal(pickScheduledActorSelection(scene,camera,256,256,{pickedMesh:front.proxy})?.actorCode,"UNO_","a direct helper-box hit must not bypass pose resolution");
+    assert.deepEqual(Array.from(back.body.getVerticesData("position")),positions,"picking must not bake or rewrite the GPU bind vertices");
+    front.body.position.x=0;front.body.computeWorldMatrix(true);
+    assert.equal(pickScheduledActorSelection(scene,camera,256,256)?.actorCode,"RNKT","nearest actual body wins");
+    bone.setPosition(new BABYLON.Vector3(0,-4,-5));skeleton.prepare(true);
+    assert.equal(pickScheduledActorSelection(scene,camera,256,256)?.actorCode,"UNO_","later bone poses must replace the previous picking pose");
+    bone.setPosition(new BABYLON.Vector3(0,-4,0));skeleton.prepare(true);
+    front.root.setEnabled(false);
+    assert.equal(pickScheduledActorSelection(scene,camera,256,256)?.actorCode,"UNO_","disabled actors cannot intercept clicks");
+  } finally {scene.dispose();engine.dispose();}
 });
 
 test("scheduled actor debug boxes follow animated rig bounds", () => {
@@ -600,6 +821,197 @@ test("scheduled actor animation skips offscreen and occluded models", () => {
   assert.equal(scheduledActorModelShouldAnimate(model, [{}]), false);
 });
 
+test("NPC pose cadence keeps visible elapsed time and immediately recovers from ownership and visibility changes", () => {
+  const model = {}, entry = {};
+  const frame = {model, motionKey: "walk", visible: true, distanceSquared: 40 ** 2, deltaSeconds: 1 / 60};
+  const step = options => scheduledActorPresentationStep(entry, {...frame, ...options});
+  assert.equal(step(), 1 / 60, "first far pose is immediate");
+  assert.equal(step(), null);
+  assert.equal(step(), null);
+  assert.equal(step(), null);
+  assert.ok(Math.abs(step() - 4 / 60) < 1e-9, "secondary motion receives accumulated time");
+  assert.equal(step({visible: false, deltaSeconds: 10}), null);
+  assert.equal(step(), 1 / 60, "no hidden-time catch-up");
+  assert.equal(step({motionKey: "idle"}), 1 / 60);
+  assert.equal(step({model: {}}), 1 / 60, "a new body is immediately posed");
+  assert.equal(step(), 1 / 60);
+  assert.equal(step(), null);
+  assert.equal(step({fullRate: true}), 2 / 60, "dialogue consumes the short pending interval immediately");
+  assert.equal(step({fullRate: true}), 1 / 60);
+  assert.equal(step({distanceSquared: 3 ** 2}), 1 / 60, "approaching actors regain full cadence");
+});
+
+test("NPC distance cadence does not drift at uneven frame rates or discard visible secondary time", () => {
+  for (const distanceSquared of [4 ** 2, 20 ** 2, 40 ** 2]) {
+    const entry = {}, model = {};
+    let elapsed = 0, sampled = 0, count = 0;
+    for (let i = 0; i < 120; i++) {
+      const deltaSeconds = i % 2 ? 1 / 100 : 1 / 50;
+      elapsed += deltaSeconds;
+      const seconds = scheduledActorPresentationStep(entry, {
+        model, motionKey: "walk", visible: true, deltaSeconds, distanceSquared,
+      });
+      if (seconds !== null) { sampled += seconds; count++; }
+    }
+    assert.ok(Math.abs(sampled + entry.presentationClock.sincePose - elapsed) < 1e-9);
+    const expected = distanceSquared < 12 ** 2 ? 120 : distanceSquared < 28 ** 2 ? 54 : 27;
+    assert.ok(Math.abs(count - expected) <= 1, `unexpected sample count ${count} at ${distanceSquared}`);
+  }
+});
+
+test("distant NPCs keep current network movement and animation time between pose samples", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+  const root = new BABYLON.TransformNode("actor", scene);
+  root.metadata = {scheduledActorGroundOffset: 0};
+  const renderRoot = new BABYLON.TransformNode("body", scene);
+  renderRoot.parent = root;
+  const model = {root, renderRoot, standingRenderPosition: renderRoot.position.clone()};
+  let snapshot = {worldId: "dobuita", x: 40, y: 0, z: 0, yaw: 0, mode: "idle"};
+  const samples = [];
+  const runtime = new ScheduledActorRuntime({
+    scene, state: {currentMeshes: [root]}, getActiveWorldId: () => "dobuita",
+    networkState: {stateFor: () => snapshot},
+    motionRuntime: {apply: (_model, route, elapsed) => { samples.push({x: route.position[0], elapsed}); return false; }},
+  });
+  const entry = {
+    definition: {actorCode: "ONE", authoritative: true}, root, defaultModel: model,
+    models: new Map([[null, model]]), modelRoots: new Map([[null, root]]),
+  };
+  runtime.entries = [entry];
+  const frame = () => runtime.updateEntry(entry, 1 / 60, null, BABYLON.Vector3.Zero());
+  for (let i = 0; i < 5; i++) {
+    snapshot.x = 40 + i;
+    frame();
+    assert.equal(root.position.x, snapshot.x, "placement updates even without a pose sample");
+  }
+  assert.equal(samples.length, 2);
+  assert.deepEqual(samples.map(s => s.x), [40, 44]);
+  assert.ok(Math.abs(samples[1].elapsed - 4 / 60) < 1e-9);
+  runtime.setDialogueFacingTarget("ONE", [44, 0, 10], {activate: true});
+  frame(); frame();
+  assert.equal(samples.length, 4, "dialogue actors remain full rate at any distance");
+  runtime.clearDialogueFacingTarget("ONE");
+  snapshot.worldId = "elsewhere";
+  frame();
+  assert.equal(root.isEnabled(), false);
+  snapshot.worldId = "dobuita";
+  frame();
+  assert.equal(samples.length, 5, "returning resident is immediately posed");
+  entry.activityPresentation = {};
+  frame();
+  assert.equal(samples.length, 5, "cutscene owner is not updated by gameplay");
+  entry.activityPresentation = null;
+  frame();
+  assert.equal(samples.length, 6, "return from a cutscene immediately refreshes the gameplay pose");
+});
+
+test("authored dialogue owns the source idle and releases work props without changing the schedule", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+  const root = new BABYLON.TransformNode("actor", scene);
+  root.metadata = { scheduledActorGroundOffset: 0 };
+  const renderRoot = new BABYLON.TransformNode("body", scene);
+  renderRoot.parent = root;
+  const model = { root, renderRoot, standingRenderPosition: renderRoot.position.clone() };
+  const snapshot = { worldId: "dtky", x: 2, y: 0, z: 3, yaw: 0, mode: "idle",
+    operation: 0x1a, motionStateId: 33080, visual: { actionControllerId: 33080 } };
+  const samples = [], props = [];
+  const runtime = new ScheduledActorRuntime({
+    scene, state: { currentMeshes: [root] }, getActiveWorldId: () => "dtky",
+    networkState: { stateFor: () => snapshot },
+    motionRuntime: { apply: (_model, state) => { samples.push(state); return false; } },
+  });
+  const entry = {
+    definition: { actorCode: "MADA", authoritative: true, nativeDefaultMotionStateId: 33091 },
+    root, defaultModel: model, models: new Map([[null, model]]), modelRoots: new Map([[null, root]]),
+  };
+  runtime.entries = [entry];
+  runtime.updateLocalObjects = () => props.push("schedule");
+  runtime.releaseLocalObjects = () => props.push("release");
+  const frame = () => runtime.updateEntry(entry, 1 / 60);
+  runtime.setDialogueFacingTarget("MADA", [4, 0, 5], { activate: true });
+  const originalFacing = runtime.dialogueFacingState("MADA");
+  frame();
+  assert.equal(samples.at(-1).motionStateId, 33080, "native FACE alone retains work motion");
+  assert.equal(props.at(-1), "schedule");
+  runtime.setDialogueFacingTarget("MADA", [4, 0, 5], { activate: true, useDefaultIdle: true });
+  frame();
+  assert.equal(samples.at(-1).motionStateId, 33091);
+  assert.equal(samples.at(-1).actionControllerId, 0, "a retained work layer must not override the idle");
+  assert.equal(props.at(-1), "release");
+  assert.deepEqual(root.position.asArray(), [2, 0, 3]);
+  assert.equal(snapshot.motionStateId, 33080);
+  assert.equal(snapshot.visual.actionControllerId, 33080);
+  snapshot.mode = "walking";
+  snapshot.operation = 1;
+  frame();
+  assert.equal(samples.at(-1).moving, true, "standing dialogue must not make a moving resident slide");
+  assert.equal(samples.at(-1).actionControllerId, 33080);
+  assert.equal(props.at(-1), "schedule");
+  snapshot.mode = "idle";
+  snapshot.operation = 0x1a;
+  runtime.restoreDialogueFacingState("MADA", originalFacing);
+  frame();
+  assert.equal(samples.at(-1).motionStateId, 33080);
+  assert.equal(props.at(-1), "schedule");
+  runtime.clearDialogueFacingTarget("MADA");
+  frame();
+  assert.equal(samples.at(-1).motionStateId, 33080);
+  entry.definition.nativeDefaultMotionStateId = 0;
+  assert.throws(() => runtime.setDialogueFacingTarget("MADA", [4, 0, 5],
+    { activate: true, useDefaultIdle: true }), /No original default idle/);
+  assert.equal(runtime.dialogueFacingState("MADA"), null);
+});
+
+test("NPC root translation stays with the retained pose between animation samples", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+  const root = new BABYLON.TransformNode("actor", scene);
+  root.metadata = {scheduledActorGroundOffset: 0};
+  const renderRoot = new BABYLON.TransformNode("body", scene);
+  renderRoot.parent = root;
+  const model = {
+    root, renderRoot, standingRenderPosition: renderRoot.position.clone(),
+    characterAssetFormat: "MT7", animatedScale: 1,
+  };
+  let lastPose;
+  let poseCount = 0;
+  const snapshot = {worldId: "s2we00", x: 0, y: 0, z: 0, yaw: 0, mode: "idle"};
+  const runtime = new ScheduledActorRuntime({
+    scene, state: {currentMeshes: [root]}, getActiveWorldId: () => "s2we00",
+    networkState: {stateFor: () => snapshot},
+    motionRuntime: {apply: (_model, _route, elapsed) => {
+      // S2's native motion owns render-root translation as well as bone poses.
+      lastPose = new BABYLON.Vector3(0.1, -0.08 + elapsed * 0.01, 0.2);
+      renderRoot.position.copyFrom(lastPose);
+      poseCount++;
+      return true;
+    }},
+  });
+  const entry = {
+    definition: {actorCode: "ONE", authoritative: true}, root, defaultModel: model,
+    models: new Map([[null, model]]), modelRoots: new Map([[null, root]]),
+  };
+  runtime.entries = [entry];
+  for (const [distance, expectedPoses] of [[1, 9], [20, 5], [40, 3]]) {
+    entry.presentationClock = null;
+    poseCount = 0;
+    const camera = new BABYLON.Vector3(distance, 0, 0);
+    for (let frame = 0; frame < 9; frame++) {
+      snapshot.z += 0.01;
+      runtime.updateEntry(entry, 1 / 60, null, camera);
+      assert.deepEqual(renderRoot.position.asArray(), lastPose.asArray(),
+        `distance ${distance}, frame ${frame}: keep the whole pose, including its root`);
+      assert.equal(root.position.z, snapshot.z, "route movement still advances every frame");
+    }
+    assert.equal(poseCount, expectedPoses);
+  }
+});
+
 test("scheduled actor visibility shares the actor-level frustum proxy", () => {
   const model = {
     renderMeshes: [{
@@ -684,6 +1096,43 @@ test("inactive occlusion proxies cannot hide scheduled actor models", () => {
     },
   };
   assert.equal(scheduledActorModelIsOccluded(model), false);
+});
+
+test("NPC visibility materials survive partial cancellation and renew after repeated travel", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+  const actor = name => {
+    const root = new BABYLON.TransformNode(name, scene);
+    const body = BABYLON.MeshBuilder.CreateBox(`${name}_body`, {}, scene);
+    body.parent = root;
+    const proxy = createScheduledActorOcclusionProxy(scene, root, body, 1);
+    return { root, proxy };
+  };
+  let previousMaterial;
+  for (let visit = 0; visit < 3; visit++) {
+    const resident = actor(`resident_${visit}`);
+    const cancelled = actor(`cancelled_${visit}`);
+    const material = resident.proxy.material;
+    assert.equal(cancelled.proxy.material, material, "live actors share query state");
+    assert.notEqual(material, previousMaterial, "travel must not reuse a disposed query material");
+    assert.ok(scene.materials.includes(material));
+    assert.equal(material.disableColorWrite, true);
+    assert.equal(material.disableDepthWrite, true);
+    assert.equal(material.backFaceCulling, false);
+
+    resident.root.setEnabled(false);
+    clearWorldSceneAssets({ currentMeshes: [cancelled.root] });
+    assert.ok(scene.materials.includes(material), "partial cancellation preserves even hidden residents");
+    assert.equal(resident.proxy.material, material);
+    const newcomer = actor(`newcomer_${visit}`);
+    assert.equal(newcomer.proxy.material, material);
+
+    clearWorldSceneAssets({ currentMeshes: [resident.root, newcomer.root] });
+    assert.equal(scene.materials.includes(material), false);
+    assert.equal(scene.meshes.length, 0);
+    previousMaterial = material;
+  }
 });
 
 test("scheduled actors fade while between the player and camera", () => {
@@ -861,6 +1310,27 @@ test("scheduled forklift keeps the authored actor root and faces its route", () 
   assert.equal(secondaryRoot.parent, actorRoot);
   assert.deepEqual(secondaryRoot.rotation.asArray(), [0, 0, 0]);
   assert.deepEqual(renderRoot.position.asArray(), [4, 5, 6.45]);
+
+  const otherModel = {
+    renderRoot: {position: new BABYLON.Vector3(7, 8, 9)},
+    standingRenderPosition: new BABYLON.Vector3(7, 8, 9),
+  };
+  const entry = {
+    secondaryObject: secondary,
+    models: new Map([["SGF_L", model], ["SGO_L", otherModel]]),
+  };
+  const route = {secondaryObjectCode: "FK02", position: [1, 0, 2], rootYaw: 0.5};
+  runtime.updateSecondaryObject(entry, actorRoot, model, route);
+  assert.deepEqual(renderRoot.position.asArray(), [4, 5, 6.45], "seat offset does not accumulate");
+  runtime.updateSecondaryObject(entry, actorRoot, otherModel, route);
+  assert.deepEqual(renderRoot.position.asArray(), [4, 5, 6], "model switch releases the former driver");
+  assert.deepEqual(otherModel.renderRoot.position.asArray(), [7, 8, 9.45]);
+  runtime.updateSecondaryObject(entry, actorRoot, otherModel, {});
+  assert.deepEqual(otherModel.renderRoot.position.asArray(), [7, 8, 9], "dismount releases the seat translation");
+  assert.equal(actorRoot.metadata.scheduledActorSecondaryObjectActive, false);
+  otherModel.renderRoot.position.y = 8.25;
+  runtime.updateSecondaryObject(entry, actorRoot, otherModel, {});
+  assert.equal(otherModel.renderRoot.position.y, 8.25, "later pedestrian animation owns the root again");
 });
 
 test("scheduled bikes remain at their authored attachment transform", () => {
@@ -1048,7 +1518,7 @@ test("scheduled actors apply only activated dialogue FACE targets", () => {
     { activate: true },
   ), true);
   runtime.update(0);
-  assert.equal(root.rotation.y, 0);
+  assert.equal(root.rotation.y, Math.PI);
 
   assert.equal(runtime.clearDialogueFacingTarget("AKSK:example"), true);
   runtime.update(0);
@@ -1060,5 +1530,92 @@ test("scheduled actors apply only activated dialogue FACE targets", () => {
     { activate: true },
   ), true);
   runtime.update(0);
-  assert.equal(root.rotation.y, Math.PI / 2);
+  assert.equal(root.rotation.y, 3 * Math.PI / 2);
+});
+
+test("seated and kneeling poses preserve native MOTN floor baseline while upright poses calibrate from exact non-cloth vertices", t => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  t.after(() => { scene.dispose(); engine.dispose(); });
+
+  const root = new BABYLON.TransformNode("actor_fuku", scene);
+  root.metadata = { scheduledActorGroundOffset: 1.196 };
+  const renderRoot = new BABYLON.TransformNode("body_fuku", scene);
+  renderRoot.parent = root;
+  renderRoot._mt5CharacterGpuRig = {
+    bounds: { minimum: [-0.4, -0.1943, -0.5], maximum: [0.4, 1.16, 0.2] },
+  };
+  let activePoseMinY = -0.0379;
+  let activePelvisY = 0.4961;
+  const controllerFamily = { nodes: [{ defaultPosition: [0, 1.18, 0] }] };
+  const model = {
+    root,
+    renderRoot,
+    modelCode: "FUK_M",
+    standingRenderPosition: renderRoot.position.clone(),
+    loader: {
+      characterRigPoseMinimumY: (_root, { includeCloth = false } = {}) => (
+        includeCloth ? -0.5 : activePoseMinY
+      ),
+      characterRigWorldMatrices: () => new Map(),
+    },
+    latestControllerFamily: controllerFamily,
+    latestControllerMatrices: [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, activePelvisY, 0, 1]],
+  };
+
+  // Start in OTH_SEIZA_LP_F (state 33110) on the JHD0 dojo floor at Y = 0.9594.
+  const snapshot = {
+    worldId: "exterior",
+    x: 6.85,
+    y: 0.9594,
+    z: -20.44,
+    yaw: 0,
+    mode: "idle",
+    operation: 2,
+    motionStateId: 33110,
+  };
+  const runtime = new ScheduledActorRuntime({
+    scene,
+    state: { currentMeshes: [root] },
+    getActiveWorldId: () => "exterior",
+    networkState: { stateFor: () => snapshot },
+    motionRuntime: {
+      apply: () => {
+        model.latestControllerMatrices[0][13] = activePelvisY;
+        return true;
+      },
+    },
+  });
+  const entry = {
+    definition: { actorCode: "FUKU", modelCode: "FUK_M", authoritative: true },
+    root,
+    defaultModel: model,
+    models: new Map([[null, model]]),
+    modelRoots: new Map([[null, root]]),
+  };
+  runtime.entries = [entry];
+
+  assert.equal(scheduledActorPoseUsesNativeFloorBaseline(model), true);
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(root.metadata.scheduledActorGroundOffset, 0);
+  assert.ok(Math.abs(root.position.y - 0.9594) < 1e-6);
+
+  // Switch to an upright standing pose (state 33091, OTH_TATI_2_LP_F) where
+  // the conservative AABB/cloth minimum would be -0.1943, while exact
+  // non-cloth soles sit at +0.0336 (as on INE_M in an OTH motion).
+  activePelvisY = 1.1719;
+  activePoseMinY = 0.0336;
+  snapshot.motionStateId = 33091;
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(scheduledActorPoseUsesNativeFloorBaseline(model), false);
+  assert.ok(Math.abs(root.metadata.scheduledActorGroundOffset - (-0.0306)) < 1e-6);
+  assert.ok(Math.abs(root.position.y - (0.9594 - 0.0306)) < 1e-6);
+
+  // Returning to seiza cleanly restores the native zero baseline.
+  activePelvisY = 0.4961;
+  activePoseMinY = -0.0379;
+  snapshot.motionStateId = 33110;
+  runtime.updateEntry(entry, 1 / 60);
+  assert.equal(root.metadata.scheduledActorGroundOffset, 0);
+  assert.ok(Math.abs(root.position.y - 0.9594) < 1e-6);
 });

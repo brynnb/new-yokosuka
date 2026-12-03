@@ -1,4 +1,6 @@
 import * as BABYLON from "@babylonjs/core";
+import { findCharacterRigSeamGroups, weldCharacterRigSeamPositions } from "../../src/Mt5CharacterRig.js";
+import { vertexSkinMatrix } from "../../src/NativeAttachmentSeam.js";
 
 import { NATIVE_CLOTH_MODEL_METADATA } from "../data/native-cloth-models.web.js";
 import {
@@ -112,11 +114,14 @@ function pairedLatticeNormalSigns(loader, group, topology) {
         (sum, value, axis) => sum + value * renderNormal[axis],
         0,
       ) / (Math.hypot(...controlNormal) * Math.hypot(...renderNormal));
-      // The full Shenmue I inventory contains 2,931 paired vertices. Every
-      // authored lining normal opposes its exterior partner (worst dot
-      // product -0.9313); accepting a same-facing pair would expose a corrupt
-      // topology mapping as a lighting or culling artifact at runtime.
-      if (alignment > -0.9) {
+      // Lining normals must occupy the opposite hemisphere, not be almost
+      // exact negations. The HUMANS corpus's least-opposed pair was -0.9313,
+      // but original MB9Q YKB_M coat panels reach -0.8360: both
+      // authored normals tilt down along the hem while their horizontal
+      // components oppose. Their paired positions agree within 0.000004.
+      // A corpus minimum is not a format invariant. Still reject corrupt
+      // same-facing pairs and degenerate normals rather than hiding them.
+      if (!Number.isFinite(alignment) || alignment >= 0) {
         throw new Error(
           `native cloth ${group.controlType} lining normal is not opposed`,
         );
@@ -288,16 +293,17 @@ class NativeClothOutputSurface {
     externalRigNormals,
   ) {
     if (!this.acquired) throw new Error("native cloth output is not acquired");
-    if (worldAuxiliaryEndpoints?.length !== worldPositions.length) {
+    if (worldPositions && worldAuxiliaryEndpoints?.length !== worldPositions.length) {
       throw new Error("native cloth auxiliary output does not match positions");
     }
-    const rigPositions = worldPositions.map(point => (
+    if (!worldPositions && this.externalSourceVertexIndices.length === 0) return false;
+    const rigPositions = worldPositions?.map(point => (
       BABYLON.Vector3.TransformCoordinates(
         BABYLON.Vector3.FromArray(point),
         characterSpaceInverse,
       )
     ));
-    const rigAuxiliaryEndpoints = worldAuxiliaryEndpoints.map(point => (
+    const rigAuxiliaryEndpoints = worldAuxiliaryEndpoints?.map(point => (
       BABYLON.Vector3.TransformCoordinates(
         BABYLON.Vector3.FromArray(point),
         characterSpaceInverse,
@@ -307,7 +313,9 @@ class NativeClothOutputSurface {
       const positions = Float32Array.from(state.mesh.getVerticesData(
         BABYLON.VertexBuffer.PositionKind,
       ));
-      const normals = new Float32Array(positions.length);
+      const normals = Float32Array.from(state.mesh.getVerticesData(
+        BABYLON.VertexBuffer.NormalKind,
+      ) || new Float32Array(positions.length));
       for (
         let meshVertex = 0;
         meshVertex < state.mesh._mt5SourceVertexIndices.length;
@@ -318,6 +326,10 @@ class NativeClothOutputSurface {
           - this.renderVertexBase
         );
         const latticeIndex = this.renderVertexToLattice[renderVertex];
+        // A render-only frame still refreshes body-owned boundary vertices.
+        // Keep simulated vertices in their previous actor-local pose: an old
+        // world-space solution must not be reprojected through a newer owner.
+        if (!rigPositions && Number.isInteger(latticeIndex) && latticeIndex >= 0) continue;
         const point = Number.isInteger(latticeIndex) && latticeIndex >= 0
           ? rigPositions[latticeIndex]
           : externalRigPositions.get(
@@ -360,6 +372,7 @@ class NativeClothOutputSurface {
       }
       state.mesh.refreshBoundingInfo(true);
     }
+    return true;
   }
 
   release() {
@@ -495,8 +508,8 @@ class NativeClothGroupState {
           spaceMatrix,
         )
       : null;
-    let solved;
-    let solvedAuxiliary;
+    let solved = null;
+    let solvedAuxiliary = null;
     if (capturedFrame) {
       if (capturedFrame.length !== this.group.vertexCount * 6) {
         throw new Error("native captured cloth frame has the wrong vertex count");
@@ -552,13 +565,15 @@ class NativeClothGroupState {
       // on an accumulator-only render frame counter-translates the garment in
       // model space: it appears to remain in the world for one frame, then snap
       // back to its owner on the next native tick. Keep the existing local
-      // output buffers between ticks so the actor hierarchy carries the whole
-      // garment coherently. A reset still needs its initial surface write.
-      if (simulationResult.steps === 0 && !simulationResult.reset) return false;
-      solved = simulationResult.positions;
-      solvedAuxiliary = simulationResult.auxiliaryEndpoints;
+      // simulated output vertices between ticks. Body-owned boundary copies
+      // must still follow the current interpolated body pose below, otherwise
+      // their joins separate every other frame at 60 Hz.
+      if (simulationResult.steps > 0 || simulationResult.reset) {
+        solved = simulationResult.positions;
+        solvedAuxiliary = simulationResult.auxiliaryEndpoints;
+      }
     }
-    const liningPositions = renderBase?.map((point, index) => [
+    const liningPositions = solved && renderBase?.map((point, index) => [
       point[0] + solved[index][0] - controlBase[index][0],
       point[1] + solved[index][1] - controlBase[index][1],
       point[2] + solved[index][2] - controlBase[index][2],
@@ -573,7 +588,56 @@ class NativeClothGroupState {
     const externalSourceVertexIndices = new Set(this.outputs.flatMap(
       surface => surface.externalSourceVertexIndices,
     ));
+    const bodyMeshes = this.model.renderRoot._mt5CharacterGpuRig?.skinnedMeshes;
+    if (this.boundaryBodyMeshes !== bodyMeshes) {
+      this.boundaryBodyMeshes = bodyMeshes;
+      this.boundaryBodyVertices = new Map();
+      for (const mesh of bodyMeshes || []) {
+        if (mesh._mt5NativeClothSide) continue;
+        mesh._mt5SourceVertexIndices?.forEach((sourceIndex, vertexIndex) => {
+          if (externalSourceVertexIndices.has(sourceIndex)) {
+            this.boundaryBodyVertices.set(sourceIndex, { mesh, vertexIndex });
+          }
+        });
+      }
+    }
+    const skin = BABYLON.Matrix.Identity();
+    const preparedMeshes = new Map();
+    const preparedSkeletons = new Set();
     for (const sourceIndex of externalSourceVertexIndices) {
+      const bodyVertex = this.boundaryBodyVertices?.get(sourceIndex);
+      if (bodyVertex) {
+        // A signed cloth boundary may meet a body joint with multiple bone
+        // influences. Its raw source-owner transform is not the displayed
+        // position. Use the same skin evaluation as FACE/HAND joins, including
+        // on interpolated frames between native cloth simulation ticks.
+        const { mesh, vertexIndex } = bodyVertex;
+        let meshCache = preparedMeshes.get(mesh);
+        if (!meshCache) {
+          if (mesh.skeleton && !preparedSkeletons.has(mesh.skeleton)) {
+            mesh.skeleton.prepare(true);
+            preparedSkeletons.add(mesh.skeleton);
+          }
+          meshCache = {
+            boneMatrices: mesh.skeleton?.getTransformMatrices(mesh),
+            worldToSpace: mesh.computeWorldMatrix(true).multiply(inverseSpaceMatrix),
+            positions: mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind),
+            normals: mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind),
+          };
+          preparedMeshes.set(mesh, meshCache);
+        }
+        vertexSkinMatrix(mesh, vertexIndex, meshCache.boneMatrices, skin);
+        skin.multiplyToRef(meshCache.worldToSpace, skin);
+        externalRigPositions.set(sourceIndex, BABYLON.Vector3.TransformCoordinates(
+          BABYLON.Vector3.FromArray(meshCache.positions, vertexIndex * 3), skin,
+        ));
+        externalRigNormals.set(sourceIndex, normalizeDirection(BABYLON.Vector3.TransformNormal(
+          BABYLON.Vector3.FromArray(meshCache.normals, vertexIndex * 3), skin,
+        ), "native cloth displayed boundary normal"));
+        continue;
+      }
+      // Some source anchors are not used by any body triangle. Those retain
+      // their native owner transform; there is no displayed skin copy to join.
       const owner = this.model.renderRoot._mt5Nodes.find(node => (
         Number.isSafeInteger(node.model?.vertexBase)
         && sourceIndex >= node.model.vertexBase
@@ -607,23 +671,21 @@ class NativeClothGroupState {
         ),
       );
     }
-    this.exteriorOutput.write(
+    const exteriorUpdated = this.exteriorOutput.write(
       solved,
       solvedAuxiliary,
       inverseSpaceMatrix,
       externalRigPositions,
       externalRigNormals,
     );
-    if (this.liningOutput) {
-      this.liningOutput.write(
-        liningPositions,
-        liningAuxiliary,
-        inverseSpaceMatrix,
-        externalRigPositions,
-        externalRigNormals,
-      );
-    }
-    return true;
+    const liningUpdated = this.liningOutput?.write(
+      liningPositions,
+      liningAuxiliary,
+      inverseSpaceMatrix,
+      externalRigPositions,
+      externalRigNormals,
+    ) ?? false;
+    return exteriorUpdated || liningUpdated;
   }
 
   release() {
@@ -638,8 +700,11 @@ export class NativeClothModelState {
       throw new TypeError("native cloth model state requires a loaded MT5 model");
     }
     this.model = model;
+    // Check only the control mesh's own enabled flag instead of ancestor roots:
+    // AUTH activities disable hiddenActors before cloth.begin(), and checking
+    // ancestors would permanently cache an empty cloth group list in MODEL_STATES.
     const groups = discoverNativeClothGroups(model.renderRoot).filter(
-      group => group.controlNode.mesh?.isEnabled?.() !== false,
+      group => group.controlNode.mesh?.isEnabled?.(false) !== false,
     );
     const profile = nativeClothCharacterProfile(model.modelCode);
     this.runtimeMode = Number.isSafeInteger(model.nativeClothRuntimeMode)
@@ -656,6 +721,31 @@ export class NativeClothModelState {
       profile,
       this.runtimeMode,
     ));
+    const seamVertices = [];
+    this.groups.forEach((group, nodeIndex) => {
+      for (const output of group.outputs) {
+        const end = output.renderVertexBase + output.renderVertexToLattice.length;
+        for (const { mesh: child, positions } of output.meshes) {
+          child._mt5SourceVertexIndices.forEach((sourceIndex, vertexIndex) => {
+            if (sourceIndex < output.renderVertexBase || sourceIndex >= end) return;
+            seamVertices.push({
+              child, vertexIndex, nodeIndex, sourceIndex,
+              sourcePosition: Array.from(positions.subarray(vertexIndex * 3, vertexIndex * 3 + 3)),
+            });
+          });
+        }
+      }
+    });
+    // Only join authored garment copies with the same attachment owner.
+    // Separate limb/skirt owners can coincide in the bind pose without being
+    // a seam. Reuse body welding's tolerance and per-node averaging; do not
+    // merge geometry or average the lining's opposite normals.
+    this.seamGroups = findCharacterRigSeamGroups(
+      seamVertices,
+      undefined,
+      (left, right) => this.groups[left].group.controlNode.parentAddr
+        === this.groups[right].group.controlNode.parentAddr,
+    );
     this.acquired = false;
     this.presentationOwner = null;
     this.runtimeSeconds = 0;
@@ -736,7 +826,6 @@ export class NativeClothModelState {
       this.presentationOwner !== null
       && this.presentationOwner !== owner
     ) return false;
-    if (!this.acquired) this.acquire();
     const rigMatrices = currentRigMatrices(this.model);
     const space = characterSpace(this.model);
     const spaceMatrix = space.computeWorldMatrix(true).clone();
@@ -769,6 +858,11 @@ export class NativeClothModelState {
         || colliders.length !== collisionProfile.records.length
       )
     ) return false;
+    // Acquiring detaches the preserved garment meshes from GPU skinning.
+    // A render-matrix-only caller has no native controller inputs for this
+    // solver; leave its authored animation in
+    // charge rather than freezing those meshes in their bind pose.
+    if (!this.acquired) this.acquire();
     const minimumBodyCollisionRadius = colliders.length > 0
       ? Math.min(...colliders.map(collider => collider.radius))
       : 0;
@@ -799,6 +893,12 @@ export class NativeClothModelState {
         capturedFrame,
       ) || updated;
     }
+    if (updated) {
+      for (const [mesh, positions] of weldCharacterRigSeamPositions(this.seamGroups)) {
+        mesh.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions, false, false);
+        mesh.refreshBoundingInfo(true);
+      }
+    }
     return updated;
   }
 
@@ -814,12 +914,12 @@ export class NativeClothModelState {
   }
 }
 
-export function nativeClothStateForModel(model) {
+export function nativeClothStateForModel(model, { create = true } = {}) {
   if (!model || (typeof model !== "object" && typeof model !== "function")) {
     throw new TypeError("native cloth state requires a model object");
   }
   let state = MODEL_STATES.get(model);
-  if (!state) {
+  if (!state && create) {
     state = new NativeClothModelState(model);
     MODEL_STATES.set(model, state);
   }

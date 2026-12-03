@@ -1,0 +1,977 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_home_ticket_pack.mjs",
+  "source": {
+    "disc": 2,
+    "format": "loose-files",
+    "members": [
+      {
+        "name": "01EAR.AUTH",
+        "path": "disc2/SCENE/02/JOMO/MAPINFO.BIN",
+        "sourceOffset": 738400,
+        "sourceSha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe",
+        "byteLength": 15244,
+        "sha256": "f7196a33095b31f38643bb19b1c6aba99f683d714592a9c26012df9a3f105318"
+      },
+      {
+        "name": "M_01EAR.MOTN",
+        "path": "disc2/SCENE/02/JOMO/COMMON02.PKS",
+        "sourceSha256": "916aab45137cf340516a1cdd2ee61540e7c6562a1e92c5f932e9055ae0db3b89",
+        "archiveMember": "M_01EAR.MOTN",
+        "byteLength": 63684,
+        "sha256": "e5d9f9571a52363b2d338897b7062806fc43dd4ff8d62d53b06691c27d926649"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "docs/design/story-ticket-journey.md",
+    "resourceName": "01EAR",
+    "variant": "",
+    "selectionRule": "Exact embedded AUTH selected by authored chapter order. Slot 0 is a package-local handle, not a recovered native story selector. Original owner 0x730dc selects native slot 17 with callback 0x7353c; hands, FACE expressions and prop grips/hinges use that callback. FACE gaze and LKPT tracking remain omitted."
+  },
+  "audioManifest": "public/audio/world/travel-family/manifest.json",
+  "packageActors": {
+    "FUKU": {
+      "label": "Masayuki Fukuhara",
+      "modelCode": "FUK_M",
+      "browserFilename": "FUK_M.CHRM",
+      "assetFormat": "MT5",
+      "characterScale": 1,
+      "assetPath": "play/assets/characters/FUK_M.CHRM",
+      "textureAssetPath": "play/assets/characters/FUK_textures.bin"
+    },
+    "INE_": {
+      "label": "Ine-san",
+      "modelCode": "INE_M",
+      "browserFilename": "INE_M.CHRM",
+      "assetFormat": "MT5",
+      "characterScale": 1,
+      "assetPath": "play/assets/INE_M.CHRM",
+      "textureAssetPath": "play/assets/INE_textures.bin"
+    }
+  },
+  "attachedObjects": {},
+  "handAssets": {
+    "AKIR": {
+      "actorTag": "AKIR",
+      "bodyModelCode": "YKC_M",
+      "handCode": "YKB",
+      "bodyHandRenderKeys": {
+        "left": -66,
+        "right": -65
+      },
+      "left": {
+        "rootRenderKey": 10,
+        "model": {
+          "path": "play/assets/introduction/op00/hands/YKB_TL.MT5",
+          "sourcePath": "extracted_files/data/SCENE/01/MODEL/HAND/YKB_TL.MT5",
+          "byteLength": 40704,
+          "sha256": "517a3423b4cb2c7f96f9cb71475e3f34bc6891af1a0fe892b85c8810826936ec"
+        }
+      },
+      "right": {
+        "rootRenderKey": 5,
+        "model": {
+          "path": "play/assets/introduction/op00/hands/YKB_TR.MT5",
+          "sourcePath": "extracted_files/data/SCENE/01/MODEL/HAND/YKB_TR.MT5",
+          "byteLength": 40760,
+          "sha256": "1564720156a4967703256cf4e1070e69c660cd57296bdf3b8ea13bffc46dccb8"
+        }
+      },
+      "rig": {
+        "path": "play/assets/introduction/op00/hands/YKB_HM.BIN",
+        "sourcePath": "extracted_files/data/SCENE/01/MODEL/HAND/YKB_HM.BIN",
+        "byteLength": 9264,
+        "sha256": "bd81f3033c0be237e5f52aa1976166e1376dd1c8c2b3ec66948f25d08fbc9729",
+        "transformNodeCount": 71,
+        "vertexCount": 306,
+        "pointerOffsets": [
+          24,
+          168,
+          8952,
+          5848,
+          6472,
+          9264
+        ]
+      },
+      "presentation": {
+        "attachment": "body-hand-node-world-matrix",
+        "initialPose": "hm-bind-pose",
+        "deformationAssetRetained": true,
+        "nativePoseOperation": "0x005e"
+      }
+    }
+  },
+  "nativeHandPoseTables": {
+    "0x96ec0": {
+      "sourceMapinfoOffset": "0x96ec0",
+      "vectors": [
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          -3640
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "0x96ddc": {
+      "sourceMapinfoOffset": "0x96ddc",
+      "vectors": [
+        [
+          0,
+          0,
+          -10922
+        ],
+        [
+          0,
+          0,
+          -10558
+        ],
+        [
+          0,
+          1456,
+          0
+        ],
+        [
+          0,
+          0,
+          -18022
+        ],
+        [
+          0,
+          0,
+          -17112
+        ],
+        [
+          0,
+          0,
+          -18386
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -12196
+        ],
+        [
+          0,
+          0,
+          -18204
+        ],
+        [
+          0,
+          0,
+          -16748
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -11832
+        ],
+        [
+          0,
+          0,
+          -18386
+        ],
+        [
+          0,
+          0,
+          -15109
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          910,
+          -12014
+        ],
+        [
+          0,
+          -2184,
+          -16748
+        ],
+        [
+          0,
+          -2184,
+          -10012
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "actorTags": [
+    "AKIR",
+    "INE_",
+    "FUKU"
+  ],
+  "motionBanks": [
+    {
+      "bank": 25,
+      "path": "play/assets/hazuki/travel-family/M_01EAR.MOTN",
+      "byteLength": 63684,
+      "sha256": "e5d9f9571a52363b2d338897b7062806fc43dd4ff8d62d53b06691c27d926649",
+      "sequenceIndexBase": 144
+    }
+  ],
+  "outputs": [
+    {
+      "path": "play/assets/hazuki/travel-family/M_01EAR.MOTN",
+      "byteLength": 63684,
+      "sha256": "e5d9f9571a52363b2d338897b7062806fc43dd4ff8d62d53b06691c27d926649"
+    },
+    {
+      "path": "play/assets/hazuki/travel-family/01EAR.AUTH",
+      "byteLength": 15244,
+      "sha256": "f7196a33095b31f38643bb19b1c6aba99f683d714592a9c26012df9a3f105318"
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "01EAR/01EAR.AUTH",
+      "archiveMember": "01EAR.AUTH",
+      "byteLength": 15244,
+      "sha256": "f7196a33095b31f38643bb19b1c6aba99f683d714592a9c26012df9a3f105318",
+      "durationFrames": 2467,
+      "durationSeconds": 82.25,
+      "frameCount": 69,
+      "commandCounts": {
+        "camera": 1,
+        "move": 3,
+        "motion": 24,
+        "sound": 30,
+        "voice": 28
+      },
+      "actors": [
+        "AKIR",
+        "INE_",
+        "FUKU"
+      ],
+      "nativeHandPoseCues": [
+        {
+          "activitySlot": 0,
+          "frame": 320,
+          "actorTag": "AKIR",
+          "side": "left",
+          "poseTableOffset": "0x96ec0",
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x73662",
+          "sourceOrder": 0
+        },
+        {
+          "activitySlot": 0,
+          "frame": 351,
+          "actorTag": "AKIR",
+          "side": "left",
+          "poseTableOffset": "0x96ddc",
+          "durationNativeTicks": 70,
+          "callFileOffset": "0x736ba",
+          "sourceOrder": 1
+        },
+        {
+          "activitySlot": 0,
+          "frame": 919,
+          "actorTag": "AKIR",
+          "side": "right",
+          "poseTableOffset": "0x96ec0",
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x7379a",
+          "sourceOrder": 3
+        }
+      ],
+      "nativeBodyHandPoseCues": [
+        {
+          "activitySlot": 0,
+          "frame": 533,
+          "actorTag": "AKIR",
+          "channel": 1,
+          "targetIndex": 8,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x73726",
+          "sourceOrder": 2
+        },
+        {
+          "activitySlot": 0,
+          "frame": 954,
+          "actorTag": "AKIR",
+          "channel": 1,
+          "targetIndex": 8,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x7380a",
+          "sourceOrder": 4
+        }
+      ],
+      "nativeHandComponentCues": [],
+      "nativeFaceClipCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "AKIR",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x73956"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "FUKU",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x73d66"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "actorTag": "INE_",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x74172"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 300,
+          "actorTag": "AKIR",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x739aa"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 349,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x739fa"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 350,
+          "actorTag": "INE_",
+          "clipGroup": 7,
+          "selector": 4,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x741c2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 525,
+          "actorTag": "INE_",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 30,
+          "callFileOffset": "0x74212"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 665,
+          "actorTag": "INE_",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x74262"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 690,
+          "actorTag": "AKIR",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x73a4a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 860,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 4,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x73a9a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 870,
+          "actorTag": "INE_",
+          "clipGroup": 7,
+          "selector": 5,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x742b2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 908,
+          "actorTag": "INE_",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x74302"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 910,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x73aea"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 936,
+          "actorTag": "FUKU",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x73db6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1003,
+          "actorTag": "FUKU",
+          "clipGroup": 1,
+          "selector": 0,
+          "durationNativeTicks": 8,
+          "callFileOffset": "0x73e06"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1037,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x73b3a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1092,
+          "actorTag": "FUKU",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x73e56"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1100,
+          "actorTag": "AKIR",
+          "clipGroup": 10,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x73b8a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1224,
+          "actorTag": "FUKU",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 18,
+          "callFileOffset": "0x73ea6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1273,
+          "actorTag": "AKIR",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 20,
+          "callFileOffset": "0x73bda"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1310,
+          "actorTag": "FUKU",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x73ef6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1710,
+          "actorTag": "FUKU",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x73f46"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1793,
+          "actorTag": "INE_",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 18,
+          "callFileOffset": "0x74352"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1816,
+          "actorTag": "FUKU",
+          "clipGroup": 8,
+          "selector": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x73f96"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1819,
+          "actorTag": "AKIR",
+          "clipGroup": 7,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x73c2a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1882,
+          "actorTag": "FUKU",
+          "clipGroup": 8,
+          "selector": 4,
+          "durationNativeTicks": 6,
+          "callFileOffset": "0x73fe6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1915,
+          "actorTag": "AKIR",
+          "clipGroup": 2,
+          "selector": 0,
+          "durationNativeTicks": 15,
+          "callFileOffset": "0x73c7a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1971,
+          "actorTag": "FUKU",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 9,
+          "callFileOffset": "0x74036"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2195,
+          "actorTag": "FUKU",
+          "clipGroup": 7,
+          "selector": 4,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x74086"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2252,
+          "actorTag": "FUKU",
+          "clipGroup": 6,
+          "selector": 0,
+          "durationNativeTicks": 5,
+          "callFileOffset": "0x740d6"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2313,
+          "actorTag": "AKIR",
+          "clipGroup": 3,
+          "selector": 0,
+          "durationNativeTicks": 30,
+          "callFileOffset": "0x73cca"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2327,
+          "actorTag": "FUKU",
+          "clipGroup": 0,
+          "selector": 0,
+          "durationNativeTicks": 10,
+          "callFileOffset": "0x74126"
+        }
+      ],
+      "nativeFaceControllerCues": [],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 740,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x738da"
+        }
+      ],
+      "nativeScreenFadeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 0,
+          "durationNativeTicks": 4,
+          "endpoints": [
+            [
+              255,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x7393a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2437,
+          "durationNativeTicks": 30,
+          "endpoints": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0,
+              0
+            ]
+          ],
+          "callFileOffset": "0x735fe"
+        }
+      ],
+      "nativeDetailedHandDefaults": [],
+      "motions": [
+        {
+          "actorTag": "AKIR",
+          "frame": 1,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 31,
+          "endFrame": 245
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 1,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 291,
+          "endFrame": 505
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 1,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1,
+          "endFrame": 2
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 81,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1,
+          "endFrame": 135
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 216,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 206,
+          "endFrame": 507
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 216,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 457,
+          "endFrame": 758
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 216,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 166,
+          "endFrame": 467
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 518,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1464,
+          "endFrame": 1611
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 666,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 470,
+          "endFrame": 549
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 746,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 553,
+          "endFrame": 715
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 746,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 804,
+          "endFrame": 966
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 746,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 513,
+          "endFrame": 675
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 909,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 755,
+          "endFrame": 1216
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 909,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1006,
+          "endFrame": 1467
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 909,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 715,
+          "endFrame": 1176
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 1371,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1502,
+          "endFrame": 1709
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 1579,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1491,
+          "endFrame": 1622
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 1579,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1722,
+          "endFrame": 1853
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 1579,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1431,
+          "endFrame": 1562
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 1711,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1613,
+          "endFrame": 1852
+        },
+        {
+          "actorTag": "INE_",
+          "frame": 1711,
+          "motionBank": 25,
+          "sequenceIndex": 146,
+          "motionName": "JIJ_INE_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1864,
+          "endFrame": 2141
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 1711,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1573,
+          "endFrame": 1812
+        },
+        {
+          "actorTag": "AKIR",
+          "frame": 1951,
+          "motionBank": 25,
+          "sequenceIndex": 144,
+          "motionName": "AKI_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1938,
+          "endFrame": 2454
+        },
+        {
+          "actorTag": "FUKU",
+          "frame": 1951,
+          "motionBank": 25,
+          "sequenceIndex": 145,
+          "motionName": "IWA_FUK_AT1_KIKUMIMIMOTANAI_0100",
+          "startFrame": 1898,
+          "endFrame": 2412
+        }
+      ]
+    }
+  ]
+}

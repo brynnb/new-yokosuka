@@ -4,6 +4,66 @@ import * as BABYLON from "@babylonjs/core";
 
 import { WorldWeatherRuntime } from "../play/world/WorldWeatherRuntime.js";
 
+test("cinematic snowfall is bounded, follows the camera and never changes world fog", () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  const camera = new BABYLON.FreeCamera("camera", new BABYLON.Vector3(1, 2, 3), scene);
+  scene.activeCamera = camera;
+  scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+  scene.fogDensity = .25;
+  const runtime = new WorldWeatherRuntime({ scene, profile: "cinematic" });
+  try {
+    assert.equal(runtime.apply("snow"), true);
+    assert.equal(runtime.particles.getCapacity(), 800);
+    assert.equal(runtime.particles.emitRate, 120);
+    assert.ok(runtime.particles.getActiveCount() > 0);
+    assert.equal(scene.fogMode, BABYLON.Scene.FOGMODE_EXP2);
+    assert.equal(scene.fogDensity, .25);
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+    assert.deepEqual(runtime.emitter.position.asArray(), [1, 2, 6]);
+    camera.rotation.y = Math.PI / 2;
+    camera.getViewMatrix(true);
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+    assert.ok(Math.abs(runtime.emitter.position.x - 4) < 1e-5);
+    assert.ok(Math.abs(runtime.emitter.position.z - 3) < 1e-5);
+    runtime.clear();
+    assert.equal(runtime.particles, null);
+    assert.equal(scene.fogMode, BABYLON.Scene.FOGMODE_EXP2);
+    assert.equal(scene.fogDensity, .25);
+  } finally { runtime.dispose(); scene.dispose(); engine.dispose(); }
+});
+
+test("native dry volumes use mirrored X, survive precipitation changes, and replace atomically", () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  const runtime = new WorldWeatherRuntime({ scene });
+  const volume = { vertices: [[2, 2], [0, 2], [0, 0], [2, 0]], lower: -1, upper: 3 };
+  try {
+    runtime.setNativeExclusions([volume]);
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(-1, 0, 1)), true);
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(1, 0, 1)), false);
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(-1, 4, 1)), false);
+    assert.throws(() => runtime.setNativeExclusions([{ ...volume, lower: NaN }]));
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(-1, 0, 1)), true);
+    runtime.apply("rain");
+    const inside = runtime.particles.particles[0];
+    inside.position.set(-1, 1, 1);
+    inside.direction.set(0, 0, 0);
+    inside.age = 0;
+    runtime.particles.updateFunction([inside]);
+    assert.equal(inside.color.a, 0);
+    assert.equal(inside.age, inside.lifeTime);
+    runtime.apply("clear");
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(-1, 0, 1)), true,
+      "clear weather does not discard authored controller state");
+    runtime.setNativeExclusions([]);
+    assert.equal(runtime.excludedByNativeVolume(new BABYLON.Vector3(-1, 0, 1)), false,
+      "the next world/mode can explicitly release its native policy");
+  } finally {
+    runtime.dispose(); scene.dispose(); engine.dispose();
+  }
+});
+
 test("world weather owns precipitation and follows the active camera", () => {
   const engine = new BABYLON.NullEngine();
   const scene = new BABYLON.Scene(engine);

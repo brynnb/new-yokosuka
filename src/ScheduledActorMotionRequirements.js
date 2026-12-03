@@ -1,6 +1,6 @@
 import {
   resolveScheduledActorMotionState,
-  scheduledActorInteractionMotionCandidates,
+  scheduledActorOperationMotionIds,
 } from "./ScheduledActorMotionRegistry.js";
 import motionManifest from "../play/data/scheduled-actor-motions.json" with {
   type: "json",
@@ -47,45 +47,7 @@ export function scheduledActorMotionRequirements(definitions) {
           if (profile) names[profile.bank].add(profile.name);
           continue;
         }
-        const motionStateIds = operation.operation === 0x17
-          ? scheduledActorInteractionMotionCandidates(
-              operation.controlValues,
-            )
-          : (
-              operation.operation === 0x1c
-              && Number.isInteger(operation.secondaryControlWord)
-            )
-            ? [operation.secondaryControlWord]
-          : (
-              operation.operation === 0x30
-              && operation.actionControllerId
-            )
-            ? [operation.actionControllerId]
-          : (
-              operation.operation === 0x35
-              && (
-                operation.routeCompletionMotionOverrideId
-                || operation.routeCompletionDefaultIdleCandidateMotionIds
-              )
-            )
-            ? (
-                operation.routeCompletionMotionOverrideId
-                  ? [operation.routeCompletionMotionOverrideId]
-                  : operation.routeCompletionDefaultIdleCandidateMotionIds
-                    || []
-              )
-          : (
-              operation.operation === 2
-              || operation.operation === 0x19
-              || operation.operation === 0x1a
-            )
-            ? (
-                operation.operation === 0x19
-                && operation.motionStateControlWord === 0
-              )
-              ? []
-              : [operation.motionStateId]
-            : [];
+        const motionStateIds = scheduledActorOperationMotionIds(operation);
         for (const motionStateId of motionStateIds) {
           const resolved = resolveScheduledActorMotionState(motionStateId);
           if (!resolved) continue;

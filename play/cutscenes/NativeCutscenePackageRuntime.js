@@ -1,6 +1,12 @@
 import {
   createNativeAseqActivityRuntime,
 } from "../events/NativeAseqActivityRuntime.js";
+import { createNativeSceneGameplayState } from "../events/NativeSceneGameplayState.js";
+import { WorldWeatherRuntime } from "../world/WorldWeatherRuntime.js";
+import {
+  createNativeCutsceneEnvironmentPresentation,
+  defaultCutscenePostProcessPreset,
+} from "./NativeCutsceneEnvironmentPresentation.js";
 import {
   createNativeAseqActorLookPointPresentation,
 } from "../events/NativeAseqActorLookPointPresentation.js";
@@ -57,12 +63,19 @@ import {
   createNativeCutsceneCharacterLoader,
 } from "./NativeCutsceneCharacterLoader.js";
 import { createNativeTmnmMotionPresentation } from "../events/NativeTmnmMotionPresentation.js";
+import { createNativeEfptBabylonPresentation } from "../events/NativeEfptBabylonPresentation.js";
+import {
+  createNativeProceduralModelBabylonPresentation,
+} from "../events/NativeProceduralModelBabylonPresentation.js";
 import {
   resolveNativeCutsceneFacialAssets,
 } from "./NativeCutsceneFacialAssets.js";
 import {
   createNativeCutsceneMusicRuntime,
 } from "./NativeCutsceneMusicRuntime.js";
+import { createTelephoneReceiverBabylonAdapter } from "../scripts/TelephoneReceiverBabylonAdapter.js";
+import { createTelephonePresentationRuntime } from "../scripts/TelephonePresentationRuntime.js";
+import { createNativeScrollSpriteControlState } from "../events/NativeScrollSpriteControlRuntime.js";
 
 function hasDefinitions(value) {
   return value && Object.keys(value).length > 0;
@@ -94,10 +107,12 @@ function createAssetUrlResolver(definition) {
   };
 }
 
-function createSpeakerNameResolver(actorDefinitions) {
-  const labels = new Map(actorDefinitions.map(definition => (
-    [definition.actorCode.toUpperCase(), definition.label]
-  )));
+function createSpeakerNameResolver(actorDefinitions, packageActors = {}) {
+  const labels = new Map([
+    ...actorDefinitions.map(definition => [definition.actorCode.toUpperCase(), definition.label]),
+    ...Object.entries(packageActors).filter(([, definition]) => definition.label)
+      .map(([tag, definition]) => [tag.toUpperCase(), definition.label]),
+  ]);
   return actorCode => labels.get(String(actorCode || "").toUpperCase()) || null;
 }
 
@@ -116,9 +131,14 @@ export class NativeCutscenePackageRuntime {
     musicControls,
     fetchArrayBuffer,
     getSkybox = null,
+    acquireEnvironmentIsolation = null,
+    acquireActivityLighting = null,
     controlActorLookPoint = null,
+    programScreenFade = null,
+    worldMapLayerState = null,
     onComplete,
     onStopped,
+    beforeComplete = null,
     createCompositeProgramPresentation =
       createNativeCompositeProgramPresentation,
     createScrollSpritePresentation = createNativeScrollSpritePresentation,
@@ -142,8 +162,16 @@ export class NativeCutscenePackageRuntime {
     this.onStopped = onStopped;
     this.activeCutsceneId = null;
     this.programLease = null;
+    this.programPaused = false;
+    this.standaloneProgramLease = null;
+    this.pendingStandaloneStop = null;
+    this.completedActivity = null;
     this.programSceneState = null;
     this.programPresentationBegun = false;
+    this.programScreenFade = programScreenFade;
+    this.programScreenFadeActive = false;
+    this.worldMapLayerState = worldMapLayerState;
+    this.programSavedMapLayers = new Map();
     this.compositeProgramPresentation = null;
     this.createCompositeProgramPresentation =
       createCompositeProgramPresentation;
@@ -151,6 +179,13 @@ export class NativeCutscenePackageRuntime {
     this.resolveAssetUrl = createAssetUrlResolver(definition);
 
     const environment = definition.environment || {};
+    const stagePrecipitation = definition.playback?.manifest?.activities?.filter(
+      activity => activity.browserStagePrecipitation !== undefined,
+    ) || [];
+    if (stagePrecipitation.some(activity => activity.browserStagePrecipitation !== "snow" || !activity.browserIsolatedStage)) {
+      throw new TypeError("cinematic precipitation requires an isolated snow stage");
+    }
+    this.stageWeather = stagePrecipitation.length ? new WorldWeatherRuntime({ scene, profile: "cinematic" }) : null;
     this.sceneObjects = hasDefinitions(environment.sceneObjects)
       ? createNativeAseqSceneObjectRuntime({
           definitions: environment.sceneObjects,
@@ -160,10 +195,19 @@ export class NativeCutscenePackageRuntime {
           }),
         })
       : null;
-    this.mapLayers = hasDefinitions(environment.mapLayers)
+    this.mapLayers = hasDefinitions(environment.mapLayers) || hasDefinitions(environment.mapGeometryMasks) || environment.isolatedStage
       ? createNativeAseqMapLayerRuntime({
           definitions: environment.mapLayers,
           geometryMasks: environment.mapGeometryMasks,
+          scene,
+          acquireEnvironmentIsolation,
+          acquireActivityLighting,
+          acquireActorIsolation: () => scheduledActors.acquireActivityActorIsolation(this.mapLayers, [
+            ...definition.actorTags,
+            ...Object.keys(environment.packageActors || {}),
+            // These residents already belong to the package replacement lease.
+            ...(environment.suppressScheduledActors || []),
+          ]),
         })
       : null;
     this.scrollSprites = hasDefinitions(environment.scrollSprites)
@@ -178,6 +222,7 @@ export class NativeCutscenePackageRuntime {
     this.packageActors = hasDefinitions(environment.packageActors)
       ? createNativeAseqPackageActorRuntime({
           definitions: environment.packageActors,
+          acquireScheduledSuppression:(owner,tags)=>scheduledActors.acquireActivityActorSuppression(owner,[...tags,...(environment.suppressScheduledActors||[])]),
           instantiate: createNativeCutsceneCharacterLoader({
             scene,
             loadAsset: this.loadAsset,
@@ -192,6 +237,16 @@ export class NativeCutscenePackageRuntime {
       motionRuntime,
       sceneObjects: this.sceneObjects,
       packageActors: this.packageActors,
+      resolveObjectWorldPosition: objectTag => {
+        // Gaze is evaluated after AUTH body motion, before the outer package
+        // update. Refresh attachments here to avoid targeting the previous frame.
+        this.attachedObjects?.update(this.presentation?.active?.currentFrame ?? 0);
+        const root = this.attachedObjects?.objects.get(objectTag)?.root
+          || this.sceneObjects?.objects.get(objectTag)?.root;
+        if (!root?.isEnabled()) return null;
+        root.computeWorldMatrix(true);
+        return root.getAbsolutePosition().asArray();
+      },
       playerYawOffsetRadians: Math.PI,
       ...definition.actors,
     });
@@ -199,12 +254,31 @@ export class NativeCutscenePackageRuntime {
       ? createNativeAseqAttachedObjectRuntime({
           definitions: environment.attachedObjects,
           resolveActor: actorTag => this.actors.activeActor(actorTag),
+          resolveSceneObject: actorTag => this.sceneObjects?.objects.get(actorTag),
           instantiateAsset: createNativeCutsceneSceneObjectLoader({
             scene,
             loadAsset: this.loadAsset,
           }),
         })
       : null;
+
+    if (definition.playback.manifest.activities.some(activity => activity.nativeTelephoneCues?.length)) {
+      this.telephoneReceiver = createTelephoneReceiverBabylonAdapter({
+        resolveObjectRoot: tag => this.sceneObjects?.objects.get(tag)?.root,
+        resolveActorControl: ({ actorCode, renderKey }) => {
+          const model = this.actors.activeActor(actorCode)?.model;
+          const matrix = model?.latestRetargetedRoutes?.get(renderKey);
+          return matrix ? { root: model.renderRoot, matrix } : null;
+        },
+      });
+      this.telephone = createTelephonePresentationRuntime({
+        // AUTH's existing audio timeline owns telephone sound effects.
+        playSound: () => false,
+        attachReceiver: (binding, owner) => this.telephoneReceiver.attach(binding, owner),
+        updateReceiver: (binding, owner) => this.telephoneReceiver.update(binding, owner),
+        detachReceiver: (binding, owner) => this.telephoneReceiver.detach(binding, owner),
+      });
+    }
 
     const presentation = definition.presentation || {};
     const facialAssets = resolveNativeCutsceneFacialAssets(
@@ -213,19 +287,20 @@ export class NativeCutscenePackageRuntime {
     );
     this.facialAssets = facialAssets;
     this.programFaceTable = new Map();
-    const faces = hasDefinitions(facialAssets)
-      ? createNativeAseqFacialPresentation({
-          scene,
-          actors: this.actors,
-          definitions: facialAssets,
-          loadAsset: this.loadAsset,
-        })
-      : null;
+    // Even packages without separate FACE/FTBL assets can have native mouth
+    // targets in their actor bodies. Both routes share this ownership adapter.
+    const faces = createNativeAseqFacialPresentation({
+      scene,
+      actors: this.actors,
+      definitions: facialAssets,
+      loadAsset: this.loadAsset,
+    });
     const hands = hasDefinitions(presentation.handAssets)
       ? createNativeAseqHandPresentation({
           scene,
           actors: this.actors,
           definitions: presentation.handAssets,
+          handMotionArchives: presentation.handMotionArchives,
           loadAsset: this.loadAsset,
         })
       : null;
@@ -234,12 +309,14 @@ export class NativeCutscenePackageRuntime {
       dialogueAudio,
       voicePresentation: createNativeAseqDialoguePresentation({
         ...dialogueDom,
-        speakerNameForId: createSpeakerNameResolver(definition.actorDefinitions),
+        speakerNameForId: createSpeakerNameResolver(definition.actorDefinitions, environment.packageActors),
       }),
     });
     this.presentation = createNativeAseqPresentationRuntime({
       actors: this.actors,
-      camera: createNativeAseqBabylonCamera(camera),
+      camera: createNativeAseqBabylonCamera(camera, {
+        readCameraShake: () => this.programSceneState?.nativeCameraShakeState?.read?.() || null,
+      }),
       audio: this.audio,
       faces,
       hands,
@@ -251,6 +328,7 @@ export class NativeCutscenePackageRuntime {
         : null,
       secondaryMotion: createNativeSecondaryMotionPresentation({
         actors: this.actors,
+        readControls: () => this.programSceneState?.nativeSecondaryMotionControlState,
       }),
       cloth: createNativeClothPresentation({
         actors: this.actors,
@@ -264,10 +342,32 @@ export class NativeCutscenePackageRuntime {
             loadAsset: this.loadAsset,
           })
         : null,
+      screenFade: this.programScreenFade,
+      mapLayers: this.worldMapLayerState,
     });
+    this.environmentPresentation = scene
+      ? createNativeCutsceneEnvironmentPresentation({
+          scene,
+          camera,
+          packageId: definition.id,
+        })
+      : null;
+    this.efptPresentation = scene
+      ? createNativeEfptBabylonPresentation({
+          scene,
+          readState: () => this.programSceneState?.nativeEfptControllerState || null,
+        })
+      : null;
+    this.proceduralModelPresentation = scene
+      ? createNativeProceduralModelBabylonPresentation({
+          scene,
+          readState: () => this.programSceneState?.nativeProceduralModelControllerState || null,
+        })
+      : null;
     this.music = createNativeCutsceneMusicRuntime(
       definition.music,
       musicControls,
+      { getFrame: () => this.audio.active?.frame ?? 0 },
     );
 
     this.activityRuntime = createNativeAseqActivityRuntime({
@@ -277,31 +377,50 @@ export class NativeCutscenePackageRuntime {
       loadAsset: this.loadAsset,
       presentation: this.presentation,
       onActivityPreparing: activity => {
+        if (this.telephone?.beginActivity(activity, this) === false) return false;
         if ((this.scrollSprites?.beginActivity?.(activity) ?? true) !== true) {
           return false;
         }
         if ((this.sceneObjects?.prepareActivity(activity) ?? true) !== true) {
           return false;
         }
+        if (this.attachedObjects?.beginActivity(activity) === false) return false;
         return this.#applyActivityProgramCues(activity, "before");
       },
-      onActivityStarted: activity => (
-        this.mapLayers?.applyActivity(activity) ?? true
-      ),
-      onActivityAdvanced: (activity, frame) => (
-        this.#applyActivityProgramCues(activity, "frames", frame)
-      ),
-      onActivityStopped: (activity, reason) => (
-        reason === "complete"
+      onActivityStarted: activity => {
+        this.mapLayers?.applyActivity(activity);
+        this.stageWeather?.apply(activity.browserStagePrecipitation ?? "clear");
+        this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        const postProcessSpec = activity.browserPostProcess ?? defaultCutscenePostProcessPreset(this.id);
+        if (postProcessSpec) this.environmentPresentation?.applyPostProcess(postProcessSpec);
+        for (const actorTag of activity.nativeInitialHiddenObjects || []) {
+          this.sceneObjects?.applyStateCue({ actorTag, presented: false });
+        }
+        this.efptPresentation?.sync();
+        this.proceduralModelPresentation?.sync();
+        return (this.sceneObjects?.applyAuthoredOpacity?.(0) ?? true)
+          && this.#applyActivityProgramCues(activity, "frames", 0)
+          && (this.attachedObjects?.update(0) ?? true);
+      },
+      onActivityAdvanced: (activity, frame) => {
+        this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        this.efptPresentation?.sync();
+        this.proceduralModelPresentation?.sync();
+        return (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
+          && this.#applyActivityProgramCues(activity, "frames", frame);
+      },
+      onActivityStopped: (activity, reason) => {
+        this.efptPresentation?.restore();
+        this.proceduralModelPresentation?.restore();
+        if (!this.programLease) this.environmentPresentation?.restore();
+        return reason === "complete"
           ? this.#applyActivityProgramCues(activity, "after")
-          : true
-      ),
+          : true;
+      },
     });
     this.playback = createNativeAseqStandaloneActivityRuntime({
       activityRuntime: this.activityRuntime,
-      onStarted: activity => (
-        this.attachedObjects?.beginActivity(activity) ?? true
-      ),
+      beforeComplete,
       onComplete: cutsceneId => this.#finish(true, "complete", cutsceneId),
       onStopped: (reason, cutsceneId) => (
         this.#finish(false, reason, cutsceneId)
@@ -335,6 +454,19 @@ export class NativeCutscenePackageRuntime {
     }
     this.activeCutsceneId = cutscene.id;
     try {
+      // Standalone AUTHs have no room-program lease to initialize their SCRL
+      // slots. Use the same control state/renderer without borrowing or mutating
+      // the world's script state. Program-owned slots retain their own lifetime.
+      if (cutscene.activityProgramPresentation) {
+        // A Story director may play one AUTH from a room program and pause for
+        // gameplay. Its callbacks still need a cast lease and private room state.
+        this.standaloneProgramLease = this.beginProgram({
+          program: {id:cutscene.id},
+          sceneState:createNativeSceneGameplayState(),
+        });
+      } else if (this.scrollSprites && this.scrollSprites.begin(this, {
+        scrollSpriteControlState: createNativeScrollSpriteControlState(),
+      }) !== true) throw new Error(`cutscene package ${this.id} rejected standalone scroll sprites`);
       await this.playback.start({
         id: cutscene.id,
         activity: cutscene.activity,
@@ -343,20 +475,41 @@ export class NativeCutscenePackageRuntime {
       this.music.beginActivity(cutscene.activity);
       return true;
     } catch (error) {
-      this.activeCutsceneId = null;
-      this.#cleanupPresentation();
+      if (this.pendingStandaloneStop !== null) {
+        const reason = this.pendingStandaloneStop;
+        this.pendingStandaloneStop = null;
+        this.#finish(false, reason, cutscene.id);
+      } else {
+        this.activeCutsceneId = null;
+        this.#releaseStandalonePresentation("start-failed");
+      }
       throw error;
     }
   }
 
   update(deltaSeconds) {
     this.playback.update(deltaSeconds);
-    this.attachedObjects?.update(
-      this.playback.currentActivityPosition?.()?.frame,
-    );
+    // The AUTH activity owns the accepted native frame. The standalone clock
+    // has no currentActivityPosition API; optional access used to feed
+    // undefined to props and silently leave them at frame zero forever.
+    const frame = this.activityRuntime.active?.currentFrame;
+    if (frame != null && this.attachedObjects?.update(frame) === false) {
+      this.stop("attachment-presentation-failed");
+      throw new Error(`cutscene package ${this.id} rejected attached objects at frame ${frame}`);
+    }
+    if (frame != null && this.telephone?.setFrame(this, frame) === false) {
+      this.stop("telephone-presentation-failed");
+      throw new Error(`cutscene package ${this.id} rejected telephone at frame ${frame}`);
+    }
   }
 
   stop(reason = "stopped") {
+    if (this.standaloneProgramLease && this.playback.pendingStart) {
+      // The nested AUTH can be acquiring its actors asynchronously. Its abort
+      // unwinds that acquisition before start() releases the outer cast lease.
+      this.pendingStandaloneStop = reason;
+      return this.playback.stop(reason);
+    }
     const stopped = this.playback.stop(reason);
     if (this.activityRuntime?.active) {
       this.activityRuntime.rollbackActivity(reason);
@@ -370,6 +523,7 @@ export class NativeCutscenePackageRuntime {
     if (typeof this.playback.setPaused !== "function") return false;
     if (this.playback.setPaused(paused) !== true) return false;
     this.music.setPaused(paused);
+    this.scrollSprites?.setPaused?.(paused);
     return true;
   }
 
@@ -377,10 +531,30 @@ export class NativeCutscenePackageRuntime {
     if (typeof this.playback.seekBySeconds !== "function") return false;
     const state = this.transportState();
     if (!state.active) return false;
+    const seekStartFrame = this.audio.active?.frame ?? 0;
+    const seekStartTrackId = this.music.trackId;
     this.music.setPaused(true);
     try {
-      return this.playback.seekBySeconds(seconds);
+      this.presentation.setSeeking(true);
+      const accepted = this.playback.seekBySeconds(seconds);
+      const next = this.transportState();
+      if (accepted && Number.isFinite(next.elapsedSeconds)) {
+        if (!this.music.syncSeek(seekStartFrame, seekStartTrackId, this.audio.active?.frame)) {
+          this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
+        }
+      }
+      const frame = this.activityRuntime.active?.currentFrame;
+      if (frame != null && this.attachedObjects?.update(frame) === false) {
+        this.stop("attachment-seek-failed");
+        return false;
+      }
+      if (frame != null && this.telephone?.setFrame(this, frame) === false) {
+        this.stop("telephone-seek-failed");
+        return false;
+      }
+      return accepted;
     } finally {
+      this.presentation.setSeeking(false);
       this.music.setPaused(state.paused);
     }
   }
@@ -398,7 +572,7 @@ export class NativeCutscenePackageRuntime {
       // repopulate its state after rollback had already run.
       const results = await Promise.allSettled([
         Promise.resolve().then(() => this.sceneObjects?.load(meshes)),
-        Promise.resolve().then(() => this.packageActors?.load()),
+        Promise.resolve().then(() => this.packageActors?.load(meshes)),
         Promise.resolve().then(() => this.scrollSprites?.load()),
       ]);
       const failed = results.find(result => result.status === "rejected");
@@ -428,7 +602,7 @@ export class NativeCutscenePackageRuntime {
     signal?.throwIfAborted();
     // Native owners can reference actors outside the selected AUTH's tags.
     // Prepare that declared ownership set without warming other world NPCs.
-    if (cutscene.program && this.presentation.prepareActors) {
+    if ((cutscene.program || cutscene.activityProgramPresentation) && this.presentation.prepareActors) {
       await this.presentation.prepareActors({ actors: this.definition.actorTags }, { signal });
       signal?.throwIfAborted();
     }
@@ -562,7 +736,7 @@ export class NativeCutscenePackageRuntime {
           actorAvailable: Boolean(this.actors.programActor(actorTag)),
           recordAvailable: true,
           modeByte06: definition.nativeSecondaryMotionRuntimeMode,
-          flagsByte00: 0,
+          flagsByte00: definition.nativeSecondaryMotionFlags ?? 0,
           initialized: true,
         });
       }
@@ -703,6 +877,9 @@ export class NativeCutscenePackageRuntime {
 
   programContext() {
     return Object.freeze({
+      ...(this.definition.music?.cues?.some(cue => cue.nativeName) ? {
+        playNativeNamedAudio: name => Boolean(this.programLease && this.music.beginNamedCue(name)),
+      } : {}),
       applyNativeTmnmResource: detail => Boolean(
         this.programLease
         && this.presentation.applyNodeMotionResource(this.programLease, detail),
@@ -741,6 +918,61 @@ export class NativeCutscenePackageRuntime {
       );
     }
     this.compositeProgramPresentation.update(owner);
+    // Present 0x002e eight-channel screen fades/tints stored on sceneState.
+    const fade = this.programSceneState?.readSceneEightChannelTransition?.();
+    if (fade && this.programScreenFade?.present) {
+      const words = fade.currentWords || [];
+      const alpha = (words[0] >>> 16) & 0xff;
+      const rgb = [
+        (words[1] >>> 16) & 0xff,
+        (words[2] >>> 16) & 0xff,
+        (words[3] >>> 16) & 0xff,
+      ];
+      this.programScreenFade.present(owner, alpha, rgb);
+      this.programScreenFadeActive = true;
+    }
+    // Present 0x0098 numbered map-layer toggles and snapshot prior values for rollback.
+    const layers = this.programSceneState?.nativeNumberedMapLayerState?.values;
+    if (layers && this.worldMapLayerState?.setScriptState) {
+      for (const [layer, value] of layers) {
+        if (!this.programSavedMapLayers.has(layer)) {
+          this.programSavedMapLayers.set(layer, this.worldMapLayerState.scriptState(layer));
+        }
+        this.worldMapLayerState.setScriptState(layer, value);
+      }
+    }
+    // Project 0x010f dynamic LGHT presets and 0x0049 FogTable state to Babylon.
+    this.environmentPresentation?.applyProgramState(this.programSceneState, {
+      areaCode: this.definition.areaCode || this.definition.playback?.manifest?.areaCode || this.worldId,
+    });
+    return true;
+  }
+
+  setProgramSeeking(owner, seeking) {
+    if (this.programLease !== owner) return false;
+    if (seeking) {
+      this.seekStartFrame = this.audio.active?.frame ?? 0;
+      this.seekStartTrackId = this.music.trackId;
+      this.music.setPaused(true);
+    }
+    const result = this.presentation.setSeeking(seeking);
+    if (!seeking) {
+      const currentFrame = this.audio.active?.frame ?? this.seekStartFrame;
+      // Both script-dispatched and package music use these shared controls.
+      if (!this.music.syncSeek(this.seekStartFrame, this.seekStartTrackId, currentFrame)) {
+        const seconds = (currentFrame - this.seekStartFrame) / 30;
+        this.music.controls.seekTemporaryBySeconds?.(seconds);
+      }
+      this.music.setPaused(this.programPaused === true);
+    }
+    return result;
+  }
+
+  setProgramPaused(owner, paused) {
+    if (this.programLease !== owner || !this.presentation.setPaused(owner, paused)) return false;
+    this.programPaused = Boolean(paused);
+    this.music.setPaused(paused);
+    this.scrollSprites?.setPaused?.(paused);
     return true;
   }
 
@@ -765,17 +997,26 @@ export class NativeCutscenePackageRuntime {
         // rollback boundary for a damaged presentation lease.
       }
     }
+    // A retained Story soundtrack cannot outlive the world that owns it.
+    this.music?.clear?.();
+    // Release borrowed prop presentation before the scene owner disposes roots.
+    this.telephone?.cancel(this);
+    this.telephoneReceiver?.restoreActive();
+    this.attachedObjects?.clear();
     this.sceneObjects?.clear();
     this.packageActors?.clear();
     this.scrollSprites?.clear();
+    this.stageWeather?.clear();
+    this.environmentPresentation?.restore();
     this.mapLayers?.clear();
-    this.attachedObjects?.clear();
   }
 
   dispose() {
     this.stop("disposed");
     this.clearWorld();
     this.audio.dispose();
+    this.stageWeather?.dispose();
+    this.presentation.faces?.clear();
   }
 
   nativeActivityAdapter() {
@@ -784,6 +1025,16 @@ export class NativeCutscenePackageRuntime {
       acceptsActivity: detail => this.activityRuntime.acceptsActivity(detail),
       startActivity: async (detail, { signal } = {}) => {
         signal?.throwIfAborted();
+        // Prewarm incoming shot assets while the outgoing completed shot stays
+        // visible so async preparation never flashes actors or bind poses.
+        if (
+          this.completedActivity
+          && typeof this.activityRuntime.prepareActivities === "function"
+        ) {
+          await this.activityRuntime.prepareActivities([detail], { signal });
+          signal?.throwIfAborted();
+        }
+        this.#releaseCompletedActivity();
         // A native operation can mutate an actor and launch AUTH in the same
         // interpreter turn. Flush the program state before AUTH captures and
         // writes frame zero so the activity never starts from stale roots.
@@ -791,11 +1042,6 @@ export class NativeCutscenePackageRuntime {
         const activity = await this.activityRuntime.startActivity(detail, { signal });
         try {
           signal?.throwIfAborted();
-          if (this.attachedObjects?.beginActivity(activity) === false) {
-            throw new Error(
-              `cutscene package ${this.id} rejected attached objects`,
-            );
-          }
           this.music.beginActivity({ ...detail, ...activity });
           return activity;
         } catch (error) {
@@ -806,18 +1052,31 @@ export class NativeCutscenePackageRuntime {
       },
       updateActivity: (detail) => {
         const accepted = this.activityRuntime.updateActivity(detail);
-        if (accepted === true) this.attachedObjects?.update(detail.currentFrame);
+        if (accepted === true && this.attachedObjects?.update(detail.currentFrame) === false) {
+          throw new Error(`cutscene package ${this.id} rejected attached objects at frame ${detail.currentFrame}`);
+        }
+        if (accepted === true && this.telephone?.setFrame(this, detail.currentFrame) === false) {
+          throw new Error(`cutscene package ${this.id} rejected telephone at frame ${detail.currentFrame}`);
+        }
         if (accepted !== true && this.activityRuntime.lastUpdateError) {
           throw this.activityRuntime.lastUpdateError;
         }
         return accepted;
       },
       stopActivity: (detail) => {
+        if (this.programLease && detail.reason === "complete") {
+          // Script completion releases the logical activity slot, not the
+          // last visible shot. Keep ALL of its surfaces/pose until the next
+          // shot takes over or the covered program is torn down.
+          this.completedActivity = detail;
+          return true;
+        }
         const stopped = this.activityRuntime.stopActivity(detail);
         if (stopped === true) this.#cleanupPresentation({ completedActivity: true });
         return stopped;
       },
       rollbackActivity: (reason) => {
+        this.completedActivity = null;
         const stopped = this.activityRuntime.rollbackActivity(reason);
         if (stopped === true) this.#cleanupPresentation();
         return stopped;
@@ -842,6 +1101,25 @@ export class NativeCutscenePackageRuntime {
       );
     }
     for (const cue of cues) {
+      if (cue?.kind === "secondary-motion-global-float") {
+        this.programSceneState.nativeSecondaryMotionControlState.writeGlobalFloat(cue.mode, cue.word);
+        continue;
+      }
+      if (cue?.kind === "actor-visibility") {
+        if (!this.actors.activeActor(cue.actorTag)) throw new Error("Unknown AUTH visibility actor " + cue.actorTag);
+        this.programSceneState.writeObjectRuntimeFlag(cue.actorTag, cue.enabled);
+        this.programSceneState.writeObjectPresentationFlag(cue.actorTag, cue.enabled);
+        this.updateProgramPresentation();
+        continue;
+      }
+      if (cue?.kind === "scene-object-state") {
+        if (this.sceneObjects?.applyStateCue(cue) !== true) throw new Error("AUTH scene-object state cue was rejected");
+        continue;
+      }
+      if (cue?.kind === "scene-lighting") {
+        if (this.mapLayers?.applyLightingCue(cue) !== true) throw new Error("AUTH scene-lighting cue was rejected");
+        continue;
+      }
       if (cue?.kind === "node-motion-resource") {
         if (this.presentation.applyNodeMotionResource(this.programLease, cue) !== true) {
           throw new Error(
@@ -874,16 +1152,33 @@ export class NativeCutscenePackageRuntime {
   #finish(completed, reason, cutsceneId = this.activeCutsceneId) {
     if (!this.activeCutsceneId || cutsceneId !== this.activeCutsceneId) return;
     this.activeCutsceneId = null;
-    this.#cleanupPresentation();
+    this.#releaseStandalonePresentation(reason);
     if (completed) this.onComplete(cutsceneId);
     else this.onStopped(reason, cutsceneId);
+  }
+
+  #releaseStandalonePresentation(reason) {
+    const owner = this.standaloneProgramLease;
+    this.standaloneProgramLease = null;
+    if (owner && this.programLease === owner) this.#endProgram(owner, reason);
+    else {
+      this.#cleanupPresentation();
+      this.presentation.reset();
+    }
   }
 
   #cleanupPresentation({ completedActivity = false } = {}) {
     const errors = [];
     for (const cleanup of [
-      () => this.mapLayers?.end(),
+      () => this.scrollSprites?.owner === this ? this.scrollSprites.end(this) : true,
+      () => completedActivity && this.programLease ? true : this.stageWeather?.clear(),
+      // Hold the outgoing stage until the incoming AUTH has its first pose.
+      // Restoring the room between subleases produces a one-frame cut flash.
+      () => completedActivity && this.programLease ? true : this.mapLayers?.end(),
+      () => this.telephone?.cancel(this),
+      () => this.telephoneReceiver?.restoreActive(),
       () => this.attachedObjects?.endTrack(),
+      () => this.sceneObjects?.releaseStandaloneObjects(),
       () => completedActivity
         ? this.music.endActivity({ programActive: Boolean(this.programLease) })
         : this.music.reset(),
@@ -904,6 +1199,7 @@ export class NativeCutscenePackageRuntime {
 
   #endProgram(owner, reason) {
     if (this.programLease !== owner) return false;
+    this.#releaseCompletedActivity();
     if (this.activityRuntime?.active || this.presentation.active) {
       throw new Error(
         `cutscene package ${this.id} cannot end a native program during AUTH presentation`,
@@ -956,6 +1252,7 @@ export class NativeCutscenePackageRuntime {
       }
       this.programPresentationBegun = false;
     }
+    this.environmentPresentation?.restore();
     try {
       if (this.actors.endProgram(owner, reason) !== true) {
         throw new Error(
@@ -967,7 +1264,26 @@ export class NativeCutscenePackageRuntime {
     }
     this.programLease = null;
     this.programSceneState = null;
+    this.programPaused = false;
     this.programFaceTable.clear();
+    if (this.programScreenFadeActive) {
+      this.programScreenFadeActive = false;
+      try {
+        this.programScreenFade?.clear?.(owner);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (this.programSavedMapLayers.size > 0) {
+      for (const [layer, previous] of this.programSavedMapLayers) {
+        try {
+          this.worldMapLayerState?.restoreScriptState?.(layer, previous);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      this.programSavedMapLayers.clear();
+    }
     try {
       this.#cleanupPresentation();
     } catch (error) {
@@ -989,6 +1305,16 @@ export class NativeCutscenePackageRuntime {
       );
     }
     return true;
+  }
+
+  #releaseCompletedActivity() {
+    const detail = this.completedActivity;
+    if (!detail) return;
+    this.completedActivity = null;
+    if (this.activityRuntime.stopActivity(detail) !== true) {
+      throw new Error(`cutscene package ${this.id} completed activity cleanup failed`);
+    }
+    this.#cleanupPresentation({ completedActivity: true });
   }
 }
 

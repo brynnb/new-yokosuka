@@ -19,7 +19,10 @@ import { ScheduledSceneObjectState } from "./ScheduledSceneObjectState.js";
 const MAX_PARALLEL_LOADS = 6;
 
 function applyPosition(root, definition, value) {
-  root.position[definition.motion.axis] = value;
+  const axis = definition.motion.axis;
+  if (root.position[axis] !== value) {
+    root.position[axis] = value;
+  }
 }
 
 function configureRoot(root, definition, value) {
@@ -96,10 +99,12 @@ export class ScheduledSceneObjectRuntime {
         onModelLoaded?.();
       }
     };
-    await Promise.all(Array.from(
+    const results = await Promise.allSettled(Array.from(
       { length: Math.min(MAX_PARALLEL_LOADS, definitions.length) },
       () => loadNext(),
     ));
+    const failed = results.find(result => result.status === "rejected");
+    if (failed) throw failed.reason;
   }
 
   async loadDefinition(definition, signal) {

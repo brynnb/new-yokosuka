@@ -72,6 +72,52 @@ function harness() {
   };
 }
 
+test("cutscene seek advances only temporary music and honors looping and track ends", () => {
+  const { director } = harness();
+  director.setManifest(manifest);
+  director.setWorld("interior");
+  director.unlock();
+  assert.equal(director.seekTemporaryBySeconds(5), false);
+  director.playTemporaryTrack("town", { loop: false });
+  const score = director.current.audio;
+  score.currentTime = 2;
+  score.duration = 10;
+  assert.equal(director.seekTemporaryBySeconds(5), true);
+  assert.equal(score.currentTime, 7);
+  assert.equal(director.seekTemporaryBySeconds(5), true);
+  assert.equal(score.currentTime, 10);
+  score.loop = true;
+  director.seekTemporaryBySeconds(5);
+  assert.equal(score.currentTime, 5);
+  score.duration = NaN;
+  assert.equal(director.seekTemporaryBySeconds(5), false);
+  assert.equal(director.seekTemporaryBySeconds(-5), false);
+  director.dispose();
+});
+
+test("seekTemporaryToSeconds pins target offset before metadata loads and stops expired non-looping cues", () => {
+  const { director } = harness();
+  director.setManifest(manifest);
+  director.setWorld("interior");
+  director.unlock();
+  director.playTemporaryTrack("town", { loop: false });
+  const score = director.current.audio;
+  const listeners = new Map();
+  score.addEventListener = (name, fn) => listeners.set(name, fn);
+  score.removeEventListener = (name, fn) => { if (listeners.get(name) === fn) listeners.delete(name); };
+  score.duration = NaN;
+  assert.equal(director.seekTemporaryToSeconds(40), true);
+  assert.equal(score.currentTime, 40);
+  score.duration = 80;
+  listeners.get("loadedmetadata")();
+  assert.equal(score.currentTime, 40);
+  assert.equal(director.current?.trackId, "town");
+
+  assert.equal(director.seekTemporaryToSeconds(95), true);
+  assert.equal(director.current?.trackId, "home");
+  director.dispose();
+});
+
 test("waits for a user gesture before starting the selected world", () => {
   const { director, audio, advance } = harness();
   director.setManifest(manifest);
@@ -279,6 +325,18 @@ test("an owned temporary track can be stopped before it ends", () => {
   assert.equal(audio[1].pauseCalls, 1);
   assert.equal(audio[2].src, "/home.ogg");
   assert.equal(director.getState().trackId, "home");
+});
+
+test("a stale temporary-music owner cannot stop a replacement with the same track",()=>{
+  const {director,audio,advance}=harness(),oldOwner={},newOwner={};
+  director.setManifest(manifest);director.setWorld("interior");director.unlock();advance(100);
+  assert.equal(director.playTemporaryTrack("town",{loop:true},oldOwner),true);advance(100);
+  assert.equal(director.playTemporaryTrack("town",{loop:true},newOwner),true);advance(100);
+  assert.equal(director.ownsTemporaryTrack("town",oldOwner),false);
+  assert.equal(director.ownsTemporaryTrack("town",newOwner),true);
+  assert.equal(director.stopTemporaryTrack("town",oldOwner),false);
+  assert.equal(director.getState().temporary,true);assert.equal(audio[2].pauseCalls,0);
+  assert.equal(director.stopTemporaryTrack("town",newOwner),true);
 });
 
 test("eligible world changes preserve a cue while excluded worlds stop it", () => {

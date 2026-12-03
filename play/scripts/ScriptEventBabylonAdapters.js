@@ -14,12 +14,18 @@ export class ScriptEventBabylonAdapters {
     getPlayerPosition,
     beginCameraPresentation,
     abortCameraPresentation,
-    getMovementLocked,
-    setMovementLocked,
+    acquireMovementLock,
     startActivity,
     cancelActivity,
     telephoneRuntime = null,
     motionCueRuntime = null,
+    sceneStagingRuntime = null,
+    storyFrameHandoff = null,
+    retainPackageMusic = null,
+    combatRuntime = null,
+    navigationRuntime = null,
+    drivingRuntime = null,
+    vehicleChallengeRuntime = null,
   } = {}) {
     if (
       typeof cameraRuntime?.beginTransaction !== "function"
@@ -29,8 +35,7 @@ export class ScriptEventBabylonAdapters {
       || typeof getPlayerPosition !== "function"
       || typeof beginCameraPresentation !== "function"
       || typeof abortCameraPresentation !== "function"
-      || typeof getMovementLocked !== "function"
-      || typeof setMovementLocked !== "function"
+      || typeof acquireMovementLock !== "function"
       || typeof startActivity !== "function"
       || typeof cancelActivity !== "function"
     ) {
@@ -54,8 +59,7 @@ export class ScriptEventBabylonAdapters {
     this.getPlayerPosition = getPlayerPosition;
     this.beginCameraPresentation = beginCameraPresentation;
     this.abortCameraPresentation = abortCameraPresentation;
-    this.getMovementLocked = getMovementLocked;
-    this.setMovementLocked = setMovementLocked;
+    this.acquireMovementLock = acquireMovementLock;
     this.startActivityAdapter = startActivity;
     this.cancelActivityAdapter = cancelActivity;
     if (
@@ -82,6 +86,13 @@ export class ScriptEventBabylonAdapters {
       throw new TypeError("Babylon script adapters received an incomplete motion-cue runtime");
     }
     this.motionCueRuntime = motionCueRuntime;
+    this.sceneStagingRuntime = sceneStagingRuntime;
+    this.storyFrameHandoff = storyFrameHandoff;
+    this.retainPackageMusic = retainPackageMusic;
+    this.combatRuntime=combatRuntime;
+    this.navigationRuntime=navigationRuntime;
+    this.drivingRuntime=drivingRuntime;
+    this.vehicleChallengeRuntime=vehicleChallengeRuntime;
   }
 
   adapter() {
@@ -109,6 +120,18 @@ export class ScriptEventBabylonAdapters {
       update: (transaction, deltaSeconds) => (
         this.update(transaction, deltaSeconds)
       ),
+      showCombat:(view,transaction)=>this.combatRuntime.show(view,transaction),
+      endCombat:transaction=>this.combatRuntime.finish(transaction),
+      showNavigation:(prompt,transaction)=>this.navigationRuntime.show(prompt,transaction),
+      endNavigation:transaction=>this.navigationRuntime.finish(transaction),
+      showDriving:(prompt,transaction)=>this.drivingRuntime.show(prompt,transaction),
+      endDriving:transaction=>this.drivingRuntime.finish(transaction),
+      showForkliftChallenge:(prompt,transaction)=>this.vehicleChallengeRuntime.show(prompt,transaction),
+      endForkliftChallenge:transaction=>this.vehicleChallengeRuntime.finish(transaction),
+      ownsPlayerPresentation: transaction => Boolean(transaction.cameraToken || this.combatRuntime?.active?.transaction===transaction
+        || this.navigationRuntime?.active?.transaction===transaction
+        || this.drivingRuntime?.active?.transaction===transaction
+        || this.sceneStagingRuntime?.active?.transaction === transaction),
       commit: transaction => this.commit(transaction),
       rollback: (transaction, reason) => this.rollback(transaction, reason),
     };
@@ -131,20 +154,17 @@ export class ScriptEventBabylonAdapters {
     const transaction = {
       area,
       actor,
-      actorFacingState: actor
-        ? this.scheduledActors.dialogueFacingState(actor.instanceId)
-        : null,
-      actorFacingRestored: false,
-      movementLocked: this.getMovementLocked(),
+      actorFacingStates: new Map(),
+      releaseMovementLock: this.acquireMovementLock(),
       cameraToken: null,
       playerMotionToken: null,
       playerXmptToken: null,
       pendingMotion: null,
       telephoneMotion: null,
       pendingActivity: null,
+      releasePackageMusic: null,
       context: { ...context },
     };
-    this.setMovementLocked(true);
     return transaction;
   }
 
@@ -177,7 +197,9 @@ export class ScriptEventBabylonAdapters {
   }
 
   lookAtActor(request, transaction) {
-    const actor = transaction.actor;
+    const actor = transaction.actor?.actorCode === request.actorCode
+      ? transaction.actor
+      : this.scheduledActors.dialogueActor(request.actorCode);
     if (
       !actor
       || request.actorCode !== actor.actorCode
@@ -185,24 +207,52 @@ export class ScriptEventBabylonAdapters {
     ) return false;
     const target = this.getPlayerPosition();
     if (!finitePosition(target)) return false;
+    // Each participant retains its own prior facing. Restaurant and barber
+    // conversations can address both spouses; cancellation restores both.
+    if (!transaction.actorFacingStates.has(actor.instanceId)) {
+      transaction.actorFacingStates.set(actor.instanceId,
+        this.scheduledActors.dialogueFacingState(actor.instanceId));
+    }
     return this.scheduledActors.setDialogueFacingTarget(
       actor.instanceId,
       target,
       {
         activate: true,
+        useDefaultIdle: true,
         source: { kind: "database-script", targetActorCode: "AKIR" },
       },
     );
   }
 
   clearActorLook(request, transaction) {
-    const actor = transaction.actor;
+    const actor = transaction.actor?.actorCode === request.actorCode
+      ? transaction.actor
+      : this.scheduledActors.dialogueActor(request.actorCode);
     if (!actor || request.actorCode !== actor.actorCode) return false;
-    this.restoreActorFacing(transaction);
-    return true;
+    return this.restoreActorFacing(transaction, actor.instanceId);
+  }
+
+  acquireStoryMusic(packageId, transaction, startImmediately = false) {
+    if (!packageId || transaction.releasePackageMusic || typeof this.retainPackageMusic !== "function") throw Error("Invalid Story music lease");
+    const release = this.retainPackageMusic(packageId, transaction, startImmediately);
+    if (typeof release !== "function") throw Error("Story music lease was not acquired");
+    transaction.releasePackageMusic = release;
   }
 
   playSequence(sequence, transaction) {
+    if (sequence.kind === "scene-staging-start" || sequence.kind === "scene-staging-transition" || sequence.kind === "scene-staging-finish" || sequence.kind === "scene-staging-dialogue-cue") {
+      if (sequence.kind === "scene-staging-start" && sequence.scene?.musicPackageId) {
+        this.acquireStoryMusic(sequence.scene.musicPackageId, transaction, true);
+      }
+      const played=this.sceneStagingRuntime?.play(sequence, transaction) ?? false;
+      if(!this.storyFrameHandoff?.pendingFor(transaction))return played;
+      return Promise.resolve(played).then(async accepted=>{
+        if(!accepted)return false;
+        const owner=this.sceneStagingRuntime.active;
+        if(owner?.transaction!==transaction||owner.scene.id!==sequence.scene.id)throw Error("Story handoff has no matching staged owner");
+        return this.storyFrameHandoff.reveal(transaction,sequence.scene.id,owner.controller.signal);
+      });
+    }
     if (
       sequence.kind === "actor-motion-cue-start"
       || sequence.kind === "actor-motion-cue-finish"
@@ -244,11 +294,35 @@ export class ScriptEventBabylonAdapters {
     }
     const pending = { activity };
     transaction.pendingActivity = pending;
+    let acquiredMusic=false;
+    let accepted;
     try {
-      return await this.startActivityAdapter(activity, transaction.context);
+      if(activity.retainPackageMusic){
+        this.acquireStoryMusic(activity.cutscene?.packageId, transaction);
+        acquiredMusic=true;
+      }
+      if(activity.cutscene?.handoffSequence){
+        if(!this.storyFrameHandoff)throw Error("Story frame handoff is unavailable");
+        this.storyFrameHandoff.expect(transaction,activity.cutscene);
+      }
+      accepted=await this.startActivityAdapter(activity, transaction.context);
+    } catch(error) {
+      this.cleanupRejectedActivity(transaction,acquiredMusic,error);
     } finally {
       if (transaction.pendingActivity === pending) transaction.pendingActivity = null;
     }
+    if(!accepted)this.cleanupRejectedActivity(transaction,acquiredMusic);
+    return accepted;
+  }
+
+  cleanupRejectedActivity(transaction,acquiredMusic,originalError=null) {
+    const errors=originalError?[originalError]:[];
+    try { this.storyFrameHandoff?.cancel(transaction); }
+    catch(error) { errors.push(error); }
+    try { if(acquiredMusic)this.releaseMusic(transaction); }
+    catch(error) { errors.push(error); }
+    if(errors.length===1)throw errors[0];
+    if(errors.length>1)throw new AggregateError(errors,"Story activity and cleanup failed");
   }
 
   ensureCameraOwnership(transaction) {
@@ -273,6 +347,11 @@ export class ScriptEventBabylonAdapters {
   }
 
   update(transaction, deltaSeconds) {
+    if(this.combatRuntime?.update(transaction,deltaSeconds)===false)return false;
+    if(this.navigationRuntime?.update(transaction,deltaSeconds)===false)return false;
+    if(this.drivingRuntime?.update(transaction,deltaSeconds)===false)return false;
+    if(this.vehicleChallengeRuntime?.update(transaction,deltaSeconds)===false)return false;
+    if (this.sceneStagingRuntime?.update(transaction, deltaSeconds) === false) return false;
     if (transaction.cameraToken) this.cameraRuntime.update(deltaSeconds);
     if (
       this.telephoneRuntime
@@ -282,7 +361,6 @@ export class ScriptEventBabylonAdapters {
       this.motionCueRuntime
       && this.motionCueRuntime.update(transaction, deltaSeconds) !== true
     ) return false;
-    this.setMovementLocked(true);
     const pending = transaction.pendingMotion;
     if (
       pending
@@ -297,13 +375,22 @@ export class ScriptEventBabylonAdapters {
   }
 
   commit(transaction) {
+    if(this.storyFrameHandoff?.pendingFor(transaction))throw Error("Story frame handoff has not completed");
+    if(this.combatRuntime?.active?.transaction===transaction)throw new Error("Combat presentation has not released ownership");
+    if(this.navigationRuntime?.active?.transaction===transaction)throw new Error("Navigation presentation has not released ownership");
+    if(this.drivingRuntime?.active?.transaction===transaction)throw new Error("Driving presentation has not released ownership");
+    if(this.vehicleChallengeRuntime?.active?.transaction===transaction)throw new Error("Forklift challenge has not released ownership");
     if (transaction.pendingMotion || transaction.pendingActivity) {
       throw new Error("script presentation committed during an unfinished operation");
     }
     this.telephoneRuntime?.assertSettled(transaction);
     this.motionCueRuntime?.assertSettled(transaction);
-    this.restoreActorFacing(transaction);
+    if (this.sceneStagingRuntime?.active?.transaction === transaction
+      && !this.sceneStagingRuntime.commitPlayerPose?.(transaction)) {
+      throw new Error("script presentation committed before scene staging cleanup");
+    }
     try {
+      this.restoreActorFacing(transaction);
       if (transaction.cameraToken) {
         this.cameraRuntime.commitTransaction(transaction.cameraToken);
       }
@@ -314,56 +401,88 @@ export class ScriptEventBabylonAdapters {
         ? this.playerMotionRuntime.commitTransaction(transaction.playerMotionToken)
         : true;
     } finally {
-      this.setMovementLocked(transaction.movementLocked);
+      try { this.releaseMusic(transaction); }
+      finally { transaction.releaseMovementLock(); }
     }
   }
 
   rollback(transaction) {
-    this.telephoneRuntime?.cancel(transaction);
-    this.motionCueRuntime?.cancel(transaction);
-    if (transaction.pendingActivity) {
-      this.cancelActivityAdapter(
-        transaction.pendingActivity.activity,
-        "database-script-rollback",
-      );
-      transaction.pendingActivity = null;
+    try {
+      return this.rollbackOwnedPresentation(transaction);
+    } finally {
+      transaction.releaseMovementLock();
     }
+  }
+
+  rollbackOwnedPresentation(transaction) {
+    let sceneCleanupError = null;
+    try { this.combatRuntime?.finish(transaction); }
+    catch (error) { sceneCleanupError = error; }
+    try { this.navigationRuntime?.finish(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.drivingRuntime?.finish(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.vehicleChallengeRuntime?.finish(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.sceneStagingRuntime?.cancel(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.telephoneRuntime?.cancel(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.motionCueRuntime?.cancel(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    if (transaction.pendingActivity) {
+      try {
+        this.cancelActivityAdapter(
+          transaction.pendingActivity.activity,
+          "database-script-rollback",
+        );
+      } catch (error) { sceneCleanupError ||= error; }
+      finally { transaction.pendingActivity = null; }
+    }
+    try { this.storyFrameHandoff?.cancel(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
+    try { this.releaseMusic(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
     if (transaction.pendingMotion) {
       transaction.pendingMotion.resolve(false);
       transaction.pendingMotion = null;
     }
-    this.restoreActorFacing(transaction);
+    // Each owner must be offered cleanup even if a different actor or
+    // presentation subsystem has already failed to restore its state.
+    try { this.restoreActorFacing(transaction); }
+    catch (error) { sceneCleanupError ||= error; }
     try {
-      if (transaction.cameraToken) {
-        this.cameraRuntime.rollbackTransaction(transaction.cameraToken);
-      }
-    } finally {
-      try {
-        if (transaction.playerXmptToken) {
-          this.playerXmptRuntime.rollbackTransaction(
-            transaction.playerXmptToken,
-          );
-        }
-        if (transaction.playerMotionToken) {
-        this.playerMotionRuntime.rollbackTransaction(
-          transaction.playerMotionToken,
-        );
-        }
-      } finally {
-        this.setMovementLocked(transaction.movementLocked);
-      }
-    }
+      if (transaction.cameraToken) this.cameraRuntime.rollbackTransaction(transaction.cameraToken);
+    } catch (error) { sceneCleanupError ||= error; }
+    try {
+      if (transaction.playerXmptToken) this.playerXmptRuntime.rollbackTransaction(transaction.playerXmptToken);
+    } catch (error) { sceneCleanupError ||= error; }
+    try {
+      if (transaction.playerMotionToken) this.playerMotionRuntime.rollbackTransaction(transaction.playerMotionToken);
+    } catch (error) { sceneCleanupError ||= error; }
+    if (sceneCleanupError) throw sceneCleanupError;
     return true;
   }
 
-  restoreActorFacing(transaction) {
-    if (!transaction.actor || transaction.actorFacingRestored) return false;
-    this.scheduledActors.restoreDialogueFacingState(
-      transaction.actor.instanceId,
-      transaction.actorFacingState,
-    );
-    transaction.actorFacingRestored = true;
-    return true;
+  restoreActorFacing(transaction, instanceId = null) {
+    let restored = false;
+    let restoreError = null;
+    for (const [id, state] of transaction.actorFacingStates) {
+      if (instanceId && id !== instanceId) continue;
+      try {
+        this.scheduledActors.restoreDialogueFacingState(id, state);
+        transaction.actorFacingStates.delete(id);
+        restored = true;
+      } catch (error) { restoreError ||= error; }
+    }
+    if (restoreError) throw restoreError;
+    return restored;
+  }
+
+  releaseMusic(transaction) {
+    const release=transaction.releasePackageMusic;
+    transaction.releasePackageMusic=null;
+    if(release)release();
   }
 }
 

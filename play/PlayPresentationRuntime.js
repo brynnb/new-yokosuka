@@ -57,6 +57,7 @@ export class PlayPresentationRuntime {
     deltaSeconds,
     wallDeltaSeconds,
     animationDeltaSeconds,
+    gameplayDeltaSeconds = deltaSeconds,
     fixedStepAlpha,
   }) {
     const {
@@ -98,11 +99,15 @@ export class PlayPresentationRuntime {
 
     const controller = player.getController();
     if (world.runtime.ready && controller) {
-      forklifts.network.updatePresentation(animationDeltaSeconds);
+      if (!story.runtime.ownsPlayerPresentation) {
+        forklifts.network.updatePresentation(animationDeltaSeconds);
+      }
       world.scheduledActors.update(animationDeltaSeconds);
       story.runtime.updateFaces(animationDeltaSeconds);
       world.scheduledSceneObjects.update(animationDeltaSeconds);
-      forklifts.cargo.physics?.updatePresentation(deltaSeconds);
+      if (!story.runtime.ownsPlayerPresentation) {
+        forklifts.cargo.physics?.updatePresentation(deltaSeconds);
+      }
       forklifts.mode.applyPresentation(fixedStepAlpha);
       // ACAM owns the camera during AUTH presentation. The gameplay camera
       // runs at render frequency, so allowing both owners would replace the
@@ -111,20 +116,33 @@ export class PlayPresentationRuntime {
         !this.poolRuntime.active
         && !world.runtime.activeWorld.cutsceneOnly
         && !story.runtime.ownsPlayerPresentation
+        && !story.talkCamera?.ownsPlayerCamera
       ) {
         controller.updateCamera(deltaSeconds);
       }
+      story.talkCamera?.update();
       story.runtime.updateCutscenes(deltaSeconds);
       arcade.debugPanel.updateCutsceneTransport(
         story.cutsceneDirector.transportState(),
       );
       story.runtime.updateScriptedEvents(deltaSeconds);
+      // Geometry can be ready before travel / avatar arrival has finished.
+      const roomRunning = !world.runtime.activeWorld.cutsceneOnly
+        && !world.runtime.switching && !player.runtime.characterSwitching;
       story.runtime.updateAutomatic({
         world: world.runtime.activeWorld,
-        enabled: !world.runtime.activeWorld.cutsceneOnly
-          && story.scriptedEvents.status === "idle",
+        roomRunning,
+        // Door travel and footwear-threshold staging own the player's pose;
+        // a region scene must not take over mid-transition or mid-shoe-swap.
+        enabled: (
+          roomRunning
+          && !world.travelTransitions.pending
+          && !world.spatialActionTriggers?.active
+          && !story.scriptedEvents.busy
+        ),
         playerPosition: player.actorRoot.position,
         playerYaw: player.actorRoot.rotation.y,
+        deltaSeconds: gameplayDeltaSeconds,
       });
 
       const movement = player.simulation.lastMovement;
@@ -137,6 +155,10 @@ export class PlayPresentationRuntime {
           wallDeltaSeconds,
           animationDeltaSeconds,
         });
+      } else if (world.travelTransitions.pending) {
+        // A cinematic owner suppresses the gameplay movement snapshot. An
+        // already accepted door still has to finish its animation and travel.
+        this.updateInteractiveTravel(wallDeltaSeconds);
       }
     }
 
@@ -150,6 +172,11 @@ export class PlayPresentationRuntime {
     );
     arcade.cabinetView.updateScreen(arcade.getGames());
     arcade.updateResults?.();
+  }
+
+  updateInteractiveTravel(deltaSeconds) {
+    this.world.interactions.update(deltaSeconds);
+    this.world.travelTransitions.finishDoor();
   }
 
   updatePlayerPresentation({
@@ -168,53 +195,76 @@ export class PlayPresentationRuntime {
     } else {
       forklifts.effects.endTireMarks();
     }
-    if (player.runtime.modelRoot?.isEnabled() === movement.firstPerson) {
-      player.runtime.setModelVisible(!movement.firstPerson);
-    }
     if (!story.runtime.ownsPlayerPresentation) {
+      // Actor presentation owns visibility as well as motion. First-person
+      // upkeep must not re-enable an avatar hidden by the current cinematic,
+      // nor re-hide Ryo while the standalone Talk Camera Director reveals him
+      // for an over-the-shoulder or reverse dialogue shot.
+      if (
+        !story.talkCamera?.ownsPlayerCamera
+        && player.runtime.modelRoot?.isEnabled() === movement.firstPerson
+      ) {
+        player.runtime.setModelVisible(!movement.firstPerson);
+      }
       player.updateAnimation(
         animationDeltaSeconds,
         player.simulation.lastAnimationState,
       );
-      player.runtime.updateCloth(animationDeltaSeconds);
+      player.runtime.updateSecondaryMotion(animationDeltaSeconds);
     }
-    world.interactions.update(wallDeltaSeconds);
-    world.travelTransitions.finishDoor();
+    this.updateInteractiveTravel(wallDeltaSeconds);
     arcade.lighting.update(
       animationDeltaSeconds,
       world.runtime.activeWorld.id,
     );
     forklifts.race.updateHud();
 
+    const hudCache = this._hudCache || (this._hudCache = {});
     const showForkliftTipHint = Boolean(
       vehicleActive && forklifts.mode.chassisState.tipped,
     );
-    dom.forkliftTipHint.hidden = !showForkliftTipHint;
-    dom.transientNotice.hidden = (
-      showForkliftTipHint || !this.transientNotice.active
-    );
-    dom.stuckHint.hidden = (
+    const tipHidden = !showForkliftTipHint;
+    if (hudCache.tipHidden !== tipHidden) {
+      hudCache.tipHidden = tipHidden;
+      dom.forkliftTipHint.hidden = tipHidden;
+    }
+    const noticeHidden = showForkliftTipHint || !this.transientNotice.active;
+    if (hudCache.noticeHidden !== noticeHidden) {
+      hudCache.noticeHidden = noticeHidden;
+      dom.transientNotice.hidden = noticeHidden;
+    }
+    const stuckHidden = (
       showForkliftTipHint
       || this.transientNotice.active
       || !player.simulation.stuckHintVisible
     );
-    dom.noClipState.textContent = movement.noClip
-      ? "No-clip on · E up / C down"
-      : "No-clip off";
-    dom.noClipState.classList.toggle("active", movement.noClip);
-    dom.mobileStuckButton.classList.toggle("active", movement.noClip);
-    dom.mobileStuckButton.setAttribute("aria-pressed", String(movement.noClip));
-    dom.runState.textContent = vehicleActive
+    if (hudCache.stuckHidden !== stuckHidden) {
+      hudCache.stuckHidden = stuckHidden;
+      dom.stuckHint.hidden = stuckHidden;
+    }
+    if (hudCache.noClip !== movement.noClip) {
+      hudCache.noClip = movement.noClip;
+      dom.noClipState.textContent = movement.noClip
+        ? "No-clip on · E up / C down"
+        : "No-clip off";
+      dom.noClipState.classList.toggle("active", movement.noClip);
+      dom.mobileStuckButton.classList.toggle("active", movement.noClip);
+      dom.mobileStuckButton.setAttribute("aria-pressed", String(movement.noClip));
+    }
+    const runText = vehicleActive
       ? `Lift ${Math.round(
         forklifts.mode.state.lift / forklifts.maximumLift * 100,
       )}%`
       : movement.runToggled
         ? "Run on"
         : "Run off";
-    dom.runState.classList.toggle(
-      "active",
-      vehicleActive ? forklifts.mode.state.lift > 0 : movement.runToggled,
-    );
+    const runActive = vehicleActive ? forklifts.mode.state.lift > 0 : movement.runToggled;
+    if (hudCache.runText !== runText || hudCache.runActive !== runActive) {
+      hudCache.runText = runText;
+      hudCache.runActive = runActive;
+      dom.runState.textContent = runText;
+      dom.runState.classList.toggle("active", runActive);
+    }
     // Controller resets intentionally clear transient movement state while a
     // world is loading. Preserve the user's saved preference until restore.
     player.persistRunToggle(
@@ -222,25 +272,35 @@ export class PlayPresentationRuntime {
         ? forklifts.mode.runToggleBefore
         : movement.runToggled,
     );
-    dom.autoRunState.textContent = vehicleActive
+    const autoRunText = vehicleActive
       ? movement.autoRun ? "Auto-drive on" : "Auto-drive off"
       : movement.autoRun ? "Auto-run on" : "Auto-run off";
-    dom.autoRunState.classList.toggle("active", movement.autoRun);
-    dom.worldCoordinates.textContent = [
-      player.actorRoot.position.x,
-      player.actorRoot.position.y,
-      player.actorRoot.position.z,
-    ].map((value) => value.toFixed(2)).join(", ");
-    dom.worldFacing.textContent = `${this.toDegrees(
-      player.actorRoot.rotation.y,
-    ).toFixed(2)}°`;
-    dom.worldFacing.dataset.pose = JSON.stringify({
-      actorYaw: Number(player.actorRoot.rotation.y.toFixed(6)),
-      cameraYaw: Number(controller.cameraYaw.toFixed(6)),
-      cameraPitch: Number(controller.cameraPitch.toFixed(6)),
-      cameraDistance: Number(controller.cameraDistance.toFixed(6)),
-      firstPerson: controller.firstPerson,
-    });
+    if (hudCache.autoRunText !== autoRunText || hudCache.autoRun !== movement.autoRun) {
+      hudCache.autoRunText = autoRunText;
+      hudCache.autoRun = movement.autoRun;
+      dom.autoRunState.textContent = autoRunText;
+      dom.autoRunState.classList.toggle("active", movement.autoRun);
+    }
+    const coordsText = `${player.actorRoot.position.x.toFixed(2)}, ${player.actorRoot.position.y.toFixed(2)}, ${player.actorRoot.position.z.toFixed(2)}`;
+    if (hudCache.coordsText !== coordsText) {
+      hudCache.coordsText = coordsText;
+      dom.worldCoordinates.textContent = coordsText;
+    }
+    const facingText = `${this.toDegrees(player.actorRoot.rotation.y).toFixed(2)}°`;
+    if (hudCache.facingText !== facingText) {
+      hudCache.facingText = facingText;
+      dom.worldFacing.textContent = facingText;
+    }
+    const aYaw = player.actorRoot.rotation.y.toFixed(6);
+    const cYaw = controller.cameraYaw.toFixed(6);
+    const cPitch = controller.cameraPitch.toFixed(6);
+    const cDist = controller.cameraDistance.toFixed(6);
+    const fp = controller.firstPerson;
+    const poseKey = `${aYaw}|${cYaw}|${cPitch}|${cDist}|${fp ? 1 : 0}`;
+    if (hudCache.poseKey !== poseKey) {
+      hudCache.poseKey = poseKey;
+      dom.worldFacing.dataset.pose = `{"actorYaw":${Number(aYaw)},"cameraYaw":${Number(cYaw)},"cameraPitch":${Number(cPitch)},"cameraDistance":${Number(cDist)},"firstPerson":${fp}}`;
+    }
     player.publishPresence();
   }
 }

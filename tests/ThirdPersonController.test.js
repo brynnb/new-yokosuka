@@ -26,7 +26,6 @@ import {
     nativeCollisionDisplacementAllowed,
     nativeCollisionEscapeAllowed,
     nativeCollisionPositionClear,
-    nativeCollisionRecoveryPathClear,
     nearestWalkableRaySurface,
     normalizedTouchInput,
     orbitPitch,
@@ -38,6 +37,47 @@ import {
     trailCameraYaw,
     terrainTransitionAllowed,
 } from "../src/ThirdPersonController.js";
+
+test("collision field selection is confined to the authored stair handoff",()=>{
+    const handoffs=[{start:[0,0],end:[0,4],width:1}];
+    const base={metadata:{nativeCollisionFieldRole:"base",nativeCollisionHandoffs:handoffs}},alternate={metadata:{nativeCollisionFieldRole:"alternate"}},ordinary={metadata:{}};
+    const controller=Object.assign(Object.create(ThirdPersonController.prototype),{
+        collider:{position:new BABYLON.Vector3(0,0,2)},options:{playerRadius:.24},nativeCollisionHandoffs:handoffs,
+        raycastIndex:{collisionCandidates:()=>[base,alternate,ordinary]},scene:{meshes:[base,alternate,ordinary]},
+    });
+    assert.deepEqual(controller.collisionCandidates(controller.collider.position),[alternate,ordinary]);
+    assert.deepEqual(controller.collisionCandidates(new BABYLON.Vector3(3,0,2)),[base,ordinary],"recovery evaluates the destination's field");
+    controller.collider.position.set(3,0,2);
+    assert.deepEqual(controller.collisionCandidates(controller.collider.position),[base,ordinary]);
+    controller.collider.position.set(0,0,4.4);
+    assert.deepEqual(controller.collisionCandidates(controller.collider.position),[base,ordinary]);
+    controller.setRaycastIndex(null);controller.collider.position.set(0,0,2);
+    assert.deepEqual(controller.collisionCandidates(controller.collider.position),[alternate,ordinary],"unindexed fallback retains the handoff");
+});
+
+test("temporary movement owners release independently of each other and manual gameplay locks", () => {
+    for (const earlierFirst of [true, false]) {
+        const controller = Object.assign(Object.create(ThirdPersonController.prototype), {
+            manualMovementLocked: false, movementLocked: false, movementLockOwners: new Set(),
+            keys: new Set(), clearTouchMovement() {},
+        });
+        const releaseDate = controller.acquireMovementLock();
+        const releaseStory = controller.acquireMovementLock();
+        controller.setMovementLocked(false);
+        assert.equal(controller.movementLocked, true);
+        (earlierFirst ? releaseDate : releaseStory)();
+        assert.equal(controller.movementLocked, true);
+        (earlierFirst ? releaseStory : releaseDate)();
+        assert.equal(controller.movementLocked, false);
+        assert.equal(releaseDate(), false, "late/duplicate release is harmless");
+        controller.setMovementLocked(true);
+        const releaseTemporary = controller.acquireMovementLock();
+        releaseTemporary();
+        assert.equal(controller.movementLocked, true);
+        controller.setMovementLocked(false);
+        assert.equal(controller.movementLocked, false);
+    }
+});
 
 test("camera blockers exclude scheduled NPC meshes", () => {
     const enabled = () => true;
@@ -275,7 +315,7 @@ test("vehicle reset can preserve an already-grounded tilted pivot", () => {
             collider: { position: BABYLON.Vector3.Zero() },
             actorRoot: {
                 position: BABYLON.Vector3.Zero(),
-                rotation: { y: 0 },
+                rotation: BABYLON.Vector3.Zero(),
             },
             snapToTerrain() {
                 terrainSnaps += 1;
@@ -294,6 +334,35 @@ test("vehicle reset can preserve an already-grounded tilted pivot", () => {
     controller.reset(tippedPivot, 0.7);
     assert.equal(terrainSnaps, 1);
     assert.equal(controller.collider.position.y, 0);
+});
+
+test("reset returns visual facing to gameplay after a native cutscene rotation", () => {
+    const engine = new BABYLON.NullEngine();
+    try {
+        const scene = new BABYLON.Scene(engine);
+        const actorRoot = new BABYLON.TransformNode("returning-player", scene);
+        const controller = Object.assign(Object.create(ThirdPersonController.prototype), {
+            actorRoot,
+            collider: { position: BABYLON.Vector3.Zero() },
+            options: DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+            updateCamera() {},
+        });
+        actorRoot.rotationQuaternion = BABYLON.Quaternion.RotationYawPitchRoll(Math.PI / 2, .2, .3);
+        const yaw = -.4;
+        controller.reset(BABYLON.Vector3.Zero(), yaw, { snapToTerrain: false });
+        const assertForward = expectedYaw => {
+            actorRoot.computeWorldMatrix(true);
+            assert.ok(BABYLON.Vector3.Distance(
+                actorRoot.getDirection(BABYLON.Axis.Z),
+                new BABYLON.Vector3(Math.sin(expectedYaw), 0, Math.cos(expectedYaw)),
+            ) < 1e-6);
+        };
+        assertForward(yaw);
+        actorRoot.rotation.y += .7;
+        assertForward(yaw + .7);
+    } finally {
+        engine.dispose();
+    }
 });
 
 test("normalizes camera-relative WASD movement", () => {
@@ -804,7 +873,7 @@ test("native collision permits only movement out of existing penetration", () =>
     ), false);
 });
 
-test("native collision recovery validates endpoints and prevents tunneling", () => {
+test("native collision validates positions and ordinary movement cannot tunnel", () => {
     const nativeWall = (segments) => ({
         checkCollisions: true,
         isEnabled: () => true,
@@ -815,30 +884,11 @@ test("native collision recovery validates endpoints and prevents tunneling", () 
         },
     });
     const wall = nativeWall([[[0, -2], [0, 2]]]);
-    const secondWall = nativeWall([[[-0.65, -2], [-0.65, 2]]]);
     const penetrating = new BABYLON.Vector3(-0.23, 0, 0);
     const clear = new BABYLON.Vector3(-0.32, 0, 0);
 
     assert.equal(nativeCollisionPositionClear([wall], penetrating, 0.24), false);
     assert.equal(nativeCollisionPositionClear([wall], clear, 0.24), true);
-    assert.equal(nativeCollisionRecoveryPathClear(
-        [wall],
-        penetrating,
-        clear,
-        0.24,
-    ), true);
-    assert.equal(nativeCollisionRecoveryPathClear(
-        [wall, secondWall],
-        penetrating,
-        new BABYLON.Vector3(-0.95, 0, 0),
-        0.24,
-    ), false);
-    assert.equal(nativeCollisionRecoveryPathClear(
-        [wall],
-        penetrating,
-        new BABYLON.Vector3(0.32, 0, 0),
-        0.24,
-    ), false);
     assert.equal(nativeCollisionDisplacementAllowed(
         [wall],
         new BABYLON.Vector3(-0.4, 0, 0),
@@ -1476,6 +1526,117 @@ test("terrain sampling skips an interior ceiling without a map height cap", () =
     assert.ok(terrain);
     assert.equal(terrain.mesh, floor);
     assert.ok(Math.abs(terrain.height) < 1e-6);
+
+    scene.dispose();
+    engine.dispose();
+});
+
+test("acquireThirdPersonVignetteView zooms out from first-person and restores smoothly", () => {
+    const engine = new BABYLON.NullEngine();
+    const scene = new BABYLON.Scene(engine);
+    const camera = new BABYLON.FreeCamera("cam", new BABYLON.Vector3(0, 1.6, 0), scene);
+    const actorRoot = new BABYLON.TransformNode("actor", scene);
+    const modeChanges = [];
+    const controller = Object.assign(
+        Object.create(ThirdPersonController.prototype),
+        {
+            scene,
+            camera,
+            actorRoot,
+            collider: { position: BABYLON.Vector3.Zero() },
+            options: {
+                ...DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+                cameraDistance: 3.4,
+                onFirstPersonChanged: (firstPerson, wasFirstPerson) => {
+                    modeChanges.push({ firstPerson, wasFirstPerson });
+                },
+            },
+            cameraYaw: Math.PI,
+            cameraPitch: DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS.cameraPitch,
+            cameraDistance: 3.4,
+            thirdPersonCameraDistance: 3.4,
+            cameraResolvedDistance: 3.4,
+            cameraTarget: new BABYLON.Vector3(0, 1.12, 0),
+            firstPerson: false,
+            vignetteCameraDetour: null,
+            _applyingVignetteDetour: false,
+            disposed: false,
+            listeners: [],
+            keys: new Set(),
+            touchPointers: new Map(),
+            safePositionHistory: [],
+            safePositionSampleSeconds: 0,
+            lastRecoveryRequestAt: null,
+            cameraBlockerPredicate: () => false,
+            terrainPredicate: () => false,
+            stepSurfacePredicate: () => false,
+            pickWithRay: () => ({ hit: false }),
+            snapToTerrain: () => null,
+            recordSafePosition: () => {},
+            cancelApproach: () => {},
+            clearTouchMovement: () => {},
+        },
+    );
+
+    // Already in third-person: no-op detour leaves state untouched.
+    const thirdPersonRelease = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    assert.equal(controller.cameraDistance, 3.4);
+    thirdPersonRelease();
+    assert.equal(controller.firstPerson, false);
+    assert.equal(modeChanges.length, 0);
+
+    // Enter first-person, then start a vignette detour.
+    controller.setFirstPerson(true);
+    modeChanges.length = 0;
+    assert.equal(controller.firstPerson, true);
+    assert.equal(controller.thirdPersonCameraDistance, 3.4);
+
+    const release = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    assert.deepEqual(modeChanges, [{ firstPerson: false, wasFirstPerson: true }]);
+    assert.ok(controller.cameraDistance < 1.0);
+
+    // Mid-zoom-out: smoothly pulls back toward 3.4m.
+    controller.updateCamera(0.1);
+    const midOutDistance = controller.cameraDistance;
+    assert.ok(midOutDistance > 0.5 && midOutDistance < 3.4);
+
+    // Complete zoom-out and hold in third-person.
+    controller.updateCamera(0.15);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+    controller.updateCamera(0.5);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+
+    // Overlapping second lease keeps third-person until both are released.
+    const release2 = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    release();
+    controller.updateCamera(0.3);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+
+    // Release final lease -> smoothly zooms back in and restores first-person + saved distance.
+    release2();
+    controller.updateCamera(0.1);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(controller.cameraDistance > 0.35 && controller.cameraDistance < 3.4);
+
+    controller.updateCamera(0.15);
+    assert.equal(controller.firstPerson, true);
+    assert.equal(controller.thirdPersonCameraDistance, 3.4);
+    assert.deepEqual(modeChanges, [
+        { firstPerson: false, wasFirstPerson: true },
+        { firstPerson: true, wasFirstPerson: false },
+    ]);
+
+    // Resetting mid-detour cancels any pending auto-return to first-person.
+    const releaseInterrupted = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    controller.reset();
+    releaseInterrupted();
+    controller.updateCamera(0.5);
+    assert.equal(controller.firstPerson, false);
 
     scene.dispose();
     engine.dispose();

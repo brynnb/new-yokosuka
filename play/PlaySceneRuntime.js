@@ -3,7 +3,10 @@ import { createLights } from "../src/lighting.js";
 import { createSceneLoaders } from "../src/rendering/SceneResources.js";
 import state from "../src/state.js";
 import { MenuBackgroundScene } from "./account/MenuBackgroundScene.js";
+import { hasPendingModeResume } from "./account/PlayModeSession.js";
 import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntime.js";
+import { EnhancedTextureRuntime } from "../src/rendering/EnhancedTextureRuntime.js";
+import { installStaticRenderDispatch } from "../src/rendering/StaticRenderDispatch.js";
 
 export class PlaySceneRuntime {
   constructor({ dom, graphicsPreferences }) {
@@ -11,22 +14,35 @@ export class PlaySceneRuntime {
     this.graphicsPreferences = graphicsPreferences;
     this.menuBackgroundDisposed = false;
 
-    // Selectable anti-aliasing is applied to the render target. Keeping the
-    // canvas single-sampled lets Off and FXAA also remove the back-buffer cost.
-    this.engine = new BABYLON.Engine(dom.canvas, false, {
-      preserveDrawingBuffer: true,
+    const initialAa = graphicsPreferences.getState().antiAliasing;
+    const nativeAntialias = initialAa === "msaa4" || initialAa === "msaa2";
+    // Request hardware MSAA directly on the canvas when MSAA is selected so
+    // GraphicsSettingsRuntime can render straight to the back-buffer without
+    // a full-resolution offscreen DefaultRenderingPipeline FBO copy. Avoid
+    // preserveDrawingBuffer so the compositor does not copy the framebuffer
+    // every frame.
+    this.engine = new BABYLON.Engine(dom.canvas, nativeAntialias, {
+      preserveDrawingBuffer: false,
       stencil: true,
       deterministicLockstep: true,
-      lockstepMaxSteps: 8,
+      lockstepMaxSteps: 3,
       timeStep: 1 / 60,
     });
     this.menuBackground = new MenuBackgroundScene({
       engine: this.engine,
       canvas: dom.canvas,
     });
-    this.menuBackground.start();
+    // Mode-switch reloads go straight into the world loading screen; do not
+    // flash the menu splash scene while resuming the character.
+    if (!hasPendingModeResume()) {
+      this.menuBackground.start();
+    }
 
     this.scene = new BABYLON.Scene(this.engine);
+    // Gameplay interactions pick explicitly on clicks/actions through
+    // WorldRaycastIndex; skip Babylon's brute-force scene.pick on every mousemove.
+    this.scene.skipPointerMovePicking = true;
+    installStaticRenderDispatch(this.scene);
     this.scene.clearColor = new BABYLON.Color4(0.4, 0.6, 0.9, 1);
     this.scene.ambientColor = new BABYLON.Color3(0.3, 0.3, 0.3);
     this.camera = new BABYLON.UniversalCamera(
@@ -45,10 +61,15 @@ export class PlaySceneRuntime {
       camera: this.camera,
       preferences: graphicsPreferences,
     });
+    this.enhancedTextures = new EnhancedTextureRuntime({
+      scene: this.scene,
+      preferences: graphicsPreferences,
+    });
 
     state.canvas = dom.canvas;
     state.engine = this.engine;
     state.scene = this.scene;
+    state.enhancedTextures = this.enhancedTextures;
     Object.assign(state, createSceneLoaders(this.scene, {
       generateMipMaps: () => graphicsPreferences.getState().mipmaps,
     }));
@@ -102,6 +123,7 @@ export class PlaySceneRuntime {
   }
 
   dispose() {
+    this.enhancedTextures?.dispose();
     this.graphics.dispose();
   }
 }

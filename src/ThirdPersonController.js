@@ -21,7 +21,6 @@ import {
     nativeCollisionDisplacementAllowed,
     nativeCollisionEscapeAllowed,
     nativeCollisionPositionClear,
-    nativeCollisionRecoveryPathClear,
     nearestWalkableRaySurface,
     normalizedTouchInput,
     orbitPitch,
@@ -36,6 +35,12 @@ import {
     resolveCameraPosition as resolveThirdPersonCameraPosition,
     updateControllerCamera,
 } from "./ThirdPersonCamera.js";
+import {
+    RECOVERY_MINIMUM_DISTANCE,
+    RECOVERY_REPEAT_WINDOW_MS,
+    recoveryVolumeClear,
+} from "./PlayerRecoveryCollision.js";
+import { nativeAlternateFieldAtPosition } from "./NativeCollisionFieldHandoffs.js";
 
 // Shenmue collision boundaries and some extracted visual meshes contain
 // opposite-winding copies of the same face. Have Babylon choose the face
@@ -66,6 +71,7 @@ export class ThirdPersonController {
         this.stepSurfacePredicate = options.stepSurfacePredicate
             || defaultStepSurfacePredicate;
         this.raycastIndex = options.raycastIndex || null;
+        this.nativeCollisionHandoffs = this.raycastIndex?.nativeCollisionHandoffs || [];
         this.keys = new Set();
         this.cameraYaw = actorRoot.rotation.y + Math.PI;
         this.lastActorYaw = actorRoot.rotation.y;
@@ -76,6 +82,8 @@ export class ThirdPersonController {
         this.thirdPersonCameraDistance = this.cameraDistance;
         this.cameraResolvedDistance = this.cameraDistance;
         this.firstPerson = false;
+        this.vignetteCameraDetour = null;
+        this._applyingVignetteDetour = false;
         this.cameraTarget = actorRoot.position.add(
             new BABYLON.Vector3(0, this.options.cameraTargetHeight, 0),
         );
@@ -93,6 +101,8 @@ export class ThirdPersonController {
         this.runToggled = false;
         this.autoRun = false;
         this.movementLocked = false;
+        this.manualMovementLocked = false;
+        this.movementLockOwners = new Set();
         this.touchInput = { x: 0, y: 0, magnitude: 0 };
         this.touchRunning = false;
         this.gamepadLookActive = false;
@@ -102,6 +112,7 @@ export class ThirdPersonController {
         this.listeners = [];
         this.safePositionHistory = [];
         this.safePositionSampleSeconds = 0;
+        this.lastRecoveryRequestAt = null;
 
         this.scene.collisionsEnabled = true;
         this.collider = BABYLON.MeshBuilder.CreateCylinder(
@@ -438,6 +449,7 @@ export class ThirdPersonController {
     }
 
     applyCameraZoom(deltaY) {
+        this.vignetteCameraDetour = null;
         const wasFirstPerson = this.firstPerson;
         const previousDistance = this.cameraDistance;
         const zoom = cameraZoomState(
@@ -454,10 +466,30 @@ export class ThirdPersonController {
         }
         if (!zoom.firstPerson) {
             this.thirdPersonCameraDistance = zoom.cameraDistance;
+            this.cameraPitch = Math.max(
+                this.options.cameraMinPitch,
+                Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+            );
         } else if (!wasFirstPerson) {
             this.thirdPersonCameraDistance = previousDistance;
         }
         return zoom;
+    }
+
+    effectiveMinPitch() {
+        if (this.firstPerson && Number.isFinite(this.options.firstPersonMinPitch)) {
+            return this.options.firstPersonMinPitch;
+        }
+        return this.options.cameraMinPitch;
+    }
+
+    setFirstPersonMinPitch(minPitch) {
+        this.options.firstPersonMinPitch = Number.isFinite(minPitch) ? minPitch : null;
+        this.cameraPitch = Math.max(
+            this.effectiveMinPitch(),
+            Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+        );
+        if (this.firstPerson) this.updateCamera(1);
     }
 
     orbitBy(deltaYaw, deltaPitch) {
@@ -468,7 +500,7 @@ export class ThirdPersonController {
         this.cameraPitch = orbitPitch(
             this.cameraPitch,
             deltaPitch,
-            this.options.cameraMinPitch,
+            this.effectiveMinPitch(),
             this.options.cameraMaxPitch,
         );
     }
@@ -497,6 +529,46 @@ export class ThirdPersonController {
 
     setRaycastIndex(raycastIndex) {
         this.raycastIndex = raycastIndex || null;
+        this._cameraBlockerCache = null;
+        this.nativeCollisionHandoffs = this.raycastIndex?.nativeCollisionHandoffs
+            || this.scene?.meshes?.find(mesh => mesh.metadata?.nativeCollisionHandoffs?.length)
+                ?.metadata.nativeCollisionHandoffs || [];
+    }
+
+    collisionCandidates(start, end = start, padding = this.options.playerRadius, footY = start.y) {
+        const candidates = this.raycastIndex
+            ? this.raycastIndex.collisionCandidates(start, end, padding)
+            : this.scene?.meshes || [];
+        if (!this.nativeCollisionHandoffs?.length) return candidates;
+        const field = nativeAlternateFieldAtPosition(
+            this.nativeCollisionHandoffs, start, this.options.playerRadius, footY,
+        ) ? "alternate" : "base";
+        return candidates.filter(mesh => !mesh.metadata?.nativeCollisionFieldRole
+            || mesh.metadata.nativeCollisionFieldRole === field);
+    }
+
+    moveColliderWithCollisions(displacement) {
+        const collider = this.collider;
+        const previousCandidates = collider.surroundingMeshes;
+        if (this.raycastIndex) {
+            // A wall can redirect the sliding ellipsoid away from the
+            // straight-line sweep. Bound its whole possible travel in scaled
+            // collision space, including Babylon's contact epsilon.
+            const radius = collider.ellipsoid;
+            const reach = (displacement.divide(radius).length()
+                + BABYLON.AbstractEngine.CollisionsEpsilon * 10)
+                * Math.max(radius.x, radius.y, radius.z)
+                + Math.max(radius.x, radius.z);
+            const feet = collider.getAbsolutePosition();
+            const center = feet.add(collider.ellipsoidOffset);
+            collider.surroundingMeshes = this.collisionCandidates(center, center, reach, feet.y);
+        }
+        try {
+            collider.moveWithCollisions(displacement);
+        } finally {
+            // Never retain candidates across a warp, step-up, or world load.
+            collider.surroundingMeshes = previousCandidates;
+        }
     }
 
     pickWithRay(ray, predicate, fastCheck = false, trianglePredicate = null) {
@@ -606,9 +678,27 @@ export class ThirdPersonController {
     }
 
     snapToTerrain(force = false) {
+        const pos = this.collider.position;
+        const cached = this._stationaryTerrainCache;
+        if (
+            !force
+            && !this.airborne
+            && !this.noClip
+            && cached
+            && cached.raycastIndex === this.raycastIndex
+            && cached.mesh?.isWorldMatrixFrozen === true
+            && !cached.mesh.isDisposed?.()
+            && cached.mesh.isEnabled?.()
+            && Math.abs(pos.x - cached.x) < 1e-5
+            && Math.abs(pos.y - cached.y) < 1e-5
+            && Math.abs(pos.z - cached.z) < 1e-5
+        ) {
+            this.actorRoot.position.copyFrom(pos);
+            return cached.sample;
+        }
         const sample = this.sampleTerrain(
-            this.collider.position.x,
-            this.collider.position.z,
+            pos.x,
+            pos.z,
         );
         if (
             sample
@@ -616,25 +706,38 @@ export class ThirdPersonController {
                 force
                 || this.noClip
                 || terrainTransitionAllowed(
-                    this.collider.position.y,
+                    pos.y,
                     sample,
                     this.options,
                 )
             )
         ) {
-            this.collider.position.y = sample.height;
+            pos.y = sample.height;
             this.airborne = false;
             this.verticalVelocity = 0;
-        } else if (!this.noClip) {
-            this.airborne = true;
+            this._stationaryTerrainCache = sample.mesh?.isWorldMatrixFrozen === true
+                ? {
+                    x: pos.x,
+                    y: pos.y,
+                    z: pos.z,
+                    mesh: sample.mesh,
+                    raycastIndex: this.raycastIndex,
+                    sample,
+                }
+                : null;
+        } else {
+            this._stationaryTerrainCache = null;
+            if (!this.noClip) {
+                this.airborne = true;
+            }
         }
-        this.actorRoot.position.copyFrom(this.collider.position);
+        this.actorRoot.position.copyFrom(pos);
         return sample;
     }
 
     nativeCollisionPositionClear(position, margin = 0.035) {
         return nativeCollisionPositionClear(
-            this.scene?.meshes || [],
+            this.collisionCandidates(position, position, this.options.playerRadius + margin),
             position,
             this.options.playerRadius,
             margin,
@@ -669,8 +772,7 @@ export class ThirdPersonController {
     recoveryCandidateAt(x, z, referenceY, {
         constrainHeight = true,
     } = {}) {
-        const horizontal = { x, y: referenceY, z };
-        if (!this.nativeCollisionPositionClear(horizontal)) return null;
+        if (![x, z, referenceY].every(Number.isFinite)) return null;
         const terrain = this.sampleTerrain(x, z, referenceY);
         if (!terrain || !Number.isFinite(terrain.height)) return null;
         if (
@@ -681,7 +783,22 @@ export class ThirdPersonController {
             )
         ) return null;
         const position = new BABYLON.Vector3(x, terrain.height, z);
-        return this.recoveryHeadroomClear(position) ? position : null;
+        // Validate at the resolved floor height, and include visual props even
+        // when native wall geometry owns normal horizontal movement.
+        const candidates = this.raycastIndex
+            ? this.raycastIndex.candidatesForBounds(position, position, this.options.playerRadius + 0.035)
+            : this.scene.meshes;
+        if (!recoveryVolumeClear(candidates, position, this.options, this.collider)) return null;
+        // Center-only support can put the player on the edge of a void. Sample
+        // the footprint too, using the same terrain/step rules as walking.
+        const radius = this.options.playerRadius;
+        for (const [dx, dz] of [[radius, 0], [-radius, 0], [0, radius], [0, -radius]]) {
+            const support = this.sampleTerrain(x + dx, z + dz, terrain.height);
+            if (!support || !Number.isFinite(support.height)
+                || support.height > terrain.height + this.options.maxStepUp
+                || support.height < terrain.height - this.options.maxDrop) return null;
+        }
+        return position;
     }
 
     recordSafePosition(deltaSeconds = 0, force = false) {
@@ -713,6 +830,7 @@ export class ThirdPersonController {
     }
 
     applyRecoveryPosition(position) {
+        this.cancelApproach();
         this.keys.clear();
         this.clearTouchMovement();
         this.autoRun = false;
@@ -728,63 +846,19 @@ export class ThirdPersonController {
         this.updateCamera(1);
     }
 
-    recoverFromCollision({ fallbackPosition = null } = {}) {
+    recoverFromCollision({ fallbackPosition = null, now = performance.now() } = {}) {
         const origin = this.collider.position.clone();
-        const currentlyClear = this.nativeCollisionPositionClear(origin);
-        const latestSafe = this.safePositionHistory.at(-1);
-        const preferredAngle = latestSafe
-            ? Math.atan2(latestSafe.z - origin.z, latestSafe.x - origin.x)
-            : 0;
+        const repeated = Number.isFinite(this.lastRecoveryRequestAt)
+            && now >= this.lastRecoveryRequestAt
+            && now - this.lastRecoveryRequestAt < RECOVERY_REPEAT_WINDOW_MS;
+        this.lastRecoveryRequestAt = now;
 
-        // When the player cylinder intersects an authored boundary, search
-        // outwards in tight rings. The first valid ring is the nearest known
-        // recovery distance; candidates may leave current contacts but may
-        // never tunnel through a different boundary.
-        if (!currentlyClear) {
-            const radialStep = 0.08;
-            const maxDistance = 2.5;
-            for (
-                let radius = radialStep;
-                radius <= maxDistance + 1e-6;
-                radius += radialStep
-            ) {
-                const samples = Math.max(
-                    16,
-                    Math.ceil((Math.PI * 2 * radius) / radialStep),
-                );
-                for (let index = 0; index < samples; index += 1) {
-                    const alternatingIndex = index === 0
-                        ? 0
-                        : Math.ceil(index / 2) * (index % 2 ? 1 : -1);
-                    const angle = preferredAngle
-                        + alternatingIndex * (Math.PI * 2 / samples);
-                    const candidate = this.recoveryCandidateAt(
-                        origin.x + Math.cos(angle) * radius,
-                        origin.z + Math.sin(angle) * radius,
-                        origin.y,
-                    );
-                    if (
-                        !candidate
-                        || !nativeCollisionRecoveryPathClear(
-                            this.scene.meshes,
-                            origin,
-                            candidate,
-                            this.options.playerRadius,
-                            0.035,
-                        )
-                    ) continue;
-                    this.applyRecoveryPosition(candidate);
-                    return { recovered: true, source: "nearby" };
-                }
-            }
-        }
-
-        // A short history is more reliable than guessing which side of a
-        // closed boundary represents playable space. It is reset at every
-        // world load, so this cannot send the player to a different map.
-        for (let index = this.safePositionHistory.length - 1; index >= 0; index -= 1) {
+        // /stuck is a deliberate teleport, not wall sliding. Prefer a previous
+        // walking position well away from the trap; do not require a clear
+        // path from inside the obstacle. A repeat request means that failed.
+        for (let index = this.safePositionHistory.length - 1; !repeated && index >= 0; index -= 1) {
             const saved = this.safePositionHistory[index];
-            if (BABYLON.Vector3.DistanceSquared(saved, origin) < 0.16) continue;
+            if (Math.hypot(saved.x - origin.x, saved.z - origin.z) < RECOVERY_MINIMUM_DISTANCE) continue;
             const candidate = this.recoveryCandidateAt(
                 saved.x,
                 saved.z,
@@ -802,10 +876,14 @@ export class ThirdPersonController {
                 fallbackPosition.z,
                 fallbackPosition.y,
                 { constrainHeight: false },
-            ) || fallbackPosition.clone();
-            this.applyRecoveryPosition(candidate);
-            this.snapToTerrain(true);
-            return { recovered: true, source: "world-spawn" };
+            );
+            if (candidate) {
+                this.applyRecoveryPosition(candidate);
+                return { recovered: true, source: "world-spawn" };
+            }
+            // A spawn can be obstructed by current doors/vehicles. Never claim
+            // success by teleporting to a position that failed validation.
+            return { recovered: false, source: "blocked-spawn" };
         }
 
         return { recovered: false, source: "none" };
@@ -871,13 +949,13 @@ export class ThirdPersonController {
         // evaluation. Keep collision queries anchored to the current authored
         // position after spawns, warps, and terrain snaps.
         this.collider.computeWorldMatrix(true);
-        this.collider.moveWithCollisions(displacement);
+        this.moveColliderWithCollisions(displacement);
         let collisionDisplacement = constrainCollisionDisplacement(
             this.collider.position.subtract(previous),
             displacement,
         );
         if (!nativeCollisionDisplacementAllowed(
-            this.scene.meshes,
+            this.collisionCandidates(previous, previous.add(collisionDisplacement)),
             previous,
             collisionDisplacement,
             this.options.playerRadius,
@@ -901,7 +979,7 @@ export class ThirdPersonController {
             > this.options.stepProgressEpsilon
         ) {
             escapedPenetration = nativeCollisionEscapeAllowed(
-                this.scene.meshes,
+                this.collisionCandidates(previous, previous.add(displacement)),
                 previous,
                 displacement,
                 this.options.playerRadius,
@@ -972,7 +1050,7 @@ export class ThirdPersonController {
         this.collider.position.copyFrom(previous);
         this.collider.position.y = stepSurface.height
             + this.options.stepClearance;
-        this.collider.moveWithCollisions(displacement);
+        this.moveColliderWithCollisions(displacement);
         const steppedDisplacement = constrainCollisionDisplacement(
             this.collider.position.subtract(
                 new BABYLON.Vector3(
@@ -1013,6 +1091,21 @@ export class ThirdPersonController {
     }
 
     resolveCameraPosition(target, desired) {
+        const cache = this._cameraBlockerCache;
+        const now = performance.now();
+        if (
+            cache
+            && (now - cache.timestamp) < 120
+            && Math.abs(target.x - cache.tx) < 1e-4
+            && Math.abs(target.y - cache.ty) < 1e-4
+            && Math.abs(target.z - cache.tz) < 1e-4
+            && Math.abs(desired.x - cache.dx) < 1e-4
+            && Math.abs(desired.y - cache.dy) < 1e-4
+            && Math.abs(desired.z - cache.dz) < 1e-4
+        ) {
+            this.cameraResolvedDistance = cache.distance;
+            return cache.position.clone();
+        }
         const resolved = resolveThirdPersonCameraPosition({
             scene: this.scene,
             pickWithRay: (ray, predicate) => this.pickWithRay(ray, predicate),
@@ -1022,10 +1115,22 @@ export class ThirdPersonController {
             desired,
         });
         this.cameraResolvedDistance = resolved.distance;
+        this._cameraBlockerCache = {
+            timestamp: now,
+            tx: target.x,
+            ty: target.y,
+            tz: target.z,
+            dx: desired.x,
+            dy: desired.y,
+            dz: desired.z,
+            distance: resolved.distance,
+            position: resolved.position.clone(),
+        };
         return resolved.position;
     }
 
     updateCamera(deltaSeconds) {
+        this.updateVignetteCameraDetour(deltaSeconds);
         updateControllerCamera(this, deltaSeconds);
     }
 
@@ -1045,8 +1150,11 @@ export class ThirdPersonController {
         }
         const movementLocked = this.movementLocked || Boolean(lockMovement);
         const targetRelative = (
-            !this.firstPerson && Number.isFinite(movementTargetYaw)
+            Number.isFinite(movementTargetYaw)
         );
+        if (targetRelative && this.firstPerson && !movementLocked) {
+            this.cameraYaw = movementTargetYaw + Math.PI;
+        }
         const keyboardTurn = movementLocked ? 0 : inputSnapshot
             ? inputSnapshot.value("turn")
             : firstPersonTurnInput(this.keys);
@@ -1086,7 +1194,7 @@ export class ThirdPersonController {
             )
         );
         // Keyboard A/D turns during exploration; analog sticks remain directional.
-        if (this.firstPerson || (!targetRelative && keyboardTurn !== 0)) {
+        if (!targetRelative && (this.firstPerson || keyboardTurn !== 0)) {
             const turnInput = Math.max(
                 -1,
                 Math.min(
@@ -1108,14 +1216,14 @@ export class ThirdPersonController {
                 movementKeys.delete(key);
             }
         }
-        let movement = this.firstPerson
-            ? firstPersonMovement(movementKeys, this.cameraYaw)
-            : targetRelative
-                ? targetRelativeMovement(movementKeys, movementTargetYaw)
+        let movement = targetRelative
+            ? targetRelativeMovement(movementKeys, movementTargetYaw)
+            : this.firstPerson
+                ? firstPersonMovement(movementKeys, this.cameraYaw)
                 : cameraRelativeMovement(movementKeys, this.cameraYaw);
         if (touchActive) {
             let touchMovement;
-            if (this.firstPerson) {
+            if (this.firstPerson && !targetRelative) {
                 const forwardAngle = this.cameraYaw + Math.PI;
                 touchMovement = new BABYLON.Vector3(
                     Math.sin(forwardAngle) * Math.sign(movementInput.y),
@@ -1373,7 +1481,26 @@ export class ThirdPersonController {
     }
 
     setMovementLocked(locked) {
-        this.movementLocked = Boolean(locked);
+        this.manualMovementLocked = Boolean(locked);
+        return this.refreshMovementLock();
+    }
+
+    acquireMovementLock() {
+        const owner = {};
+        this.movementLockOwners.add(owner);
+        this.refreshMovementLock();
+        return () => {
+            if (!this.movementLockOwners.delete(owner)) return false;
+            this.refreshMovementLock();
+            return true;
+        };
+    }
+
+    refreshMovementLock() {
+        // Scoped work must not snapshot another owner's derived boolean and
+        // later restore it. Releasing a token only removes that token; manual
+        // gameplay locks and newer owners remain independently effective.
+        this.movementLocked = this.manualMovementLocked || this.movementLockOwners.size > 0;
         if (this.movementLocked) {
             this.autoRun = false;
             this.keys.clear();
@@ -1453,7 +1580,7 @@ export class ThirdPersonController {
                 this.thirdPersonCameraDistance,
             );
         this.cameraPitch = Math.max(
-            this.options.cameraMinPitch,
+            this.effectiveMinPitch(),
             Math.min(
                 this.options.cameraMaxPitch,
                 Number.isFinite(snapshot.cameraPitch)
@@ -1479,6 +1606,9 @@ export class ThirdPersonController {
         resetThirdPersonView =
             this.options.resetThirdPersonViewOnFirstPersonExit,
     } = {}) {
+        if (!this._applyingVignetteDetour) {
+            this.vignetteCameraDetour = null;
+        }
         const wasFirstPerson = this.firstPerson;
         const firstPerson = Boolean(enabled) && this.options.firstPersonEnabled;
         if (firstPerson) {
@@ -1497,6 +1627,11 @@ export class ThirdPersonController {
             if (resetThirdPersonView) {
                 this.cameraYaw = this.actorRoot.rotation.y + Math.PI;
                 this.cameraPitch = this.options.cameraPitch;
+            } else {
+                this.cameraPitch = Math.max(
+                    this.options.cameraMinPitch,
+                    Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+                );
             }
         }
         this.firstPerson = firstPerson;
@@ -1508,6 +1643,149 @@ export class ThirdPersonController {
             this.options.onFirstPersonChanged?.(firstPerson, wasFirstPerson);
         }
         return this.firstPerson;
+    }
+
+    /**
+     * Temporarily zooms out from first-person to third-person for a short
+     * character vignette, returning a one-shot release callback that smoothly
+     * zooms back into first-person once all overlapping leases end.
+     * Returns a no-op callback if the player is already in third-person.
+     */
+    acquireThirdPersonVignetteView({
+        durationSeconds = 0.24,
+        thirdPersonDistance = null,
+    } = {}) {
+        if (this.disposed) return () => {};
+        const duration = Math.max(0.05, Number(durationSeconds) || 0.24);
+        const makeRelease = () => {
+            let released = false;
+            return () => {
+                if (released) return;
+                released = true;
+                const activeDetour = this.vignetteCameraDetour;
+                if (this.disposed || !activeDetour) return;
+                activeDetour.activeCount = Math.max(0, activeDetour.activeCount - 1);
+                if (activeDetour.activeCount > 0) return;
+                if (this.firstPerson) {
+                    this.vignetteCameraDetour = null;
+                    return;
+                }
+                activeDetour.phase = "zoomIn";
+                activeDetour.elapsed = 0;
+                activeDetour.duration = duration;
+                activeDetour.startDistance = this.cameraDistance;
+                activeDetour.targetDistance = 0.35;
+            };
+        };
+
+        if (this.vignetteCameraDetour) {
+            const detour = this.vignetteCameraDetour;
+            detour.activeCount += 1;
+            if (detour.phase === "zoomIn") {
+                detour.phase = "zoomOut";
+                detour.elapsed = 0;
+                detour.duration = duration;
+                detour.startDistance = this.cameraDistance;
+                detour.targetDistance = detour.zoomOutTargetDistance;
+            }
+            return makeRelease();
+        }
+
+        if (!this.firstPerson) return () => {};
+
+        const savedThirdPersonDistance = Math.max(
+            this.options.cameraMinDistance,
+            Math.min(
+                this.options.cameraMaxDistance,
+                this.thirdPersonCameraDistance,
+            ),
+        );
+        const zoomOutTargetDistance = Number.isFinite(thirdPersonDistance)
+            ? Math.max(
+                this.options.cameraMinDistance,
+                Math.min(this.options.cameraMaxDistance, thirdPersonDistance),
+            )
+            : Math.max(
+                Math.min(2.4, this.options.cameraMaxDistance),
+                savedThirdPersonDistance,
+            );
+        const savedFirstPersonPitch = this.cameraPitch;
+
+        this.firstPerson = false;
+        this.cameraPitch = Math.max(
+            this.options.cameraMinPitch,
+            Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+        );
+        this.cameraDistance = 0.35;
+        this.vignetteCameraDetour = {
+            activeCount: 1,
+            savedThirdPersonDistance,
+            savedFirstPersonPitch,
+            zoomOutTargetDistance,
+            phase: "zoomOut",
+            elapsed: 0,
+            duration,
+            startDistance: 0.35,
+            targetDistance: zoomOutTargetDistance,
+        };
+        this.options.onFirstPersonChanged?.(false, true);
+        updateControllerCamera(this, 0);
+        return makeRelease();
+    }
+
+    updateVignetteCameraDetour(deltaSeconds) {
+        const detour = this.vignetteCameraDetour;
+        if (!detour || this.firstPerson) {
+            if (detour && this.firstPerson) this.vignetteCameraDetour = null;
+            return;
+        }
+        if (detour.phase === "hold") return;
+        detour.elapsed += Math.max(0, Number(deltaSeconds) || 0);
+        const t = detour.duration > 0
+            ? Math.min(1, detour.elapsed / detour.duration)
+            : 1;
+        if (detour.phase === "zoomOut") {
+            const eased = 1 - Math.pow(1 - t, 3);
+            this.cameraDistance = detour.startDistance
+                + (detour.targetDistance - detour.startDistance) * eased;
+            if (t >= 1) {
+                this.cameraDistance = detour.targetDistance;
+                detour.phase = "hold";
+            }
+            return;
+        }
+        if (detour.phase === "zoomIn") {
+            const eased = t < 0.5
+                ? 2 * t * t
+                : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            this.cameraDistance = detour.startDistance
+                + (detour.targetDistance - detour.startDistance) * eased;
+            if (t >= 1) {
+                this.vignetteCameraDetour = null;
+                this._applyingVignetteDetour = true;
+                try {
+                    this.cameraPitch = Math.max(
+                        this.options.cameraMinPitch,
+                        Math.min(
+                            this.options.cameraMaxPitch,
+                            detour.savedFirstPersonPitch,
+                        ),
+                    );
+                    this.setFirstPerson(true);
+                    this.thirdPersonCameraDistance = detour.savedThirdPersonDistance;
+                    this.cameraPitch = Math.max(
+                        this.effectiveMinPitch(),
+                        Math.min(
+                            this.options.cameraMaxPitch,
+                            detour.savedFirstPersonPitch,
+                        ),
+                    );
+                    updateControllerCamera(this, 1);
+                } finally {
+                    this._applyingVignetteDetour = false;
+                }
+            }
+        }
     }
 
     toggleRun() {
@@ -1527,6 +1805,7 @@ export class ThirdPersonController {
         yaw = 0,
         { snapToTerrain = true } = {},
     ) {
+        this._cameraBlockerCache = null;
         this.cancelApproach();
         this.runToggled = false;
         this.autoRun = false;
@@ -1534,11 +1813,15 @@ export class ThirdPersonController {
         this.clearTouchMovement();
         this.safePositionHistory = [];
         this.safePositionSampleSeconds = 0;
+        this.lastRecoveryRequestAt = null;
         this.collider.position.copyFrom(position);
         this.airborne = false;
         this.verticalVelocity = 0;
         this.actorRoot.position.copyFrom(position);
-        this.actorRoot.rotation.y = yaw;
+        // Native cutscenes can leave a quaternion on the shared actor root.
+        // Babylon gives it precedence over Euler yaw, which gameplay updates.
+        this.actorRoot.rotationQuaternion = null;
+        this.actorRoot.rotation.set(0, yaw, 0);
         this.lastActorYaw = yaw;
         this.stationaryTurnRemainingSeconds = 0;
         this.stationaryTurnDirection = 0;
@@ -1547,6 +1830,7 @@ export class ThirdPersonController {
         this.cameraDistance = this.options.cameraDistance;
         this.thirdPersonCameraDistance = this.cameraDistance;
         this.firstPerson = false;
+        this.vignetteCameraDetour = null;
         this.cameraTarget = position.add(
             new BABYLON.Vector3(0, this.options.cameraTargetHeight, 0),
         );
@@ -1562,6 +1846,7 @@ export class ThirdPersonController {
     dispose() {
         if (this.disposed) return;
         this.cancelApproach();
+        this.vignetteCameraDetour = null;
         this.disposed = true;
         for (const remove of this.listeners.splice(0)) remove();
         this.keys.clear();

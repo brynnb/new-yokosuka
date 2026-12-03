@@ -1,23 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-sunset.png?url";
+import { readReviewComments } from "../../ui/react/cutsceneReviewComments.js";
+import { isAudioActivationGesture } from "../../audio/UserActivation.js";
 import {
   Button,
   Callout,
   Card,
+  Checkbox,
+  TextField,
 } from "@radix-ui/themes";
+import { graphicsPreferences } from "../../../src/rendering/GraphicsPreferences.js";
 
 import {
   characterSlots,
 } from "../AccountRules.js";
 import { AccountMenuKeyboard } from "../AccountMenuKeyboard.js";
-import { setAccountMenuVisible } from "../AccountMenuPresentation.js";
+import {
+  readStoredEntryTheme,
+  setAccountMenuVisible,
+} from "../AccountMenuPresentation.js";
+import {
+  openSettings,
+  useSettingsStore,
+} from "../../ui/react/settingsStore.js";
 import { worldLabelForId } from "../../config/worlds.js";
 import { CUTSCENES } from "../../config/cutscenes.js";
 import {
   AvatarBrowserDialog,
   CharacterPreview,
 } from "./AvatarBrowserDialog.jsx";
-import { useAccountStore } from "./accountStore.js";
+import {
+  setAccountEntryTheme,
+  useAccountStore,
+} from "./accountStore.js";
 import { AccountMainMenu } from "./AccountMainMenu.jsx";
 
 function useMobileAccountLayout() {
@@ -209,25 +224,62 @@ function AccountShell({
   );
 }
 
+function EntryThemeToggle() {
+  const entryTheme = useAccountStore((state) => state.entryTheme);
+  const dark = entryTheme === "dark";
+  return (
+    <button
+      type="button"
+      className={`entry-theme-toggle${dark ? " is-dark" : ""}`}
+      aria-pressed={dark}
+      aria-label={dark ? "Switch entry screen to day sky" : "Switch entry screen to night sky"}
+      title={dark ? "Day sky" : "Night sky"}
+      onClick={(event) => {
+        event.stopPropagation();
+        setAccountEntryTheme(dark ? "light" : "dark");
+      }}
+    >
+      {dark ? (
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="4" fill="currentColor" />
+          <path
+            d="M10 2v2M10 16v2M2 10h2M16 10h2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M15.66 4.34l-1.42 1.42M5.76 14.24l-1.42 1.42"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M14.9 12.6A5.9 5.9 0 0 1 7.4 5.1a6.2 6.2 0 1 0 7.5 7.5Z"
+            fill="currentColor"
+          />
+        </svg>
+      )}
+      <span>{dark ? "Day" : "Night"}</span>
+    </button>
+  );
+}
+
 function IntroPrompt({ onContinue }) {
   useEffect(() => {
     const continueToMenu = (event) => {
-      if (event.type === "keydown" && event.repeat) return;
+      if (event.target?.closest?.(".entry-theme-toggle")) return;
+      if (!isAudioActivationGesture(event)) return;
       event.preventDefault();
       event.stopPropagation();
       onContinue();
     };
     window.addEventListener("keydown", continueToMenu, {
       capture: true,
-      once: true,
     });
-    window.addEventListener("pointerdown", continueToMenu, {
+    window.addEventListener("click", continueToMenu, {
       capture: true,
-      once: true,
     });
     return () => {
       window.removeEventListener("keydown", continueToMenu, true);
-      window.removeEventListener("pointerdown", continueToMenu, true);
+      window.removeEventListener("click", continueToMenu, true);
     };
   }, [onContinue]);
 
@@ -255,14 +307,49 @@ function EntryScreen({ onClose }) {
 function CutsceneSelectionScreen() {
   const controller = useAccountStore((state) => state.controller);
   const error = useAccountStore((state) => state.error);
-  const [selectedId, setSelectedId] = useState(CUTSCENES[0]?.id || null);
-  const selected = CUTSCENES.find(({ id }) => id === selectedId) || null;
+  const reviewOptions = useAccountStore((state) => state.cutsceneOptions);
+  // This screen remounts on return from a preview, so the counts include any
+  // notes just submitted without re-reading local storage on each keystroke.
+  const commentCounts = useMemo(() => reviewOptions
+    ? new Map(reviewOptions.map(({ id }) => [id, readReviewComments(id).length]))
+    : null, [reviewOptions]);
+  const query = useAccountStore((state) => state.cutsceneQuery);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const numberQuery = /^#?(\d+)$/.exec(query.trim());
+  const options = reviewOptions
+    ? reviewOptions.filter(({ label, areaLabel, id, reviewNumber }) => {
+      if (numberQuery) return reviewNumber === Number(numberQuery[1]);
+      const searchText = `${label} ${areaLabel} ${id}`.toLowerCase();
+      return words.every(word => searchText.includes(word));
+    })
+    : CUTSCENES;
+  const selectedId = useAccountStore((state) => state.selectedCutsceneId);
+  const selected = options.find(({ id }) => id === selectedId) ?? options[0] ?? null;
+  const selectedOption = useRef(null);
+  const setSelectedId = selectedCutsceneId => useAccountStore.setState({ selectedCutsceneId });
+  useEffect(() => {
+    selectedOption.current?.scrollIntoView({ block: "nearest" });
+  }, [selected?.id]);
   return (
     <AccountShell
       title="Cutscenes"
-      copy="Select an available cutscene to play. You will return here when it ends."
+      copy={reviewOptions
+        ? "Preview a Story scene without signing in or changing your save."
+        : "Select an available cutscene to play. You will return here when it ends."}
       className="account-shell-characters account-shell-cutscenes"
     >
+      {reviewOptions ? (
+        <div className="cutscene-search">
+          <label htmlFor="cutscene-search">Search cutscenes</label>
+          <TextField.Root
+            id="cutscene-search"
+            placeholder="Name, number, location, or scene ID"
+            type="search"
+            value={query}
+            onChange={event => useAccountStore.setState({ cutsceneQuery: event.target.value })}
+          />
+        </div>
+      ) : null}
       <div className="character-select-layout cutscene-select-layout">
         <div
           className="cutscene-list"
@@ -270,27 +357,37 @@ function CutsceneSelectionScreen() {
           aria-label="Available cutscenes"
           onWheel={(event) => event.stopPropagation()}
         >
-          {CUTSCENES.map((cutscene) => (
-            <div
-              className={[
-                "cutscene-list-item",
-                cutscene.id === selected?.id ? "selected" : "",
-              ].filter(Boolean).join(" ")}
-              key={cutscene.id}
-              data-cutscene-id={cutscene.id}
-              role="option"
-              tabIndex={0}
-              aria-selected={cutscene.id === selected?.id}
-              onClick={() => setSelectedId(cutscene.id)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                setSelectedId(cutscene.id);
-              }}
-            >
-              <strong>{cutscene.label}</strong>
-              <small>{cutscene.areaLabel}</small>
-            </div>
+          {options.map((cutscene, index) => (
+            <Fragment key={cutscene.id}>
+              {cutscene.sectionLabel && cutscene.sectionLabel !== options[index - 1]?.sectionLabel ? (
+                <div className="cutscene-list-section" role="presentation">{cutscene.sectionLabel}</div>
+              ) : null}
+              <div
+                className={[
+                  "cutscene-list-item",
+                  cutscene.id === selected?.id ? "selected" : "",
+                ].filter(Boolean).join(" ")}
+                data-cutscene-id={cutscene.id}
+                role="option"
+                ref={cutscene.id === selected?.id ? selectedOption : null}
+                tabIndex={0}
+                aria-selected={cutscene.id === selected?.id}
+                onClick={() => setSelectedId(cutscene.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  setSelectedId(cutscene.id);
+                }}
+              >
+                <strong>
+                  {cutscene.reviewNumber ? <span className="cutscene-reference-number">#{cutscene.reviewNumber}</span> : null}
+                  <span>{cutscene.label}</span>
+                </strong>
+                <small>{commentCounts
+                  ? commentCounts.get(cutscene.id) === 1 ? "1 comment" : `${commentCounts.get(cutscene.id)} comments`
+                  : cutscene.areaLabel}</small>
+              </div>
+            </Fragment>
           ))}
         </div>
         <section className="character-detail cutscene-detail">
@@ -298,10 +395,13 @@ function CutsceneSelectionScreen() {
             className="cutscene-detail-art cutscene-art-surface"
             aria-hidden="true"
           >
-            <span>{selected?.id || "—"}</span>
+            <span>{selected?.review ? "Story" : selected?.id || "—"}</span>
           </div>
           <div className="character-detail-copy">
-            <h2>{selected?.label || "No cutscene selected"}</h2>
+            <h2>
+              {selected?.reviewNumber ? <span className="cutscene-reference-number">#{selected.reviewNumber}</span> : null}
+              <span>{selected?.label || (words.length ? "No matching cutscenes" : "No cutscene selected")}</span>
+            </h2>
             <p>{selected?.areaLabel || "Select a cutscene from the list."}</p>
             {selected?.description ? (
               <p className="cutscene-description">{selected.description}</p>
@@ -310,12 +410,14 @@ function CutsceneSelectionScreen() {
         </section>
       </div>
       <div className="account-footer-actions">
-        <AccountButton
-          className="selection-change ny-button-light"
-          onClick={() => controller.showEntry()}
-        >
-          Back
-        </AccountButton>
+        {reviewOptions ? null : (
+          <AccountButton
+            className="selection-change ny-button-light"
+            onClick={() => controller.showEntry()}
+          >
+            Back
+          </AccountButton>
+        )}
         <AccountButton
           className="ny-button-primary account-button-big"
           disabled={!selected}
@@ -665,6 +767,11 @@ function CharacterCreateScreen() {
               autoFocus
             />
           </label>
+          <p className="character-name-guidance">
+            {avatar.id === "ryo"
+              ? "Starts in Story mode with the full opening. You can switch to Free roam in the sidebar."
+              : "Starts in Free roam in Dobuita after the Shenhua and hawk opening. You can switch to Story mode as Ryo later."}
+          </p>
           <AccountButton
             className="ny-button-primary account-button-big"
             type="submit"
@@ -703,6 +810,106 @@ function CharacterCreateScreen() {
           setBrowserOpen(false);
         }}
       />
+    </AccountShell>
+  );
+}
+
+function GraphicsModeScreen() {
+  const controller = useAccountStore((state) => state.controller);
+  const selectedCharacter = useAccountStore((state) => state.selectedCharacter);
+  const initialPrefs = useMemo(() => graphicsPreferences.getState(), []);
+  const [selectedMode, setSelectedMode] = useState(
+    initialPrefs.graphicsMode || "enhanced",
+  );
+  const [remember, setRemember] = useState(
+    Boolean(initialPrefs.rememberGraphicsMode),
+  );
+
+  return (
+    <AccountShell
+      title="Choose Graphics Mode"
+      copy={selectedCharacter
+        ? `Select how New Yokosuka looks for ${selectedCharacter.name}. You can switch anytime in the sidebar.`
+        : "Select how New Yokosuka looks. You can switch anytime in the sidebar."}
+      className="account-shell-entry account-shell-graphics-mode"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        controller?.sounds?.confirm();
+        controller?.backToCharacterSelect();
+      }}
+    >
+      <div
+        className="graphics-mode-options"
+        role="radiogroup"
+        aria-label="Graphics mode"
+      >
+        <AccountButton
+          role="radio"
+          aria-checked={selectedMode === "enhanced"}
+          className={[
+            "selection-change",
+            "character-slot-button",
+            "graphics-mode-card",
+            selectedMode === "enhanced" ? "selected" : "",
+          ].filter(Boolean).join(" ")}
+          onClick={() => setSelectedMode("enhanced")}
+        >
+          <span className="graphics-mode-card-header">
+            <strong>Enhanced</strong>
+            <span className="graphics-mode-badge">Default</span>
+          </span>
+          <small>
+            Atmospheric skybox with drifting clouds and sun/moon scattering,
+            plus full upward look in first person.
+          </small>
+        </AccountButton>
+        <AccountButton
+          role="radio"
+          aria-checked={selectedMode === "classic"}
+          className={[
+            "selection-change",
+            "character-slot-button",
+            "graphics-mode-card",
+            selectedMode === "classic" ? "selected" : "",
+          ].filter(Boolean).join(" ")}
+          onClick={() => setSelectedMode("classic")}
+        >
+          <span className="graphics-mode-card-header">
+            <strong>Classic</strong>
+          </span>
+          <small>
+            Original Dreamcast-style skybox textures and classic camera look
+            limits.
+          </small>
+        </AccountButton>
+      </div>
+      <label className="graphics-mode-remember">
+        <Checkbox
+          id="remember-graphics-mode"
+          checked={remember}
+          onCheckedChange={(checked) => {
+            setRemember(checked === true);
+            controller?.sounds?.move();
+          }}
+        />
+        <span>Remember my choice</span>
+      </label>
+      <div className="account-footer-actions">
+        <AccountButton
+          className="selection-change ny-button-light"
+          onClick={() => controller.backToCharacterSelect()}
+        >
+          Back
+        </AccountButton>
+        <AccountButton
+          className="ny-button-primary account-button-big"
+          onClick={() => controller.confirmGraphicsMode(selectedMode, { remember })}
+        >
+          Enter World
+        </AccountButton>
+      </div>
     </AccountShell>
   );
 }
@@ -763,6 +970,16 @@ export function AccountApp() {
   const [introAccepted, setIntroAccepted] = useState(false);
   const [backgroundReady, setBackgroundReady] = useState(false);
   useEffect(() => {
+    const media = globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return undefined;
+    const onSchemeChange = (event) => {
+      if (readStoredEntryTheme()) return;
+      useAccountStore.setState({ entryTheme: event.matches ? "dark" : "light" });
+    };
+    media.addEventListener?.("change", onSchemeChange);
+    return () => media.removeEventListener?.("change", onSchemeChange);
+  }, []);
+  useEffect(() => {
     // Closing character selection must release the same menu-visibility
     // state used by the gameplay input router, not just remove its DOM.
     if (screen === "closed") {
@@ -773,8 +990,12 @@ export function AccountApp() {
     setAccountMenuVisible(true);
     setIntroAccepted(true);
   }, [screen]);
+  if (screen === "closed") {
+    return null;
+  }
+  let content;
   if (screen === "entry" && !introAccepted) {
-    return (
+    content = (
       <IntroPrompt
         onContinue={() => {
           setAccountMenuVisible(true);
@@ -782,43 +1003,63 @@ export function AccountApp() {
         }}
       />
     );
-  }
-  function renderScreen() {
+  } else {
     switch (screen) {
-    case "cutscenes":
-      return <CutsceneSelectionScreen />;
-    case "guestWarning":
-      return <GuestWarningScreen />;
-    case "credentials":
-      return <CredentialsScreen />;
-    case "connecting":
-      return <ConnectingScreen />;
-    case "characterSelect":
-      return <CharacterSelectScreen />;
-    case "characterCreate":
-      return <CharacterCreateScreen />;
-    case "deleteCharacter":
-      return <DeleteCharacterScreen />;
-    case "sessionEnded":
-      return <SessionEndedScreen />;
-    case "closed":
-      return null;
-    default:
-      return (
-        <EntryScreen
-          onClose={() => {
-            setAccountMenuVisible(false);
-            setIntroAccepted(false);
-          }}
-        />
-      );
+      case "cutscenes":
+        content = <CutsceneSelectionScreen />;
+        break;
+      case "guestWarning":
+        content = <GuestWarningScreen />;
+        break;
+      case "credentials":
+        content = <CredentialsScreen />;
+        break;
+      case "connecting":
+        content = <ConnectingScreen />;
+        break;
+      case "characterSelect":
+        content = <CharacterSelectScreen />;
+        break;
+      case "characterCreate":
+        content = <CharacterCreateScreen />;
+        break;
+      case "graphicsMode":
+        content = <GraphicsModeScreen />;
+        break;
+      case "deleteCharacter":
+        content = <DeleteCharacterScreen />;
+        break;
+      case "sessionEnded":
+        content = <SessionEndedScreen />;
+        break;
+      default:
+        content = (
+          <EntryScreen
+            revealAnimation
+            onClose={() => {
+              setAccountMenuVisible(false);
+              setIntroAccepted(false);
+            }}
+          />
+        );
+        break;
     }
   }
-  if (screen === 'closed') return null;
-  return <>
-    <img className="account-menu-background" src={menuBackgroundUrl} alt=""
-      aria-hidden="true" data-ready={backgroundReady}
-      onLoad={() => setBackgroundReady(true)} />
-    {renderScreen()}
-  </>;
+  const showMenuBackdrop = !(screen === "entry" && !introAccepted);
+  return (
+    <>
+      {showMenuBackdrop && (
+        <img
+          className="account-menu-background"
+          src={menuBackgroundUrl}
+          alt=""
+          aria-hidden="true"
+          data-ready={backgroundReady}
+          onLoad={() => setBackgroundReady(true)}
+        />
+      )}
+      {!showMenuBackdrop && <EntryThemeToggle />}
+      {content}
+    </>
+  );
 }

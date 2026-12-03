@@ -25,38 +25,79 @@ function sourceFromNativeVolume(route) {
   });
 }
 
+function reverseMatchedSpawnForVolume(route) {
+  const match = (nativeMapTransitionData.reverseMatchedD000Transitions || []).find(
+    (candidate) => (
+      candidate.supported
+      && candidate.source?.worldId === route.source?.worldId
+      && candidate.destination?.worldId === route.destination?.worldId
+      && candidate.destination?.browserSpawn?.position
+    ),
+  );
+  if (!match) return null;
+  const spawn = match.destination.browserSpawn;
+  return Object.freeze({
+    position: freezeArray(spawn.position),
+    // Reverse-matched storefront spawns already store browser yawRadians directly.
+    yaw: spawn.yawRadians,
+    evidenceTransitionId: match.id,
+  });
+}
+
 function destinationFromNativeVolume(route) {
   const destination = route.destination;
+  if (destination.browserSpawn) {
+    return Object.freeze({
+      worldId: destination.worldId,
+      scene: destination.scene,
+      area: destination.area,
+      entry: destination.entry,
+      browserSpawn: Object.freeze({
+        position: freezeArray(destination.browserSpawn.position),
+        // Native Entry headings describe Ryo's authored model-forward axis.
+        // The browser controller's forward vector is the opposite axis, so an
+        // exact native heading must be rotated half a turn at the handoff.
+        yaw: destination.browserSpawn.yawRadians + Math.PI,
+      }),
+    });
+  }
+  const derived = reverseMatchedSpawnForVolume(route);
+  if (!derived) return null;
   return Object.freeze({
     worldId: destination.worldId,
     scene: destination.scene,
     area: destination.area,
     entry: destination.entry,
     browserSpawn: Object.freeze({
-      position: freezeArray(destination.browserSpawn.position),
-      // Native Entry headings describe Ryo's authored model-forward axis.
-      // The browser controller's forward vector is the opposite axis, so an
-      // exact native heading must be rotated half a turn at the handoff.
-      yaw: destination.browserSpawn.yawRadians + Math.PI,
+      position: derived.position,
+      yaw: derived.yaw,
     }),
   });
 }
 
 const NATIVE_OUTDOOR_BOUNDARY_TRANSITIONS = Object.freeze(
   (nativeMapTransitionData.runtimeNativeVolumeTransitions || [])
-    .filter((route) => route.supported)
-    .map((route) => Object.freeze({
-    id: route.id,
-    source: sourceFromNativeVolume(route),
-    destination: destinationFromNativeVolume(route),
-    evidence: Object.freeze({
-      kind: "native-mapinfo-event-volume",
-      eventFlag: route.evidence.flagHex,
-      eventCallbackFileOffset: route.evidence.callbackFileOffset,
-      routeCallerFileOffset: route.evidence.callFileOffset,
-      helperFileOffset: route.evidence.helperFileOffset,
+    .flatMap((route) => {
+      if (!route.supported && !reverseMatchedSpawnForVolume(route)) return [];
+      const destination = destinationFromNativeVolume(route);
+      if (!destination) return [];
+      const derived = route.destination.browserSpawn
+        ? null
+        : reverseMatchedSpawnForVolume(route);
+      return [Object.freeze({
+        id: route.id,
+        source: sourceFromNativeVolume(route),
+        destination,
+        evidence: Object.freeze({
+          kind: "native-mapinfo-event-volume",
+          eventFlag: route.evidence.flagHex,
+          eventCallbackFileOffset: route.evidence.callbackFileOffset,
+          routeCallerFileOffset: route.evidence.callFileOffset,
+          helperFileOffset: route.evidence.helperFileOffset,
+          ...(derived ? { spawnFallbackTransitionId: derived.evidenceTransitionId } : {}),
+        }),
+      })];
     }),
-  })),
 );
 
 const SAKURAGAOKA_BOUNDARY_TRANSITIONS = Object.freeze(

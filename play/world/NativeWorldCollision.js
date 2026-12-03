@@ -2,6 +2,7 @@ import * as BABYLON from "@babylonjs/core";
 import {
   nativeCollisionAdjustmentForRecord,
 } from "../config/nativeCollisionAdjustments.js";
+import { discoverNativeStairFieldHandoffs } from "../../src/NativeCollisionFieldHandoffs.js";
 
 const DEFAULT_LOWER_Y = -32;
 const DEFAULT_UPPER_Y = 64;
@@ -22,6 +23,66 @@ const collisionAreaPromises = new Map();
 
 function browserPoint([nativeX, nativeZ]) {
   return [-nativeX, -nativeZ];
+}
+
+/**
+ * Attach collision positions and indices strictly in CPU memory using Babylon's
+ * postponeInternalCreation flag, avoiding WebGL VBO/IBO allocations for
+ * invisible collision walls until CollisionDebugger actually renders them.
+ */
+function applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices) {
+  const engine = scene.getEngine();
+  const posArray = positions instanceof Float32Array
+    ? positions
+    : new Float32Array(positions);
+  const vertexCount = posArray.length / 3;
+  const idxArray = (indices instanceof Uint32Array || indices instanceof Uint16Array)
+    ? indices
+    : (vertexCount <= 65535 ? new Uint16Array(indices) : new Uint32Array(indices));
+  const geometry = new BABYLON.Geometry(BABYLON.Geometry.RandomId(), scene);
+  // Apply empty geometry BEFORE attaching the postponed position buffer:
+  // Geometry._applyToMesh otherwise calls vertexBuffer.create() immediately.
+  geometry.applyToMesh(mesh);
+  const posBuffer = new BABYLON.VertexBuffer(
+    engine,
+    posArray,
+    BABYLON.VertexBuffer.PositionKind,
+    false,
+    /* postponeInternalCreation = */ true,
+    3,
+  );
+  geometry._vertexBuffers = geometry._vertexBuffers || {};
+  geometry._vertexBuffers[BABYLON.VertexBuffer.PositionKind] = posBuffer;
+  geometry._totalVertices = vertexCount;
+  geometry._indices = idxArray;
+  geometry._totalIndices = idxArray.length;
+  geometry._indexBufferIsUpdatable = false;
+  geometry._updateExtend(posArray);
+  mesh._createGlobalSubMesh(true);
+  mesh.refreshBoundingInfo({ updatePositionsArray: false });
+  mesh._gpuBuffersDeferred = true;
+}
+
+/** Materialize deferred WebGL vertex/index buffers on demand (e.g. CollisionDebugger). */
+export function ensureDeferredCollisionGpuBuffers(mesh) {
+  if (!mesh?._gpuBuffersDeferred) return;
+  mesh._gpuBuffersDeferred = false;
+  const geometry = mesh._geometry;
+  if (!geometry) return;
+  const vbs = geometry.getVertexBuffers();
+  if (vbs) {
+    for (const kind in vbs) {
+      const vb = vbs[kind];
+      if (vb && !vb.getBuffer()) vb.create();
+    }
+  }
+  if (!geometry._indexBuffer && geometry._indices?.length) {
+    geometry._indexBuffer = geometry._engine.createIndexBuffer(
+      geometry._indices,
+      Boolean(geometry._indexBufferIsUpdatable),
+      `Geometry_${geometry.id}_IndexBuffer`,
+    );
+  }
 }
 
 export function nativeCollisionSegments(geometry) {
@@ -85,6 +146,9 @@ export function nativeCollisionDefinitionForWorld(
   world,
   areaDefinition,
 ) {
+  // Custom geometry may use a different coordinate frame from its source
+  // area. Native area metadata still identifies assets, not matching COLI.
+  if(world?.customWorldGeometry)return null;
   const area = String(
     world?.collisionArea || world?.nativeArea || "",
   ).toUpperCase();
@@ -110,6 +174,7 @@ export function nativeCollisionDefinitionForWorld(
     variantId,
     source: variant.sources?.[0] || null,
     field,
+    variantFields: variant.fields,
   };
 }
 
@@ -143,6 +208,7 @@ async function loadCollisionArea(area) {
 }
 
 export async function loadNativeCollisionDefinitionForWorld(world) {
+  if(world?.customWorldGeometry)return null;
   const area = String(
     world?.collisionArea || world?.nativeArea || "",
   ).toUpperCase();
@@ -346,13 +412,14 @@ function createShenmue2MeshCollision({
       `native_fldd_${definition.area}_${definition.fieldId}_${group.behavior}`,
       scene,
     );
-    const vertexData = new BABYLON.VertexData();
-    vertexData.positions = positions;
-    vertexData.indices = indices;
-    vertexData.applyToMesh(mesh, false);
+    applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices);
+    mesh.isVisible = false;
     mesh.visibility = 0;
     mesh.isPickable = false;
     mesh.checkCollisions = nativeCollisionBehaviorBlocksPlayer(group.behavior);
+    mesh.computeWorldMatrix(true);
+    mesh.freezeWorldMatrix();
+    mesh.doNotSyncBoundingInfo = true;
     mesh.metadata = {
       nativeCollision: true,
       nativeCollisionBehavior: group.behavior,
@@ -394,27 +461,32 @@ function collisionGroups(definition) {
         record,
       });
       if (adjustment?.action === "exclude") continue;
+      const effectiveRecord = (
+        adjustment?.action === "replace-geometry" && adjustment.geometry
+      )
+        ? { ...record, geometry: adjustment.geometry }
+        : record;
       const isDoorSegment = (
-        record.code >= NATIVE_DOOR_CODE_MIN
-        && record.code <= NATIVE_DOOR_CODE_MAX
-        && record.geometry?.kind === "segment"
+        effectiveRecord.code >= NATIVE_DOOR_CODE_MIN
+        && effectiveRecord.code <= NATIVE_DOOR_CODE_MAX
+        && effectiveRecord.geometry?.kind === "segment"
       );
       // A collision code is a behavior/classification, not a physical object
       // identifier. Several independent door leaves can therefore share one
       // code. Keep authored door segments independently transformable so
       // opening one leaf cannot remove every leaf carrying the same code.
       const key = isDoorSegment
-        ? `${sectionIndex}:${record.code}:${record.recordOffset}`
-        : `${sectionIndex}:${record.code}`;
+        ? `${sectionIndex}:${effectiveRecord.code}:${effectiveRecord.recordOffset}`
+        : `${sectionIndex}:${effectiveRecord.code}`;
       if (!groups.has(key)) {
         groups.set(key, {
           sectionIndex,
-          code: record.code,
+          code: effectiveRecord.code,
           section,
           records: [],
         });
       }
-      groups.get(key).records.push(record);
+      groups.get(key).records.push(effectiveRecord);
     }
   }
   return [...groups.values()];
@@ -453,7 +525,12 @@ function pointSegmentDistanceSquared(point, [start, end]) {
 export function applyNativeDoorCollisionStates(meshes, doors = []) {
   for (const mesh of meshes || []) {
     if (!mesh?.metadata?.nativeCollision) continue;
-    mesh.position.setAll(0);
+    const code = Number(mesh.metadata.nativeCollisionCode) || 0;
+    const isDoorCode = code >= NATIVE_DOOR_CODE_MIN && code <= NATIVE_DOOR_CODE_MAX;
+    if (!isDoorCode) continue;
+    if (mesh.position.x !== 0 || mesh.position.y !== 0 || mesh.position.z !== 0) {
+      mesh.position.setAll(0);
+    }
     mesh.checkCollisions = nativeCollisionBehaviorBlocksPlayer(
       mesh.metadata.nativeCollisionBehavior,
     );
@@ -464,7 +541,15 @@ export function applyNativeDoorCollisionStates(meshes, doors = []) {
   const openDoors = doors.filter(({ state }) => state !== "closed");
   const maximumDistanceSquared = DOOR_SEGMENT_MATCH_DISTANCE ** 2;
   for (const door of openDoors) {
-    const position = door.root?.getAbsolutePosition?.();
+    // A sliding-door root can sit at the join between fixed and moving leaves.
+    // Matching there translated the stationary leaf's boundary too. Bind
+    // the moving leaf by its closed geometry center,
+    // which remains stable while the panel animates into the stacked position.
+    const sliding = door.type === "sliding" || door.type === "paired-sliding-panel";
+    const position = sliding ? door.collisionBindCenter : door.root?.getAbsolutePosition?.();
+    if (sliding && (!position || ![position.x, position.z].every(Number.isFinite))) {
+      throw new Error(`Sliding door has no closed collision center: ${door.model || door.root?.name}`);
+    }
     if (!position) continue;
     const point = [position.x, position.z];
     for (const mesh of meshes || []) {
@@ -510,6 +595,9 @@ export function createNativeWorldCollision({
       definition,
     });
   }
+  const alternate = definition.fieldId === "0000"
+    ? definition.variantFields?.find(field => field.id === "0001") : null;
+  const handoffs = discoverNativeStairFieldHandoffs(definition.field, alternate, nativeCollisionSegments, definition.source);
   const meshes = [];
   for (const group of collisionGroups(definition)) {
     const positions = [];
@@ -530,10 +618,7 @@ export function createNativeWorldCollision({
         + `${group.sectionIndex}_${group.code}`,
       scene,
     );
-    const vertexData = new BABYLON.VertexData();
-    vertexData.positions = positions;
-    vertexData.indices = indices;
-    vertexData.applyToMesh(mesh, false);
+    applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices);
     mesh.isVisible = false;
     mesh.visibility = 0;
     mesh.isPickable = false;
@@ -545,6 +630,8 @@ export function createNativeWorldCollision({
       nativeCollisionArea: definition.area,
       nativeCollisionDisc: definition.disc,
       nativeCollisionField: definition.fieldId,
+      nativeCollisionFieldRole: handoffs.length ? "base" : null,
+      nativeCollisionHandoffs: handoffs,
       nativeCollisionSectionIndex: group.sectionIndex,
       nativeCollisionCode: group.code,
       nativeCollisionRecordOffsets: group.records.map(
@@ -560,5 +647,24 @@ export function createNativeWorldCollision({
     meshes.push(mesh);
   }
   applyNativeDoorCollisionStates(meshes);
+  // Non-door native collision walls never move; freezing them lets
+  // WorldRaycastIndex place them into spatial cells instead of dynamicMeshes.
+  for (const mesh of meshes) {
+    const code = Number(mesh.metadata?.nativeCollisionCode) || 0;
+    if (code < NATIVE_DOOR_CODE_MIN || code > NATIVE_DOOR_CODE_MAX) {
+      mesh.computeWorldMatrix(true);
+      mesh.freezeWorldMatrix();
+      mesh.doNotSyncBoundingInfo = true;
+    }
+  }
+  if (handoffs.length) {
+    const alternateMeshes = createNativeWorldCollision({scene, currentMeshes, lowerY, upperY,
+      definition: {...definition, fieldId: alternate.id, field: alternate, variantFields: []}});
+    for (const mesh of alternateMeshes) {
+      mesh.metadata.nativeCollisionFieldRole = "alternate";
+      mesh.metadata.nativeCollisionHandoffs = handoffs;
+    }
+    meshes.push(...alternateMeshes);
+  }
   return meshes;
 }

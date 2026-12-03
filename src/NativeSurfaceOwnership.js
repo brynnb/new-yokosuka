@@ -100,6 +100,8 @@ function triangleGeometry(
   matrix,
   transformRowPoint,
   positions,
+  transformRowVector = null,
+  normals = null,
 ) {
   if (!positions || !matrix) return null;
   const points = [0, 1, 2].map((corner) => {
@@ -119,9 +121,35 @@ function triangleGeometry(
   ];
   const normalLength = Math.hypot(...normal);
   if (normalLength <= 1e-12) return null;
+  const centroid = [0, 1, 2].map(axis => (
+    (points[0][axis] + points[1][axis] + points[2][axis]) / 3
+  ));
+  let authoredNormal = null;
+  if (normals && transformRowVector) {
+    const sum = [0, 0, 0];
+    let valid = true;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const index = indices[offset + corner];
+      if (index * 3 + 2 >= normals.length) { valid = false; break; }
+      const transformed = transformRowVector([
+        normals[index * 3],
+        normals[index * 3 + 1],
+        normals[index * 3 + 2],
+      ], matrix);
+      sum[0] += transformed[0];
+      sum[1] += transformed[1];
+      sum[2] += transformed[2];
+    }
+    const authoredLength = valid ? Math.hypot(...sum) : 0;
+    if (authoredLength > 1e-12) {
+      authoredNormal = Object.freeze(sum.map(value => value / authoredLength));
+    }
+  }
   return Object.freeze({
     points: Object.freeze(points.map(point => Object.freeze(point))),
+    centroid: Object.freeze(centroid),
     normal: Object.freeze(normal.map(value => value / normalLength)),
+    authoredNormal,
     bounds: Object.freeze([0, 1, 2].map(axis => Object.freeze([
       Math.min(...points.map(point => point[axis])),
       Math.max(...points.map(point => point[axis])),
@@ -162,11 +190,24 @@ function authoredSubtreeMeshes(modelRoot, subtreeRootNode) {
   return [...meshes];
 }
 
-function pointIsCovered(point, normal, candidate, {
+function normalsCompatible(first, second, minimumAbsoluteNormalDot) {
+  if (Math.abs(dot(first.normal, second.normal)) < minimumAbsoluteNormalDot) {
+    return false;
+  }
+  // When both meshes carry authored vertex normals, require same-side facing
+  // so a one-sided outward shell never deletes an inward-facing backing layer
+  // (such as Ryo's inner hair cap) that sits within 3mm of the scalp.
+  if (first.authoredNormal && second.authoredNormal) {
+    return dot(first.authoredNormal, second.authoredNormal) >= minimumAbsoluteNormalDot;
+  }
+  return true;
+}
+
+function pointIsCovered(point, geometry, candidate, {
   maximumSeparation,
   minimumAbsoluteNormalDot,
 }) {
-  if (Math.abs(dot(normal, candidate.normal)) < minimumAbsoluteNormalDot) {
+  if (!normalsCompatible(geometry, candidate, minimumAbsoluteNormalDot)) {
     return false;
   }
   if (candidate.bounds.some(([minimum, maximum], axis) => (
@@ -180,7 +221,7 @@ function trianglesShareSurface(first, second, {
   maximumSeparation,
   minimumAbsoluteNormalDot,
 }) {
-  if (Math.abs(dot(first.normal, second.normal)) < minimumAbsoluteNormalDot) {
+  if (!normalsCompatible(first, second, minimumAbsoluteNormalDot)) {
     return false;
   }
   if (first.bounds.some(([firstMinimum, firstMaximum], axis) => {
@@ -203,6 +244,7 @@ export function detailedSurfaceCoverage({
   detailedLoader,
   detailedAttachmentNode,
   detailedPositions = mesh => mesh._mt5SourcePositions,
+  detailedNormals = mesh => mesh._mt5SourceNormals,
   includeMesh = () => true,
 }) {
   const coverage = [];
@@ -216,6 +258,7 @@ export function detailedSurfaceCoverage({
     );
     if (!indices || !matrix) continue;
     const positions = detailedPositions(mesh);
+    const normals = detailedNormals(mesh);
     for (let offset = 0; offset + 2 < indices.length; offset += 3) {
       const geometry = triangleGeometry(
         mesh,
@@ -224,6 +267,8 @@ export function detailedSurfaceCoverage({
         matrix,
         detailedLoader.constructor.transformRowPoint,
         positions,
+        detailedLoader.constructor.transformRowVector,
+        normals,
       );
       if (geometry) coverage.push(geometry);
     }
@@ -233,8 +278,9 @@ export function detailedSurfaceCoverage({
 
 /**
  * Transfer complete body triangles to a detailed native presentation surface.
- * Triangles crossing an attachment seam stay with the body; this preserves
- * neck and wrist transition geometry without actor-specific cuts or offsets.
+ * Unless the caller supplies explicit complete-node ownership, triangles
+ * crossing an attachment seam stay with the body. This preserves transition
+ * geometry without actor-specific cuts or offsets.
  */
 export function integrateDetailedSurface({
   bodyModelRoot,
@@ -245,24 +291,18 @@ export function integrateDetailedSurface({
   detailedLoader,
   detailedPositions,
   bodyPositions = mesh => mesh._mt5SourcePositions,
+  bodyNormals = mesh => mesh._mt5SourceNormals,
   surfacesMatch = () => true,
+  bodyMeshFilter = null,
+  completeReplacementMeshFilter = null,
   priorityDetailedMeshFilter = null,
   maximumSeparation,
   minimumAbsoluteNormalDot = 0.8,
-  replacementBoundaryRings = 0,
   allowCompleteReplacement = false,
   label = "native detailed surface",
 }) {
   if (!(maximumSeparation > 0)) {
     throw new TypeError(`${label} maximum separation must be positive`);
-  }
-  if (
-    !Number.isInteger(replacementBoundaryRings)
-    || replacementBoundaryRings < 0
-  ) {
-    throw new TypeError(
-      `${label} replacement boundary rings must be a non-negative integer`,
-    );
   }
   const coverage = detailedSurfaceCoverage({
     detailedRoot,
@@ -293,7 +333,12 @@ export function integrateDetailedSurface({
       bodyAttachmentNode,
     );
     if (!indices || !matrix) continue;
+    if (typeof bodyMeshFilter === "function" && !bodyMeshFilter(mesh)) {
+      retainedTriangleCount += indices.length / 3;
+      continue;
+    }
     const positions = bodyPositions(mesh);
+    const normals = bodyNormals(mesh);
     const candidates = coverage.filter(candidate => surfacesMatch(
       mesh.metadata?.mt5TextureId || null,
       candidate.textureId,
@@ -302,6 +347,16 @@ export function integrateDetailedSurface({
       mesh.metadata?.mt5TextureId || null,
       candidate.textureId,
     ));
+    // Some native attachments explicitly replace a source node and close its
+    // parent seam. Their coarse tessellation need not coincide with the new
+    // shell. Still require a matching detailed material: a sibling hair/cloth
+    // surface is not owned merely because it lies under that attachment.
+    if (candidates.length > 0 && completeReplacementMeshFilter?.(mesh)) {
+      patches.push(Object.freeze({ mesh, indices: Array.from(indices) }));
+      removedTriangleCount += indices.length / 3;
+      mesh.setIndices([]);
+      continue;
+    }
     const triangles = [];
     for (let offset = 0; offset + 2 < indices.length; offset += 3) {
       const triangle = [indices[offset], indices[offset + 1], indices[offset + 2]];
@@ -312,12 +367,17 @@ export function integrateDetailedSurface({
         matrix,
         bodyLoader.constructor.transformRowPoint,
         positions,
+        bodyLoader.constructor.transformRowVector,
+        normals,
       );
+      // Check the triangle's interior centroid as well as all three corners so
+      // a body hair/overlay triangle whose corners touch the rim of an open
+      // seam in the detailed shell is not deleted across the hole.
       const coveredByDetailedSurface = Boolean(geometry && (
-        geometry.points.every(point => (
+        [...geometry.points, geometry.centroid].every(point => (
           candidates.some(candidate => pointIsCovered(
             point,
-            geometry.normal,
+            geometry,
             candidate,
             coverageOptions,
           ))
@@ -333,33 +393,7 @@ export function integrateDetailedSurface({
       triangles.push({
         indices: triangle,
         replaced: coveredByDetailedSurface || coveredByPrioritySurface,
-        priority: coveredByPrioritySurface,
       });
-    }
-
-    // A separate detailed surface with no authored seam references cannot
-    // prove that it closes the body's attachment boundary. Erode its ordinary
-    // replacement mask by a small number of topology rings so the body keeps
-    // a continuous transition band. Priority inserts (for example detailed
-    // eyes) still replace their exact low-detail surfaces completely.
-    let boundaryVertices = new Set(
-      triangles
-        .filter(triangle => !triangle.replaced)
-        .flatMap(triangle => triangle.indices),
-    );
-    for (let ring = 0; ring < replacementBoundaryRings; ring += 1) {
-      if (boundaryVertices.size === 0) break;
-      const nextBoundaryVertices = new Set();
-      for (const triangle of triangles) {
-        if (
-          !triangle.replaced
-          || triangle.priority
-          || !triangle.indices.some(index => boundaryVertices.has(index))
-        ) continue;
-        triangle.replaced = false;
-        for (const index of triangle.indices) nextBoundaryVertices.add(index);
-      }
-      boundaryVertices = nextBoundaryVertices;
     }
 
     const retained = triangles
@@ -388,101 +422,15 @@ export function integrateDetailedSurface({
   });
 }
 
-/**
- * Transfer an articulated attachment (such as a hand) at the detailed
- * resource's authored proximal boundary. The longest attachment-space axis is
- * its limb axis; the endpoint nearest the attachment origin is the seam.
- */
-export function integrateDetailedAttachmentBoundary({
-  bodyModelRoot,
-  bodyAttachmentNode,
-  bodyLoader,
-  detailedRoot,
-  detailedAttachmentNode,
-  detailedLoader,
-  detailedPositions,
-  bodyPositions = mesh => mesh._mt5SourcePositions,
-  label = "native detailed attachment",
-}) {
-  const coverage = detailedSurfaceCoverage({
-    detailedRoot,
-    detailedLoader,
-    detailedAttachmentNode,
-    detailedPositions,
-  });
-  if (coverage.length === 0) {
-    throw new Error(`${label} has no authored surface`);
-  }
-  const points = coverage.flatMap(triangle => triangle.points);
-  const bounds = [0, 1, 2].map(axis => [
-    Math.min(...points.map(point => point[axis])),
-    Math.max(...points.map(point => point[axis])),
-  ]);
-  const limbAxis = bounds.reduce((selected, range, axis) => (
-    range[1] - range[0] > bounds[selected][1] - bounds[selected][0]
-      ? axis
-      : selected
-  ), 0);
-  const [minimum, maximum] = bounds[limbAxis];
-  const growsPositive = Math.abs(minimum) <= Math.abs(maximum);
-  const boundary = growsPositive ? minimum : maximum;
-  const ownsPoint = growsPositive
-    ? point => point[limbAxis] >= boundary
-    : point => point[limbAxis] <= boundary;
-
-  const patches = [];
-  let removedTriangleCount = 0;
-  let retainedTriangleCount = 0;
-  for (const mesh of authoredSubtreeMeshes(bodyModelRoot, bodyAttachmentNode)) {
-    const indices = mesh.getIndices();
-    const matrix = attachmentSpaceMatrix(
-      bodyLoader,
-      bodyModelRoot,
-      mesh,
-      bodyAttachmentNode,
-    );
-    if (!indices || !matrix) continue;
-    const positions = bodyPositions(mesh);
-    const retained = [];
-    let removedFromMesh = 0;
-    for (let offset = 0; offset + 2 < indices.length; offset += 3) {
-      const triangle = [indices[offset], indices[offset + 1], indices[offset + 2]];
-      const geometry = triangleGeometry(
-        mesh,
-        indices,
-        offset,
-        matrix,
-        bodyLoader.constructor.transformRowPoint,
-        positions,
-      );
-      if (geometry && geometry.points.every(ownsPoint)) {
-        removedFromMesh += 1;
-      } else {
-        retained.push(...triangle);
-      }
-    }
-    retainedTriangleCount += retained.length / 3;
-    if (removedFromMesh > 0) {
-      patches.push(Object.freeze({ mesh, indices: Array.from(indices) }));
-      mesh.setIndices(retained);
-      removedTriangleCount += removedFromMesh;
-    }
-  }
-  if (removedTriangleCount === 0) {
-    throw new Error(`${label} does not replace its body attachment`);
-  }
-  if (retainedTriangleCount === 0) {
-    restoreDetailedSurface(patches);
-    throw new Error(`${label} would remove its body-side seam`);
-  }
-  return Object.freeze({
-    patches: Object.freeze(patches),
-    removedTriangleCount,
-    retainedTriangleCount,
-    limbAxis,
-    boundary,
-    growsPositive,
-  });
+/** Replace an explicitly bound attachment subtree, including its old seam. */
+export function replaceBoundAttachmentSurface(bodyModelRoot, bodyAttachmentNode) {
+  const patches = authoredSubtreeMeshes(bodyModelRoot, bodyAttachmentNode).map(mesh => ({
+    mesh, indices: Array.from(mesh.getIndices()),
+  }));
+  const removedTriangleCount = patches.reduce((sum, patch) => sum + patch.indices.length / 3, 0);
+  if (!removedTriangleCount) throw new Error("native attachment body surface is unavailable");
+  for (const { mesh } of patches) mesh.setIndices([]);
+  return Object.freeze({ patches: Object.freeze(patches), removedTriangleCount, retainedTriangleCount: 0 });
 }
 
 export function restoreDetailedSurface(integration) {

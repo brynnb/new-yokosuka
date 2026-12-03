@@ -56,3 +56,87 @@ export function scheduledActorInteractionMotionCandidates(controlValues) {
     resolveScheduledActorMotionState(value) ? [value & 0xffff] : []
   ));
 }
+
+function collectOperation1aMotionIds(record) {
+  const ids = [];
+  if (Number.isInteger(record?.motionStateId)) {
+    ids.push(record.motionStateId);
+  }
+  if (
+    Number.isInteger(record?.motionControlValue)
+    && record.motionControlValue !== 0
+    && resolveScheduledActorMotionState(record.motionControlValue)
+  ) {
+    ids.push(record.motionControlValue);
+  }
+  return ids;
+}
+
+// Extract all registered motion-state IDs referenced by a single scheduled
+// operation (including nested op 0x16 subordinate-stream records). Shared by
+// both build_scheduled_actor_motion_manifest.mjs and
+// ScheduledActorMotionRequirements.js so global manifests and per-world shards
+// stay in lockstep.
+export function scheduledActorOperationMotionIds(operation) {
+  if (!operation || typeof operation !== "object") return [];
+  if (
+    operation.operation === 0x09
+    && Number.isInteger(operation.nativeDefaultMotionStateId)
+  ) {
+    return [operation.nativeDefaultMotionStateId];
+  }
+  if (operation.operation === 0x01) {
+    const parsed = Number.parseInt(operation.movementMode, 16);
+    return Number.isInteger(parsed) ? [parsed] : [];
+  }
+  if (operation.operation === 0x16) {
+    const records = operation.subordinateStream?.records;
+    if (!Array.isArray(records) || records.length === 0) return [];
+    const ids = [];
+    for (const record of records) {
+      if (record?.operation === 0x02 && Number.isInteger(record.motionStateId)) {
+        ids.push(record.motionStateId);
+      } else if (record?.operation === 0x1a) {
+        ids.push(...collectOperation1aMotionIds(record));
+      }
+    }
+    return ids;
+  }
+  if (operation.operation === 0x17) {
+    return scheduledActorInteractionMotionCandidates(operation.controlValues);
+  }
+  if (
+    operation.operation === 0x1c
+    && Number.isInteger(operation.secondaryControlWord)
+  ) {
+    return [operation.secondaryControlWord];
+  }
+  if (operation.operation === 0x30 && operation.actionControllerId) {
+    return [operation.actionControllerId];
+  }
+  if (
+    operation.operation === 0x35
+    && (
+      operation.routeCompletionMotionOverrideId
+      || operation.routeCompletionDefaultIdleCandidateMotionIds
+    )
+  ) {
+    return operation.routeCompletionMotionOverrideId
+      ? [operation.routeCompletionMotionOverrideId]
+      : (operation.routeCompletionDefaultIdleCandidateMotionIds || []);
+  }
+  if (operation.operation === 0x02) {
+    return Number.isInteger(operation.motionStateId)
+      ? [operation.motionStateId]
+      : [];
+  }
+  if (operation.operation === 0x19) {
+    return operation.motionStateControlWord === 0
+      ? []
+      : (Number.isInteger(operation.motionStateId) ? [operation.motionStateId] : []);
+  }
+  if (operation.operation === 0x1a) {
+    return collectOperation1aMotionIds(operation);
+  }
+  return [];
+}

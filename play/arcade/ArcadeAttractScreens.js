@@ -142,7 +142,10 @@ export class ArcadeAttractScreens {
 
   markClockChanged() {
     for (const entry of this.entries.values()) {
-      entry.mediaTimeSynchronized = false;
+      // Force an immediate drift check on the next update instead of resetting
+      // mediaTimeSynchronized; periodic 2-second server heartbeats otherwise
+      // force unconditional seeks that keep HLS TV streams permanently seeking.
+      entry.lastMediaSyncMs = 0;
     }
   }
 
@@ -317,6 +320,22 @@ export class ArcadeAttractScreens {
       entry.mediaTimeSynchronized
       && nowMs - entry.lastMediaSyncMs < this.syncIntervalMs
     ) return;
+    // Never interrupt an in-flight seek or a stream still buffering its
+    // initial/target segment; re-assigning currentTime aborts the active HLS
+    // segment fetch and traps readyState below HAVE_CURRENT_DATA indefinitely.
+    const haveCurrentData = Number.isFinite(video.HAVE_CURRENT_DATA)
+      ? video.HAVE_CURRENT_DATA
+      : 2;
+    if (
+      video.seeking
+      || (
+        entry.mediaTimeSynchronized
+        && Number.isFinite(video.readyState)
+        && video.readyState < haveCurrentData
+      )
+    ) {
+      return;
+    }
     entry.lastMediaSyncMs = nowMs;
     const targetSeconds = loopedMediaTimeSeconds(
       this.getServerWallTimeMs(),
@@ -328,9 +347,16 @@ export class ArcadeAttractScreens {
       video.currentTime,
       video.duration,
     );
+    const definition = this.definitions?.[entry.gameId];
+    const isHlsStream = Boolean(
+      entry.hls || /\.m3u8(?:$|[?#])/i.test(definition?.attractUrl || ""),
+    );
+    const driftThreshold = isHlsStream
+      ? Math.max(this.maxDriftSeconds, 3)
+      : this.maxDriftSeconds;
     if (
       !entry.mediaTimeSynchronized
-      || Math.abs(driftSeconds) > this.maxDriftSeconds
+      || Math.abs(driftSeconds) > driftThreshold
     ) {
       video.currentTime = targetSeconds;
     }
@@ -394,11 +420,19 @@ export class ArcadeAttractScreens {
           loop: true,
           muted: video.muted,
         },
-        (message) => {
+        (message, exception) => {
           // Babylon may still be settling its initial play promise when a
-          // world transition disposes the screen. Releasing that media is
-          // intentional; errors while the screen is live are not.
-          if (!mediaLifecycle.disposed) BABYLON.Logger.Error(message);
+          // world transition disposes the screen or when its autoPlay:false
+          // first-frame probe pauses immediately after requestPlayback() calls
+          // play(). Suppress those benign pause-interruption aborts.
+          if (mediaLifecycle.disposed) return;
+          if (
+            exception?.name === "AbortError"
+            || /interrupted by a call to pause/i.test(String(message || ""))
+          ) {
+            return;
+          }
+          BABYLON.Logger.Error(message);
         },
       );
     } else {
@@ -461,7 +495,7 @@ export class ArcadeAttractScreens {
     if (video) {
       entry.onLoadedMetadata = () => this.synchronizeMediaTime(entry);
       entry.onDurationChange = () => {
-        entry.mediaTimeSynchronized = false;
+        entry.lastMediaSyncMs = 0;
         this.synchronizeMediaTime(entry);
       };
       video.addEventListener("loadedmetadata", entry.onLoadedMetadata);
@@ -483,10 +517,14 @@ export class ArcadeAttractScreens {
     focusedGameId = null,
     liveGameId = null,
     pickerActive = false,
+    suspended = false,
   }) {
     for (const [gameId, definition] of Object.entries(this.definitions)) {
       const definitionWorldId = definition.worldId || this.defaultWorldId;
-      const inDefinitionWorld = activeWorldId === definitionWorldId;
+      // Cinematic presentation does not own these added TV/arcade streams.
+      // Avoid even creating/loading them during a preview; pause existing ones
+      // during in-world cutscenes and resume through the normal update path.
+      const inDefinitionWorld = !suspended && activeWorldId === definitionWorldId;
       if (!inDefinitionWorld) {
         const inactiveEntry = this.entries.get(gameId);
         if (inactiveEntry) {

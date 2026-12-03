@@ -41,6 +41,8 @@ export function formatGameDate(date) {
 export class WorldHud {
   constructor(dom) {
     this.dom = dom;
+    this.lastGameTimeText = null;
+    this.lastLocationLabel = null;
   }
 
   setLoadingDate(date) {
@@ -51,15 +53,18 @@ export class WorldHud {
   }
 
   setWorldDate(date) {
-    updateGameUi({
-      gameTime: [
-        formatGameTime(date),
-        `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`,
-      ].join(" · "),
-    });
+    const nextText = [
+      formatGameTime(date),
+      `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`,
+    ].join(" · ");
+    if (nextText === this.lastGameTimeText) return;
+    this.lastGameTimeText = nextText;
+    updateGameUi({ gameTime: nextText });
   }
 
   setWorld(world) {
+    if (world.label === this.lastLocationLabel) return;
+    this.lastLocationLabel = world.label;
     updateGameUi({ location: world.label });
   }
 }

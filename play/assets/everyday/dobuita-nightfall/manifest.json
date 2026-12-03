@@ -1,0 +1,144 @@
+{
+  "schema": "new-yokosuka-aseq-activity-pack-v1",
+  "generatedBy": "tools/cutscenes/build_everyday_vignette_packs.mjs",
+  "source": {
+    "disc": 1,
+    "path": "extracted_files/data/SCENE/01/D000/YORU.PKS",
+    "sha256": "8af03d422558838436e65542d40cc01d575f5a07daece7be7c655a4ac9fb6f8a",
+    "archiveFormat": "PAKS/IPAC",
+    "members": [
+      {
+        "name": "B0104OS1.CHRM",
+        "byteLength": 372,
+        "sha256": "9a11473c6298a725a9c4cb44e83fbbb83f07febbd436362a2e4baead9f7768b1"
+      },
+      {
+        "name": "B0104OS2.CHRM",
+        "byteLength": 372,
+        "sha256": "e1a7170ae8d9c8eb72345df7f684449822bc16f5bac9858e32ea43f4fe829b5f"
+      },
+      {
+        "name": "B0104OS3.CHRM",
+        "byteLength": 372,
+        "sha256": "183d7819daf5de8a826fd45de11a10740839bd20eae90e2034029ccda84a9418"
+      },
+      {
+        "name": "B0104OS6.CHRM",
+        "byteLength": 372,
+        "sha256": "156539fb76ad911ef887d293e57af15039a89f8042808134934d8393b784a2f6"
+      },
+      {
+        "name": "B0104OSL.CHRM",
+        "byteLength": 2764,
+        "sha256": "3e62d7b7b98c04955528b7b4eb7712ecdd0b811e736f8a876924d875fafa5a43"
+      },
+      {
+        "name": "SEQDATA3.AUTH",
+        "byteLength": 996,
+        "sha256": "cc3c06ebdbdf5ab78425506a82a58c1a35c4d2142a8af61a97ef77b8554884f3"
+      },
+      {
+        "name": "SEQDATA4.AUTH",
+        "byteLength": 996,
+        "sha256": "897bfcddb180e98b48e67b8594bd1f2fbea25ab52f8418526582f4bb055dcfc2"
+      },
+      {
+        "name": "SEQDATA5.AUTH",
+        "byteLength": 996,
+        "sha256": "b0427f8f9de28e9d0c13cc4bd76d04567e3cc2e7557a541ad01bf862380284c2"
+      }
+    ]
+  },
+  "nativeBinding": {
+    "evidence": "tools/evidence/shenmue1-scripted-scene-inventory.json",
+    "resourceName": "YORU",
+    "variant": "",
+    "selectionRule": "everyday AUTH vignette pack (dobuita-nightfall)"
+  },
+  "actorTags": [
+    "LUV2"
+  ],
+  "motionBanks": [],
+  "outputs": [
+    {
+      "path": "play/assets/everyday/dobuita-nightfall/SEQDATA3.AUTH",
+      "byteLength": 996,
+      "sha256": "cc3c06ebdbdf5ab78425506a82a58c1a35c4d2142a8af61a97ef77b8554884f3"
+    },
+    {
+      "path": "play/assets/everyday/dobuita-nightfall/SEQDATA4.AUTH",
+      "byteLength": 996,
+      "sha256": "897bfcddb180e98b48e67b8594bd1f2fbea25ab52f8418526582f4bb055dcfc2"
+    },
+    {
+      "path": "play/assets/everyday/dobuita-nightfall/SEQDATA5.AUTH",
+      "byteLength": 996,
+      "sha256": "b0427f8f9de28e9d0c13cc4bd76d04567e3cc2e7557a541ad01bf862380284c2"
+    }
+  ],
+  "activities": [
+    {
+      "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "YORU/SEQDATA3.AUTH",
+      "archiveMember": "SEQDATA3.AUTH",
+      "byteLength": 996,
+      "sha256": "cc3c06ebdbdf5ab78425506a82a58c1a35c4d2142a8af61a97ef77b8554884f3",
+      "durationFrames": 59,
+      "durationSeconds": 6.6666669845581055,
+      "frameCount": 1,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1
+      },
+      "actors": [
+        "LUV2"
+      ],
+      "motions": []
+    },
+    {
+      "slot": 1,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "YORU/SEQDATA4.AUTH",
+      "archiveMember": "SEQDATA4.AUTH",
+      "byteLength": 996,
+      "sha256": "897bfcddb180e98b48e67b8594bd1f2fbea25ab52f8418526582f4bb055dcfc2",
+      "durationFrames": 70,
+      "durationSeconds": 6.6666669845581055,
+      "frameCount": 1,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1
+      },
+      "actors": [
+        "LUV2"
+      ],
+      "motions": []
+    },
+    {
+      "slot": 2,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "YORU/SEQDATA5.AUTH",
+      "archiveMember": "SEQDATA5.AUTH",
+      "byteLength": 996,
+      "sha256": "b0427f8f9de28e9d0c13cc4bd76d04567e3cc2e7557a541ad01bf862380284c2",
+      "durationFrames": 110,
+      "durationSeconds": 6.6666669845581055,
+      "frameCount": 1,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1
+      },
+      "actors": [
+        "LUV2"
+      ],
+      "motions": []
+    }
+  ]
+}

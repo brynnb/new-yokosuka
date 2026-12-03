@@ -5,6 +5,7 @@ export class NativeAseqStandaloneActivityRuntime {
     activityRuntime,
     frameRate = 30,
     onStarted = null,
+    beforeComplete = null,
     onComplete = null,
     onStopped = null,
   } = {}) {
@@ -15,10 +16,12 @@ export class NativeAseqStandaloneActivityRuntime {
     this.activityRuntime = activityRuntime;
     this.clock = createNativeAseqFrameClock({ frameRate });
     this.onStarted = onStarted;
+    this.beforeComplete = beforeComplete;
     this.onComplete = onComplete;
     this.onStopped = onStopped;
     this.active = null;
     this.pendingStart = null;
+    this.seeking = false;
   }
 
   async start({ id, activity } = {}, { signal } = {}) {
@@ -55,10 +58,54 @@ export class NativeAseqStandaloneActivityRuntime {
 
   update(deltaSeconds) {
     const active = this.active;
-    if (!active || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
+    if (!active || active.paused || active.completing || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) {
       return false;
     }
-    const nativeFrames = this.clock.consume(deltaSeconds);
+    return this.#advanceFrames(this.clock.consume(deltaSeconds));
+  }
+
+  transportState() {
+    const active = this.active;
+    if (!active) return Object.freeze({ active: false, paused: false, seeking: false });
+    const enabled = !active.completing && !this.seeking;
+    return Object.freeze({
+      active: true, paused: Boolean(active.paused), seeking: this.seeking,
+      elapsedSeconds: active.frame / this.clock.frameRate,
+      durationSeconds: active.activity.durationFrames / this.clock.frameRate,
+      canPause: enabled, canSeekForward: enabled, canSeekBackward: false,
+    });
+  }
+
+  setPaused(paused) {
+    const active = this.active;
+    if (!active || active.completing) return false;
+    const next = Boolean(paused);
+    if (active.paused === next) return true;
+    if (this.activityRuntime.setPaused?.(next) === false) return false;
+    active.paused = next;
+    return true;
+  }
+
+  seekBySeconds(seconds) {
+    const active = this.active;
+    if (!active || active.completing || this.seeking || !Number.isFinite(seconds) || seconds <= 0) return false;
+    // Render deltas are intentionally clamped. An explicit skip must instead
+    // run every intervening command exactly once, including the terminal
+    // cleanup boundary; jumping the cursor loses grips, props and callbacks.
+    const frames = Math.min(Math.floor(seconds * this.clock.frameRate), active.activity.durationFrames - active.frame + 1);
+    if (frames < 1) return false;
+    this.seeking = true;
+    try {
+      this.#advanceFrames(frames);
+      return true;
+    } finally {
+      this.seeking = false;
+    }
+  }
+
+  #advanceFrames(nativeFrames) {
+    const active = this.active;
+    if (!active || active.completing) return false;
     for (
       let nativeFrame = 0;
       this.active === active && nativeFrame < nativeFrames;
@@ -66,6 +113,11 @@ export class NativeAseqStandaloneActivityRuntime {
     ) {
       const nextFrame = active.frame + 1;
       if (nextFrame > active.activity.durationFrames) {
+        if (this.beforeComplete) {
+          active.completing = true;
+          void this.#completeCovered(active);
+          return false;
+        }
         this.#finish("complete");
         this.onComplete?.(active.id);
         return false;
@@ -92,6 +144,23 @@ export class NativeAseqStandaloneActivityRuntime {
     if (!this.#finish(reason)) return false;
     this.onStopped?.(reason, active.id);
     return true;
+  }
+
+  async #completeCovered(active) {
+    try {
+      await this.beforeComplete(active.id);
+      if (this.active !== active) return;
+      if (!this.#finish("complete")) throw new Error("AUTH completion cleanup was rejected");
+      this.onComplete?.(active.id);
+    } catch (error) {
+      if (this.active === active) {
+        if (!this.stop(error) && this.active === active) {
+          this.active = null;
+          this.clock.reset();
+          this.onStopped?.(error, active.id);
+        }
+      }
+    }
   }
 
   #finish(reason) {

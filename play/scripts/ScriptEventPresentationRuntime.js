@@ -41,6 +41,18 @@ export class ScriptEventPresentationRuntime {
     return true;
   }
 
+  get ownsPlayerPresentation() {
+    return Boolean(this.transaction && this.adapters.ownsPlayerPresentation?.(this.transaction));
+  }
+  showCombat(view) {if(!this.transaction)throw new Error("Combat has no presentation transaction");return this.adapters.showCombat(view,this.transaction);}
+  endCombat() {return this.adapters.endCombat(this.transaction);}
+  showNavigation(prompt){if(!this.transaction)throw Error("Navigation has no presentation transaction");return this.adapters.showNavigation(prompt,this.transaction);}
+  endNavigation(){return this.adapters.endNavigation(this.transaction);}
+  showDriving(prompt){if(!this.transaction)throw Error("Driving has no presentation transaction");return this.adapters.showDriving(prompt,this.transaction);}
+  endDriving(){return this.adapters.endDriving(this.transaction);}
+  showForkliftChallenge(prompt){if(!this.transaction)throw Error("Forklift challenge has no presentation transaction");return this.adapters.showForkliftChallenge(prompt,this.transaction);}
+  endForkliftChallenge(){return this.adapters.endForkliftChallenge(this.transaction);}
+
   async execute(event) {
     if (!this.transaction) {
       throw new Error("script presentation transaction is not active");
@@ -97,10 +109,12 @@ export class ScriptEventPresentationRuntime {
       const id = requireStringArgument(args, 0, event.name);
       const activity = this.catalog.activity(id);
       if (!activity) throw new Error(`unknown specialized activity ${id}`);
-      return this.requireAccepted(
-        await this.adapters.startActivity(activity, this.transaction),
-        `activity ${id}`,
-      );
+      const result = await this.adapters.startActivity(activity, this.transaction);
+      if (Array.isArray(result?.parkInputs) && (
+        id === "s1.jd00.nozomi-park-rescue-main.scene" ||
+        id === "s1.jd00.nozomi-park-rescue-alternate.scene"
+      )) return {parkInputs: result.parkInputs};
+      return this.requireAccepted(result, `activity ${id}`);
     }
     default:
       throw new Error(`unsupported presentation command ${event?.name}`);

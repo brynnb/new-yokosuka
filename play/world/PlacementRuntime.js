@@ -1,30 +1,38 @@
-import * as BABYLON from "@babylonjs/core";
-import {
-  fetchAsset,
-  getStandaloneTexturePack,
-  getTexturePack,
-} from "../../src/assetLoader.js";
 import { jomoObjectBehavior } from "../../src/JomoObjectRegistry.js";
 import {
   mapTransitionForDoor,
   mapTransitionForObject,
 } from "../../src/MapTransitions.js";
-import { Mt5Loader } from "../../src/Mt5Loader.js";
 import {
   auditRuntimePlacementRoots,
   summarizeRuntimePlacementAudit,
 } from "../../src/RuntimePlacementAudit.js";
+import { readPlacementModelAssets, createPlacementModelLoader,
+  groupWorldPlacements, preparePlacementRoots, placementInitiallyEnabled,
+} from "../../src/rendering/WorldPlacementAssets.js";
+import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
 import {
-  configureMt5TexturePack,
-} from "../assets/configureMt5TexturePack.js";
+  freezeMaterialsInScene,
+  freezeStaticMeshBounds,
+} from "../../src/rendering/SceneResources.js";
 
-function freezePlacedRoot(root, freezeWorldMatrices = true) {
+function freezePlacedRoot(root, freezeWorldMatrices = true, materialsToFreeze = null) {
   for (const node of [root, ...root.getDescendants(false)]) {
-    node.computeWorldMatrix?.(true);
-    if (freezeWorldMatrices) node.freezeWorldMatrix?.();
-    node.material?.freeze?.();
+    if (freezeWorldMatrices) {
+      freezeStaticMeshBounds(node);
+    } else {
+      node.computeWorldMatrix?.(true);
+    }
+    // Prepared copies share materials (including with scenery). Binding must
+    // still update for each copy's transform, lights and visibility.
+    if (!root._preparedModelTemplate && node.material && !node.material.isFrozen) {
+      if (materialsToFreeze) materialsToFreeze.add(node.material);
+      else node.material.freeze?.();
+    }
   }
 }
+
+export { applyPlacementTransform } from "../../src/rendering/WorldPlacementAssets.js";
 
 export class PlacementRuntime {
   constructor({
@@ -59,21 +67,16 @@ export class PlacementRuntime {
     this.localDebug = localDebug;
   }
 
-  async load(placements, onModelLoaded = null, worldId = null) {
+  async load(placements, onModelLoaded = null, worldId = null, {signal, preparedModels} = {}) {
     if (!placements?.length) return;
     const placedRoots = [];
     const placementAuditRecords = [];
-    const placementsByModel = new Map();
-    for (const placement of placements) {
-      const modelPlacements = placementsByModel.get(placement.model) || [];
-      modelPlacements.push(placement);
-      placementsByModel.set(placement.model, modelPlacements);
-    }
-
-    const groups = [...placementsByModel];
+    const materialsToFreeze = new Set();
+    const groups = groupWorldPlacements(placements);
     let nextGroup = 0;
     const loadNextGroup = async () => {
       while (nextGroup < groups.length) {
+        signal?.throwIfAborted();
         const [model, modelPlacements] = groups[nextGroup++];
         await this.loadModelGroup({
           model,
@@ -81,16 +84,25 @@ export class PlacementRuntime {
           worldId,
           placedRoots,
           placementAuditRecords,
+          materialsToFreeze,
+          signal, preparedModels,
         });
         onModelLoaded?.();
       }
     };
-    await Promise.all(
+    const results = await Promise.allSettled(
       Array.from(
         { length: Math.min(6, groups.length) },
         () => loadNextGroup(),
       ),
     );
+    // Drain all started assembly before the world owner can dispose resources.
+    const failed = results.find(result => result.status === "rejected");
+    if (failed) throw failed.reason;
+    signal?.throwIfAborted();
+    if (materialsToFreeze.size > 0) {
+      freezeMaterialsInScene(this.scene, materialsToFreeze);
+    }
     this.doorInteractions.resolvePairedSlidingPanels();
     await this.authMovementRuntime.register(placedRoots);
     const placementAudit = summarizeRuntimePlacementAudit(
@@ -119,59 +131,39 @@ export class PlacementRuntime {
   }
 
   async readModelAssets(model, modelPlacements, signal) {
-    const assetFile = modelPlacements[0]?.assetFile;
-    const texturePackFile = modelPlacements[0]?.texturePackFile;
-    const modelUrl = assetFile
-      ? this.bundledModels[`play/assets/dobuita/${assetFile}`]
-      : null;
-    const texturePackUrl = texturePackFile
-      ? this.bundledTextures[`play/assets/dobuita/${texturePackFile}`]
-      : null;
-    if (assetFile && !modelUrl) {
-      throw new Error(`Missing bundled Dobuita asset ${assetFile}.`);
-    }
-    if (texturePackFile && !texturePackUrl) {
-      throw new Error(
-        `Missing bundled Dobuita texture pack ${texturePackFile}.`,
-      );
-    }
-    const [modelBuffer, primaryTexturePack] = await Promise.all([
-      modelUrl ? this.fetchArrayBuffer(modelUrl, {signal})
-        : fetchAsset(model).then(response => response.arrayBuffer()),
-      texturePackUrl
-        ? this.fetchArrayBuffer(texturePackUrl, {signal})
-        : getTexturePack(modelPlacements[0]?.texturePackModel || model),
-    ]);
-    const texturePack = await getStandaloneTexturePack(
-      model,
-      modelBuffer,
-      primaryTexturePack,
-    );
-    signal?.throwIfAborted();
-    return {modelBuffer, texturePack};
+    return readPlacementModelAssets(model, modelPlacements, signal, {
+      bundledModels: this.bundledModels, bundledTextures: this.bundledTextures,
+      fetchArrayBuffer: this.fetchArrayBuffer,
+    });
   }
 
-  async loadModelGroup({model, modelPlacements, worldId, placedRoots, placementAuditRecords}) {
-    const {modelBuffer, texturePack} = await this.readModelAssets(model, modelPlacements);
-    const placementLoader = new Mt5Loader(this.scene);
-    configureMt5TexturePack(placementLoader, texturePack);
+  async loadModelGroup({
+    model,
+    modelPlacements,
+    worldId,
+    placedRoots,
+    placementAuditRecords,
+    materialsToFreeze,
+    signal,
+    preparedModels,
+  }) {
+    const prepared = preparedModels?.hasModel(model);
+    let modelBuffer, texturePack, placementLoader;
+    if (!prepared) {
+      ({modelBuffer, texturePack} = await this.readModelAssets(model, modelPlacements, signal));
+      placementLoader = createPlacementModelLoader(this.scene, texturePack);
+    }
 
     for (const [index, placement] of modelPlacements.entries()) {
-      const roots = await placementLoader.load(modelBuffer, texturePack);
+      signal?.throwIfAborted();
+      const roots = prepared ? preparedModels.instantiate(model) : await placementLoader.load(modelBuffer, texturePack);
+      // Track ownership before registration so failed/cancelled assembly is
+      // included in the normal world teardown too.
+      preparePlacementRoots(roots, placement, index, this.state);
+      signal?.throwIfAborted();
       const configuredRoots = [];
       for (const root of roots) {
-        root.name = `${root.name}_${model}_${index}`;
-        root._filename = model;
-        root._runtimePlacement = true;
-        root._runtimePlacementRecord = placement;
         placedRoots.push(root);
-        root.position.set(...placement.position);
-        if (placement.rotationDegrees) {
-          root.rotationQuaternion = Mt5Loader.sourceOrderQuaternion(
-            ...placement.rotationDegrees.map(BABYLON.Tools.ToRadians),
-          );
-        }
-        if (placement.scale) root.scaling.set(...placement.scale);
         this.setMetadata(root, "runtimeObject", {
           root,
           model,
@@ -189,21 +181,25 @@ export class PlacementRuntime {
             transition: objectTransition,
           });
         }
-        if (placement.runtime?.nativeStaticTransition === true) {
-          const staticDoorTransition = mapTransitionForDoor({
-            worldId,
-            objectTag: placement.runtime?.objectTag,
-            model,
-            doorSelector: placement.runtime?.doorSelector,
-          });
-          if (!staticDoorTransition) {
-            throw new Error(
-              `Missing static transition route for ${worldId}:${model}.`,
-            );
-          }
+        const doorTransition = mapTransitionForDoor({
+          worldId,
+          objectTag: placement.runtime?.objectTag,
+          model,
+          doorSelector: placement.runtime?.doorSelector,
+        });
+        if (placement.runtime?.nativeStaticTransition === true && !doorTransition) {
+          throw new Error(
+            `Missing static transition route for ${worldId}:${model}.`,
+          );
+        }
+        if (doorTransition) {
+          // Verified physical-door destinations apply to ordinary animated
+          // doors too. Requiring the proxy-only flag sends those entrances
+          // into old closed-check scripts whose dispatcher numbers are not
+          // physical selectors (Russiya/selector 1 exposed this mismatch).
           this.setMetadata(root, "interactiveMapTransition", {
             root,
-            transition: staticDoorTransition,
+            transition: doorTransition,
           });
         }
         const behavior = jomoObjectBehavior(
@@ -230,14 +226,25 @@ export class PlacementRuntime {
           );
         }
         this.inspectableInteractions.registerAmbient(root, behavior);
-        configuredRoots.push({ root, behavior });
+        configuredRoots.push({ root, behavior, objectTransition });
       }
 
       placementAuditRecords.push(
         ...auditRuntimePlacementRoots(placement, roots),
       );
-      for (const { root, behavior } of configuredRoots) {
-        if (behavior.initiallyEnabled === false) root.setEnabled(false);
+      for (const { root, behavior, objectTransition } of configuredRoots) {
+        // A world travel target remains available during exploration even if
+        // its model also participates in an authored cutscene (the harbor bus).
+        // Cutscene-only props still follow their native initial visibility.
+        if (!placementInitiallyEnabled(placement, worldId, behavior)) root.setEnabled(false);
+        const hasAmbientAnimation = Boolean(
+          behavior.ambientAnimation && behavior.ambientAnimation.autoPlay !== false,
+        );
+        if (hasAmbientAnimation) {
+          for (const node of [root, ...root.getDescendants(false)]) {
+            markWorldMeshDynamic(node);
+          }
+        }
         freezePlacedRoot(
           root,
           (
@@ -246,10 +253,12 @@ export class PlacementRuntime {
             || behavior.kind === "passive-scenery"
             || behavior.kind === "state-dependent-cutscene-prop"
           )
-            && !placement.runtime?.authoredMovementFile,
+            && !placement.runtime?.authoredMovementFile
+            && !hasAmbientAnimation,
+          materialsToFreeze,
         );
       }
-      this.state.currentMeshes.push(...roots);
+      if (prepared) await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
 

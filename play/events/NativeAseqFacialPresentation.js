@@ -1,9 +1,11 @@
 import * as BABYLON from "@babylonjs/core";
+import { resolveNativeAseqGazeTarget } from "./NativeAseqGazeTarget.js";
 import { parseFaceTable } from "../../src/FaceTable.js";
 import {
   integrateBodyFaceSurface,
   restoreBodyFaceSurface,
 } from "../../src/FaceSurfaceIntegration.js";
+import { applyBodyAttachmentSeam } from "../../src/NativeAttachmentSeam.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import { configureMt5TexturePack } from "../assets/configureMt5TexturePack.js";
 import {
@@ -11,10 +13,11 @@ import {
   nativeFaceEyeTargetAngles,
 } from "../../src/NativeFaceGaze.js";
 import { NativeLipSyncCuePlayer } from "../../src/NativeLipSync.js";
+import { resolveGenericFaceMorph } from "../../src/GenericFaceMorph.js";
+import { NativeGenericFaceSpeech } from "../../src/NativeGenericFaceSpeech.js";
 import {
   evaluateNativeTalkVertices,
   nativeTalkActorPoses,
-  neutralNativeTalkActorPoses,
   NativeTalkDeltaTransition,
   parseNativeTalkPoseAsset,
 } from "../../src/NativeTalkPoses.js";
@@ -182,6 +185,7 @@ export class NativeAseqFacialPresentation {
     this.poseStates = new Map();
     this.active = null;
     this.program = null;
+    this.revision = 0;
   }
 
   async prepare({ actors: actorTags } = {}) {
@@ -201,6 +205,7 @@ export class NativeAseqFacialPresentation {
   begin(owner, actorTags) {
     if (this.active) throw new Error("AUTH faces are already owned");
     const faces = new Map();
+    const genericFaces = new Map();
     try {
       for (const value of actorTags) {
         const actorTag = String(value || "").toUpperCase();
@@ -208,7 +213,18 @@ export class NativeAseqFacialPresentation {
         if (this.definitions.has(actorTag) && !entry) {
           throw new Error(`AUTH FACE asset for ${actorTag} was not prepared`);
         }
-        if (!entry) continue;
+        if (!entry) {
+          // Generic NPC bodies already carry original closed/open mouth
+          // targets. Reuse dialogue's structural binding, never a guessed jaw
+          // bone or a detailed FACE from a different body variant.
+          if (genericFaces.has(actorTag)) continue;
+          const actor = this.actors.activeActor(actorTag);
+          const binding = resolveGenericFaceMorph(actor?.model);
+          if (binding) genericFaces.set(actorTag, {
+            actorTag, actor, speech: new NativeGenericFaceSpeech(binding), voiceCue: null,
+          });
+          continue;
+        }
         const face = this.program
           ? this.program.faces.get(actorTag)
           : this.#acquireFace(actorTag, entry);
@@ -218,10 +234,12 @@ export class NativeAseqFacialPresentation {
         entry.root.setEnabled(true);
         faces.set(actorTag, face);
       }
-      this.active = { owner, faces, lastFrame: 0 };
+      this.active = { owner, faces, genericFaces, lastFrame: 0 };
       for (const face of faces.values()) this.#applyVertices(face);
       return true;
     } catch (error) {
+      this.active = null;
+      for (const face of genericFaces.values()) face.speech.stop();
       if (!this.program) {
         for (const face of faces.values()) this.#releaseFace(face, {
           preservePose: true,
@@ -267,10 +285,21 @@ export class NativeAseqFacialPresentation {
     return true;
   }
 
+  clear() {
+    this.revision += 1;
+    if (this.active) this.end(this.active.owner);
+    if (this.program) this.endProgram(this.program.owner);
+    for (const entry of this.entries.values()) entry.root.dispose(false, true);
+    this.entries.clear();
+    this.pending.clear();
+    this.poseAssets.clear();
+    this.poseStates.clear();
+  }
+
   play(owner, command) {
     if (
       this.active?.owner !== owner
-      || !["voice", "face-clip", "face-gaze", "face-controller"].includes(command?.name)
+      || !["face-clip", "face-record-param", "face-gaze", "face-controller"].includes(command?.name)
     ) return false;
     if (command.name === "face-controller") {
       const actorTag = String(command.actorTag || "").toUpperCase();
@@ -345,6 +374,35 @@ export class NativeAseqFacialPresentation {
       if (!face) this.poseStates.set(actorTag, state);
       return true;
     }
+    if (command.name === "face-record-param") {
+      const actorTag = String(command.actorTag || "").toUpperCase();
+      const face = this.active.faces.get(actorTag);
+      const entry = face?.entry || this.entries.get(actorTag);
+      if (!entry) {
+        if (this.definitions.has(actorTag)) {
+          throw new Error(`AUTH FACE asset for ${actorTag} was not prepared`);
+        }
+        return true;
+      }
+      const state = face || this.poseStates.get(actorTag)
+        || createPoseState(entry, actorTag);
+      const poseBase = command.poseGroup * 6;
+      const upperPose = poseBase + state.upperSelector;
+      if (
+        !Number.isInteger(command.poseGroup)
+        || command.poseGroup < 0
+        || !Number.isInteger(command.durationNativeTicks)
+        || command.durationNativeTicks < 1
+        || !entry.poses.upperPoses[upperPose]
+      ) throw new Error(`AUTH FACE record param for ${actorTag} is invalid`);
+      state.poseBase = poseBase;
+      state.upper.transition(
+        entry.poses.upperPoses[upperPose],
+        command.durationNativeTicks,
+      );
+      if (!face) this.poseStates.set(actorTag, state);
+      return true;
+    }
     if (command.name === "face-clip") {
       const actorTag = String(command.actorTag || "").toUpperCase();
       const face = this.active.faces.get(actorTag);
@@ -358,20 +416,21 @@ export class NativeAseqFacialPresentation {
       const state = face || this.poseStates.get(actorTag)
         || createPoseState(entry, actorTag);
       const poseBase = command.clipGroup * 6;
+      const effectiveSelector = command.selector === -1 ? 0 : command.selector;
       const upperPose = poseBase + state.upperSelector;
-      const expressionPose = poseBase + command.selector;
+      const expressionPose = poseBase + effectiveSelector;
       if (
         !Number.isInteger(command.clipGroup)
         || command.clipGroup < 0
         || !Number.isInteger(command.selector)
-        || command.selector < 0
+        || command.selector < -1
         || !Number.isInteger(command.durationNativeTicks)
         || command.durationNativeTicks < 1
         || !entry.poses.upperPoses[upperPose]
         || !entry.poses.mouthPoses[expressionPose]
       ) throw new Error(`AUTH FACE clip for ${actorTag} is invalid`);
       state.poseBase = poseBase;
-      state.expressionSelector = command.selector;
+      state.expressionSelector = effectiveSelector;
       state.upper.transition(
         entry.poses.upperPoses[upperPose],
         command.durationNativeTicks,
@@ -383,32 +442,34 @@ export class NativeAseqFacialPresentation {
       if (!face) this.poseStates.set(actorTag, state);
       return true;
     }
-    const speakerId = String(
-      command.audio?.speakerId || command.speakerId || command.actorTag || "",
-    ).toUpperCase();
-    const face = this.active.faces.get(speakerId);
-    // Some opening voices belong to actors without a proven detailed FACE
-    // resource. Audio remains valid and is deliberately not redirected to a
-    // different character.
-    if (!face || !command.audio?.lipSync) return true;
-    if (!face.lipSync.start(command.audio.lipSync)) return true;
-    const state = face.lipSync.snapshot();
-    face.cueIndex = state.cueIndex;
-    face.prefetched = state.prefetched;
-    face.mouth.transition(
-      face.entry.poses.mouthPoses[face.poseBase + state.pose],
-      state.transitionTicksRemaining,
-    );
     return true;
   }
 
-  apply(owner, { frame } = {}) {
+  apply(owner, { frame, voiceCues = new Map() } = {}) {
     if (this.active?.owner !== owner) return false;
     const targetFrame = frame ?? this.active.lastFrame;
     if (
       !Number.isInteger(targetFrame)
       || targetFrame < this.active.lastFrame
     ) return false;
+    for (const face of this.active.faces.values()) {
+      this.#syncVoice(face, voiceCues.get(face.actorTag));
+    }
+    for (const face of this.active.genericFaces.values()) {
+      const cue = voiceCues.get(face.actorTag);
+      const next = cue?.command.audio?.lipSync ? cue : null;
+      if (face.voiceCue !== next) {
+        if (next) face.speech.start(next.command.audio.lipSync);
+        else face.speech.finish();
+        face.voiceCue = next;
+      }
+      if (next) {
+        // A paused/buffering voice holds its pose. Shot changes and re-entry
+        // seek the original cue using the audio clock, not the AUTH shot clock.
+        face.speech.seekFrame(Math.max(0, Math.floor((next.positionSeconds || 0) * 30)));
+      } else face.speech.advance(targetFrame - this.active.lastFrame);
+    }
+    const advancedTicks = Math.max(0, targetFrame - this.active.lastFrame);
     while (this.active.lastFrame < targetFrame) {
       this.active.lastFrame += 1;
       for (const face of this.active.faces.values()) this.#advanceFace(face);
@@ -423,23 +484,29 @@ export class NativeAseqFacialPresentation {
       const routedMatrices = new Map([
         [face.entry.definition.faceRootRenderKey, matrix],
       ]);
-      this.#applyEyeGaze(face, matrix, routedMatrices);
+      this.#applyEyeGaze(face, matrix, routedMatrices, { stepTicks: advancedTicks });
       face.entry.loader.applyCharacterRigWorldMatrices(
         face.entry.root,
         routedMatrices,
+        // Some FACE resources have geometry ABOVE render key 3 (MGR's four
+        // neck rings). Mount the whole resource in attachment space, not just
+        // its animated face/eye subtree, or its neck stays at the model origin.
+        { rootTransform: Mt5Loader.rowMultiply(face.entry.inverseAttachmentBind, matrix) },
       );
-      this.#applyVertices(face);
+      this.#applyVertices(face, true);
     }
     return true;
   }
 
   end(owner) {
     if (this.active?.owner !== owner) return false;
+    if (!this.program) {
+      for (const face of this.active.genericFaces.values()) face.speech.stop();
+    }
     if (this.program) {
       for (const face of this.active.faces.values()) {
-        face.lipSync.stop();
-        face.cueIndex = -1;
-        face.prefetched = false;
+        // Visibility belongs to the shot; the voice cue belongs to the audio
+        // session and is rebound at its current time in the next visible shot.
         face.entry.root.setEnabled(false);
       }
     } else {
@@ -503,24 +570,27 @@ export class NativeAseqFacialPresentation {
   async #prepareActor(actorTag) {
     if (this.entries.has(actorTag)) return this.entries.get(actorTag);
     if (this.pending.has(actorTag)) return this.pending.get(actorTag);
-    const pending = this.#loadActor(actorTag);
-    this.pending.set(actorTag, pending);
-    try {
-      const entry = await pending;
+    const revision = this.revision;
+    const pending = this.#loadActor(actorTag).then(entry => {
+      if (revision !== this.revision) {
+        entry.root.dispose(false, true);
+        throw new DOMException("FACE preparation cancelled", "AbortError");
+      }
       this.entries.set(actorTag, entry);
       return entry;
-    } finally {
-      this.pending.delete(actorTag);
-    }
+    }).finally(() => {
+      if (this.pending.get(actorTag) === pending) this.pending.delete(actorTag);
+    });
+    this.pending.set(actorTag, pending);
+    return pending;
   }
 
   async #loadActor(actorTag) {
     const definition = this.definitions.get(actorTag);
-    const neutralFallback = definition.poses?.kind === "neutral-fallback";
     const [modelBuffer, tableBuffer, poseAsset, texturePack] = await Promise.all([
       verifiedAsset(this.loadAsset, definition.model, `${actorTag} FACE model`),
       verifiedAsset(this.loadAsset, definition.table, `${actorTag} FTBL`),
-      neutralFallback ? null : this.#loadPoseAsset(definition.poses),
+      this.#loadPoseAsset(definition.poses),
       definition.texturePack
         ? verifiedAsset(
             this.loadAsset,
@@ -535,7 +605,7 @@ export class NativeAseqFacialPresentation {
       nativeTwiddledRectUV: true,
       textureAddressMode: "clamp",
       characterRigMode: "gpu",
-      orientTriangleWindingToNormals: true,
+      respectStripWindingSign: true,
       materialSideOrientation: null,
     });
     if (texturePack) configureMt5TexturePack(loader, texturePack);
@@ -560,17 +630,11 @@ export class NativeAseqFacialPresentation {
         || eyeNodes.some(node => !node)
       ) throw new Error(`${actorTag} FACE eye nodes are unavailable`);
       const table = parseFaceTable(tableBuffer, { vertexCount });
-      const poses = neutralFallback
-        ? neutralNativeTalkActorPoses({
-            actorTag: definition.poses.actorTag,
-            faceCode: definition.faceCode,
-            tableSha256: definition.table.sha256,
-          })
-        : nativeTalkActorPoses(
-            poseAsset,
-            definition.poses.actorTag,
-            definition.table.sha256,
-          );
+      const poses = nativeTalkActorPoses(
+        poseAsset,
+        definition.poses.actorTag,
+        definition.table.sha256,
+      );
       const sourcePositions = new Float32Array(vertexCount * 3);
       for (let vertexIndex = 0; vertexIndex < vertexCount; vertexIndex += 1) {
         const source = loader.globalVertices[
@@ -594,6 +658,7 @@ export class NativeAseqFacialPresentation {
         loader,
         root,
         primaryNode,
+        inverseAttachmentBind: Mt5Loader.inverseAffineRow(loader.sourceWorldMatrixForNode(primaryNode)),
         primaryVertexBase: primaryNode.model.vertexBase,
         primaryMeshes: meshes,
         eyeNodes,
@@ -619,7 +684,7 @@ export class NativeAseqFacialPresentation {
     try {
       return await pending;
     } catch (error) {
-      this.poseAssets.delete(key);
+      if (this.poseAssets.get(key) === pending) this.poseAssets.delete(key);
       throw error;
     }
   }
@@ -650,8 +715,44 @@ export class NativeAseqFacialPresentation {
     face.entry.root.parent = null;
   }
 
-  #advanceFace(face) {
-    face.mouth.advanceTick();
+  #syncVoice(face, cue) {
+    const next = cue?.command.audio?.lipSync ? cue : null;
+    const target = Math.max(0, Math.floor((next?.positionSeconds || 0) * 30));
+    if (face.voiceCue !== next || target < face.voiceFrame) {
+      const previous = face.voiceCue;
+      face.voiceCue = next;
+      face.voiceFrame = 0;
+      face.lipSync.stop();
+      if (next) face.lipSync.start(next.command.audio.lipSync);
+      else if (!previous) return;
+      const state = face.lipSync.snapshot();
+      face.cueIndex = next ? state.cueIndex : -1;
+      face.prefetched = next ? state.prefetched : false;
+      // Preserve an active 0x0113 expression when a voice line finishes instead
+      // of clobbering the mouth back to neutral pose 0.
+      const restingPose = !next
+        && Number.isInteger(face.expressionSelector)
+        && face.expressionSelector > 0
+        && face.entry.poses.mouthPoses[face.poseBase + face.expressionSelector]
+        ? face.expressionSelector
+        : state.pose;
+      face.mouth.transition(
+        face.entry.poses.mouthPoses[face.poseBase + (next ? state.pose : restingPose)],
+        next ? state.transitionTicksRemaining : 8,
+      );
+    }
+    if (!next) return;
+    // Use the playing clip's time, not the new shot's frame zero. This also
+    // catches up an actor returning from an offscreen shot without retaining
+    // its old meshes, and holds the mouth while audio is buffering/paused.
+    while (face.voiceFrame < target) {
+      face.voiceFrame += 1;
+      face.mouth.advanceTick();
+      this.#advanceVoice(face);
+    }
+  }
+
+  #advanceVoice(face) {
     const state = face.lipSync.advance(1);
     if (
       state.cueIndex !== face.cueIndex
@@ -665,6 +766,10 @@ export class NativeAseqFacialPresentation {
       );
     }
 
+  }
+
+  #advanceFace(face) {
+    if (!face.voiceCue) face.mouth.advanceTick();
     face.upper.advanceTick();
     if (face.upper.ticksRemaining === 0 && !face.controllerDrivenClose) {
       if (face.blinkPhase === "closing") {
@@ -722,54 +827,20 @@ export class NativeAseqFacialPresentation {
   }
 
   #resolveGazeTargetWorld(target) {
-    if (
-      target?.kind === "world-point"
-      && Array.isArray(target.position)
-      && target.position.length === 3
-      && target.position.every(Number.isFinite)
-    ) {
-      // AUTH/world script coordinates use the native scene X convention;
-      // NativeAseqBabylonActors reflects that component when placing actors.
-      return [-target.position[0], target.position[1], target.position[2]];
-    }
-    if (
-      target?.kind !== "actor-component"
-      || typeof target.actorTag !== "string"
-      || !Number.isInteger(target.selector)
-      || target.selector < -1
-      || target.selector > 127
-      || !Array.isArray(target.offset)
-      || target.offset.length !== 3
-      || !target.offset.every(Number.isFinite)
-    ) throw new Error("AUTH FACE gaze target is invalid");
-    const position = this.actors.componentWorldPosition(
-      target.actorTag,
-      target.selector,
-    );
-    if (!Array.isArray(position) || position.length !== 3) {
-      const component = target.selector === -1 ? "" : `:${target.selector}`;
-      throw new Error(
-        `AUTH FACE gaze target ${target.actorTag}${component} is unavailable`,
-      );
-    }
-    const world = BABYLON.Vector3.FromArray(position);
-    world.addInPlace(new BABYLON.Vector3(
-      -target.offset[0],
-      target.offset[1],
-      target.offset[2],
-    ));
-    return world.asArray();
+    return resolveNativeAseqGazeTarget(this.actors, target);
   }
 
-  #applyEyeGaze(face, faceMatrix, routedMatrices) {
+  #applyEyeGaze(face, faceMatrix, routedMatrices, options = { stepGaze: true }) {
     if (face.gazePendingTarget) {
       // AUTH body motion is applied immediately before FACE presentation.
-      // Resolve actor-component requests here so operation 0x0019 observes
-      // the target controller matrix from the same authored frame.
+      // Re-resolve dynamic actor-component / object-base targets every frame so
+      // detailed eyes keep tracking moving targets alongside the neck controller.
       face.gazeTargetWorld = this.#resolveGazeTargetWorld(
         face.gazePendingTarget,
       );
-      face.gazePendingTarget = null;
+      const isDynamic = face.gazePendingTarget.kind === "actor-component"
+        || face.gazePendingTarget.kind === "object-base";
+      if (!isDynamic) face.gazePendingTarget = null;
     }
     let targetSource = null;
     if (face.gazeTargetWorld) {
@@ -790,6 +861,7 @@ export class NativeAseqFacialPresentation {
     }
 
     const limits = face.entry.table.eyeAngleLimits.radians;
+    const steps = Number.isInteger(options?.stepTicks) ? Math.max(0, options.stepTicks) : (options?.stepGaze ? 1 : 0);
     let nextTicksRemaining = face.gazeTicksRemaining;
     for (const [index, eyeNode] of face.entry.eyeNodes.entries()) {
       const desired = targetSource
@@ -800,19 +872,21 @@ export class NativeAseqFacialPresentation {
             horizontalLimits: limits.eyes[index],
           })
         : { vertical: 0, horizontal: 0 };
-      const next = advanceNativeFaceEyeAngles(
-        face.eyeAngles[index],
-        desired,
-        face.gazeTicksRemaining,
-      );
+      let current = face.eyeAngles[index];
+      let ticksLeft = face.gazeTicksRemaining;
+      for (let step = 0; step < steps; step += 1) {
+        const stepped = advanceNativeFaceEyeAngles(current, desired, ticksLeft);
+        current = { vertical: stepped.vertical, horizontal: stepped.horizontal };
+        ticksLeft = stepped.ticksRemaining;
+      }
       face.eyeAngles[index] = {
-        vertical: next.vertical,
-        horizontal: next.horizontal,
+        vertical: current.vertical,
+        horizontal: current.horizontal,
       };
-      nextTicksRemaining = next.ticksRemaining;
+      nextTicksRemaining = ticksLeft;
       const gazeRotation = Mt5Loader.rowMultiply(
-        Mt5Loader.rowRotationY(next.vertical),
-        Mt5Loader.rowRotationZ(next.horizontal),
+        Mt5Loader.rowRotationY(current.vertical),
+        Mt5Loader.rowRotationZ(current.horizontal),
       );
       const local = Mt5Loader.rowMultiply(
         gazeRotation,
@@ -826,7 +900,7 @@ export class NativeAseqFacialPresentation {
     face.gazeTicksRemaining = nextTicksRemaining;
   }
 
-  #applyVertices(face) {
+  #applyVertices(face, updateSeam = false) {
     const positions = evaluateNativeTalkVertices({
       sourcePositions: face.entry.sourcePositions,
       vertexContributions: face.entry.table.vertexContributions,
@@ -841,7 +915,7 @@ export class NativeAseqFacialPresentation {
       for (let index = 0; index < mesh._mt5SourceVertexIndices.length; index += 1) {
         // Signed root-strip indices belong to the body attachment seam, not
         // the FACE table. They were rebound when the two surfaces met and
-        // must continue following the shared head bone instead of being
+        // receive the body's current seam deformation below instead of being
         // mistaken for morphable FACE vertex zero.
         if (mesh._mt5ExternalParentVertexOffsets?.[index] < 0) continue;
         const localIndex = mesh._mt5SourceVertexIndices[index] - vertexBase;
@@ -858,6 +932,9 @@ export class NativeAseqFacialPresentation {
         output[outputOffset + 1] = positions[sourceOffset + 1];
         output[outputOffset + 2] = positions[sourceOffset + 2];
       }
+      // begin() also restores morphs before the head matrix is routed. Only
+      // transfer animated seam positions after both rigs have the current pose.
+      if (updateSeam) applyBodyAttachmentSeam(face.surfaceIntegration, mesh, output);
       mesh.updateVerticesData(
         BABYLON.VertexBuffer.PositionKind,
         output,

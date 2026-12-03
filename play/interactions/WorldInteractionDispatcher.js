@@ -10,6 +10,7 @@ import { pickArcadeInteraction } from "../arcade/ArcadePicking.js";
 import { isDirectShenmue2DoorPick } from "../world/Shenmue2NativeDoors.js";
 import { isNativeLayerDoorBlocker } from "../world/TimedTransitionAccess.js";
 import { logicalDoorScriptObject } from "./DoorInteractions.js";
+import {containerInteractionAllowed} from "../../src/JomoContainerOwnership.js";
 
 const INTERACTION_DISTANCE = 10;
 
@@ -32,7 +33,9 @@ export class WorldInteractionDispatcher {
     poolRuntime,
     scene,
     scriptedInteractions,
+    storyObjects = null,
     travelTransitions,
+    worldActionVignettes = null,
     worldMapLayerState,
   }) {
     Object.assign(this, {
@@ -49,7 +52,9 @@ export class WorldInteractionDispatcher {
       poolRuntime,
       scene,
       scriptedInteractions,
+      storyObjects,
       travelTransitions,
+      worldActionVignettes,
       worldMapLayerState,
     });
     this.observer = null;
@@ -185,6 +190,11 @@ export class WorldInteractionDispatcher {
       this.camera,
     );
     const metadata = interactionPick?.pickedMesh?.metadata || {};
+    const surface = this.storyObjects?.pickSurface(interactionPick);
+    if (surface) {
+      if (horizontalDistance(this.getActorPosition(), surface.position) <= INTERACTION_DISTANCE) this.activateInspectable(surface);
+      return;
+    }
     const door = metadata.interactiveDoor;
     if (this.doorIsBlocked(interactionPick, door)) return;
     if (!isDirectShenmue2DoorPick(door, pointerInfo.pickInfo)) return;
@@ -206,8 +216,10 @@ export class WorldInteractionDispatcher {
 
   isInteractiveMesh(mesh) {
     const metadata = mesh.metadata;
+    if(metadata?.interactiveInspectable && !containerInteractionAllowed(metadata.interactiveInspectable.root))return false;
     return Boolean(
-      metadata?.interactiveDrawer
+      this.storyObjects?.isSurfaceMesh(mesh)
+      || metadata?.interactiveDrawer
       || metadata?.interactiveDoor
       || metadata?.interactiveClock
       || metadata?.interactiveInspectable
@@ -308,7 +320,14 @@ export class WorldInteractionDispatcher {
     const position = root.getAbsolutePosition?.() || root.position;
     if (horizontalDistance(this.getActorPosition(), position)
       > INTERACTION_DISTANCE) return;
+    // MS8S names an upper-floor hinge with the same tag used for its sole
+    // catalogued exit. During the investigation it opens onto an indoor clue.
+    if (targets.door && this.scriptedInteractions.useWarehouseHinge?.(targets.door)) {
+      this.interactions.door.toggle(targets.door);
+      return;
+    }
     if (targets.mapTransition) {
+      if (this.scriptedInteractions.startMapTransition?.(targets.mapTransition)) return;
       if (targets.door) {
         this.travelTransitions.beginDoor(
           targets.door,
@@ -349,6 +368,12 @@ export class WorldInteractionDispatcher {
       });
       if (transition) this.travelTransitions.beginDoor(door, transition);
       else if (door.lockedMessage) {
+        this.worldActionVignettes?.triggerForTarget(world.nativeArea, {
+          objectTag: door.objectTag,
+          root: door.root,
+          lockedMessage: door.lockedMessage,
+          isLockedDoor: true,
+        });
         this.interactions.inspectable.showHint(door.lockedMessage);
       } else this.interactions.door.toggle(door);
     };
@@ -378,7 +403,18 @@ export class WorldInteractionDispatcher {
         if (!this.scriptedInteractions.startNativeObject(
           inspectable,
           objectTag,
-        )) this.interactions.inspectable.inspect(inspectable);
+        )) {
+          const area = this.getWorld?.()?.nativeArea;
+          const result = this.worldActionVignettes?.triggerForTarget(area, {
+            objectTag,
+            model: inspectable.root?._filename || "",
+            root: inspectable.root,
+            label: inspectable.label || inspectable.hint || "",
+          });
+          if (!result?.played) {
+            this.interactions.inspectable.inspect(inspectable);
+          }
+        }
       },
     });
   }

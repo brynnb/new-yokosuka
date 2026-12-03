@@ -43,3 +43,20 @@ test("native FACE gaze reaches a fixed target in the authored tick count", () =>
   assert.ok(Math.abs(current.vertical - target.vertical) < 1e-12);
   assert.ok(Math.abs(current.horizontal - target.horizontal) < 1e-12);
 });
+
+test("native FACE gaze avoids behind-head atan2 wrap discontinuities", () => {
+  const limits = { minimum: -0.3, maximum: 0.3 };
+  const leftBehind = nativeFaceEyeTargetAngles({
+    target: [-1, 0.01, 0],
+    eyeOrigin: [0, 0, 0],
+    verticalLimits: limits,
+    horizontalLimits: limits,
+  });
+  const rightBehind = nativeFaceEyeTargetAngles({
+    target: [-1, -0.01, 0],
+    eyeOrigin: [0, 0, 0],
+    verticalLimits: limits,
+    horizontalLimits: limits,
+  });
+  assert.ok(Math.abs(leftBehind.horizontal - rightBehind.horizontal) < 0.05);
+});

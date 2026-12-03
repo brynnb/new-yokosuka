@@ -7,13 +7,14 @@ import {
 import * as Mt5CoplanarOverlays from './Mt5CoplanarOverlays.js';
 import * as Mt5Transform from './Mt5Transform.js';
 import * as Mt5TexturePolicy from './Mt5TexturePolicy.js';
-import { applyMt5NormalPolicy } from './Mt5NormalPolicy.js';
+import { alignMt5CharacterSurfaceOrientations, applyMt5NormalPolicy } from './Mt5NormalPolicy.js';
 import {
-    applyMt5OverlayDefinition,
+    applyModelOverlayDefinition,
     overlayDefinitionForFile,
-} from './Mt5OverlayManifest.js';
+} from './ModelDepthOverlays.js';
 import { PvrDecoder } from './PvrDecoder.js';
 import { enableTransparentTriangleSorting } from './rendering/TransparentTriangleSort.js';
+import { SceneStandardMaterial } from './rendering/SceneStandardMaterial.js';
 
 // Alpha-to-coverage needs the fragment's filtered texture alpha. Babylon's
 // normal alpha-test path discards the edge first and then forces every
@@ -21,13 +22,29 @@ import { enableTransparentTriangleSorting } from './rendering/TransparentTriangl
 // smooth. This material compiles the alpha-preserving shader path while still
 // rendering in the opaque/depth-writing queue; multisample coverage, not
 // source-alpha blending, controls which samples are written.
-export class Mt5AlphaToCoverageMaterial extends BABYLON.StandardMaterial {
+export class Mt5AlphaToCoverageMaterial extends SceneStandardMaterial {
     needAlphaBlending() {
         return false;
     }
 
     needAlphaBlendingForMesh() {
         return false;
+    }
+
+    bindForSubMesh(world, mesh, subMesh) {
+        const engine = this.getScene()?.getEngine?.();
+        if (typeof engine?.setAlphaToCoverage === "function") {
+            engine.setAlphaToCoverage(mesh?._mt5DisableAlphaToCoverage !== true);
+        }
+        super.bindForSubMesh(world, mesh, subMesh);
+    }
+
+    unbind() {
+        const engine = this.getScene()?.getEngine?.();
+        if (typeof engine?.setAlphaToCoverage === "function") {
+            engine.setAlphaToCoverage(false);
+        }
+        super.unbind();
     }
 }
 
@@ -46,6 +63,10 @@ export class Mt5Loader {
         this.mirrorCharacterX = options.mirrorCharacterX ?? false;
         this.characterRigSeamEpsilon = options.characterRigSeamEpsilon ?? 1e-5;
         this.backFaceCulling = options.backFaceCulling ?? true;
+        // Most map-only untextured shapes are collision/trigger markers. A
+        // caller with a source-backed visual asset can opt in explicitly;
+        // the absence of UVs alone does not prove geometry is non-visual.
+        this.includeUntexturedGeometry = options.includeUntexturedGeometry ?? false;
         this.respectStripWindingSign = options.respectStripWindingSign ?? false;
         this.orientTriangleWindingToNormals = options.orientTriangleWindingToNormals
             ?? false;
@@ -219,16 +240,22 @@ export class Mt5Loader {
         const engine = this.scene?.getEngine?.();
         return Boolean(
             this.alphaToCoverage
+            // Character hair/eyelash textures (and HD character overlays) carry
+            // bright anti-aliased fringe RGB below alpha 0.5 that turns into a
+            // visible halo at night under alpha-to-coverage; keep sharp cutout
+            // alpha-test for characters and hardware alpha-to-coverage for world
+            // foliage, fences, and props.
+            && !this.mirrorCharacterX
             && (engine?.currentSampleCount || 1) > 1
             && typeof engine?.setAlphaToCoverage === "function"
         );
     }
 
-    decodePvrTexture(decoder) {
+    decodePvrTexture(decoder, textureIdBytes = null) {
         const generateMipMaps = typeof this.generateMipMaps === "function"
             ? this.generateMipMaps()
             : this.generateMipMaps;
-        return decoder.decode(this.scene, {
+        const tex = decoder.decode(this.scene, {
             // Alpha-test coverage scaling deliberately changes fractional
             // alpha to keep a binary cutoff's visible pixel count stable.
             // Real alpha-to-coverage consumes fractional alpha directly, so
@@ -236,6 +263,15 @@ export class Mt5Loader {
             preserveAlphaTestCoverage: !this.supportsAlphaToCoverage(),
             generateMipMaps: generateMipMaps !== false,
         });
+        if (tex && textureIdBytes) {
+            const hex = Mt5Loader.textureIdHex(textureIdBytes).toLowerCase();
+            if (hex) {
+                tex._shenmueTextureIdHex = hex;
+                const internal = tex.getInternalTexture?.();
+                if (internal) internal._shenmueTextureIdHex = hex;
+            }
+        }
+        return tex;
     }
 
     configureAlphaToCoverage(mesh, alphaMode) {
@@ -252,12 +288,12 @@ export class Mt5Loader {
         if (typeof engine?.setAlphaToCoverage !== "function") return false;
 
         mesh._mt5AlphaToCoverage = true;
-        mesh.onBeforeBindObservable.add(() => {
+        mesh._mt5AlphaToCoverageBindObserver = mesh.onBeforeBindObservable.add(() => {
             if (!mesh._mt5DisableAlphaToCoverage) {
                 engine.setAlphaToCoverage(true);
             }
         });
-        mesh.onAfterRenderObservable.add(() => {
+        mesh._mt5AlphaToCoverageAfterObserver = mesh.onAfterRenderObservable.add(() => {
             engine.setAlphaToCoverage(false);
         });
         return true;
@@ -995,6 +1031,76 @@ export class Mt5Loader {
     }
 
     buildCharacterRigSeamGroups(modelRoot, nodes) {
+        // Shenmue I's SH-4 HRCM renderer (0x0c091040 -> 0x0c1edfa0 ->
+        // 0x0c1edac0/0x0c1ef060 -> 0x0c1ed4ea -> 0x0c1edb80) transforms each
+        // node's own vertices by strictly one matrix into a contiguous stack
+        // buffer and resolves negative strip indices directly against the
+        // parent's already-transformed vertices. Real MT5/CHRM files therefore
+        // carry exact cross-node seam identity in _mt5SourceVertexIndices;
+        // using that table directly avoids spatial 1e-5 collisions between
+        // exterior/lining layers and sibling-through-parent merges.
+        const sourceOwners = Mt5CharacterRig.buildMt5SourceVertexOwners(nodes);
+        modelRoot._mt5SourceVertexOwners = sourceOwners;
+        if (sourceOwners.size > 0) {
+            const bySourceId = new Map();
+            nodes.forEach((node, nodeIndex) => {
+                if (!node.mesh || typeof node.mesh.getChildren !== "function") return;
+                const sourceWorld = this.sourceWorldMatrixForNode(node);
+                for (const child of node.mesh.getChildren()) {
+                    if (
+                        !(child instanceof BABYLON.Mesh)
+                        || !child._mt5SourcePositions
+                        || !child._mt5SourceVertexIndices
+                    ) {
+                        continue;
+                    }
+                    const externalOffsets = child._mt5ExternalParentVertexOffsets;
+                    for (
+                        let vertexIndex = 0;
+                        vertexIndex < child._mt5SourceVertexIndices.length;
+                        vertexIndex += 1
+                    ) {
+                        if (externalOffsets && externalOffsets[vertexIndex] < 0) continue;
+                        const sourceId = child._mt5SourceVertexIndices[vertexIndex];
+                        const owner = sourceOwners.get(sourceId);
+                        if (!owner) continue;
+                        const offset = vertexIndex * 3;
+                        let bucket = bySourceId.get(sourceId);
+                        if (!bucket) {
+                            bucket = [];
+                            bySourceId.set(sourceId, bucket);
+                        }
+                        bucket.push({
+                            nodeIndex,
+                            ownerNodeIndex: owner.nodeIndex,
+                            sourceVertexIndex: sourceId,
+                            child,
+                            vertexIndex,
+                            sourcePosition: Mt5Loader.transformRowPoint([
+                                child._mt5SourcePositions[offset],
+                                child._mt5SourcePositions[offset + 1],
+                                child._mt5SourcePositions[offset + 2],
+                            ], sourceWorld),
+                        });
+                    }
+                }
+            });
+            const groups = [];
+            for (const group of bySourceId.values()) {
+                const spansMultipleNodes = (
+                    new Set(group.map((vertex) => vertex.nodeIndex)).size > 1
+                );
+                const hasBorrowedVertex = group.some(
+                    (vertex) => vertex.nodeIndex !== vertex.ownerNodeIndex,
+                );
+                if (spansMultipleNodes || hasBorrowedVertex) {
+                    groups.push(group);
+                }
+            }
+            modelRoot._mt5CharacterRigSeamGroups = groups;
+            return groups;
+        }
+
         const vertices = [];
         nodes.forEach((node, nodeIndex) => {
             if (!node.mesh || typeof node.mesh.getChildren !== "function") return;
@@ -1038,52 +1144,14 @@ export class Mt5Loader {
     weldCharacterRigSeams(modelRoot, nodes) {
         const groups = modelRoot._mt5CharacterRigSeamGroups
             || this.buildCharacterRigSeamGroups(modelRoot, nodes);
-        const positionsByChild = new Map();
-        const positionsFor = (child) => {
-            if (!positionsByChild.has(child)) {
-                positionsByChild.set(
-                    child,
-                    child.getVerticesData(BABYLON.VertexBuffer.PositionKind),
-                );
-            }
-            return positionsByChild.get(child);
-        };
-
-        for (const group of groups) {
-            const positionByNode = new Map();
-            for (const vertex of group) {
-                const positions = positionsFor(vertex.child);
-                const offset = vertex.vertexIndex * 3;
-                if (!positions || offset + 2 >= positions.length) continue;
-                if (!positionByNode.has(vertex.nodeIndex)) {
-                    positionByNode.set(vertex.nodeIndex, {
-                        sum: [0, 0, 0],
-                        count: 0,
-                    });
-                }
-                const node = positionByNode.get(vertex.nodeIndex);
-                node.sum[0] += positions[offset];
-                node.sum[1] += positions[offset + 1];
-                node.sum[2] += positions[offset + 2];
-                node.count++;
-            }
-            const nodePositions = [...positionByNode.values()].map((node) => (
-                node.sum.map((value) => value / node.count)
-            ));
-            if (nodePositions.length < 2) continue;
-            const blended = [0, 1, 2].map((axis) => (
-                nodePositions.reduce((sum, position) => sum + position[axis], 0)
-                / nodePositions.length
-            ));
-            for (const vertex of group) {
-                const positions = positionsFor(vertex.child);
-                const offset = vertex.vertexIndex * 3;
-                if (!positions || offset + 2 >= positions.length) continue;
-                positions[offset] = blended[0];
-                positions[offset + 1] = blended[1];
-                positions[offset + 2] = blended[2];
-            }
+        // Real MT5 rigs transform borrowed negative-index vertices directly
+        // with their source owner node's world matrix in
+        // bakeCharacterRigWorldTransforms, matching Dreamcast SH-4 vertex
+        // reuse without averaging positions or blurring lining normals.
+        if (modelRoot._mt5SourceVertexOwners?.size > 0) {
+            return groups.length;
         }
+        const positionsByChild = Mt5CharacterRig.weldCharacterRigSeamPositions(groups);
 
         const normalsByChild = new Map();
         for (const [child, positions] of positionsByChild) {
@@ -1188,6 +1256,7 @@ export class Mt5Loader {
         const worldCache = result || new Map();
         worldCache.clear();
         const postTransform = options.postTransform || null;
+        const rootTransform = options.rootTransform || null;
         const worldMatrixFor = (node) => {
             if (worldCache.has(node.addr)) return worldCache.get(node.addr);
 
@@ -1204,7 +1273,7 @@ export class Mt5Loader {
                 const parent = byAddr.get(node.parentAddr);
                 world = parent
                     ? Mt5Loader.rowMultiply(local, worldMatrixFor(parent))
-                    : local;
+                    : rootTransform ? Mt5Loader.rowMultiply(local, rootTransform) : local;
             }
 
             worldCache.set(node.addr, world);
@@ -1222,17 +1291,44 @@ export class Mt5Loader {
         );
         const boneByNodeAddress = new Map();
         const skinByChild = new Map();
+        const sourceOwners = modelRoot._mt5SourceVertexOwners
+            || Mt5CharacterRig.buildMt5SourceVertexOwners(nodes);
+        const useSourceOwnership = (
+            this.characterRigSeamMode === "weld"
+            && sourceOwners.size > 0
+        );
+        const borrowedOwnerAddresses = new Set();
+        if (useSourceOwnership) {
+            for (const node of nodes) {
+                if (!node.mesh || typeof node.mesh.getChildren !== "function") continue;
+                for (const child of node.mesh.getChildren()) {
+                    if (
+                        !(child instanceof BABYLON.Mesh)
+                        || !child._mt5SourceVertexIndices
+                    ) {
+                        continue;
+                    }
+                    const externalOffsets = child._mt5ExternalParentVertexOffsets;
+                    for (let vi = 0; vi < child._mt5SourceVertexIndices.length; vi += 1) {
+                        if (externalOffsets && externalOffsets[vi] < 0) continue;
+                        const owner = sourceOwners.get(child._mt5SourceVertexIndices[vi]);
+                        if (owner && owner.node.addr !== node.addr) {
+                            borrowedOwnerAddresses.add(owner.node.addr);
+                        }
+                    }
+                }
+            }
+        }
 
         nodes.forEach((node, nodeIndex) => {
-            if (!node.mesh || typeof node.mesh.getChildren !== "function") {
-                return;
-            }
-            const children = node.mesh.getChildren().filter((child) => (
-                child instanceof BABYLON.Mesh
-                && child._mt5SourcePositions
-                && child.getTotalVertices() > 0
-            ));
-            if (children.length === 0) return;
+            const children = (node.mesh && typeof node.mesh.getChildren === "function")
+                ? node.mesh.getChildren().filter((child) => (
+                    child instanceof BABYLON.Mesh
+                    && child._mt5SourcePositions
+                    && child.getTotalVertices() > 0
+                ))
+                : [];
+            if (children.length === 0 && !borrowedOwnerAddresses.has(node.addr)) return;
 
             // MT5 render matrices are already absolute. Root-level Babylon
             // bones preserve that representation exactly: the shader receives
@@ -1263,6 +1359,8 @@ export class Mt5Loader {
                 }
                 skinByChild.set(child, {
                     nodeIndex,
+                    node,
+                    boneIndex,
                     indices,
                     weights,
                     maximumInfluencers: 1,
@@ -1270,34 +1368,61 @@ export class Mt5Loader {
             }
         });
 
-        // The CPU character path rewelds duplicate boundary vertices after
-        // every pose. GPU characters cannot rewrite their vertex buffers each
-        // frame, so give every copy of an authored cross-node boundary the
-        // exact same set of adjacent bone influences. Linear skinning then
-        // produces the same averaged boundary position for every copy while
-        // all non-boundary vertices remain rigidly owned by their MT5 node.
-        for (const group of modelRoot._mt5CharacterRigSeamGroups || []) {
-            const boneIndices = [...new Set(group.map((vertex) => {
-                const node = nodes[vertex.nodeIndex];
-                return boneByNodeAddress.get(node?.addr)?.getIndex();
-            }).filter(Number.isInteger))].slice(0, 4);
-            if (boneIndices.length < 2) continue;
-            const weight = 1 / boneIndices.length;
-            for (const vertex of group) {
-                const skin = skinByChild.get(vertex.child);
-                const offset = vertex.vertexIndex * 4;
-                if (!skin || offset + 3 >= skin.indices.length) continue;
-                skin.maximumInfluencers = Math.max(
-                    skin.maximumInfluencers,
-                    boneIndices.length,
-                );
-                for (let influence = 0; influence < 4; influence += 1) {
-                    skin.indices[offset + influence] = (
-                        boneIndices[influence] ?? 0
+        if (useSourceOwnership) {
+            // Match Dreamcast Shenmue I's SH-4 HRCM renderer (0x0c1edac0 /
+            // 0x0c1ef060 + 0x0c1edb80): every borrowed negative-index strip
+            // vertex reuses its source owner node's matrix at weight 1.0,
+            // keeping all cross-node seams closed with zero LBS pinching,
+            // zero sibling cross-pulling, and zero lining contamination.
+            for (const [child, skin] of skinByChild) {
+                const sourceIds = child._mt5SourceVertexIndices;
+                if (!sourceIds) continue;
+                const externalOffsets = child._mt5ExternalParentVertexOffsets;
+                for (let vertexIndex = 0; vertexIndex < sourceIds.length; vertexIndex += 1) {
+                    if (externalOffsets && externalOffsets[vertexIndex] < 0) continue;
+                    const owner = sourceOwners.get(sourceIds[vertexIndex]);
+                    if (!owner || owner.node.addr === skin.node.addr) continue;
+                    const ownerBoneIndex = boneByNodeAddress.get(owner.node.addr)?.getIndex();
+                    if (!Number.isInteger(ownerBoneIndex)) continue;
+                    const offset = vertexIndex * 4;
+                    if (offset + 3 >= skin.indices.length) continue;
+                    skin.indices[offset] = ownerBoneIndex;
+                    skin.indices[offset + 1] = 0;
+                    skin.indices[offset + 2] = 0;
+                    skin.indices[offset + 3] = 0;
+                    skin.weights[offset] = 1;
+                    skin.weights[offset + 1] = 0;
+                    skin.weights[offset + 2] = 0;
+                    skin.weights[offset + 3] = 0;
+                }
+            }
+        } else {
+            // Fallback for synthetic test rigs without authored MT5 vertex
+            // ownership tables: give every copy of a spatial boundary group
+            // identical adjacent-bone weights.
+            for (const group of modelRoot._mt5CharacterRigSeamGroups || []) {
+                const boneIndices = [...new Set(group.map((vertex) => {
+                    const node = nodes[vertex.nodeIndex];
+                    return boneByNodeAddress.get(node?.addr)?.getIndex();
+                }).filter(Number.isInteger))].slice(0, 4);
+                if (boneIndices.length < 2) continue;
+                const weight = 1 / boneIndices.length;
+                for (const vertex of group) {
+                    const skin = skinByChild.get(vertex.child);
+                    const offset = vertex.vertexIndex * 4;
+                    if (!skin || offset + 3 >= skin.indices.length) continue;
+                    skin.maximumInfluencers = Math.max(
+                        skin.maximumInfluencers,
+                        boneIndices.length,
                     );
-                    skin.weights[offset + influence] = (
-                        influence < boneIndices.length ? weight : 0
-                    );
+                    for (let influence = 0; influence < 4; influence += 1) {
+                        skin.indices[offset + influence] = (
+                            boneIndices[influence] ?? 0
+                        );
+                        skin.weights[offset + influence] = (
+                            influence < boneIndices.length ? weight : 0
+                        );
+                    }
                 }
             }
         }
@@ -1385,15 +1510,28 @@ export class Mt5Loader {
             (mesh) => !preservedMeshes.includes(mesh),
         );
         const meshesByMaterial = new Map();
+        const groups = [];
         for (const mesh of mergeableMeshes) {
-            const group = meshesByMaterial.get(mesh.material) || [];
+            let orientations = meshesByMaterial.get(mesh.material);
+            if (!orientations) {
+                orientations = new Map();
+                meshesByMaterial.set(mesh.material, orientations);
+            }
+            // A shared texture/material does not imply a shared front side.
+            // Preserve the authored orientation rather than allowing batching
+            // to change two-sided lighting or one-sided attachment culling.
+            let group = orientations.get(mesh.sideOrientation);
+            if (!group) {
+                group = [];
+                orientations.set(mesh.sideOrientation, group);
+                groups.push(group);
+            }
             group.push(mesh);
-            meshesByMaterial.set(mesh.material, group);
         }
 
         const renderMeshes = [...preservedMeshes];
         let groupIndex = 0;
-        for (const meshes of meshesByMaterial.values()) {
+        for (const meshes of groups) {
             if (meshes.length === 1) {
                 renderMeshes.push(meshes[0]);
                 continue;
@@ -1407,6 +1545,17 @@ export class Mt5Loader {
             const parents = new Map(
                 meshes.map((mesh) => [mesh, mesh.parent]),
             );
+            // Keep exact vertex provenance through batching. A detailed FACE
+            // or HAND may borrow a parent vertex absent from its coarse body
+            // attachment; its animated source then lives in this merged mesh.
+            const sourceVertexIndices = meshes.flatMap(
+                mesh => Array.from(mesh._mt5SourceVertexIndices),
+            );
+            const sourceNodeAddresses = meshes.flatMap(mesh => (
+                mesh._mt5SourceNodeAddresses
+                    ? Array.from(mesh._mt5SourceNodeAddresses)
+                    : Array(mesh.getTotalVertices()).fill(mesh._mt5NodeAddress)
+            ));
             // GPU character source meshes have identity local transforms
             // beneath the mirrored character-content node after pose baking.
             // Detach them before MergeMeshes so that mirror is not baked into
@@ -1428,6 +1577,8 @@ export class Mt5Loader {
                 continue;
             }
             merged.name = `${modelRoot.name}_material_${groupIndex}`;
+            merged._mt5SourceVertexIndices = sourceVertexIndices;
+            merged._mt5SourceNodeAddresses = sourceNodeAddresses;
             groupIndex += 1;
             merged.parent = contentRoot;
             merged.skeleton = rig.skeleton;
@@ -1463,6 +1614,7 @@ export class Mt5Loader {
         // skeleton once after the complete pose is installed so prepare()
         // uploads every subsequent frame instead of retaining the first one.
         rig.skeleton._markAsDirty();
+        rig.skeleton._poseRevision = (rig.skeleton._poseRevision || 0) + 1;
         this.updateCharacterGpuBoundingInfo(
             modelRoot,
             this.characterRigBoundsForMatrices(
@@ -1494,8 +1646,30 @@ export class Mt5Loader {
         if (modelRoot?._mt5CharacterRigSourceBoundsByNode) {
             return modelRoot._mt5CharacterRigSourceBoundsByNode;
         }
-        const boundsByNode = new Map();
-        for (const node of modelRoot?._mt5Nodes || []) {
+        const nodes = modelRoot?._mt5Nodes || [];
+        const sourceOwners = this.characterRigSeamMode === "weld"
+            ? (modelRoot._mt5SourceVertexOwners
+                || (modelRoot._mt5SourceVertexOwners = Mt5CharacterRig.buildMt5SourceVertexOwners(nodes)))
+            : null;
+        const useSourceOwnership = Boolean(sourceOwners && sourceOwners.size > 0);
+        const rangesByNode = new Map();
+        const includePoint = (nodeAddress, x, y, z) => {
+            let range = rangesByNode.get(nodeAddress);
+            if (!range) {
+                range = {
+                    minimum: [Infinity, Infinity, Infinity],
+                    maximum: [-Infinity, -Infinity, -Infinity],
+                };
+                rangesByNode.set(nodeAddress, range);
+            }
+            if (x < range.minimum[0]) range.minimum[0] = x;
+            if (y < range.minimum[1]) range.minimum[1] = y;
+            if (z < range.minimum[2]) range.minimum[2] = z;
+            if (x > range.maximum[0]) range.maximum[0] = x;
+            if (y > range.maximum[1]) range.maximum[1] = y;
+            if (z > range.maximum[2]) range.maximum[2] = z;
+        };
+        for (const node of nodes) {
             if (
                 !node.mesh
                 || node.mesh.isEnabled?.() === false
@@ -1503,42 +1677,64 @@ export class Mt5Loader {
             ) {
                 continue;
             }
-            const minimum = [Infinity, Infinity, Infinity];
-            const maximum = [-Infinity, -Infinity, -Infinity];
             for (const child of node.mesh.getChildren()) {
                 const positions = child._mt5SourcePositions;
                 if (!(child instanceof BABYLON.Mesh) || !positions) continue;
+                const sourceIds = useSourceOwnership ? child._mt5SourceVertexIndices : null;
+                const externalOffsets = child._mt5ExternalParentVertexOffsets;
                 for (let offset = 0; offset < positions.length; offset += 3) {
-                    for (let axis = 0; axis < 3; axis += 1) {
-                        minimum[axis] = Math.min(
-                            minimum[axis],
-                            positions[offset + axis],
-                        );
-                        maximum[axis] = Math.max(
-                            maximum[axis],
-                            positions[offset + axis],
-                        );
+                    const vertexIndex = offset / 3;
+                    const borrowedOwner = (
+                        sourceIds
+                        && !(externalOffsets && externalOffsets[vertexIndex] < 0)
+                    )
+                        ? sourceOwners.get(sourceIds[vertexIndex])
+                        : null;
+                    if (borrowedOwner && borrowedOwner.node.addr !== node.addr) {
+                        // Borrowed negative-index seam vertices are skinned to their
+                        // owner node, not the child node referencing them. Attributing
+                        // them to the child node bloats its rotated AABB during deep
+                        // bends such as seiza or squatting.
+                        if (borrowedOwner.node.mesh?.isEnabled?.() === false) continue;
+                        const ownerPos = this.globalVertices?.[sourceIds[vertexIndex]]?.sourcePos;
+                        if (ownerPos?.length >= 3) {
+                            includePoint(
+                                borrowedOwner.node.addr,
+                                ownerPos[0],
+                                ownerPos[1],
+                                ownerPos[2],
+                            );
+                        }
+                        continue;
                     }
+                    includePoint(
+                        node.addr,
+                        positions[offset],
+                        positions[offset + 1],
+                        positions[offset + 2],
+                    );
                 }
             }
-            if ([...minimum, ...maximum].every(Number.isFinite)) {
-                const xs = minimum[0] === maximum[0]
-                    ? [minimum[0]]
-                    : [minimum[0], maximum[0]];
-                const ys = minimum[1] === maximum[1]
-                    ? [minimum[1]]
-                    : [minimum[1], maximum[1]];
-                const zs = minimum[2] === maximum[2]
-                    ? [minimum[2]]
-                    : [minimum[2], maximum[2]];
-                const corners = [];
-                for (const x of xs) {
-                    for (const y of ys) {
-                        for (const z of zs) corners.push([x, y, z]);
-                    }
+        }
+        const boundsByNode = new Map();
+        for (const [nodeAddress, { minimum, maximum }] of rangesByNode) {
+            if (![...minimum, ...maximum].every(Number.isFinite)) continue;
+            const xs = minimum[0] === maximum[0]
+                ? [minimum[0]]
+                : [minimum[0], maximum[0]];
+            const ys = minimum[1] === maximum[1]
+                ? [minimum[1]]
+                : [minimum[1], maximum[1]];
+            const zs = minimum[2] === maximum[2]
+                ? [minimum[2]]
+                : [minimum[2], maximum[2]];
+            const corners = [];
+            for (const x of xs) {
+                for (const y of ys) {
+                    for (const z of zs) corners.push([x, y, z]);
                 }
-                boundsByNode.set(node.addr, { corners });
             }
+            boundsByNode.set(nodeAddress, { corners });
         }
         modelRoot._mt5CharacterRigSourceBoundsByNode = boundsByNode;
         return boundsByNode;
@@ -1692,6 +1888,85 @@ export class Mt5Loader {
         return true;
     }
 
+    characterRigPoseMinimumY(modelRoot, { includeCloth = false } = {}) {
+        const rig = modelRoot?._mt5CharacterGpuRig;
+        if (!rig || !Array.isArray(rig.skinnedMeshes) || !rig.skeleton) {
+            return Infinity;
+        }
+        let transformMatrices = null;
+        let minimumY = Infinity;
+        for (const mesh of rig.skinnedMeshes) {
+            if (!mesh || (!includeCloth && mesh._mt5NativeClothOutput === true)) {
+                continue;
+            }
+            // Check local enabledness only up to modelRoot so temporarily
+            // occlusion-culled renderRoots still compute exact pose grounding,
+            // while suppressed internal subtrees (e.g. detached -0x44 morph
+            // sources or hidden bare feet) stay excluded.
+            let enabledWithinRoot = true;
+            for (
+                let current = mesh;
+                current && current !== modelRoot;
+                current = current.parent
+            ) {
+                if (current.isEnabled?.(false) === false) {
+                    enabledWithinRoot = false;
+                    break;
+                }
+            }
+            if (!enabledWithinRoot) continue;
+            const positions = mesh.getVerticesData?.(
+                BABYLON.VertexBuffer.PositionKind,
+            );
+            if (!positions || positions.length < 3) continue;
+            const skinned = (
+                mesh.skeleton === rig.skeleton
+                && mesh.computeBonesUsingShaders !== false
+            );
+            if (skinned) {
+                const indices = mesh.getVerticesData?.(
+                    BABYLON.VertexBuffer.MatricesIndicesKind,
+                );
+                const weights = mesh.getVerticesData?.(
+                    BABYLON.VertexBuffer.MatricesWeightsKind,
+                );
+                if (!indices || !weights) continue;
+                if (!transformMatrices) {
+                    rig.skeleton.prepare(true);
+                    transformMatrices = rig.skeleton.getTransformMatrices(mesh);
+                }
+                if (!transformMatrices) continue;
+                const vertexCount = positions.length / 3;
+                for (let vertexIndex = 0; vertexIndex < vertexCount; vertexIndex += 1) {
+                    const po = vertexIndex * 3;
+                    const wo = vertexIndex * 4;
+                    const px = positions[po];
+                    const py = positions[po + 1];
+                    const pz = positions[po + 2];
+                    let sy = 0;
+                    for (let k = 0; k < 4; k += 1) {
+                        const weight = weights[wo + k];
+                        if (weight === 0) continue;
+                        const mo = indices[wo + k] * 16;
+                        sy += weight * (
+                            px * transformMatrices[mo + 1]
+                            + py * transformMatrices[mo + 5]
+                            + pz * transformMatrices[mo + 9]
+                            + transformMatrices[mo + 13]
+                        );
+                    }
+                    if (sy < minimumY) minimumY = sy;
+                }
+            } else {
+                for (let po = 1; po < positions.length; po += 3) {
+                    const py = positions[po];
+                    if (py < minimumY) minimumY = py;
+                }
+            }
+        }
+        return minimumY;
+    }
+
     characterRigMinimumYForWorldMatrices(
         modelRoot,
         worldMatrixByRenderKey,
@@ -1721,25 +1996,65 @@ export class Mt5Loader {
             node.mesh.scaling.set(1, 1, 1);
 
             if (typeof node.mesh.getChildren !== "function") continue;
+            const sourceOwners = this.characterRigSeamMode === "weld"
+                ? (modelRoot._mt5SourceVertexOwners
+                    || (modelRoot._mt5SourceVertexOwners = Mt5CharacterRig.buildMt5SourceVertexOwners(nodes)))
+                : null;
             for (const child of node.mesh.getChildren()) {
                 if (!(child instanceof BABYLON.Mesh) || !child._mt5SourcePositions) continue;
 
+                const sourceIds = sourceOwners?.size > 0 ? child._mt5SourceVertexIndices : null;
+                const externalOffsets = child._mt5ExternalParentVertexOffsets;
                 const positions = [];
                 const normals = [];
                 for (let i = 0; i < child._mt5SourcePositions.length; i += 3) {
-                    const transformed = Mt5Loader.transformRowPoint([
-                        child._mt5SourcePositions[i],
-                        child._mt5SourcePositions[i + 1],
-                        child._mt5SourcePositions[i + 2],
-                    ], matrix);
+                    const vertexIndex = i / 3;
+                    const borrowedOwner = (
+                        sourceIds
+                        && !(externalOffsets && externalOffsets[vertexIndex] < 0)
+                    )
+                        ? sourceOwners.get(sourceIds[vertexIndex])
+                        : null;
+                    const ownerVertex = (
+                        borrowedOwner
+                        && borrowedOwner.node.addr !== node.addr
+                    )
+                        ? this.globalVertices[sourceIds[vertexIndex]]
+                        : null;
+                    const ownerMatrix = ownerVertex
+                        ? worldMatrixFor(borrowedOwner.node)
+                        : null;
+                    const activeMatrix = ownerMatrix || matrix;
+                    const sourcePos = ownerMatrix
+                        ? ownerVertex.sourcePos
+                        : [
+                            child._mt5SourcePositions[i],
+                            child._mt5SourcePositions[i + 1],
+                            child._mt5SourcePositions[i + 2],
+                        ];
+                    const transformed = Mt5Loader.transformRowPoint(
+                        sourcePos,
+                        activeMatrix,
+                    );
                     positions.push(...transformed);
 
-                    if (child._mt5SourceNormals?.length >= i + 3) {
+                    if (ownerMatrix && ownerVertex.sourceNorm?.length >= 3) {
+                        const transformedNormal = Mt5Loader.transformRowVector(
+                            ownerVertex.sourceNorm,
+                            activeMatrix,
+                        );
+                        const length = Math.hypot(...transformedNormal);
+                        normals.push(...(
+                            length > 1e-12
+                                ? transformedNormal.map((value) => value / length)
+                                : [0, 1, 0]
+                        ));
+                    } else if (child._mt5SourceNormals?.length >= i + 3) {
                         const transformedNormal = Mt5Loader.transformRowVector([
                             child._mt5SourceNormals[i],
                             child._mt5SourceNormals[i + 1],
                             child._mt5SourceNormals[i + 2],
-                        ], matrix);
+                        ], activeMatrix);
                         const length = Math.hypot(...transformedNormal);
                         normals.push(...(
                             length > 1e-12
@@ -1957,6 +2272,8 @@ export class Mt5Loader {
         const nodes = [];
         reader.seek(modelOffset);
         this.readNode(reader, nodes);
+        const sourceFilename = loadOptions?.sourceFilename || "";
+        Mt5CharacterRig.repairYoungRyoFootRoute(nodes, loadOptions?.modelCode || sourceFilename);
 
         const modelRoot = new BABYLON.TransformNode(`mt5_file_root_${Math.random().toString(36).substr(2, 9)}`, this.scene);
         modelRoot._mt5Nodes = nodes;
@@ -1964,11 +2281,11 @@ export class Mt5Loader {
 
         const detectedCharacterRig = Mt5Loader.isCharacterRig(nodes);
         // Processed HUMANS .CHRM files do not all retain the original root-tag
-        // signature used by the legacy detector. Callers select `gpu` only for
-        // known character assets, so that mode is also an explicit declaration
-        // that this hierarchy is a character rig.
+        // signature used by the legacy detector. Character callers declare
+        // the hierarchy explicitly when they need a baked static pose.
         const isCharacterRig = (
             detectedCharacterRig
+            || loadOptions.characterRig === true
             || this.characterRigMode === "gpu"
         );
         modelRoot._mt5CharacterRig = isCharacterRig;
@@ -1998,7 +2315,6 @@ export class Mt5Loader {
             this.applyNodeHierarchyTransforms(modelRoot, nodes, isCharacterRig);
         }
 
-        const sourceFilename = loadOptions?.sourceFilename || "";
         if (sourceFilename) {
             modelRoot._filename = sourceFilename;
             modelRoot.metadata = {
@@ -2007,13 +2323,20 @@ export class Mt5Loader {
             };
         }
         applyMt5NormalPolicy(modelRoot, sourceFilename);
+        if (isCharacterRig && !this.respectStripWindingSign) {
+            // Body and cloth must agree which side their authored normals face.
+            // Otherwise two-sided body lighting flips the same waist normals
+            // that one-sided cloth lighting leaves intact. Native signed FACE
+            // resources keep their explicitly authored strip convention.
+            alignMt5CharacterSurfaceOrientations(modelRoot);
+        }
         const overlayDefinition = overlayDefinitionForFile(
             this.overlayManifest,
             sourceFilename,
             buffer?.byteLength,
         );
         if (overlayDefinition) {
-            applyMt5OverlayDefinition(modelRoot, overlayDefinition, {
+            applyModelOverlayDefinition(modelRoot, overlayDefinition, {
                 depthBiasFactor: this.overlayDepthBiasFactor,
                 depthBiasUnits: this.overlayDepthBiasUnits,
             });
@@ -2030,7 +2353,34 @@ export class Mt5Loader {
             .getDescendants(false)
             .some(node => typeof node.getTotalVertices === "function" && node.getTotalVertices() > 0);
 
-        return hasRenderableGeometry ? [modelRoot] : [];
+        // A character/FACE can select cached textures after its initial pose.
+        // Only an explicitly static map owner may prune currently unused
+        // resources. "Not bound yet" is not evidence of permanent disuse.
+        if (loadOptions.discardUnusedResources === true || !hasRenderableGeometry) {
+            const usedMaterials = new Set(modelRoot.getChildMeshes().map(mesh => mesh.material));
+            const textureCandidates = new Set([
+                ...this.textureCache.values(),
+                ...[...this.materialCache.values()].flatMap(material => material.getActiveTextures()),
+            ]);
+            for (const [id, material] of this.materialCache) {
+                if (usedMaterials.has(material)) continue;
+                material.dispose(false, false);
+                this.materialCache.delete(id);
+            }
+            const usedTextures = new Set([...usedMaterials]
+                .flatMap(material => material?.getActiveTextures() || []));
+            for (const texture of textureCandidates) if (!usedTextures.has(texture)) texture.dispose();
+            for (const [id, texture] of this.textureCache) if (!usedTextures.has(texture)) this.textureCache.delete(id);
+        }
+
+        if (!hasRenderableGeometry) {
+            // Empty/collision-only resources still create hierarchy nodes.
+            // No returned owner means scene cleanup cannot otherwise find them
+            // (D000 MAP05 left over a thousand empty meshes on every visit).
+            modelRoot.dispose(false, false);
+            return [];
+        }
+        return [modelRoot];
     }
 
     readNode(reader, nodes) {
@@ -2404,7 +2754,10 @@ export class Mt5Loader {
     createMeshFromModel(model, node = null) {
         if (!model.polygons || model.polygons.length === 0) return null;
 
-        const rootMesh = new BABYLON.Mesh("mt5_root", this.scene);
+        // Container node only — subMeshes hold all geometry. Using TransformNode
+        // instead of an empty 0-vertex Mesh keeps thousands of hierarchy nodes
+        // out of scene.meshes, WorldRaycastIndex, and _evaluateActiveMeshes.
+        const rootMesh = new BABYLON.TransformNode("mt5_root", this.scene);
         rootMesh._mt5Node = node;
         const coplanarTextureRanks = this.resolveCoplanarOverlays
             ? Mt5Loader.coplanarOverlayTextureRanks(
@@ -2420,12 +2773,17 @@ export class Mt5Loader {
             const firstStrip = poly.strips[0];
             const mirrorU = Boolean(firstStrip?._mt5MirrorU);
             const mirrorV = Boolean(firstStrip?._mt5MirrorV);
-            const groupKey = `${tid}:${mirrorU ? 1 : 0}:${mirrorV ? 1 : 0}`;
+            // Op 0x0e and per-vertex BGRA can make an opaque RGB565 texture
+            // translucent (the CAPS5FTG lid uses alpha 127). Keep those strips
+            // separate from opaque geometry sharing the same texture.
+            const vertexAlpha = poly.strips.some(strip => strip.some(p => p.color[3] < 1));
+            const groupKey = `${tid}:${mirrorU ? 1 : 0}:${mirrorV ? 1 : 0}:${vertexAlpha ? 1 : 0}`;
             if (!texGroups.has(groupKey)) {
                 texGroups.set(groupKey, {
                     texId: tid,
                     mirrorU,
                     mirrorV,
+                    vertexAlpha,
                     polys: [],
                 });
             }
@@ -2436,6 +2794,7 @@ export class Mt5Loader {
             texId,
             mirrorU,
             mirrorV,
+            vertexAlpha,
             polys,
         } of texGroups.values()) {
             const positions = [];
@@ -2451,7 +2810,7 @@ export class Mt5Loader {
             const colors = [];
 
             const tex = this.textureCache.get(texId);
-            const alphaMode = this.alphaModeForTexture(texId, tex);
+            const alphaMode = vertexAlpha ? "blend" : this.alphaModeForTexture(texId, tex);
             const isAlpha = alphaMode === "alphatest" || alphaMode === "blend";
             const atlasProjectionBounds = this.computeRyoHeadAtlasProjectionBounds(polys, texId, node);
             const coplanarOverlayDistance = (
@@ -2507,14 +2866,18 @@ export class Mt5Loader {
                         let first;
                         let second;
                         let third;
-                        if (isAlpha) {
-                            // Alpha surfaces: original winding (normals already face correct way)
+                        if (this.respectStripWindingSign) {
+                            // Native signed strips already describe surface orientation.
+                            // Do not invert strips or infer individual triangles from
+                            // smoothed normals at a bent attachment seam.
                             [first, second, third] = parity % 2 === 0
                                 ? [a, b, c]
                                 : [a, c, b];
                         } else {
-                            // Opaque surfaces: reversed winding so front face aligns with normals
-                            // This fixes lighting AND enables proper backface culling
+                            // Standard MT5 strips (both opaque and alpha foliage/cutouts)
+                            // use reversed winding in Babylon's left-handed frame so
+                            // gl_FrontFacing aligns with authored normals (preventing
+                            // twoSidedLighting from negating outward bush/tree normals).
                             [first, second, third] = parity % 2 === 0
                                 ? [a, c, b]
                                 : [a, b, c];
@@ -2537,15 +2900,13 @@ export class Mt5Loader {
 
 
             if (indices.length > 0) {
-                // HEURISTIC: Skip geometry that lacks UV coordinates.
-                // In MT5, practically all visual geometry has UVs. 
-                // Absence of UVs almost always indicates collision or trigger markers
-                // (like the 'white cylinders' or 'brown cylinders' reported by the user).
+                // Map resources often contain untextured collision/trigger
+                // markers, but some authored visual props are untextured too.
                 const groupHasUV = polys.some((poly) => (
                     poly.hasUV
                     || poly.strips.some((strip) => strip._mt5GeneratedEnvironmentUV)
                 ));
-                if (!groupHasUV) {
+                if (!groupHasUV && !this.includeUntexturedGeometry) {
                     continue;
                 }
 
@@ -2565,8 +2926,6 @@ export class Mt5Loader {
                 subMesh._mt5NodeAddress = node?.addr ?? null;
                 subMesh.parent = rootMesh;
 
-                const tex = this.textureCache.get(texId);
-                const alphaMode = this.alphaModeForTexture(texId, tex);
                 const debugTextureless = (
                     (this.ryoHeadAtlasDebug === "regions" || this.ryoHeadAtlasDebug === "strip-index") &&
                     this.isRyoHeadAtlasTexture(texId)
@@ -2590,11 +2949,15 @@ export class Mt5Loader {
                             `mt5_mat_${texId}`,
                             this.scene,
                         )
-                        : new BABYLON.StandardMaterial(
+                        : new SceneStandardMaterial(
                             `mt5_mat_${texId}`,
                             this.scene,
                         );
                     mat.useVertexColors = true;
+                    const requiredLights = this.scene?._requiredMaxSimultaneousLights || 4;
+                    if ((mat.maxSimultaneousLights || 4) < requiredLights) {
+                        mat.maxSimultaneousLights = requiredLights;
+                    }
                     mat._mt5AlphaMode = alphaMode;
                     mat.backFaceCulling = this.backFaceCulling;
                     if (this.materialSideOrientation !== null) {
@@ -2634,11 +2997,14 @@ export class Mt5Loader {
                     }
 
                     if (!debugTextureless && alphaMode === "blend") {
-                        mat.diffuseTexture.hasAlpha = true;
-                        mat.useAlphaFromDiffuseTexture = true;
+                        if (mat.diffuseTexture) mat.diffuseTexture.hasAlpha = Boolean(tex.hasAlpha);
+                        mat.useAlphaFromDiffuseTexture = Boolean(tex?.hasAlpha);
                         mat.transparencyMode = BABYLON.StandardMaterial.MATERIAL_ALPHABLEND;
                         mat.needDepthPrePass = false;
-                        mat.separateCullingPass = true;
+                        // Two-pass back+front culling is needed for curved 3D
+                        // character hair/clothing shells, not flat architectural
+                        // windows/decals/shop signs.
+                        mat.separateCullingPass = Boolean(this.mirrorCharacterX);
                         mat.backFaceCulling = false;
                         mat.twoSidedLighting = true;
                         // ARGB4444 already contains the authored opacity for
@@ -2731,7 +3097,7 @@ export class Mt5Loader {
                     if (reader.readString(4) === "PVRT") {
                         const pvrLen = reader.readUInt32();
                         const decoder = new PvrDecoder(reader.buffer, reader.tell(), pvrLen);
-                        const tex = this.decodePvrTexture(decoder);
+                        const tex = this.decodePvrTexture(decoder, id);
                         if (tex) this.textureCache.set(texCounter, tex);
                         break;
                     }
@@ -2794,7 +3160,7 @@ export class Mt5Loader {
                     }
                     if (entry && packBuffer) {
                         const decoder = new PvrDecoder(packBuffer, entry.offset, entry.length);
-                        const tex = this.decodePvrTexture(decoder);
+                        const tex = this.decodePvrTexture(decoder, req.id);
                         if (tex) {
                             this.textureCache.set(req.index, tex);
                         }
@@ -2822,7 +3188,7 @@ export class Mt5Loader {
                         if (entryHi === reqHi && entryLo === reqLo) {
                             const start = secondaryReader.tell();
                             const decoder = new PvrDecoder(secondaryReader.buffer, start, entryLen);
-                            const tex = this.decodePvrTexture(decoder);
+                            const tex = this.decodePvrTexture(decoder, req.id);
                             if (tex) {
                                 this.textureCache.set(req.index, tex);
                             }

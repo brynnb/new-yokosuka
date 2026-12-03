@@ -2,6 +2,9 @@ import {
   createNativeActorByteState,
 } from "./NativeActorByteState.js";
 import {
+  createNativeAseqFrameClock,
+} from "./NativeAseqFrameClock.js";
+import {
   createNativeChildCoroutineRuntime,
 } from "./NativeChildCoroutineRuntime.js";
 import {
@@ -153,6 +156,13 @@ export class NativeScriptedEventRuntime {
     this.automaticPoll = null;
   }
 
+  get busy() {
+    // Terminal status describes the last result, not ownership. In particular
+    // natural completion retains "complete" after releasing current; it must
+    // not permanently suppress the next authored Story entry.
+    return Boolean(this.current || this.pendingStart || this.automaticPoll);
+  }
+
   onSettled(listener) {
     if (typeof listener !== "function") {
       throw new TypeError("native event settlement listener must be a function");
@@ -234,6 +244,7 @@ export class NativeScriptedEventRuntime {
     entryFunction = null,
     area = null,
     context = {},
+    beforeComplete = null,
   } = {}) {
     const program = this.program(programId);
     if (!program) {
@@ -269,6 +280,7 @@ export class NativeScriptedEventRuntime {
         },
       },
       context,
+      beforeComplete,
       activationResult: {
         resolved: true,
         matched: true,
@@ -502,6 +514,7 @@ export class NativeScriptedEventRuntime {
     sceneObject = null,
     context = {},
     activationResult = null,
+    beforeComplete = null,
   }) {
     if (this.current || this.pendingStart) {
       return this.stopResult("scripted-event-already-running");
@@ -802,6 +815,7 @@ export class NativeScriptedEventRuntime {
     this.pendingStart = null;
     this.current = {
       ...selected,
+      beforeComplete,
       actorCode: selected.interaction.actorCode,
       sceneActor,
       sceneObject,
@@ -813,6 +827,10 @@ export class NativeScriptedEventRuntime {
       execution,
       childCoroutines,
       controllerExecution,
+      nativeTickClock: createNativeAseqFrameClock(),
+      transportElapsedSeconds: 0,
+      transportPaused: false,
+      transportSeeking: false,
       setDialogueActive(value) {
         dialogueActive = value;
       },
@@ -927,16 +945,23 @@ export class NativeScriptedEventRuntime {
 
   async complete(current, result, { controllerCheckpoint = null } = {}) {
     try {
+      // Presentation must be covered before commit releases its actors,
+      // detailed surfaces, camera and environment. A cancellation may replace
+      // this execution while the asynchronous cover is in flight.
+      if (current.beforeComplete) await current.beforeComplete();
+      if (this.current !== current) return { status: "cancelled" };
       await current.execution?.commit?.({
         result,
         context: current.context,
       });
       if (current.execution) current.execution.finished = true;
     } catch (error) {
+      if (this.current !== current) return { status: "cancelled" };
       return this.stop("native-event-execution-commit-failed", {
         message: error instanceof Error ? error.message : String(error),
       });
     }
+    if (this.current !== current) return { status: "cancelled" };
     if (controllerCheckpoint) {
       this.roomControllerLifecycle.commit(
         current.controllerExecution,
@@ -996,7 +1021,12 @@ export class NativeScriptedEventRuntime {
     };
   }
 
-  update(deltaSeconds = 0) {
+  update(deltaSeconds) {
+    if (!this.current || this.current.transportPaused || this.current.transportSeeking) return false;
+    return this.#updateCurrent(deltaSeconds);
+  }
+
+  #updateCurrent(deltaSeconds) {
     if (!this.current) return false;
     const current = this.current;
     let executionUpdated = false;
@@ -1007,6 +1037,9 @@ export class NativeScriptedEventRuntime {
           status: this.status,
         });
         executionUpdated = true;
+        if (this.status === "continuation" && Number.isFinite(deltaSeconds) && deltaSeconds > 0) {
+          current.transportElapsedSeconds += Math.min(deltaSeconds, 0.25);
+        }
       }
     } catch (error) {
       this.stop("native-event-execution-update-failed", {
@@ -1014,23 +1047,102 @@ export class NativeScriptedEventRuntime {
       });
       return false;
     }
-    void current.childCoroutines.update().then((result) => {
-      if (result.status === "stopped" && this.current === current) {
-        this.stop("scripted-child-coroutine-stopped", { result });
+    // Pace native script countdowns and child coroutines on the same 30 Hz
+    // Dreamcast tick clock as NativeRoomScriptRuntime instead of monitor refresh.
+    // Omitting deltaSeconds steps one tick for deterministic unit-test stepping.
+    const nativeTicks = Number.isFinite(deltaSeconds)
+      ? current.nativeTickClock.consume(deltaSeconds)
+      : 1;
+    if (nativeTicks <= 0) {
+      if (current.transportSeeking) current.transportChildUpdate = Promise.resolve();
+      return this.status === "continuation" ? true : executionUpdated;
+    }
+    const children = (async () => {
+      for (let tick = 0; tick < nativeTicks && this.current === current; tick += 1) {
+        const result = await current.childCoroutines.update();
+        if (result.status === "stopped" && this.current === current) {
+          this.stop("scripted-child-coroutine-stopped", { result });
+          return;
+        }
       }
-    }).catch((error) => {
+    })().catch((error) => {
       if (this.current === current) {
         this.stop("scripted-child-coroutine-execution-error", {
           message: error instanceof Error ? error.message : String(error),
         });
       }
     });
+    if (current.transportSeeking) current.transportChildUpdate = children;
     if (this.status !== "continuation") return executionUpdated;
-    this.current.continuationTicks -= 1;
+    this.current.continuationTicks -= nativeTicks;
     if (this.current.continuationTicks > 0) return true;
     this.status = "running";
     void this.run();
     return true;
+  }
+
+  programTransportState(programId, entryFunction) {
+    const current = this.current;
+    if (!current || current.program.id !== programId || current.interaction.entryFunction !== entryFunction) {
+      return { active: false };
+    }
+    // The rendered UI can sample "running" after the frame loop has just
+    // resumed a one-tick wait, before the async interpreter yields again.
+    // Ownership is still live; freeze future transport ticks in either state.
+    const playing = ["running", "continuation"].includes(this.status);
+    return {
+      active: true, elapsedSeconds: current.transportElapsedSeconds,
+      paused: current.transportPaused, seeking: current.transportSeeking,
+      canPause: (current.transportPaused || playing) && typeof current.execution?.setPaused === "function",
+      canSeekForward: playing && typeof current.execution?.setSeeking === "function",
+      canSeekBackward: false,
+    };
+  }
+
+  setProgramPaused(programId, entryFunction, paused) {
+    const state = this.programTransportState(programId, entryFunction);
+    if (!state.canPause || state.seeking) return false;
+    const current = this.current;
+    const next = Boolean(paused);
+    if (next === current.transportPaused) return true;
+    if (current.execution.setPaused(next) === false) return false;
+    current.transportPaused = next;
+    return true;
+  }
+
+  async replayProgramToSeconds(programId, entryFunction, seconds, { signal } = {}) {
+    const state = this.programTransportState(programId, entryFunction);
+    if (!state.canSeekForward || state.seeking || !Number.isFinite(seconds) || seconds < state.elapsedSeconds) return false;
+    const current = this.current;
+    current.transportSeeking = true;
+    let sinceProgress = Date.now();
+    try {
+      if (current.execution.setSeeking(true) === false) return false;
+      while (this.current === current && current.transportElapsedSeconds + 1e-6 < seconds) {
+        signal?.throwIfAborted();
+        if (this.status === "continuation") {
+          // Re-evaluate native coroutine waits too, not just the current AUTH.
+          // Yield between batches so async callbacks and cancellation can run.
+          for (let tick = 0; tick < 60 && this.current === current && this.status === "continuation"
+            && current.transportElapsedSeconds + 1e-6 < seconds; tick += 1) {
+            signal?.throwIfAborted();
+            this.#updateCurrent(1 / 30);
+            // The child coroutine pool de-duplicates an in-flight update.
+            // Join its current tick instead of coalescing rewound child waits.
+            await current.transportChildUpdate;
+          }
+          sinceProgress = Date.now();
+        } else if (this.status !== "running" || Date.now() - sinceProgress > 10_000) return false;
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      return this.current === current;
+    } finally {
+      if (this.current === current) {
+        current.transportSeeking = false;
+        current.transportChildUpdate = null;
+        current.execution.setSeeking(false);
+      }
+    }
   }
 
   seekBySeconds(seconds) {
@@ -1046,6 +1158,7 @@ export class NativeScriptedEventRuntime {
     const current = this.current;
     let remaining = duration;
     try {
+      current.execution.setSeeking?.(true);
       // Native activity clocks intentionally clamp large render deltas. Feed
       // the requested seek through that same clock in bounded chunks so all
       // intervening camera, motion, sound, and presentation frames execute.
@@ -1055,6 +1168,7 @@ export class NativeScriptedEventRuntime {
           deltaSeconds,
           status: this.status,
         });
+        current.transportElapsedSeconds += deltaSeconds;
         remaining -= deltaSeconds;
       }
     } catch (error) {
@@ -1062,6 +1176,8 @@ export class NativeScriptedEventRuntime {
         message: error instanceof Error ? error.message : String(error),
       });
       return false;
+    } finally {
+      if (this.current === current) current.execution.setSeeking?.(false);
     }
 
     if (this.current !== current || this.status !== "continuation") return true;

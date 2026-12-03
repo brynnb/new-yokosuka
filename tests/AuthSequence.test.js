@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import {
+  applyAuthMotionSubstitutions,
   parseAuthSequence,
   resolveAuthMotions,
   resolveAuthSoundMotions,
@@ -16,9 +17,43 @@ function bytes(path) {
   );
 }
 
-function parseMotion(path) {
-  return MotnLoader.parse(bytes(path));
+function parseMotion(path, options) {
+  return MotnLoader.parse(bytes(path), options);
 }
+
+test("explicit authored motion substitutions preserve source commands and reject stale rules",()=>{
+  const sequence={actors:["EXT1","AKIR"],motions:[
+    {actorTag:"EXT1",motionBank:2,sequenceIndex:222,recordOffset:12,startFrame:1,endFrame:36},
+    {actorTag:"AKIR",motionBank:2,sequenceIndex:222,recordOffset:24,startFrame:1,endFrame:36},
+  ]};
+  const rule={actorTag:"EXT1",sourceBank:2,sourceIndex:222,targetBank:0,targetIndex:101,reason:"Original bank unresolved; use the actor's authored walk."};
+  const result=applyAuthMotionSubstitutions(sequence,[rule]);
+  assert.deepEqual([result.motions[0].motionBank,result.motions[0].sequenceIndex,result.motions[0].recordOffset],[0,101,12]);
+  assert.deepEqual(result.motions[0].authoredMotionSubstitution,{sourceBank:2,sourceIndex:222,reason:rule.reason});
+  assert.equal(result.motions[1],sequence.motions[1]);assert.equal(sequence.motions[0].motionBank,2);
+  assert.throws(()=>applyAuthMotionSubstitutions(sequence,[{...rule,sourceIndex:223}]),/Unused/);
+  assert.throws(()=>applyAuthMotionSubstitutions(sequence,[rule,rule]),/Duplicate/);
+  assert.throws(()=>applyAuthMotionSubstitutions(sequence,[{...rule,reason:""}]),/Invalid/);
+});
+
+test("motion resolution exposes exact whole-clip rebasing and rejects unrelated short clips", () => {
+  const auth = { motions: [{ sequenceIndex: 0, motionBank: 16, startFrame: 612, endFrame: 691 }] };
+  const resolve = durationFrames => resolveAuthMotions(auth, {
+    sequences: [{ index: 0, valid: true, name: "clip", durationFrames }],
+  })[0];
+  assert.equal(resolve(80).sampleFrameOffset, 611);
+  assert.equal(resolve(80).motionValid, true);
+  assert.equal(resolve(80).startFrame, 612, "preserve source operands");
+  assert.equal(resolve(14).motionValid, false);
+  assert.equal(resolve(691).sampleFrameOffset, undefined);
+  assert.equal(resolve(691).motionValid, true);
+  const sound = resolveAuthSoundMotions({
+    motions: [{ ...auth.motions[0], actorTag: "AKIR", frame: 1 }],
+    sounds: [{ actorTag: "AKIR", frame: 2 }],
+  }, { sequences: [{ index: 0, valid: true, name: "clip", durationFrames: 80 }] })[0];
+  assert.equal(sound.motionLocalFrame, 2);
+  assert.equal(sound.motionFrameResolved, true);
+});
 
 function firstExisting(...paths) {
   return paths.find(fs.existsSync) || paths[0];
@@ -277,6 +312,7 @@ extractionTest("maps AUTH sounds through actor timeline changes to local MOTN fr
 });
 
 extractionTest("resolves mixed AUTH banks against their respective MOTN packages", () => {
+  const sequence = parseAuthSequence(bytes(`${fixtureRoot}/unpacked/BUSS/SEQDATA2.AUTH`));
   const busPackage = parseMotion(
     `${fixtureRoot}/unpacked/BUSS/M_01BUS.MOTN`,
   );
@@ -284,11 +320,12 @@ extractionTest("resolves mixed AUTH banks against their respective MOTN packages
     firstExisting(
       ".disc-work/runtime-motion/MOTION.BIN",
     ),
+    // Expand every runtime motion referenced by this AUTH, not all 1,559 clips.
+    { sequenceIndices: sequence.motions.filter(event => event.motionBank === 0x02)
+      .map(event => event.sequenceIndex) },
   );
   const resolved = resolveAuthMotions(
-    parseAuthSequence(
-      bytes(`${fixtureRoot}/unpacked/BUSS/SEQDATA2.AUTH`),
-    ),
+    sequence,
     new Map([
       [0x10, busPackage],
       [0x02, runtimePackage],

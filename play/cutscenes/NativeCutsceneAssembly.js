@@ -15,6 +15,7 @@ export function createNativeCutsceneAssembly({
   musicControls,
   fetchArrayBuffer,
   getSkybox,
+  acquireEnvironmentIsolation,
   controlActorLookPoint,
   getPlayerModel,
   syncPlayerTransform,
@@ -28,9 +29,26 @@ export function createNativeCutsceneAssembly({
   transientNotice,
   getWorld,
   selectWorld,
+  coverLoading,
+  finishLoading,
+  storyFrameHandoff,
+  programScreenFade = null,
+  worldMapLayerState = null,
 }) {
   let activeLightingPresetIndex = null;
+  let activeLightingOverride = null;
+  let activePrecipitation = null;
   const director = createPlayNativeCutsceneDirector({
+    beforeComplete: cutscene => {
+      if (cutscene.storyPresentation || cutscene.everydayPresentation) {
+        if (cutscene.storyPresentation && cutscene.handoffSequence) {
+          storyFrameHandoff.capture(cutscene);
+        }
+        return Promise.resolve();
+      }
+      getPreviewRuntime().beginEnding(cutscene.id);
+      return coverLoading();
+    },
     packageRuntimeOptions: {
       scene,
       camera,
@@ -42,14 +60,33 @@ export function createNativeCutsceneAssembly({
       musicControls,
       fetchArrayBuffer,
       getSkybox,
+      acquireEnvironmentIsolation,
+      acquireActivityLighting: (index, lightingOverride = null) => {
+        const previous = activeLightingPresetIndex;
+        const previousOverride = activeLightingOverride;
+        activeLightingPresetIndex = index;
+        activeLightingOverride = lightingOverride;
+        synchronizeWorldTime();
+        let released = false;
+        return () => {
+          if (released) return;
+          released = true;
+          activeLightingPresetIndex = previous;
+          activeLightingOverride = previousOverride;
+          synchronizeWorldTime();
+        };
+      },
       controlActorLookPoint,
       getPlayerModel,
       syncPlayerTransform,
+      programScreenFade,
+      worldMapLayerState,
     },
     acquireGameplay: (cutscene) => {
       const controller = getController();
       if (!controller) throw new Error("gameplay controller is unavailable");
       const requestedLightingPresetIndex = cutscene?.lightingPresetIndex;
+      const requestedPrecipitation = cutscene?.precipitation;
       const requestedDepthHaze = normalizeCutsceneDepthHaze(
         cutscene?.depthHaze,
       );
@@ -65,18 +102,23 @@ export function createNativeCutsceneAssembly({
           `Cutscene ${cutscene?.id || "unknown"} lighting preset is invalid`,
         );
       }
+      if (requestedPrecipitation !== undefined
+        && !["clear", "rain", "snow"].includes(requestedPrecipitation)) {
+        throw new Error(`Cutscene ${cutscene?.id || "unknown"} precipitation is invalid`);
+      }
       const snapshot = {
         noClip: controller.noClip,
-        movementLocked: controller.movementLocked,
         lightingPresetIndex: activeLightingPresetIndex,
+        precipitation: activePrecipitation,
       };
-      controller.setMovementLocked(true);
+      const releaseMovementLock = controller.acquireMovementLock();
       controller.setNoClip(true);
       setPresentationActive(true);
       musicControls.setPlaybackPaused(false);
       if (requestedLightingPresetIndex !== undefined) {
         activeLightingPresetIndex = requestedLightingPresetIndex;
       }
+      if (requestedPrecipitation !== undefined) activePrecipitation = requestedPrecipitation;
       synchronizeWorldTime();
       const depthHaze = requestedDepthHaze
         ? createCutsceneDepthHaze({
@@ -90,11 +132,12 @@ export function createNativeCutsceneAssembly({
         if (released) return;
         released = true;
         controller.setNoClip(snapshot.noClip);
-        controller.setMovementLocked(snapshot.movementLocked);
+        releaseMovementLock();
         setPresentationActive(false);
         if (requestedLightingPresetIndex !== undefined) {
           activeLightingPresetIndex = snapshot.lightingPresetIndex;
         }
+        activePrecipitation = snapshot.precipitation;
         depthHaze?.dispose();
         synchronizeWorldTime();
       };
@@ -107,6 +150,7 @@ export function createNativeCutsceneAssembly({
       restoreArea: area => getRoomScripts().activateArea(area),
     },
     onComplete: (cutscene) => {
+      if (cutscene.storyPresentation || cutscene.everydayPresentation) return;
       if (getPreviewRuntime().complete()) return;
       const completion = cutscene.completion;
       if (completion?.notice) transientNotice.show(completion.notice);
@@ -118,11 +162,15 @@ export function createNativeCutsceneAssembly({
           controllerState: null,
           persistLocation: false,
         });
+      } else {
+        void finishLoading();
       }
     },
     onStopped: (cutscene, reason) => {
+      if (cutscene.storyPresentation || cutscene.everydayPresentation) return;
       if (["user-cancelled", "world-change", "superseded", "disposed"].includes(reason)) {
-        getPreviewRuntime().complete();
+        const previewCompleted = getPreviewRuntime().complete();
+        if (!previewCompleted && reason === "user-cancelled") void finishLoading();
         return;
       }
       getPreviewRuntime().fail(cutscene, reason);
@@ -132,6 +180,14 @@ export function createNativeCutsceneAssembly({
     configurable: false,
     enumerable: true,
     get: () => activeLightingPresetIndex,
+  });
+  Object.defineProperty(director, "activePrecipitation", {
+    enumerable: true,
+    get: () => activePrecipitation,
+  });
+  Object.defineProperty(director, "activeLightingOverride", {
+    enumerable: true,
+    get: () => activeLightingOverride,
   });
   return director;
 }

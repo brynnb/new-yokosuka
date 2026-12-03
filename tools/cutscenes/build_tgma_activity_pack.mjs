@@ -4,9 +4,11 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildNativeAseqActivityPack } from "../lib/NativeAseqActivityPack.mjs";
-import { extractNativeAseqCallbackPresentation } from "../lib/NativeAseqCallbackPresentation.mjs";
+import { buildNativeAseqActivityPack, sha256 } from "../lib/NativeAseqActivityPack.mjs";
+import { extractNativeAseqCallbackPresentation, extractNativeAseqHandInitialization } from "../lib/NativeAseqCallbackPresentation.mjs";
+import handEvidence from "../evidence/hazuki-dialogue-native-callback-ir.json" with { type: "json" };
 import { nativeAseqGoverningActivityFrame } from "../lib/NativeAseqScriptOwnership.mjs";
+import { extractNativeTexnPack } from "../lib/NativeTexnPack.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sourceRoot = [
@@ -17,6 +19,11 @@ if (!sourceRoot) throw new Error("an exact Shenmue Disc 1 extraction was not fou
 
 const mapinfoPath = path.join(sourceRoot, "data/SCENE/01/JHD0/MAPINFO.BIN");
 const mapinfo = readFileSync(mapinfoPath);
+if (sha256(mapinfo) !== handEvidence.source.mapinfoSha256) throw new Error("TGMA hand source changed");
+const handInitialization = extractNativeAseqHandInitialization({
+  bytes: mapinfo, activitySlot: 0, functions: handEvidence.supportingFunctions,
+  nativeFunction: handEvidence.supportingFunctions.find(fn => fn.id === "0x26aa4"),
+});
 const callback = 0x232fc;
 const nativeCallbackIr = JSON.parse(readFileSync(
   path.join(root, "tools/evidence/tgma-native-callback-ir.json"),
@@ -44,8 +51,19 @@ const exactFrame = (call, expected) => {
 };
 
 const outputDirectory = path.join(root, "play/assets/hazuki/tgma");
+const textureArchive = readFileSync(path.join(sourceRoot, "data/SCENE/01/JHD0/TGMA.PKF"));
+const textureArchiveHash = "820b77bb6e2c9d247d13f593a452ad7784b06196f79b042caff629b696d01fee";
+if (sha256(textureArchive) !== textureArchiveHash) throw new Error("TGMA texture archive changed");
+const texturePack = extractNativeTexnPack(textureArchive, "TGMA.PKF");
 const handSourceDirectory = path.join(sourceRoot, "data/SCENE/01/MODEL/HAND");
 const faceSourceDirectory = path.join(sourceRoot, "data/SCENE/01/MODEL/FACE");
+const fubPosePath = "play/assets/cutscenes/native-faces/fub-talk-poses.generated.json";
+const fubPoseBytes = readFileSync(path.join(root, fubPosePath));
+const fubPoses = JSON.parse(fubPoseBytes);
+if (fubPoses.actors?.FUKU?.faceCode !== "FUB"
+  || fubPoses.actors.FUKU.tableSha256 !== "c2be5f63cb0918f4a26b982f68be29c5aadcae95fdb7a24a7ecbe4d6bc2c4f32") {
+  throw new Error("TGMA TALK poses do not belong to the authored FUB table");
+}
 const handAsset = (filename, byteLength, sha256) => ({
   path: `play/assets/hazuki/tgma/${filename}`,
   sourcePath: `extracted_files/data/SCENE/01/MODEL/HAND/${filename}`,
@@ -110,6 +128,18 @@ buildNativeAseqActivityPack({
   outputAssetPrefix: "play/assets/hazuki/tgma",
   manifestPath: path.join(outputDirectory, "manifest.json"),
   outputMembers: ["MALS509G.CHRM"],
+  generatedAssets: [{
+    assetPath: "play/assets/hazuki/tgma/TGMA_TEXTURES.BIN",
+    bytes: texturePack.bytes,
+    byteLength: 18480,
+    sha256: "d2665705353be90eeecff77153342d6722056cadb5242b4a3e7b32e494c386d8",
+    source: {
+      path: "extracted_files/data/SCENE/01/JHD0/TGMA.PKF",
+      sha256: textureArchiveHash,
+      recordOffsets: texturePack.entries.map(entry => entry.sourceOffset),
+      textureIds: texturePack.entries.map(entry => entry.id),
+    },
+  }],
   externalAssets: [
     ["FUB_HM.BIN", 9264, "4a6c85858467733b459eb40588ff3116fa31c1c4a364b442f0c1169e2cf2bf34"],
     ["FUB_TL.MT5", 162476, "5199fc2007a66d2f16256c722875090c9731a0e9f3314ce7487c749664650951"],
@@ -148,6 +178,7 @@ buildNativeAseqActivityPack({
     TEGS: {
       browserFilename: "MALS509G.CHRM",
       assetPath: "play/assets/hazuki/tgma/MALS509G.CHRM",
+      textureAssetPath: "play/assets/hazuki/tgma/TGMA_TEXTURES.BIN",
       attachments: [{
         activitySlot: 0,
         frame: exactFrame(0x2360a, 1),
@@ -170,7 +201,7 @@ buildNativeAseqActivityPack({
       ],
     },
   },
-  nativeHandPoseTables: callbackPresentation.nativeHandPoseTables,
+  nativeHandPoseTables: { ...handInitialization.nativeHandPoseTables, ...callbackPresentation.nativeHandPoseTables },
   handAssets: fubHandAssets,
   facialAssets: {
     FUKU: {
@@ -193,9 +224,11 @@ buildNativeAseqActivityPack({
         sha256: "c2be5f63cb0918f4a26b982f68be29c5aadcae95fdb7a24a7ecbe4d6bc2c4f32",
       },
       poses: {
-        kind: "neutral-fallback",
         actorTag: "FUKU",
-        evidence: "tools/evidence/tgma-native-blocker.json",
+        path: fubPosePath,
+        byteLength: fubPoseBytes.byteLength,
+        sha256: sha256(fubPoseBytes),
+        generatedBy: "tools/animation/extract_native_face_poses.py",
       },
     },
   },
@@ -222,7 +255,8 @@ buildNativeAseqActivityPack({
     durationFrames: 954,
     frameCount: 36,
     commandCounts: { camera: 1, move: 2, motion: 2, sound: 26, voice: 8 },
-    nativeHandPoseCues: callbackPresentation.nativeHandPoseCues,
+    nativeHandPoseCues: [...handInitialization.nativeHandPoseCues, ...callbackPresentation.nativeHandPoseCues],
+    nativeHandComponentCues: callbackPresentation.nativeHandComponentCues,
     nativeFaceClipCues: callbackPresentation.nativeFaceClipCues,
     nativeFaceGazeCues: callbackPresentation.nativeFaceGazeCues,
   }],

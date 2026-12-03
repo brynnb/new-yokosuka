@@ -10,7 +10,10 @@ export class TravelTransitions {
     persistPlayerLocation,
     authorizeTransition = null,
     commitTransition = null,
+    getTransitionRestriction = () => null,
     onTransitionDenied = () => {},
+    onTransitionArrived = null,
+    vignettes = null,
   }) {
     this.worlds = worlds;
     this.doorInteractions = doorInteractions;
@@ -20,7 +23,12 @@ export class TravelTransitions {
     this.persistPlayerLocation = persistPlayerLocation;
     this.authorizeTransition = authorizeTransition;
     this.commitTransition = commitTransition;
+    this.getTransitionRestriction = getTransitionRestriction;
     this.onTransitionDenied = onTransitionDenied;
+    this.onTransitionArrived = typeof onTransitionArrived === "function"
+      ? onTransitionArrived
+      : null;
+    this.vignettes = vignettes;
     this.boundaryDetector = new BoundaryTransitionDetector();
     this.pending = null;
   }
@@ -35,6 +43,12 @@ export class TravelTransitions {
     }
     const destinationWorld = this.worlds[transition.destination.worldId];
     if (!destinationWorld) return false;
+
+    const restriction = this.getTransitionRestriction(transition);
+    if (restriction) {
+      this.onTransitionDenied({...restriction, transition});
+      return true;
+    }
 
     const controller = this.getController();
     const requiresAuthorization = (
@@ -74,6 +88,25 @@ export class TravelTransitions {
             reason: "server_unavailable",
             message: error?.message || "The entrance could not be checked.",
           });
+        });
+      return true;
+    }
+    if (this.vignettes?.hasPreDoor?.(transition)) {
+      pending.phase = "vignette";
+      void Promise.resolve(this.vignettes.runPreDoor(transition))
+        .then((continued) => {
+          if (this.pending !== pending) return;
+          if (continued === false) {
+            this.pending = null;
+            this.getController()?.setMovementLocked(false);
+            return;
+          }
+          this.startDoorAnimation(pending);
+        })
+        .catch(() => {
+          if (this.pending !== pending) return;
+          this.pending = null;
+          this.getController()?.setMovementLocked(false);
         });
       return true;
     }
@@ -130,10 +163,25 @@ export class TravelTransitions {
       controllerState,
     };
     if (serverDepartureCommitted) options.serverDepartureCommitted = true;
-    void this.selectWorld(destinationWorld, options).finally(() => {
-      this.getController()?.setMovementLocked(false);
-      this.persistPlayerLocation();
-    });
+    const executeWarp = () => Promise.resolve(this.selectWorld(destinationWorld, options))
+      .finally(() => {
+        const unlock = () => {
+          this.getController()?.setMovementLocked(false);
+          this.persistPlayerLocation();
+          this.onTransitionArrived?.(transition);
+        };
+        if (this.vignettes?.runPostArrival) {
+          return Promise.resolve(this.vignettes.runPostArrival(transition)).finally(unlock);
+        }
+        unlock();
+      });
+    if (this.vignettes?.runPreWarpFade) {
+      void Promise.resolve(this.vignettes.runPreWarpFade(transition))
+        .catch(() => {})
+        .then(executeWarp);
+    } else {
+      void executeWarp();
+    }
     return true;
   }
 
@@ -185,13 +233,25 @@ export class TravelTransitions {
 
     const controllerState = controller.captureTravelState();
     controller.setMovementLocked(true);
-    void this.selectWorld(destinationWorld, {
+    const executeWarp = () => Promise.resolve(this.selectWorld(destinationWorld, {
       transition,
       controllerState,
-    }).finally(() => {
-      this.getController()?.setMovementLocked(false);
-      this.persistPlayerLocation();
+    })).finally(async () => {
+      try {
+        await this.vignettes?.runPostArrival?.(transition);
+      } finally {
+        this.getController()?.setMovementLocked(false);
+        this.persistPlayerLocation();
+        this.onTransitionArrived?.(transition);
+      }
     });
+    if (this.vignettes?.runPreWarpFade) {
+      void Promise.resolve(this.vignettes.runPreWarpFade(transition))
+        .catch(() => {})
+        .then(executeWarp);
+    } else {
+      void executeWarp();
+    }
     return true;
   }
 

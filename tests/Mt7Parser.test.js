@@ -19,6 +19,7 @@ import {
   mt7TextureCoordinates,
   resolveMt7TextureEntry,
 } from "../src/Mt7Loader.js";
+import {overlayIdentityForMesh} from '../src/ModelDepthOverlays.js';
 
 function fixture() {
   const bytes = new Uint8Array(0x180);
@@ -93,6 +94,34 @@ test("parses a bounded Dreamcast MT7 node and vertex batch", () => {
   assert.equal(model.nodes[0].mesh.textureControlPixelFormat, 3);
   assert.deepEqual(model.nodes[0].mesh.batches[0].vertices[1].position, [1, 0, 0]);
   assert.deepEqual(mt7TriangleIndices(4), [0, 1, 2, 1, 3, 2]);
+});
+
+test('MT7 overlay identities address exact groups and apply only to matching scenery bytes', () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  const bytes = twoGroupFixture();
+  const overlays = [{nodeAddress: 0x10, groupIndex: 1, batchIndex: 0, rank: 1, faceIds: [0]}];
+  try {
+    for (const [assetKind, byteLength, expected] of [
+      ['MAPM', bytes.length, -1], ['PROP', bytes.length, 0], ['CHRM', bytes.length, 0], ['MAPM', bytes.length + 1, 0],
+    ]) {
+      const loader = new Mt7Loader(scene, {overlayManifest: {files: {'FIXTURE.MT7': {byteLength, overlays}}}});
+      const [root] = loader.load(bytes, null, {sourceFilename: 'fixture.MT7', assetKind});
+      const meshes = root.getChildMeshes().sort((a, b) => a.metadata.mt7GroupIndex - b.metadata.mt7GroupIndex);
+      assert.deepEqual(meshes.map(overlayIdentityForMesh), [
+        {nodeAddress: 0x10, groupIndex: 0, batchIndex: 0},
+        {nodeAddress: 0x10, groupIndex: 1, batchIndex: 0},
+      ]);
+      assert.equal(meshes[0].material.zOffset, 0);
+      assert.equal(meshes[1].material.zOffset, expected);
+      assert.equal(meshes[1].material.zOffsetUnits, expected);
+      assert.notEqual(meshes[1].material.metadata?.preserveEmissive, true);
+      assert.equal(meshes.reduce((n, mesh) => n + mesh.getTotalIndices() / 3, 0), 2);
+      root.dispose(); loader.clearCaches();
+      assert.deepEqual(scene.materials.filter(material => material !== scene.defaultMaterial), [],
+        'biased material owned and disposed by loader');
+    }
+  } finally {scene.dispose(); engine.dispose();}
 });
 
 test("emits explicit MT7 triangle-list batches without strip stitching", () => {
@@ -394,6 +423,83 @@ test("MT7 character rigs give both sides of a seam identical GPU influences", ()
   loader.updateCharacterGpuRig(root);
   assert.equal(rig.boneByNodeOffset.get(0x20)._matrix.m[12], 4);
   engine.dispose();
+});
+
+test("MT7 seam refinement excludes opposing-normal linings and binds sibling junctions to the common parent", () => {
+  const engine = new BABYLON.NullEngine();
+  const scene = new BABYLON.Scene(engine);
+  try {
+    const loader = new Mt7Loader(scene, { characterRigSeamMode: "weld" });
+    const root = new BABYLON.Mesh("character", scene);
+    const parentNode = new BABYLON.TransformNode("parent", scene);
+    const childANode = new BABYLON.TransformNode("childA", scene);
+    const childBNode = new BABYLON.TransformNode("childB", scene);
+    parentNode.parent = root;
+    childANode.parent = root;
+    childBNode.parent = root;
+
+    // Parent meets childA at [0,0,0] (2-node seam) where childA ALSO has an
+    // opposing-normal interior lining vertex at [0,0,0], AND meets both
+    // childA and childB (siblings) at [1,0,0] (3-node multi-child junction).
+    const makeMesh = (name, parent, positions, normals) => {
+      const mesh = new BABYLON.Mesh(name, scene);
+      mesh.parent = parent;
+      mesh.setVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+      mesh.setVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
+      mesh.setIndices([0, 1, 2]);
+      return mesh;
+    };
+    const parentMesh = makeMesh(
+      "parentMesh",
+      parentNode,
+      [0, 0, 0, 1, 0, 0, 0, 1, 0],
+      [0, 0, 1, 0, 0, 1, 0, 0, 1],
+    );
+    const childAMesh = makeMesh(
+      "childAMesh",
+      childANode,
+      [0, 0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 1, 0, 0, -1, 0, 0, 1],
+    );
+    const childBMesh = makeMesh(
+      "childBMesh",
+      childBNode,
+      [1, 0, 0, 2, 0, 0, 2, 1, 0],
+      [0, 0, 1, 0, 0, 1, 0, 0, 1],
+    );
+    root._mt7Nodes = [
+      { sourceNode: { offset: 0x10, parentOffset: 0 }, transform: parentNode },
+      { sourceNode: { offset: 0x20, parentOffset: 0x10 }, transform: childANode },
+      { sourceNode: { offset: 0x30, parentOffset: 0x10 }, transform: childBNode },
+    ];
+
+    loader.createCharacterGpuRig(root);
+
+    const aWeights = childAMesh.getVerticesData(BABYLON.VertexBuffer.MatricesWeightsKind);
+    const aIndices = childAMesh.getVerticesData(BABYLON.VertexBuffer.MatricesIndicesKind);
+    const bWeights = childBMesh.getVerticesData(BABYLON.VertexBuffer.MatricesWeightsKind);
+    const bIndices = childBMesh.getVerticesData(BABYLON.VertexBuffer.MatricesIndicesKind);
+    const pWeights = parentMesh.getVerticesData(BABYLON.VertexBuffer.MatricesWeightsKind);
+    const pIndices = parentMesh.getVerticesData(BABYLON.VertexBuffer.MatricesIndicesKind);
+
+    // At [0,0,0]: forward-facing childA vertex 0 blends 50/50 with parent,
+    // while opposing-normal lining vertex 1 remains strictly on childA bone 1.
+    assert.deepEqual(Array.from(aWeights.slice(0, 4)), [0.5, 0.5, 0, 0]);
+    assert.deepEqual(Array.from(aIndices.slice(4, 8)), [1, 0, 0, 0]);
+    assert.deepEqual(Array.from(aWeights.slice(4, 8)), [1, 0, 0, 0]);
+
+    // At [1,0,0]: parent + sibling childA + sibling childB all bind 100% to
+    // common parent bone 0 so siblings never cross-pull each other.
+    assert.deepEqual(Array.from(pIndices.slice(4, 8)), [0, 0, 0, 0]);
+    assert.deepEqual(Array.from(pWeights.slice(4, 8)), [1, 0, 0, 0]);
+    assert.deepEqual(Array.from(aIndices.slice(8, 12)), [0, 0, 0, 0]);
+    assert.deepEqual(Array.from(aWeights.slice(8, 12)), [1, 0, 0, 0]);
+    assert.deepEqual(Array.from(bIndices.slice(0, 4)), [0, 0, 0, 0]);
+    assert.deepEqual(Array.from(bWeights.slice(0, 4)), [1, 0, 0, 0]);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
 });
 
 test("uploads decoded MT7 packed colors as Babylon vertex colors", () => {

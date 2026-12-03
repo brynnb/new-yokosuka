@@ -1,3 +1,5 @@
+import { WORLD_WEATHER_NAMES } from "./WorldClock.js";
+
 export class WorldEnvironmentRuntime {
   constructor({
     clock,
@@ -9,18 +11,23 @@ export class WorldEnvironmentRuntime {
     getWater,
     getMeshes,
     getCutsceneLightingPreset,
+    getCutsceneLightingOverride = () => null,
+    getCutscenePrecipitation = () => null,
     dailyMusicCue,
+    onGameDateTick = null,
     setWorldDate,
     updateDebugClock,
     showDayRollover,
-    getMovementLocked,
-    setMovementLocked,
+    acquireMovementLock,
     updateSceneLighting,
     applyTimeOfDay,
     updateModelVisibility,
     updateMapLayer,
     applyTimeOfDayLighting,
+    clearStoryAmbientFill = () => {},
     applyWaterTimeOfDay,
+    getNativeWeather = () => null,
+    getNativeWeatherEnvironment = () => null,
   }) {
     this.clock = clock;
     this.weather = weather;
@@ -31,21 +38,30 @@ export class WorldEnvironmentRuntime {
     this.getWater = getWater;
     this.getMeshes = getMeshes;
     this.getCutsceneLightingPreset = getCutsceneLightingPreset;
+    this.getCutsceneLightingOverride = getCutsceneLightingOverride;
+    this.getCutscenePrecipitation = getCutscenePrecipitation;
     this.dailyMusicCue = dailyMusicCue;
+    this.onGameDateTick = typeof onGameDateTick === "function"
+      ? onGameDateTick
+      : null;
     this.setWorldDate = setWorldDate;
     this.updateDebugClock = updateDebugClock;
     this.showDayRolloverOverlay = showDayRollover;
-    this.getMovementLocked = getMovementLocked;
-    this.setMovementLocked = setMovementLocked;
+    this.acquireMovementLock = acquireMovementLock;
     this.updateSceneLighting = updateSceneLighting;
     this.applyTimeOfDay = applyTimeOfDay;
     this.updateModelVisibility = updateModelVisibility;
     this.updateMapLayer = updateMapLayer;
     this.applyTimeOfDayLighting = applyTimeOfDayLighting;
+    this.clearStoryAmbientFill = clearStoryAmbientFill;
     this.applyWaterTimeOfDay = applyWaterTimeOfDay;
+    this.getNativeWeather = getNativeWeather;
+    this.getNativeWeatherEnvironment = getNativeWeatherEnvironment;
     this.lastCalendarDay = null;
     this.rolloverController = null;
     this.timer = null;
+    this.isolatedStageOwners = new Set();
+    this.isolatedSky = null;
   }
 
   start(schedule = window.setInterval.bind(window)) {
@@ -58,13 +74,26 @@ export class WorldEnvironmentRuntime {
   dayLengthMs() { return this.clock.worldState?.dayLengthMs; }
   lightingState(world = this.getWorld()) { return this.clock.lightingState(world); }
   setDebugHour(hour) { this.clock.setDebugHour(hour); }
+  setDebugSeasonIndex(seasonIdx) { this.clock.setDebugSeasonIndex(seasonIdx); }
   setServerGameHour(hour) { return this.clock.setServerGameHour(hour); }
   setServerState(state, receivedAtMs = Date.now()) {
     this.clock.setWorldState(state, receivedAtMs);
   }
 
   capture(world) {
-    const environment = this.clock.environmentState(world);
+    let environment = this.clock.environmentState(world);
+    const nativeWeather = world?.assetFormat === "MT7" ? null : this.getNativeWeather();
+    if (nativeWeather && !world?.fixedWeather) {
+      // Reuse the established browser renderer's four weather categories.
+      // Native curves/controls are exact; continuous cloud opacity, native
+      // particle intensity and forecast sprites are not represented here yet.
+      const weather = nativeWeather.snow > 0 ? "snow"
+        : nativeWeather.rain > 0 ? "rain"
+          : nativeWeather.cloud > 0 ? "overcast" : "clear";
+      const exposed = world?.weatherExposure === "outdoor" || world?.interior !== true;
+      environment = { ...environment, weather, weatherIndex: WORLD_WEATHER_NAMES.indexOf(weather),
+        precipitation: exposed ? weather : "clear" };
+    }
     const seasonChanged =
       this.sceneState.currentSeason !== environment.seasonIndex;
     const weatherChanged = (
@@ -81,8 +110,7 @@ export class WorldEnvironmentRuntime {
     if (this.rolloverController || !this.getReady() || this.isSwitching()) return;
     const controller = new AbortController();
     this.rolloverController = controller;
-    const movementWasLocked = this.getMovementLocked();
-    this.setMovementLocked(true);
+    const releaseMovementLock = this.acquireMovementLock();
     try {
       await this.showDayRolloverOverlay(
         this.getWorld(),
@@ -92,8 +120,8 @@ export class WorldEnvironmentRuntime {
     } finally {
       if (this.rolloverController === controller) {
         this.rolloverController = null;
-        this.setMovementLocked(movementWasLocked);
       }
+      releaseMovementLock();
     }
   }
 
@@ -110,23 +138,64 @@ export class WorldEnvironmentRuntime {
     }
   }
 
+  acquireIsolatedStage() {
+    const owner = {};
+    this.isolatedStageOwners.add(owner);
+    if (this.isolatedStageOwners.size === 1) {
+      // Isolated cinematic stages retain their own lighting while periodic
+      // world synchronization is suspended; do not leak Story's material fill.
+      this.clearStoryAmbientFill();
+      const sky = this.sceneState.currentSkybox;
+      this.isolatedSky = sky ? { sky, enabled: sky.isEnabled() } : null;
+      sky?.setEnabled(false);
+      this.weather.apply("clear");
+    }
+    return () => {
+      if (!this.isolatedStageOwners.delete(owner) || this.isolatedStageOwners.size) return;
+      const snapshot = this.isolatedSky;
+      this.isolatedSky = null;
+      if (snapshot && !snapshot.sky.isDisposed()) snapshot.sky.setEnabled(snapshot.enabled);
+      // Resume from the current server environment, not a stale weather/time
+      // snapshot. The game clock itself keeps running throughout the dream.
+      this.synchronize();
+    };
+  }
+
   synchronize({ applyScene = true } = {}) {
     const world = this.getWorld();
     const { serverDate, date, blend: clockBlend } =
       this.clock.lightingState(world);
     const cutscenePreset = this.getCutsceneLightingPreset();
+    const nativeEnvironment = cutscenePreset !== null || this.isolatedStageOwners.size
+      || world?.assetFormat === "MT7" || world?.fixedWeather
+      ? null : this.getNativeWeatherEnvironment();
     const lightingBlend = cutscenePreset === null
-      ? clockBlend
+      ? nativeEnvironment ? { ...clockBlend, lightingOverride: nativeEnvironment.lightingOverride,
+        skyTextureUrl: nativeEnvironment.sky?.imagePath ?? null,
+        skyWeatherTexture: nativeEnvironment.sky?.index === 4 || nativeEnvironment.sky?.index === 5 } : clockBlend
       : {
         fromIndex: cutscenePreset,
         toIndex: cutscenePreset,
         progress: 0,
         presetIndex: cutscenePreset,
+        lightingOverride: this.getCutsceneLightingOverride(),
       };
     this.detectDayRollover(serverDate);
     this.dailyMusicCue.update(date, world.id);
+    this.onGameDateTick?.(date, world.id);
     this.setWorldDate(date);
     this.updateDebugClock({ serverDate, date, clock: this.clock });
+
+    // An isolated stage owns its backdrop and resident-root visibility. Do not
+    // let the periodic world updater recreate precipitation/sky or reveal map
+    // variants, while still letting explicit cutscene lighting changes apply.
+    if (this.isolatedStageOwners.size) {
+      if (applyScene && cutscenePreset !== null && this.getMeshes().length > 0) {
+        this.updateSceneLighting();
+        this.applyTimeOfDayLighting(lightingBlend);
+      }
+      return false;
+    }
 
     const nextTimeOfDay = lightingBlend.presetIndex;
     const presetChanged = this.sceneState.currentTimeOfDay !== nextTimeOfDay;
@@ -142,7 +211,11 @@ export class WorldEnvironmentRuntime {
       // Layer scripts run after general variants so environment changes cannot
       // reveal a model intentionally hidden by the room program.
       this.updateMapLayer(date, presetChanged || seasonChanged);
-      this.weather.apply(environment.precipitation);
+      // Precipitation is separate from surface variants: a later shot can
+      // retain settled snow on the ground without inheriting falling flakes.
+      const precipitation = this.getCutscenePrecipitation() ?? environment.precipitation;
+      this.weather.setNativeExclusions?.(nativeEnvironment?.precipitationExclusions?.[precipitation] ?? []);
+      this.weather.apply(precipitation);
       this.applyTimeOfDayLighting(lightingBlend);
       this.applyWaterTimeOfDay(this.getWater(), lightingBlend);
     }

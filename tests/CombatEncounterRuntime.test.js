@@ -5,6 +5,7 @@ import {
   MARTIAL_ARTS_MOVES,
   MARTIAL_ARTS_STRINGS,
   combatActionDuration,
+  applyCombatHit,
   startCombatMove,
 } from "../src/MartialArtsCombat.js";
 
@@ -202,6 +203,70 @@ function actor(x = 0, z = 0, yaw = 0) {
     },
   };
 }
+
+test("move-list actions use player ownership without restricting the practice catalog or enemy", () => {
+  for (const allowedMoveIds of [undefined, ["tigerKnuckle", "crescentKick", "overthrow"]]) {
+    const runtime = new CombatEncounterRuntime({ input: new Input(), playerActor: actor(), enemyActor: actor(0, 1),
+      playerOptions: { allowedMoveIds } });
+    runtime.setActive(true);
+    assert.equal(Boolean(runtime.playerMoves.tornadoKick), allowedMoveIds === undefined);
+    assert.equal(runtime.performPlayerMove("tornadoKick"), allowedMoveIds === undefined);
+    assert.equal(runtime.selectPlayerMove("swallowFlip"), allowedMoveIds === undefined);
+    assert.equal(runtime.enemy.allowedMoveIds, null);
+    runtime.setActive(false);
+  }
+});
+
+test("multi-opponent targeting faces the selection, routes reactions by id, and exits after a partial victory", () => {
+  const input = new Input(), player = actor();
+  const left = actor(), right = actor();
+  const runtime = new CombatEncounterRuntime({ input, playerActor: player,
+    enemies: [{ id: "left", name: "Left", actor: left }, { id: "right", name: "Right", actor: right }],
+    projectTargets: entries => entries.map(entry => ({ id: entry.id, visible: true,
+      defeated: entry.combatant.defeated, screenX: entry.actor.x })),
+  });
+  runtime.setActive(true);
+  left.x = -1; left.z = 1; right.x = 1; right.z = 1;
+  runtime.player.targetId = "left";
+  assert.equal(runtime.changeTarget("right"), true);
+  runtime.update(0);
+  assert.equal(runtime.player.targetId, "right");
+  assert.equal(player.angle, Math.PI / 4);
+  runtime.processEvent({ type: "hit", defenderId: "left", attackerId: "ryo", moveId: "tigerKnuckle" });
+  assert.equal(left.reactions.length, 1);
+  assert.equal(right.reactions.length, 0, "non-selected hit recipient owns its reaction");
+  runtime.enemy.defeated = true;
+  runtime.enemy.health = 0;
+  runtime.enemy.reaction = { kind: "defeated" };
+  runtime.update(0);
+  assert.equal(runtime.player.targetId, "left");
+  assert.equal(runtime.snapshot().opponentsRemaining, 1);
+  assert.equal(runtime.combat.combatants.get("right").health, 0, "partial victory does not reset the round");
+  input.controlsToggle = true;
+  runtime.update(0);
+  assert.equal(runtime.controlsActive, false, "a held defeat pose cannot trap the player in combat");
+  runtime.setActive(false);
+  assert.equal(left.enabled, false);
+  assert.equal(right.enabled, false);
+});
+
+test("changing selection during throw acquisition keeps facing the original recipient", () => {
+  const player = actor(), original = actor(), next = actor();
+  const runtime = new CombatEncounterRuntime({ input: new Input(), playerActor: player,
+    enemies: [{ id: "original", name: "Original", actor: original }, { id: "next", name: "Next", actor: next }],
+    projectTargets: entries => entries.map((entry, index) => ({ id: entry.id, visible: true, screenX: index })),
+  });
+  runtime.setActive(true);
+  original.x = 0; original.z = 1; next.x = 2; next.z = 1;
+  runtime.player.targetId = "original";
+  runtime.player.action = { moveId: "grab", acquisitionStage: true, lockedTargetId: "original" };
+  runtime.changeTarget("right");
+  runtime.update(0);
+  assert.equal(runtime.player.targetId, "next");
+  assert.equal(runtime.playerTargetYaw(), 0);
+  assert.equal(player.angle, 0);
+  assert.equal(runtime.player.action.lockedTargetId, "original");
+});
 
 test("encounter routes animation events to their native sound banks", () => {
   const calls = [];
@@ -1056,6 +1121,50 @@ test("holding guard faces the target and blocks enemy strikes", () => {
   assert.equal(runtime.player.guardHeld, true);
 });
 
+test("held guard remains active through its blocked-hit animation", () => {
+  const input = new Input();
+  const runtime = new CombatEncounterRuntime({ input, playerActor: actor(), enemyActor: actor(),
+    enemyAI: { decide: () => ({ kind: "idle" }) } });
+  runtime.setActive(true); input.guarding = true; runtime.update(1 / 30);
+  applyCombatHit(runtime.enemy, runtime.player, MARTIAL_ARTS_MOVES.tigerKnuckle);
+  runtime.update(1 / 30);
+  assert.equal(runtime.player.guardHeld, true);
+  assert.equal(runtime.playerMovementLocked, true, "block recovery does not permit locomotion");
+  input.guarding = false; runtime.update(1 / 30);
+  assert.equal(runtime.player.guardHeld, false);
+});
+
+test("held guard resumes on the exact simulation tick a knockdown ends", () => {
+  const input = new Input();
+  const runtime = new CombatEncounterRuntime({ input, playerActor: actor(), enemyActor: actor(),
+    enemyAI: { decide: () => ({ kind: "idle" }) } });
+  runtime.setActive(true); input.guarding = true;
+  runtime.player.knockdown = 1;
+  runtime.player.reaction = { kind: "knockdown", tick: 0, pairedAttackerId: "enemy" };
+  startCombatMove(runtime.enemy, MARTIAL_ARTS_MOVES.crescentKick);
+  runtime.enemy.action.tick = MARTIAL_ARTS_MOVES.crescentKick.startup;
+  const events = runtime.update(1 / 30);
+  assert.ok(events.some(e => e.type === "recovered" && e.combatantId === "ryo"));
+  assert.ok(events.some(e => e.type === "guarded" && e.defenderId === "ryo"));
+  assert.equal(runtime.player.health, runtime.player.maxHealth);
+});
+
+test("crowd attacker limit cannot move a stunned actor or overwrite a paired reaction", () => {
+  const player = actor(), busy = actor(0, 1), stunned = actor(1, 0);
+  const runtime = new CombatEncounterRuntime({ input: new Input(), playerActor: player,
+    waitForFirstAttack: false, preservePlacement: true, maxAttackers: 1,
+    enemies: [{ id: "busy", actor: busy, ai: { decide: () => ({ kind: "action" }) } },
+      { id: "stunned", actor: stunned, ai: { decide: () => ({ kind: "stunned" }) } }],
+  });
+  runtime.setActive(true);
+  startCombatMove(runtime.enemies[0].combatant, MARTIAL_ARTS_MOVES.tigerKnuckle);
+  const victim = runtime.enemies[1].combatant;
+  victim.hitStun = 10; victim.reaction = { kind: "paired", tick: 0, attackerId: "ryo" };
+  const before = stunned.position(); runtime.update(1 / 30);
+  assert.deepEqual(stunned.position(), before);
+  assert.equal(victim.reaction.kind, "paired");
+});
+
 test("pressing and releasing guard immediately updates encounter UI", () => {
   const input = new Input();
   const snapshots = [];
@@ -1191,6 +1300,20 @@ test("combat controls keep Ryo facing Chai and prevent fighter overlap", () => {
       >= runtime.player.radius + runtime.enemy.radius - 1e-12,
   );
   assert.ok(Math.abs(runtime.playerTargetYaw() - Math.PI / 2) < 1e-12);
+});
+
+test("idle crowd fighters separate without disturbing action-owned poses", () => {
+  const player = actor(-4, 0), first = actor(1, 0), second = actor(1.01, 0), busy = actor(1.01, 0);
+  const runtime = new CombatEncounterRuntime({
+    input: new Input(), playerActor: player, preservePlacement: true,
+    enemies: [first, second, busy].map((entry, i) => ({ id: `enemy${i}`, actor: entry, ai: { decide: () => ({ kind: "idle" }) } })),
+  });
+  runtime.setActive(true);
+  runtime.enemies[2].combatant.reaction = { kind: "paired", tick: 0, attackerId: "enemy0" };
+  const originalBusy = busy.position();
+  runtime.update(0);
+  assert.ok(Math.hypot(first.x - second.x, first.z - second.z) >= runtime.enemies[0].combatant.radius + runtime.enemies[1].combatant.radius - 1e-12);
+  assert.deepEqual(busy.position(), originalBusy);
 });
 
 test("player commands are discarded until a knockdown recovery completes", () => {

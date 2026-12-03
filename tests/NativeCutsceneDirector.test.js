@@ -40,6 +40,7 @@ function harness({
   program = false,
   programUsesContext = false,
   programStartResult = true,
+  beforeComplete = null,
 } = {}) {
   const registry = new NativeCutscenePackageRegistry([
     packageDefinition({
@@ -67,6 +68,7 @@ function harness({
 
   const director = new NativeCutsceneDirector({
     registry,
+    beforeComplete,
     packageRuntimeOptions: {},
     acquireGameplay: (cutscene) => {
       acquireCount += 1;
@@ -250,6 +252,64 @@ function preparingHarness(stage = "world") {
       activity: { slot: 0, binding: { primaryPointer: 5, secondaryPointer: 6 } },
     },
   };
+}
+
+for (const outcome of ["ready", "cancel", "failure"]) {
+  test(`Story loading cover waits for playback and releases on ${outcome}`, async () => {
+    const context = preparingHarness("selected-activity");
+    await context.director.loadWorld("intro", []);
+    const paint = deferred();
+    let releases = 0;
+    const start = context.director.start(context.cutscene, {
+      beginLoading: () => ({ ready: paint.promise, release: () => { releases++; } }),
+    });
+    assert.equal(context.calls.some(([kind]) => kind === "prepare-begin"), false);
+    paint.resolve();
+    await context.began.promise;
+    assert.equal(releases, 0);
+    if (outcome === "cancel") {
+      context.director.stop("user-cancelled");
+      assert.equal(await start, false);
+      context.gate.resolve();
+    } else if (outcome === "failure") {
+      context.gate.reject(new Error("asset unavailable"));
+      await assert.rejects(start, /asset unavailable/);
+    } else {
+      context.gate.resolve();
+      assert.equal(await start, true);
+      assert.ok(context.calls.some(([kind]) => kind === "start"));
+    }
+    assert.equal(releases, 1);
+  });
+}
+
+for (const interrupt of [false, true]) {
+  test(`ending waits for black before teardown${interrupt ? " and ignores a replaced owner" : ""}`, async () => {
+    const gate = deferred();
+    let covers = 0;
+    const context = harness({ beforeComplete: () => { covers++; return gate.promise; } });
+    const scene = {
+      id: "opening-scene", packageId: "opening", worldId: "intro",
+      activity: { slot: 0, binding: { primaryPointer: 5, secondaryPointer: 6 } },
+    };
+    await context.director.loadWorld("intro", []);
+    await context.director.start(scene);
+    const first = context.director.end();
+    const repeated = context.director.end();
+    assert.equal(covers, 1);
+    assert.equal(context.ownership().releaseCount, 0);
+    assert.equal(context.director.ownsPlayerPresentation, true);
+    assert.equal(context.director.seekBySeconds(5), false);
+    if (interrupt) {
+      context.director.stop("world-change");
+      await context.director.start(scene);
+    }
+    gate.resolve();
+    await Promise.all([first, repeated]);
+    assert.equal(context.ownership().releaseCount, 1);
+    assert.equal(context.director.active, interrupt);
+    if (interrupt) context.director.stop("test-complete");
+  });
 }
 
 for (const stage of ["world", "selected-activity"]) {

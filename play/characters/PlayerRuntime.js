@@ -1,7 +1,9 @@
 import {
   DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+  ENHANCED_FIRST_PERSON_MIN_PITCH,
   ThirdPersonController,
 } from "../../src/ThirdPersonController.js";
+import { graphicsPreferences } from "../../src/rendering/GraphicsPreferences.js";
 import {
   MARTIAL_ARTS_FOLLOWUP_STAGES,
   MARTIAL_ARTS_MOVES,
@@ -133,6 +135,7 @@ export class PlayerRuntime {
       locomotionStates: LOCOMOTION_STATES,
       applyPose: ({
         routedMatrices,
+        controllerMatrices,
         frame,
         nextFrame,
         amount,
@@ -150,12 +153,13 @@ export class PlayerRuntime {
           (this.animation.tick + amount) / GAME_TICKS_PER_SECOND,
         );
         if (!nativeLocomotionApplied) {
-          this.characterRuntime.applyCharacterRigWorldMatrices(
+          this.characterRuntime.applyHumanoidAnimationPose(
             this.characterLoader,
             this.modelRoot,
             this.animation.state === "forkliftSit"
               ? this.characterRuntime.retargetMirroredForkliftArms(routedMatrices)
               : this.characterRuntime.retarget(routedMatrices),
+            controllerMatrices,
           );
         }
         this.applySupplementalPose({
@@ -163,14 +167,15 @@ export class PlayerRuntime {
           nextFrame,
           amount,
           state: this.animation.state,
+          tick: this.animation.tick,
         });
       },
       onActionCue,
-      onEmoteCleared: ({ emote, context, completionTranslation }) => {
+      onEmoteCleared: ({ emote, context, completionTranslation, completed }) => {
         if (completionTranslation) this.commitEmoteDisplacement(completionTranslation);
         setActiveEmote(null);
         onEmoteCleared(emote);
-        context?.onComplete?.();
+        context?.onComplete?.({ completed: Boolean(completed) });
       },
       onEmoteStarted: ({ emote }) => onEmoteStarted(emote),
     });
@@ -222,7 +227,7 @@ export class PlayerRuntime {
     if (world.id === "mfbt") {
       // Prepare combat under the destination loading cover, not as a burst
       // on the first punch. Completed clips remain reusable across visits.
-      for (const animation of [this.animation, this.combat.enemyAnimation]) {
+      for (const animation of [this.animation, ...this.combat.enemies.map(entry => entry.animation)]) {
         await animation.prepareClips(Object.keys(animation.clips)
           .filter(state => state.startsWith("combat")), signal);
       }
@@ -346,6 +351,11 @@ export class PlayerRuntime {
         noClipEnabled: this.noClipEnabled,
         toggleNoClipKey: this.noClipEnabled ? "KeyZ" : null,
         toggleFirstPersonKey: "KeyR",
+        firstPersonMinPitch: (
+          graphicsPreferences.getState().graphicsMode === "enhanced"
+            ? ENHANCED_FIRST_PERSON_MIN_PITCH
+            : null
+        ),
         getKeyBinding: this.getBinding,
         inputContext: "exploration",
         cameraSensitivity: (
@@ -392,10 +402,14 @@ export class PlayerRuntime {
     const content = this.modelRoot._mt5CharacterContentRoot || this.modelRoot;
     const delta = Vector3.TransformNormal(Vector3.FromArray(translation), content.computeWorldMatrix(true));
     this.actorRoot.position.x += delta.x;
+    this.actorRoot.position.y += delta.y;
     this.actorRoot.position.z += delta.z;
     if (this.controller?.collider) {
       this.controller.collider.position.x = this.actorRoot.position.x;
+      this.controller.collider.position.y = this.actorRoot.position.y;
       this.controller.collider.position.z = this.actorRoot.position.z;
+      this.controller.collider.computeWorldMatrix?.(true);
+      this.controller.snapToTerrain?.(true);
     }
     this.persistLocation();
     this.markPresenceDirty();
@@ -406,6 +420,18 @@ export class PlayerRuntime {
       this.modelRoot,
       this.shouldUseOutdoorFootwear(characterId),
     );
+  }
+
+  setOutdoorFootwear(enabled) {
+    return this.characterRuntime.setOutdoorFootwear(this.modelRoot, Boolean(enabled));
+  }
+
+  setOutdoorFootwearState(state) {
+    return this.characterRuntime.setOutdoorFootwearState(this.modelRoot, state);
+  }
+
+  isOutdoorFootwear() {
+    return this.characterRuntime.isOutdoorFootwear(this.modelRoot);
   }
 
   groundModel(character) {
@@ -419,13 +445,18 @@ export class PlayerRuntime {
     }
   }
 
-  async switchCharacter(character, { persist = true } = {}) {
+  async switchCharacter(character, { persist = true, signal = null } = {}) {
+    signal?.throwIfAborted();
     if (this.characterSwitching || !character) return;
     if (character.id === this.activeCharacterId) return;
     this.characterSwitching = true;
     this.setCharacterDisabled(true);
     try {
       const { loader, root } = await this.characterRuntime.createModel(character);
+      if (signal?.aborted) {
+        root.dispose(false, true);
+        signal.throwIfAborted();
+      }
       const previousRoot = this.modelRoot;
       root.parent = this.modelOffset;
       this.animation.reset();
@@ -452,6 +483,7 @@ export class PlayerRuntime {
       this.markPresenceDirty();
       if (persist) this.persistLocation();
     } catch (error) {
+      if (signal?.aborted) throw error;
       console.error(error);
     } finally {
       this.characterSwitching = false;
@@ -476,15 +508,33 @@ export class PlayerRuntime {
   applyAnimationFrame(amount = 0) { this.animation.apply(amount); }
   updateAnimation(deltaSeconds, state) { this.animation.update(deltaSeconds, state); }
   stateForMovement(movement) { return this.animation.stateForMovement(movement); }
-  clearEmote() { this.emotes.clear(); }
+  clearEmote() {
+    this.emoteLoadGeneration = (this.emoteLoadGeneration || 0) + 1;
+    this.emotes.clear();
+  }
   playEmote(emote, option, context = null) {
+    const generation = (this.emoteLoadGeneration || 0) + 1;
+    this.emoteLoadGeneration = generation;
+    const motionFile = emote?.motionFile;
+    const bank = motionFile
+      ? this.motionLibrary?.supplementalMotions?.get(motionFile)
+      : null;
+    if (bank && !bank.buffer) {
+      void bank.ensureLoaded()
+        .then(() => {
+          if (this.disposed || this.emoteLoadGeneration !== generation) return;
+          if (
+            ["walk", "run", "backpedal", "turnLeft", "turnRight"]
+              .includes(this.animation?.state)
+          ) {
+            return;
+          }
+          this.emotes.play(emote, option, context);
+        })
+        .catch(() => {});
+      return true;
+    }
     return this.emotes.play(emote, option, context);
-  }
-  clipRoutesAt(clipState, tick, options = {}) {
-    return this.animation.clipRoutesAt(clipState, tick, options);
-  }
-  remoteEmoteRoutes(emoteId, elapsedSeconds) {
-    return this.animation.remoteEmoteRoutes(emoteId, elapsedSeconds);
   }
   setRaycastIndex(index) { this.controller?.setRaycastIndex(index); }
   setCameraSensitivity(scale) {
@@ -508,8 +558,8 @@ export class PlayerRuntime {
       CHARACTER_BY_ID.get(this.activeCharacterId) || CHARACTER_BY_ID.get("ryo"),
     );
   }
-  updateCloth(deltaSeconds) {
-    this.characterRuntime.updateNativeCloth(this.modelRoot, deltaSeconds);
+  updateSecondaryMotion(deltaSeconds) {
+    this.characterRuntime.updateSecondaryMotion(this.modelRoot, deltaSeconds);
   }
   dispose() {
     this.disposed = true;

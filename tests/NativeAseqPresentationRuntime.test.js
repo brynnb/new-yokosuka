@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   createNativeAseqPresentationRuntime,
 } from "../play/events/NativeAseqPresentationRuntime.js";
+import { WorldMapLayerState } from "../src/rendering/WorldMapLayerState.js";
 
 function curve(value) {
   return Object.freeze({
@@ -49,6 +50,19 @@ test("AUTH presentation reset clears retained cross-shot actor state", () => {
   );
   assert.equal(runtime.reset(), true);
   assert.deepEqual(calls, ["actors-reset"]);
+});
+
+test("AUTH keeps an owner-hidden reference actor invisible without discarding its motion", () => {
+  const { runtime, calls } = harness();
+  const visibility = [];
+  runtime.actors.activeActor = () => ({ root: { setEnabled: value => visibility.push(value) } });
+  const owner = runtime.beginActivity({ activityId: "TEST/HIDDEN.AUTH", actors: ["AKIR"], hiddenActors: ["AKIR"], initialFrames: [] });
+  assert.deepEqual(visibility, [false]);
+  assert.deepEqual(calls[0], ["actors-begin", ["AKIR"]]);
+  assert.equal(runtime.endActivity({ owner, reason: "cancelled" }), true);
+  assert.ok(calls.some(([call]) => call === "actors-end"), "normal actor cleanup restores the borrowed root");
+  assert.throws(() => runtime.beginActivity({ activityId: "TEST/BAD.AUTH", actors: ["AKIR"], hiddenActors: ["SORY"], initialFrames: [] }), /outside this activity/);
+  assert.equal(runtime.active, null);
 });
 
 test("preparation settles sibling resource loaders before exposing failure", async () => {
@@ -190,6 +204,43 @@ test("AUTH presentation applies authored frame time, command order, and motion p
   assert.deepEqual(calls.slice(-3).map(call => call[0]), [
     "audio-end", "camera-end", "actors-end",
   ]);
+});
+
+test("authored lead-in holds its pose until the original motion replaces it", () => {
+  const { runtime, calls } = harness();
+  const owner = runtime.beginActivity({ activityId: "TEST/HELD.AUTH", actors: ["AKIR"], initialFrames: [] });
+  const motion = { name: "motion", actorTag: "AKIR", startFrame: 5, endFrame: 30,
+    motion: { sequence: { valid: true } } };
+  runtime.advanceActivity({ owner, previousFrame: 0, currentFrame: 1,
+    frames: [{ frame: 1, commands: [{ ...motion, hold: true }] }] });
+  const heldFrame = calls.filter(call => call[0] === "motion").at(-1)[2].frame;
+  for (let frame = 2; frame <= 40; frame++) {
+    runtime.advanceActivity({ owner, previousFrame: frame - 1, currentFrame: frame, frames: [] });
+    assert.equal(calls.filter(call => call[0] === "motion").at(-1)[2].frame, heldFrame);
+  }
+  runtime.advanceActivity({ owner, previousFrame: 40, currentFrame: 41,
+    frames: [{ frame: 41, commands: [motion] }] });
+  runtime.advanceActivity({ owner, previousFrame: 41, currentFrame: 42, frames: [] });
+  assert.equal(calls.filter(call => call[0] === "motion").at(-1)[2].frame, heldFrame + 1);
+  runtime.endActivity({ owner, reason: "complete" });
+});
+
+test("AUTH presentation samples a rebased clip without changing its cue lifetime", () => {
+  const { runtime, calls } = harness();
+  const owner = runtime.beginActivity({ activityId: "TEST/REBASED.AUTH", actors: ["AKIR"], initialFrames: [] });
+  runtime.advanceActivity({
+    owner, previousFrame: 0, currentFrame: 1,
+    frames: [{ frame: 1, commands: [{
+      name: "motion", actorTag: "AKIR", startFrame: 612, endFrame: 691,
+      motion: { sequence: { valid: true }, sampleFrameOffset: 611 },
+    }] }],
+  });
+  assert.equal(calls.filter(call => call[0] === "motion").at(-1)[2].frame, 0);
+  for (let currentFrame = 2; currentFrame <= 70; currentFrame += 1) {
+    assert.equal(runtime.advanceActivity({ owner, previousFrame: currentFrame - 1, currentFrame, frames: [] }), true);
+  }
+  assert.equal(calls.filter(call => call[0] === "motion").at(-1)[2].frame, 69);
+  runtime.endActivity({ owner, reason: "complete" });
 });
 
 test("AUTH presentation applies primed visual tracks before its first render", () => {
@@ -433,7 +484,8 @@ test("AUTH presentation owns detailed faces and hands around body motion", async
   assert.ok(calls.indexOf("secondary-begin") < calls.indexOf("cloth-begin"));
   assert.ok(calls.indexOf("hands-begin") < calls.indexOf("faces-begin"));
   assert.ok(calls.indexOf("actors-begin") < calls.indexOf("faces-begin"));
-  assert.ok(calls.indexOf("audio-voice") < calls.indexOf("faces-voice"));
+  assert.ok(calls.indexOf("audio-voice") < calls.indexOf("faces-apply"));
+  assert.equal(calls.includes("faces-voice"), false, "speech is sampled from the audio session, not started twice");
   assert.ok(calls.indexOf("hands-pose") < calls.indexOf("hands-apply"));
   assert.ok(calls.indexOf("body-motion") < calls.indexOf("faces-apply"));
   assert.ok(calls.indexOf("body-motion") < calls.indexOf("hands-apply"));
@@ -447,8 +499,9 @@ test("AUTH presentation owns detailed faces and hands around body motion", async
   assert.ok(calls.indexOf("secondary-end") < calls.indexOf("actors-end"));
 });
 
-test("AUTH presentation suppresses transient seek audio but rebuilds face state", () => {
+test("AUTH presentation delegates seek and voice identity to its audio session", () => {
   const calls = [];
+  const voiceCues = new Map([["AKIR", { positionSeconds: 1 }]]);
   const runtime = createNativeAseqPresentationRuntime({
     actors: {
       begin: () => true,
@@ -460,7 +513,7 @@ test("AUTH presentation suppresses transient seek audio but rebuilds face state"
       prepare: () => true,
       begin: () => true,
       play: (_owner, command) => (calls.push(["face", command.name]), true),
-      apply: () => true,
+      apply: (_owner, detail) => (calls.push(["face-cues", detail.voiceCues]), true),
       end: () => true,
     },
     camera: { begin: () => true, apply: () => true, end: () => true },
@@ -468,9 +521,10 @@ test("AUTH presentation suppresses transient seek audio but rebuilds face state"
       begin: () => true,
       play: (_owner, command) => (calls.push(["audio", command.name]), true),
       end: () => true,
+      setSeeking: (_owner, seeking) => (calls.push(["seek", seeking]), true),
+      voiceCues: () => voiceCues,
     },
   });
-  assert.equal(runtime.setTransientAudioSuppressed(true), true);
   const owner = runtime.beginActivity({
     activityId: "TEST/SEEK.AUTH",
     actors: ["AKIR"],
@@ -479,7 +533,295 @@ test("AUTH presentation suppresses transient seek audio but rebuilds face state"
       commands: [{ name: "voice", actorTag: "AKIR" }],
     }],
   });
-  assert.deepEqual(calls, [["face", "voice"]]);
-  assert.equal(runtime.setTransientAudioSuppressed(false), true);
+  assert.deepEqual(calls, [["audio", "voice"], ["face-cues", voiceCues]]);
+  assert.equal(runtime.setSeeking(true), true);
+  assert.equal(runtime.setSeeking(false), true);
+  assert.deepEqual(calls.slice(-2), [["seek", true], ["seek", false]]);
   assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+});
+
+test("AUTH motion renders single-frame holds, inclusive final frames, and avoids frame-0/1 duplication", () => {
+  const { runtime, calls } = harness();
+  const sequence = Object.freeze({ valid: true, durationFrames: 3 });
+  const primedMotion = {
+    name: "motion", actorTag: "AKIR", startFrame: 1, endFrame: 3,
+    motion: { sequence },
+  };
+  const owner = runtime.beginActivity({
+    activityId: "TEST/INCLUSIVE.AUTH",
+    actors: ["AKIR", "HOLD"],
+    initialFrames: [],
+    primedFrames: [{
+      frame: 1,
+      commands: [
+        { ...primedMotion, presentationPrime: true },
+        {
+          name: "motion", actorTag: "HOLD", startFrame: 2, endFrame: 2,
+          motion: { sequence }, presentationPrime: true,
+        },
+      ],
+    }],
+  });
+  const framesFor = tag => calls.filter(c => c[0] === "motion" && c[1] === tag).map(c => c[2].frame);
+  assert.deepEqual(framesFor("AKIR"), [0]);
+  assert.deepEqual(framesFor("HOLD"), [1]);
+  runtime.advanceActivity({
+    owner, previousFrame: 0, currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [
+        primedMotion,
+        { name: "motion", actorTag: "HOLD", startFrame: 2, endFrame: 2, motion: { sequence } },
+      ],
+    }],
+  });
+  assert.deepEqual(framesFor("AKIR"), [0, 1]);
+  assert.deepEqual(framesFor("HOLD"), [1]);
+  runtime.advanceActivity({ owner, previousFrame: 1, currentFrame: 2, frames: [] });
+  runtime.advanceActivity({ owner, previousFrame: 2, currentFrame: 3, frames: [] });
+  assert.deepEqual(framesFor("AKIR"), [0, 1, 2]);
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+});
+
+test("AUTH presentation runs standalone 0x002e screen fades and 0x0098 map layers with rollback", () => {
+  const fadeCalls = [];
+  const layerValues = new Map([[10, 1]]);
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    screenFade: {
+      present: (owner, alpha, rgb) => fadeCalls.push(["present", alpha, rgb]),
+      release: () => fadeCalls.push(["release"]),
+    },
+    mapLayers: {
+      scriptState: layer => layerValues.get(layer) ?? 0,
+      setScriptState: (layer, value) => layerValues.set(layer, value),
+    },
+  });
+  const owner = runtime.beginActivity({
+    activityId: "TEST/STANDALONE-FADE-LAYER.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "screen-fade", durationNativeTicks: 4, endpoints: [[0, 0, 0, 0], [255, 255, 255, 255]] },
+        { name: "map-layer", layer: 10, value: 0 },
+      ],
+    }],
+  });
+  assert.equal(layerValues.get(10), 0);
+  assert.deepEqual(fadeCalls[0], ["present", 0, [0, 0, 0]]);
+  runtime.advanceActivity({ owner, previousFrame: 0, currentFrame: 1, frames: [] });
+  assert.deepEqual(fadeCalls[1], ["present", 128, [128, 128, 128]]);
+  runtime.advanceActivity({ owner, previousFrame: 1, currentFrame: 2, frames: [] });
+  assert.deepEqual(fadeCalls[2], ["present", 255, [255, 255, 255]]);
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+  assert.deepEqual(fadeCalls[3], ["release"]);
+  assert.equal(layerValues.get(10), 1, "map layer restores prior state on cleanup");
+});
+
+test("AUTH presentation clears programScreenFade adapters between sequential activities", () => {
+  let activeOwner = null;
+  let alpha = 0;
+  const screenFade = {
+    present(owner, nextAlpha) {
+      if (activeOwner && activeOwner !== owner) {
+        throw new Error("Story screen fade lost its viewport");
+      }
+      activeOwner = owner;
+      alpha = nextAlpha;
+    },
+    clear(owner) {
+      if (activeOwner === owner) {
+        activeOwner = null;
+        alpha = 0;
+      }
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    screenFade,
+  });
+  for (const activityId of ["MS8A/SEQDATA4.AUTH", "MS8A/SEQDATA7.AUTH"]) {
+    const owner = runtime.beginActivity({
+      activityId,
+      actors: ["AKIR"],
+      initialFrames: [{
+        frame: 0,
+        commands: [{ name: "screen-fade", durationNativeTicks: 2, endpoints: [[0, 0, 0, 0], [255, 0, 0, 0]] }],
+      }],
+    });
+    runtime.advanceActivity({ owner, previousFrame: 0, currentFrame: 1, frames: [] });
+    assert.equal(alpha, 255);
+    assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+    assert.equal(activeOwner, null, `${activityId} releases fade ownership on end`);
+    assert.equal(alpha, 0, `${activityId} clears fade alpha on end`);
+  }
+});
+
+test("AUTH presentation restores WorldMapLayerState scriptState snapshots without throwing", () => {
+  const mapLayers = new WorldMapLayerState();
+  mapLayers.setScriptState(11, 2);
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: { begin: () => true, applyTransform: () => true, applyMotion: () => true, end: () => true },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    mapLayers,
+  });
+  const owner = runtime.beginActivity({
+    activityId: "CHAIAUTH/SEQDATA4.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "map-layer", layer: 10, value: 1 },
+        { name: "map-layer", layer: 11, value: 0 },
+      ],
+    }],
+  });
+  assert.deepEqual(mapLayers.scriptState(10), { present: true, value: 1 });
+  assert.deepEqual(mapLayers.scriptState(11), { present: true, value: 0 });
+  assert.equal(runtime.endActivity({ owner, reason: "complete" }), true);
+  assert.deepEqual(mapLayers.scriptState(10), { present: false, value: null });
+  assert.deepEqual(mapLayers.scriptState(11), { present: true, value: 2 });
+});
+
+test("AUTH presentation crossfades between motion sequences and emits surface sound cues", () => {
+  const applied = [];
+  const soundCues = [];
+  const seqA = { name: "SEQ_A", durationFrames: 30 };
+  const seqB = {
+    name: "SEQ_B",
+    durationFrames: 30,
+    actionMetadata: {
+      surfaceSoundCues: [{ frame: 1, soundId: 7 }],
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: {
+      begin: () => true,
+      applyTransform: () => true,
+      applyMotion: (_owner, actorTag, motion) => {
+        applied.push({ actorTag, ...motion });
+        return true;
+      },
+      end: () => true,
+    },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+    onMotionSoundCue: (event) => soundCues.push(event),
+  });
+  const owner = runtime.beginActivity({
+    activityId: "TEST/SEQDATA1.AUTH",
+    actors: ["AKIR"],
+    initialFrames: [{
+      frame: 0,
+      commands: [{
+        name: "motion",
+        actorTag: "AKIR",
+        startFrame: 1,
+        endFrame: 20,
+        motion: { sequence: seqA },
+      }],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 0,
+    currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [{
+        name: "motion",
+        actorTag: "AKIR",
+        startFrame: 1,
+        endFrame: 20,
+        motion: { sequence: seqB },
+      }],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 1,
+    currentFrame: 2,
+    frames: [],
+  });
+  assert.equal(applied[0].sequence, seqA);
+  assert.equal(applied[0].blendFrom, undefined);
+  assert.equal(applied[1].sequence, seqB);
+  assert.equal(applied[1].blendFrom.sequence, seqA);
+  assert.equal(applied[1].blendFrom.frame, 0);
+  assert.ok(applied[1].blendFrom.alpha > 0 && applied[1].blendFrom.alpha < 1);
+  assert.equal(applied[2].blendFrom.alpha > applied[1].blendFrom.alpha, true);
+  assert.equal(soundCues.length, 1);
+  assert.equal(soundCues[0].actorTag, "AKIR");
+  assert.equal(soundCues[0].frame, 1);
+  assert.equal(soundCues[0].cue.soundId, 7);
+  runtime.endActivity({ owner, reason: "complete" });
+});
+
+test("AUTH presentation snaps without motion crossfade across camera cuts or actor teleports", () => {
+  const applied = [];
+  const seqA = { name: "SHOT_A", durationFrames: 30 };
+  const seqB = { name: "SHOT_B", durationFrames: 30 };
+  const stepCurve = (v0, v1) => ({
+    times: [0, 1 / 30],
+    values: [v0, v1],
+    tangents: [0, 0],
+    interpolation: "linear",
+  });
+  const flatCurve = (v) => ({ times: [0, 1], values: [v, v], tangents: [0, 0], interpolation: "linear" });
+  const cameraTrack = {
+    channels: {
+      positionX: stepCurve(0, 5),
+      positionY: flatCurve(1.6),
+      positionZ: flatCurve(0),
+      targetX: flatCurve(0),
+      targetY: flatCurve(1.4),
+      targetZ: flatCurve(-3),
+      roll: flatCurve(0),
+      perspective: flatCurve(45),
+    },
+  };
+  const runtime = createNativeAseqPresentationRuntime({
+    actors: {
+      begin: () => true,
+      applyTransform: () => true,
+      applyMotion: (_owner, actorTag, motion) => {
+        applied.push({ actorTag, ...motion });
+        return true;
+      },
+      end: () => true,
+    },
+    camera: { begin: () => true, apply: () => true, end: () => true },
+    audio: { begin: () => true, play: () => true, end: () => true },
+  });
+  const owner = runtime.beginActivity({
+    activityId: "OP00/SEQDATA4.AUTH",
+    actors: ["SORY"],
+    initialFrames: [{
+      frame: 0,
+      commands: [
+        { name: "camera", camera: cameraTrack },
+        { name: "motion", actorTag: "SORY", startFrame: 1, endFrame: 20, motion: { sequence: seqA } },
+      ],
+    }],
+  });
+  runtime.advanceActivity({
+    owner,
+    previousFrame: 0,
+    currentFrame: 1,
+    frames: [{
+      frame: 1,
+      commands: [
+        { name: "motion", actorTag: "SORY", startFrame: 1, endFrame: 20, motion: { sequence: seqB } },
+      ],
+    }],
+  });
+  assert.equal(applied[1].sequence, seqB);
+  assert.equal(applied[1].blendFrom, undefined, "camera cut must suppress motion crossfade");
+  runtime.endActivity({ owner, reason: "complete" });
 });

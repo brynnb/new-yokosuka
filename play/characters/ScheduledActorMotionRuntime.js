@@ -478,6 +478,14 @@ export class ScheduledActorMotionRuntime {
     );
   }
 
+  namedDurationSeconds(selection) {
+    const sequence = this.sequences.get(`${selection.bank}:${selection.name}`);
+    if (!Number.isSafeInteger(sequence?.durationFrames) || sequence.durationFrames < 1) {
+      throw new Error(`No loaded motion duration: ${selection.bank}:${selection.name}`);
+    }
+    return sequence.durationFrames / MOTION_FPS;
+  }
+
   applyNamed(
     model,
     selection,
@@ -511,7 +519,7 @@ export class ScheduledActorMotionRuntime {
     );
   }
 
-  applyActivitySequence(model, { sequence, frame } = {}) {
+  applyActivitySequence(model, { sequence, frame, blendFrom = null } = {}) {
     if (
       !sequence?.valid
       || sequence.valueData?.complete !== true
@@ -538,6 +546,7 @@ export class ScheduledActorMotionRuntime {
         cacheKey: `activity:${identity}`,
         baseCacheKey: null,
         exactFrame: frame,
+        blendFrom,
       },
     );
   }
@@ -553,6 +562,7 @@ export class ScheduledActorMotionRuntime {
       baseCacheKey,
       baseProvidesTimeline = false,
       exactFrame = null,
+      blendFrom = null,
     },
   ) {
     const sourceControllerFamily = npcControllerFamilyForMotion(
@@ -608,7 +618,7 @@ export class ScheduledActorMotionRuntime {
     // Shenmue's FUN_0c12d70c walks the target HRCM hierarchy and
     // FUN_0c0924a0 looks up each node's exact signed render key in the live
     // controller tree. Intersect against this target family's complete
-    // render tree, not Ryo's 13-route subset: nonhuman families contain
+    // render tree, not Ryo's humanoid subset: nonhuman families contain
     // authored limb, head, tail, and ear branches absent from Ryo.
     if (!humanoidControlRig.authoredRenderMatrixByKey) {
       const authoredRenderRoutes = this.characterRuntime
@@ -626,25 +636,72 @@ export class ScheduledActorMotionRuntime {
     if (renderMatrixByKey.size === 0) return false;
     let pose;
     if (exactFrame !== null) {
+      const mirror = Boolean(
+        sequence.actionMetadata?.mirrorSetup?.complete
+        && sequence.actionMetadata?.mirrorSetup?.mirrored
+        && sourceControllerFamily.index === 0
+        && controllerFamily.index === 0,
+      );
       const evaluated = evaluateHumanoidMotnFrame(
         sequence,
         exactFrame,
         humanoidControlRig.rig,
         {
           sourceControllerFamily,
+          gameplayWalk: false,
+          mirror,
         },
       );
       const controllerMatrices = splitHumanoidActorTranslation(
         evaluated.matrices,
         { extractHorizontal: false },
       ).poseMatrices;
+      let startMatrices = controllerMatrices;
+      let blendAlpha = 0;
+      if (
+        blendFrom?.sequence?.valid
+        && blendFrom.sequence.valueData?.complete === true
+        && Number.isSafeInteger(blendFrom.frame)
+        && blendFrom.frame >= 0
+        && Number.isFinite(blendFrom.alpha)
+        && blendFrom.alpha > 0
+        && blendFrom.alpha < 1
+      ) {
+        const fromSourceFamily = npcControllerFamilyForMotion(
+          model.modelCode,
+          blendFrom.sequence,
+        );
+        if (fromSourceFamily) {
+          const fromMirror = Boolean(
+            blendFrom.sequence.actionMetadata?.mirrorSetup?.complete
+            && blendFrom.sequence.actionMetadata?.mirrorSetup?.mirrored
+            && fromSourceFamily.index === 0
+            && controllerFamily.index === 0,
+          );
+          const fromEvaluated = evaluateHumanoidMotnFrame(
+            blendFrom.sequence,
+            blendFrom.frame,
+            humanoidControlRig.rig,
+            {
+              sourceControllerFamily: fromSourceFamily,
+              gameplayWalk: false,
+              mirror: fromMirror,
+            },
+          );
+          startMatrices = splitHumanoidActorTranslation(
+            fromEvaluated.matrices,
+            { extractHorizontal: false },
+          ).poseMatrices;
+          blendAlpha = blendFrom.alpha;
+        }
+      }
       pose = {
         controllerMatrices,
         renderRoutes: interpolateMatrixRoutes(
-          controllerMatrices,
+          startMatrices,
           controllerMatrices,
           renderMatrixByKey,
-          0,
+          blendAlpha,
         ),
       };
     } else {
@@ -696,16 +753,12 @@ export class ScheduledActorMotionRuntime {
     // render node. Preserve both representations: routed matrices are the
     // exact controller outputs consumed by HRCM, while the full controller
     // array covers authored attachment-only controls.
-    model.latestControllerFamily = controllerFamily;
-    model.latestControllerRenderMatrixByKey = renderMatrixByKey;
-    model.latestControllerMatrices = pose.controllerMatrices;
-    // Keep the established property name because local-object and grounding
-    // consumers already read it; its value is now the native route map.
-    model.latestRetargetedRoutes = nativeRenderRoutes;
     this.characterRuntime.applyCharacterRigWorldMatrices(
       model.loader,
       model.renderRoot,
       nativeRenderRoutes,
+      { model, controllerFamily, renderMatrixByKey,
+        controllerMatrices: pose.controllerMatrices },
     );
     return true;
   }

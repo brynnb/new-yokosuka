@@ -2,6 +2,8 @@ export const GRAPHICS_PREFERENCES_STORAGE_KEY =
   "new-yokosuka.graphics-preferences.v1";
 
 export const DEFAULT_GRAPHICS_PREFERENCES = Object.freeze({
+  graphicsMode: "enhanced",
+  rememberGraphicsMode: false,
   antiAliasing: "msaa4",
   textureFiltering: "high",
   mipmaps: true,
@@ -9,6 +11,10 @@ export const DEFAULT_GRAPHICS_PREFERENCES = Object.freeze({
   renderResolution: "highDpi",
 });
 
+const GRAPHICS_MODE_VALUES = new Set([
+  "classic",
+  "enhanced",
+]);
 const ANTI_ALIASING_VALUES = new Set([
   "off",
   "fxaa",
@@ -42,6 +48,12 @@ function readStoredState(storage) {
       storage?.getItem(GRAPHICS_PREFERENCES_STORAGE_KEY),
     );
     return {
+      graphicsMode: allowed(
+        saved?.graphicsMode,
+        GRAPHICS_MODE_VALUES,
+        DEFAULT_GRAPHICS_PREFERENCES.graphicsMode,
+      ),
+      rememberGraphicsMode: saved?.rememberGraphicsMode === true,
       antiAliasing: allowed(
         saved?.antiAliasing,
         ANTI_ALIASING_VALUES,
@@ -74,6 +86,35 @@ export class GraphicsPreferences {
 
   getState() {
     return { ...this.state };
+  }
+
+  setGraphicsMode(value) {
+    this.#set("graphicsMode", value, GRAPHICS_MODE_VALUES);
+  }
+
+  setRememberGraphicsMode(enabled) {
+    this.#setBoolean("rememberGraphicsMode", enabled);
+  }
+
+  chooseGraphicsMode(mode, { remember = false } = {}) {
+    const nextMode = allowed(
+      mode,
+      GRAPHICS_MODE_VALUES,
+      DEFAULT_GRAPHICS_PREFERENCES.graphicsMode,
+    );
+    const nextRemember = Boolean(remember);
+    if (
+      this.state.graphicsMode === nextMode
+      && this.state.rememberGraphicsMode === nextRemember
+    ) {
+      return;
+    }
+    this.state = {
+      ...this.state,
+      graphicsMode: nextMode,
+      rememberGraphicsMode: nextRemember,
+    };
+    this.#changed();
   }
 
   setAntiAliasing(value) {

@@ -1,4 +1,4 @@
-.dialogue-overlay {
+.dialogue-stack {
   position: absolute;
   right: clamp(16px, 7vw, 120px);
   bottom: clamp(26px, 7vh, 92px);
@@ -6,8 +6,53 @@
   z-index: 7;
   display: grid;
   justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.dialogue-overlay {
+  display: grid;
+  justify-items: center;
+  width: 100%;
   pointer-events: auto;
   cursor: pointer;
+}
+
+.dialogue-panel.dialogue-panel--controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  pointer-events: auto;
+  text-align: left;
+}
+
+.dialogue-panel--controls[hidden] { display: none; }
+
+.inspection-summary { display: grid; gap: 4px; }
+.inspection-summary span { font-size: 13px; color: #c5ccd3; }
+
+.dialogue-option.dialogue-option--key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: auto;
+  margin-left: auto;
+}
+
+.dialogue-option--key kbd {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 4px;
+  border: 1px solid rgb(240 216 144 / 0.65);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.09);
+  font: inherit;
+  font-weight: 700;
 }
 
 .dialogue-overlay[hidden] {
@@ -17,6 +62,41 @@
 .dialogue-captions-disabled .dialogue-overlay {
   visibility: hidden;
   pointer-events: none;
+}
+
+/* A response is still required when the player disables subtitles. */
+.dialogue-captions-disabled .dialogue-overlay[data-presentation="options"],
+.dialogue-overlay[data-presentation="game-over"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.dialogue-overlay[data-presentation="game-over"] {
+  position: fixed;
+  inset: 0;
+  place-items: center;
+  background: #080808;
+}
+
+.dialogue-overlay[data-presentation="game-over"] .dialogue-panel {
+  width: min(360px, 85vw);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.dialogue-overlay[data-presentation="game-over"] .dialogue-speaker {
+  margin-bottom: 32px;
+  color: #eee;
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 6vw, 58px);
+  font-weight: normal;
+}
+
+.dialogue-overlay[data-presentation="game-over"] .dialogue-option {
+  text-align: center;
 }
 
 .dialogue-panel {
@@ -63,6 +143,59 @@
   display: none;
 }
 
+/* QTEs share the dialogue surface but leave the action visible. Only the
+   current cue's buttons are shown; combinations remain simultaneously usable. */
+.dialogue-overlay[data-presentation="qte"] .dialogue-panel {
+  width: min(420px, 100%);
+}
+
+.dialogue-overlay[data-presentation="qte"] .dialogue-source {
+  font-size: clamp(16px, 1.7vw, 20px);
+}
+
+.dialogue-overlay[data-presentation="qte"] .dialogue-options:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.dialogue-overlay[data-presentation="qte"] .dialogue-option {
+  width: auto;
+  min-height: 48px;
+  min-width: 76px;
+  text-align: center;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.dialogue-option[hidden] { display: none; }
+
+/* Keep the shared dialogue panel compact while it acts as combat controls. */
+.dialogue-overlay[data-presentation="combat"] .dialogue-panel {
+  padding: 10px 14px;
+}
+
+.dialogue-overlay[data-presentation="combat"] .dialogue-options:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.dialogue-overlay[data-presentation="combat"] .dialogue-option {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.dialogue-overlay[data-presentation="combat"] .dialogue-source {
+  font-size: 14px;
+}
+
 .dialogue-option {
   width: 100%;
   padding: 10px 14px;
@@ -106,10 +239,14 @@
 }
 
 @media (max-width: 850px) {
-  .dialogue-overlay {
+  .dialogue-stack {
     right: 12px;
     bottom: max(20px, env(safe-area-inset-bottom));
     left: 12px;
+  }
+
+  body.cutscene-active .dialogue-stack {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 
   .dialogue-panel {

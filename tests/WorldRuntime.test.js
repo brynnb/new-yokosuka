@@ -31,7 +31,6 @@ function createRuntime(overrides = {}) {
     hasPendingTransition: () => false,
     collapseSidebar: () => log.push("collapse"),
     beginLoading: value => log.push(["begin", value.id]),
-    waitUntilLoadingPainted: () => log.push("painted"),
     clearWorld: snapshot => log.push(["clear", snapshot.world.id]),
     loadWorldAssets: async value => {
       log.push(["assets", value.id]);
@@ -62,6 +61,29 @@ function createRuntime(overrides = {}) {
   return { controller, log, runtime };
 }
 
+test("world loading carries exact door arrivals, including re-entry into the same world", async () => {
+  const arrivals = [];
+  const { runtime } = createRuntime({ initializeWorld: detail => arrivals.push(detail.nativeArrival) });
+  const destination = { scene: 1, area: "JOMO", entry: 1 };
+  await runtime.select(world("next"), { transition: { destination } });
+  assert.deepEqual(arrivals, [destination]);
+  const second = { scene: 2, area: "JOMO", entry: 0 };
+  await runtime.select(runtime.activeWorld, { transition: { destination: second } });
+  assert.deepEqual(arrivals, [destination, second]);
+  await runtime.initialize(world("initial"), { nativeArrival: destination });
+  assert.deepEqual(arrivals.at(-1), destination);
+  await runtime.select(world("next"), { transition: { destination: { disc: 2, area: "AK00" } } });
+  assert.equal(arrivals.at(-1), null, "S2 disc metadata must not be reinterpreted as an S1 arrival");
+  await runtime.select(world("bus"), { transition: { destination: {scene:2,area:"MFSY",entry:null,browserSpawn:{position:[130.5,0,140.6],yaw:Math.PI}} } });
+  assert.equal(arrivals.at(-1),null,"explicit browser-only travel must not invent a native entry word");
+});
+
+test("failed world reveal cannot remain ready for gameplay",async()=>{
+  const {runtime}=createRuntime({finishLoading:async()=>{throw Error("reveal failed");}});
+  assert.equal(await runtime.select(world("next")),false);
+  assert.equal(runtime.ready,false);
+});
+
 test("world selection owns clear-load-initialize-reveal ordering and state", async () => {
   const { log, runtime } = createRuntime();
   const next = world("next");
@@ -81,7 +103,6 @@ test("world selection owns clear-load-initialize-reveal ordering and state", asy
     "clear-remotes",
     "clear-debug",
     ["begin", "next"],
-    "painted",
     ["clear", "initial"],
     ["assets", "next"],
     ["initialize", "next", "next"],
@@ -112,4 +133,51 @@ test("selecting the active world resets without rebuilding its scene", async () 
     "persist",
     "dirty",
   ]);
+});
+
+test("selecting the active world with forceReload rebuilds the scene at debugSpawn", async () => {
+  const { log, runtime } = createRuntime();
+  runtime.ready = true;
+
+  assert.equal(
+    await runtime.select(runtime.activeWorld, {
+      forceReload: true,
+      debugSpawn: { position: [1, 2, 3], yaw: 1.5 },
+    }),
+    true,
+  );
+  assert.ok(log.some(entry => Array.isArray(entry) && entry[0] === "assets" && entry[1] === "initial"));
+  assert.ok(log.some(entry => Array.isArray(entry) && entry[0] === "reset" && entry[2] === 1.5));
+});
+
+for (const savedPosition of [null, { id: "saved-position" }]) {
+  test(`initialization places an existing controller before reveal (${savedPosition ? "saved" : "world spawn"})`, async () => {
+    const { runtime, log } = createRuntime();
+    await runtime.initialize(world("next"), { savedPosition, savedYaw: 3 });
+    const reset = log.findIndex(call => Array.isArray(call) && call[0] === "reset");
+    assert.deepEqual(log[reset], ["reset", savedPosition?.id || "next-spawn", savedPosition ? 3 : 2]);
+    assert.ok(reset > log.indexOf("player"));
+    assert.ok(reset < log.indexOf("finish"));
+  });
+}
+
+test("world teardown waits for the cover, and a cinematic can retain it after readiness", async () => {
+  let black;
+  const { runtime, log } = createRuntime({ beginLoading: () => new Promise(resolve => { black = resolve; }) });
+  const selected = runtime.select(world("next"), { reveal: false });
+  assert.equal(log.some(call => Array.isArray(call) && call[0] === "clear"), false);
+  black();
+  assert.equal(await selected, true);
+  assert.equal(runtime.ready, true);
+  assert.equal(log.includes("finish"), false, "cutscene owner reveals only after its director has started");
+});
+
+test("world initialization and selection forward cinematic captions without inheriting them for gameplay", async () => {
+  const seen = [];
+  const { runtime } = createRuntime({ beginLoading: (_world, _signal, presentation) => seen.push(presentation) });
+  const presentation = { label: "Yokosuka", dateTime: "1986-11-29T16:00:00Z" };
+  await runtime.initialize(world("intro"), { loadingPresentation: presentation });
+  await runtime.select(world("next"), { loadingPresentation: presentation });
+  await runtime.select(world("gameplay"));
+  assert.deepEqual(seen, [presentation, presentation, null]);
 });

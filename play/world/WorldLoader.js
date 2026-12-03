@@ -6,6 +6,12 @@ import {
   LoadAssetContainerAsync,
 } from "@babylonjs/core/Loading/sceneLoader.js";
 import { loadMt5Scene, loadMt7Scene } from "../../src/rendering/SceneAssets.js";
+import {
+  batchControlledStaticMapRoots,
+  batchPermanentStaticWorldRoots,
+  batchRigidPlacementRoots,
+  batchStaticWorldRoots,
+} from "../../src/rendering/StaticWorldBatching.js";
 import { createGlobalWater } from "../../src/GlobalWater.js";
 import { resolveSceneComposition } from "../../src/SceneCompositions.js";
 import {
@@ -22,6 +28,20 @@ import { shenmue2WorldSceneRecords } from "./Shenmue2SceneRecords.js";
 import { worldLoadWorkCount } from "./WorldLoadProgress.js";
 import { assetContainerTopLevelNodes } from "./GlbWorld.js";
 import { clearWorldSceneAssets, freezeSceneRoots } from "../../src/rendering/SceneResources.js";
+import {
+  applyEnhancedHazukiFoliage,
+  prefetchEnhancedHazukiFoliage,
+} from "../../src/rendering/EnhancedHazukiFoliageRuntime.js";
+import {
+  applyEnhancedPottedPlants,
+  prefetchEnhancedPottedPlants,
+} from "../../src/rendering/EnhancedPottedPlantsRuntime.js";
+import {
+  applyHazukiWinterGround,
+  prefetchHazukiWinterGround,
+} from "../../src/rendering/HazukiWinterGroundRuntime.js";
+import { applyHazukiNightLighting } from "../../src/rendering/HazukiNightLightingRuntime.js";
+import {PreparedSceneryRuntime} from "./PreparedSceneryRuntime.js";
 
 export class WorldLoadCancelledError extends Error {
   constructor() {
@@ -44,6 +64,7 @@ export class WorldLoader {
     onProgress = () => {},
     beforePlacements = () => {},
     afterPlacements = () => {},
+    preparedScenery = null,
   }) {
     this.scene = scene;
     this.state = state;
@@ -53,6 +74,7 @@ export class WorldLoader {
     this.onProgress = onProgress;
     this.beforePlacements = beforePlacements;
     this.afterPlacements = afterPlacements;
+    this.preparedScenery = preparedScenery ? new PreparedSceneryRuntime(state, preparedScenery) : null;
   }
 
   workCount(world, scheduledActorDefinitions, postLoadUnits = 1) {
@@ -132,6 +154,17 @@ export class WorldLoader {
     signal = null,
   }) {
     ensureActive(signal);
+    // Pre-declare the native clustered lighting budget so newly created bundle,
+    // placement, and actor materials start at the right maxSimultaneousLights
+    // instead of triggering Babylon's O(scene.meshes) _markAllSubMeshesAsDirty scan.
+    this.scene._requiredMaxSimultaneousLights = (
+      world?.nativePointLightingArea || world?.id === "exterior"
+    ) ? 5 : 4;
+    const usePreparedScenery = this.preparedScenery?.supports(world);
+    const preparedPlan = usePreparedScenery
+      ? await this.preparedScenery.plan(world, signal) : null;
+    ensureActive(signal);
+    const placements = preparedPlan?.placements || world.placements;
     // Start independent I/O while resident geometry is loading. Only the
     // existing ordered stages below may attach anything to the Babylon scene.
     // Capture rejection immediately, including if geometry fails first.
@@ -141,11 +174,26 @@ export class WorldLoader {
     const prefetchController = new AbortController();
     const prefetchSignal = signal
       ? AbortSignal.any([signal, prefetchController.signal]) : prefetchController.signal;
-    const placementData = capture(this.placementRuntime.prefetch?.(world.placements, prefetchSignal));
+    const placementData = capture(this.placementRuntime.prefetch?.(
+      preparedPlan ? placements.filter(row => !preparedPlan.models.has(row.model)) : placements, prefetchSignal));
     const actorData = capture(this.scheduledActors.prefetch?.(scheduledActorDefinitions, world.id, prefetchSignal));
     const collisionData = capture(loadNativeCollisionDefinitionForWorld(world));
+    const enhancedFoliagePrefetch = capture(
+      prefetchEnhancedHazukiFoliage(world, environment?.seasonIndex === 1),
+    );
+    const enhancedPlantsPrefetch = capture(prefetchEnhancedPottedPlants(world));
+    const hazukiWinterGroundPrefetch = capture(
+      prefetchHazukiWinterGround(world, environment?.seasonIndex === 1, {
+        signal: prefetchSignal,
+      }),
+    );
+    // Suppress Babylon's O(scene.meshes) per-material dirty scans while bulk
+    // world meshes, placements, actors, and static batches are assembled.
+    // Newly created materials start dirty; persistent materials are unaffected.
+    const previousBlockMaterialDirty = this.scene._blockMaterialDirtyMechanism;
+    this.scene._blockMaterialDirtyMechanism = true;
     try {
-      if (!["MT7", "GLB"].includes(world.assetFormat)) {
+      if (!preparedPlan && !["MT7", "GLB"].includes(world.assetFormat)) {
         const response = await fetchAsset("models.json");
         ensureActive(signal);
         this.state.allFiles = await response.json();
@@ -156,7 +204,7 @@ export class WorldLoader {
       }
 
       const additionalProgressTotal = this.workCount(
-        world,
+        preparedPlan ? {...world, placements} : world,
         scheduledActorDefinitions,
         postLoadUnits,
       );
@@ -187,7 +235,10 @@ export class WorldLoader {
         progress.total = sceneProgress.total;
         progress.report();
       };
-      const sceneLoaded = world.assetFormat === "MT7"
+      const sceneLoaded = preparedPlan
+        ? await this.preparedScenery.load({world, composition, manifest: preparedPlan.manifest,
+          signal, additionalProgressTotal, onProgress: onSceneProgress})
+        : world.assetFormat === "MT7"
         ? await this.loadShenmue2Scene({
             world,
             additionalProgressTotal,
@@ -218,15 +269,22 @@ export class WorldLoader {
       if (this.state.currentMeshes.length === 0) {
         throw new Error(`${world.label} geometry did not load.`);
       }
+      if(world.customWorldGeometry){
+        // Authored worlds can use a model as their complete terrain, just as
+        // imported GLB worlds already do. Decorative filenames do not define
+        // collision; the world's explicit role does.
+        for(const root of this.state.currentMeshes)root.metadata={...root.metadata,customWorldGeometry:true};
+      }
 
       await this.beforePlacements(world, this.state.currentMeshes);
       ensureActive(signal);
       const placementResult = await placementData;
       if (placementResult.error) throw placementResult.error;
       await this.placementRuntime.load(
-        world.placements,
+        placements,
         () => progress.advance(),
         world.id,
+        {signal, preparedModels: preparedPlan ? this.state.preparedSceneryResources : null},
       );
       ensureActive(signal);
       await this.scheduledSceneObjects?.load(
@@ -260,8 +318,82 @@ export class WorldLoader {
         interior: world.interior === true,
         nativeHorizontalCollision: Boolean(nativeCollisionDefinition),
       });
+      // Surface edits, cutscene ownership and collision metadata must settle
+      // first. Merge only immutable resident geometry before indexing it.
+      await batchStaticWorldRoots(this.state.currentMeshes, {signal});
+      ensureActive(signal);
+      // Merge compatible static meshes across permanent always-on map roots
+      // (and pack permanent alphatest cutouts into 2D texture arrays) to cut
+      // draw calls on dense street maps like Dobuita without touching toggled
+      // time/season/native-layer roots or collision geometry.
+      const activeVariantProfile = this.state.currentVariantProfile
+        || composition?.variantProfile
+        || world.variantProfile;
+      const permanentBatch = await batchPermanentStaticWorldRoots(
+        this.scene,
+        this.state.currentMeshes,
+        {
+          world,
+          variantProfile: activeVariantProfile,
+          signal,
+        },
+      );
+      if (permanentBatch?.mergedRoot) {
+        this.state.currentMeshes.push(permanentBatch.mergedRoot);
+      }
+      ensureActive(signal);
+      // Pack and merge alphatest/blend meshes within toggled map layers too
+      // (without crossing root boundaries so seasonal/timed toggles stay exact).
+      await batchControlledStaticMapRoots(
+        this.scene,
+        this.state.currentMeshes,
+        {
+          world,
+          variantProfile: activeVariantProfile,
+          signal,
+        },
+      );
+      ensureActive(signal);
+      // Compact multi-texture child meshes inside frozen rigid placements
+      // (such as Dobuita's DBN99* shop signs) and rigid scheduled shutters.
+      await batchRigidPlacementRoots(this.scene, this.state.currentMeshes, {signal});
+      ensureActive(signal);
+      await enhancedFoliagePrefetch;
+      await applyEnhancedHazukiFoliage({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
+      ensureActive(signal);
+      await enhancedPlantsPrefetch;
+      await applyEnhancedPottedPlants({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
+      ensureActive(signal);
+      const winterGroundResult = await hazukiWinterGroundPrefetch;
+      await applyHazukiWinterGround({
+        scene: this.scene,
+        state: this.state,
+        world,
+        environment,
+        prefetchedBuffer: winterGroundResult?.value || null,
+        signal,
+      });
+      ensureActive(signal);
+      await applyHazukiNightLighting({
+        scene: this.scene,
+        state: this.state,
+        world,
+        signal,
+      });
+      ensureActive(signal);
+      let nativeCollisionMeshes = [];
       if (nativeCollisionDefinition) {
-        createNativeWorldCollision({
+        nativeCollisionMeshes = createNativeWorldCollision({
           scene: this.scene,
           currentMeshes: this.state.currentMeshes,
           definition: nativeCollisionDefinition,
@@ -271,6 +403,9 @@ export class WorldLoader {
         this.scene,
         this.state.currentMeshes,
       );
+      if (raycastIndex) raycastIndex.nativeCollisionHandoffs = nativeCollisionMeshes.find(
+        mesh => mesh.metadata?.nativeCollisionHandoffs?.length,
+      )?.metadata.nativeCollisionHandoffs || [];
 
       return {
         composition,
@@ -281,6 +416,7 @@ export class WorldLoader {
           : null,
       };
     } finally {
+      this.scene._blockMaterialDirtyMechanism = previousBlockMaterialDirty;
       prefetchController.abort();
     }
   }
