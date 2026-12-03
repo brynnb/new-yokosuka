@@ -263,18 +263,24 @@ def build_cherry_textures():
                 pr, pg, pb = px[x, y]
                 rn, gn, bn = pr / 255.0, pg / 255.0, pb / 255.0
                 luma = 0.299 * rn + 0.587 * gn + 0.114 * bn
-                petal_t = max(0.0, min(1.0, (luma - 0.18) / 0.26))
-                # Soften leaves/twigs to airy spring olive-sage (no dark spots or flat grey)
-                lift = luma ** 0.55
-                dark_r = min(1.0, 0.44 + lift * 0.30 + rn * 0.12)
-                dark_g = min(1.0, 0.48 + lift * 0.32 + gn * 0.14)
-                dark_b = min(1.0, 0.36 + lift * 0.26 + bn * 0.10)
-                # Clear pastel sakura pink petals (preserving pink chroma on highlights)
-                bright_base = luma ** 0.55
+                # Separate pink/white petals (G <= B or high luma) from olive-brown woody twigs (B < G)
+                pink_bias = (rn - gn) * 0.65 + (bn - gn) * 0.35
+                hue_petal = max(0.0, min(1.0, (pink_bias - 0.015) / 0.07))
+                hi_petal = max(0.0, min(1.0, (luma - 0.62) / 0.16)) * (1.0 if bn >= gn - 0.04 else 0.0)
+                petal_t = max(hue_petal * max(0.0, min(1.0, (luma - 0.18) / 0.14)), hi_petal)
+
+                # Keep woody twigs & leaves medium-dark warm bark/olive-brown (no flat white, no black blobs)
+                lift = luma ** 0.72
+                dark_r = min(0.56, 0.26 + lift * 0.34 + max(0.0, rn - gn) * 0.10)
+                dark_g = min(0.52, 0.23 + lift * 0.32 + max(0.0, gn - bn) * 0.12)
+                dark_b = min(0.42, 0.18 + lift * 0.24)
+
+                # Richer sakura pink petals capped below 0.92 so noon sun doesn't clip to flat white
+                bright_base = luma ** 0.70
                 pink_chroma = max(0.0, rn - 0.5 * (gn + bn))
-                pet_r = min(1.0, 0.72 + bright_base * 0.28 + pink_chroma * 0.10)
-                pet_g = min(1.0, 0.46 + bright_base * 0.36 - pink_chroma * 0.08)
-                pet_b = min(1.0, 0.56 + bright_base * 0.33 + pink_chroma * 0.02)
+                pet_r = min(0.92, 0.58 + bright_base * 0.34 + pink_chroma * 0.06)
+                pet_g = min(0.75, 0.35 + bright_base * 0.35 - pink_chroma * 0.06)
+                pet_b = min(0.84, 0.46 + bright_base * 0.34 + pink_chroma * 0.02)
                 nr = dark_r * (1.0 - petal_t) + pet_r * petal_t
                 ng = dark_g * (1.0 - petal_t) + pet_g * petal_t
                 nb = dark_b * (1.0 - petal_t) + pet_b * petal_t
