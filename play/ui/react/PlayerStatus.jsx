@@ -38,6 +38,13 @@ export function PlayerStatus() {
   const yen = useGameUiStore((state) => state.yen);
   const mobileGameTime = gameTime.split("·", 1)[0].trim();
   const health = playerHealthValues(hp);
+  const healthPercent = (
+    typeof health.current === "number"
+    && typeof health.maximum === "number"
+    && health.maximum > 0
+  )
+    ? Math.max(0, Math.min(100, (health.current / health.maximum) * 100))
+    : 100;
   const money = formatPlayerMoney(yen);
 
   useEffect(() => {
@@ -61,7 +68,7 @@ export function PlayerStatus() {
         role="status"
         aria-label="Player status"
       >
-        <Card className="player-status-card" size="1" variant="surface">
+        <Card className="player-status-card menu-framed-surface" size="1" variant="surface">
           <Flex className="player-status-heading" direction="column" gap="1">
             <Flex className="player-status-identity" direction="column" gap="1">
               <Text
@@ -88,43 +95,33 @@ export function PlayerStatus() {
               {gameTime}
             </time>
           </Flex>
-          <Grid className="player-status-resources" columns="3" gap="2">
-            <Badge
-              className="player-status-resource player-status-level"
-              id="player-level"
-              color="blue"
-              variant="soft"
-              size="2"
-              highContrast
-            >
-              Level {level}
-            </Badge>
-            <Badge
-              className="player-status-resource player-status-hp"
+          <div className="player-status-resources">
+            <div
+              className="player-health-bar"
               id="player-hp"
-              color="green"
-              variant="soft"
-              size="2"
-              highContrast
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={health.maximum ?? 100}
+              aria-valuenow={typeof health.current === "number" ? health.current : 100}
               aria-label={health.maximum === null
                 ? `Health ${health.current}`
                 : `Health ${health.current} of ${health.maximum}`}
             >
-              HP: {health.current}{health.maximum === null
-                ? ""
-                : `/${health.maximum}`}
-            </Badge>
-            <Badge
+              <div
+                className="player-health-bar-fill"
+                style={{ width: `${healthPercent}%` }}
+              />
+              <span className="player-health-bar-label">
+                HP {health.current}{health.maximum === null ? "" : ` / ${health.maximum}`}
+              </span>
+            </div>
+            <span
               className="player-status-resource player-status-yen"
               id="player-yen"
-              color="amber"
-              variant="soft"
-              size="2"
-              highContrast
             >
               {money}
-            </Badge>
-          </Grid>
+            </span>
+          </div>
         </Card>
       </aside>
 

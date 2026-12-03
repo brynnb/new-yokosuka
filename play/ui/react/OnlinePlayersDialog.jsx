@@ -12,6 +12,7 @@ import { useEffect, useRef } from "react";
 
 import {
   closePlayerDirectory,
+  prefillChatMessage,
   useChatUiStore,
 } from "./chatStore.js";
 
@@ -42,6 +43,7 @@ export function OnlinePlayersDialog() {
     >
       <Dialog.Content
         id="online-players-overlay"
+        className="menu-framed-surface"
         maxWidth="500px"
         aria-describedby="online-players-description"
         onOpenAutoFocus={(event) => {
@@ -103,23 +105,30 @@ export function OnlinePlayersDialog() {
               </Card>
             )}
             {players.map((player) => (
-              <Card size="2" variant="surface" key={player.id}>
-                <Flex align="center" justify="between" gap="4">
-                  <Flex align="center" gap="2" minWidth="0">
-                    <Text size="2" weight="bold" truncate>
-                      {player.name}
-                    </Text>
-                    {player.id === identity?.id && (
-                      <Badge size="1" color="teal" variant="soft">
-                        You
-                      </Badge>
-                    )}
-                  </Flex>
-                  <Text size="2" color="gray" align="right">
-                    {player.location}
-                  </Text>
-                </Flex>
-              </Card>
+              <button
+                type="button"
+                className="ny-online-player-row"
+                key={player.id}
+                title={`Whisper ${player.name}`}
+                onClick={() => {
+                  closePlayerDirectory();
+                  window.requestAnimationFrame(() => {
+                    prefillChatMessage(`/tell ${player.name} `);
+                  });
+                }}
+              >
+                <span className="ny-online-player-name-wrap">
+                  <strong className="ny-online-player-name">{player.name}</strong>
+                  {player.id === identity?.id && (
+                    <Badge size="1" color="amber" variant="soft">
+                      You
+                    </Badge>
+                  )}
+                </span>
+                <span className="ny-online-player-location">
+                  {player.location}
+                </span>
+              </button>
             ))}
           </Flex>
         </ScrollArea>

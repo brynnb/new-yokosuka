@@ -1,0 +1,1039 @@
+/* In-game HUD, Bottom Hotbar, ESC Center Menu, Period Modals & Movable Debug Panel.
+   Matches New Yokosuka's TerraSunder-inspired Japanese period aesthetic. */
+
+/* Remove legacy left sidebar column so the 3D world fills the entire viewport. */
+.app {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.sidebar {
+  position: fixed !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 25 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+/* Hide legacy sidebar collapse toggle cleanly while preserving its DOM node. */
+.sidebar .sidebar-toggle {
+  display: none !important;
+}
+
+body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-hotbar,
+body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-hotbar-popover,
+body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-esc-overlay {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Bottom Hotbar
+   ========================================================================== */
+.ny-hotbar {
+  --ny-hud-font: "Shippori Mincho", Georgia, serif;
+  --ny-hud-gold: #e7c797;
+  --ny-hud-ivory: #f5e7ce;
+  --ny-hud-ink: #201b19;
+  --ny-hud-surface: rgb(24 20 15 / 0.9);
+  --ny-hud-line: rgb(223 197 157 / 0.5);
+  --menu-frame-width: 12px;
+  --menu-distress-opacity: 0.16;
+
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 26;
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 8px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  background: var(--ny-hud-surface);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.58);
+  font-family: var(--ny-hud-font);
+}
+
+.ny-hotbar-btn {
+  appearance: none;
+  border: 1px solid rgb(223 197 157 / 0.28);
+  border-radius: 0;
+  background: rgb(14 12 10 / 0.58);
+  color: var(--ny-hud-ivory);
+  font-family: var(--ny-hud-font);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 13px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease, transform 120ms ease;
+}
+
+.ny-hotbar-btn:hover:not(:disabled),
+.ny-hotbar-btn:focus-visible:not(:disabled) {
+  background: rgb(56 46 34 / 0.94);
+  border-color: var(--ny-hud-gold);
+  color: #fff6e6;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.ny-hotbar-btn[aria-expanded="true"],
+.ny-hotbar-btn.is-active {
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 320px;
+  border-color: #f2d9ae;
+  color: var(--ny-hud-ink);
+}
+
+.ny-hotbar-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ny-hotbar-btn-menu {
+  border-color: rgb(223 197 157 / 0.55);
+  background: rgb(98 47 39 / 0.85);
+}
+
+.ny-hotbar-btn-menu:hover:not(:disabled),
+.ny-hotbar-btn-menu:focus-visible:not(:disabled) {
+  background: rgb(124 58 48 / 0.95);
+  border-color: #f2d9ae;
+}
+
+.ny-hotbar-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8f8474;
+  flex-shrink: 0;
+}
+
+.ny-hotbar-status-dot[data-state="online"] {
+  background: #7cd694;
+  box-shadow: 0 0 8px rgb(124 214 148 / 0.7);
+}
+
+.ny-hotbar-divider {
+  width: 1px;
+  margin: 4px 3px;
+  background: rgb(223 197 157 / 0.28);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Hotbar Popover Panels (Travel, Emotes, Wait Until, Cutscenes)
+   ========================================================================== */
+.ny-hotbar-popover {
+  --menu-frame-width: 16px;
+  --menu-distress-opacity: 0.16;
+
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 64px);
+  transform: translateX(-50%);
+  z-index: 27;
+  pointer-events: auto;
+  width: min(760px, calc(100vw - 28px));
+  max-height: min(64dvh, 520px);
+  display: flex;
+  flex-direction: column;
+  background: rgb(26 22 17 / 0.95);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  box-shadow: 0 22px 64px rgb(0 0 0 / 0.68);
+  animation: ny-popover-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ny-popover-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.ny-hotbar-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid rgb(223 197 157 / 0.32);
+}
+
+.ny-hotbar-popover-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e7c797;
+}
+
+.ny-hotbar-popover-close {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(223 197 157 / 0.45);
+  background: rgb(14 12 10 / 0.58);
+  color: #f5e7ce;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ny-hotbar-popover-close:hover,
+.ny-hotbar-popover-close:focus-visible {
+  background: #dbc39a;
+  color: #201b19;
+  border-color: #f2d9ae;
+  outline: none;
+}
+
+.ny-hotbar-popover-body {
+  padding: 16px 22px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ny-travel-group-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ceae86;
+}
+
+.ny-travel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.ny-panel-option-btn {
+  appearance: none;
+  border: 1px solid rgb(223 197 157 / 0.36);
+  border-radius: 0;
+  background: rgb(14 12 10 / 0.62);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 10px 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.ny-panel-option-btn:hover:not(:disabled),
+.ny-panel-option-btn:focus-visible:not(:disabled) {
+  background: rgb(58 48 35 / 0.94);
+  border-color: #e7c797;
+  color: #fff6e6;
+  outline: none;
+}
+
+.ny-panel-option-btn.is-active {
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 320px;
+  border-color: #f2d9ae;
+  color: #201b19;
+  font-weight: 700;
+}
+
+.ny-panel-option-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Center ESC Menu (TerraSunder-inspired)
+   ========================================================================== */
+.ny-esc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(14 11 8 / 0.62);
+  backdrop-filter: blur(3px);
+  font-family: "Shippori Mincho", Georgia, serif;
+  color: #f5e7ce;
+}
+
+.ny-esc-overlay[hidden] {
+  display: none !important;
+}
+
+.ny-esc-panel {
+  --menu-frame-width: 18px;
+  --menu-distress-opacity: 0.16;
+
+  position: relative;
+  isolation: isolate;
+  width: min(460px, 100%);
+  max-height: min(88dvh, 720px);
+  overflow-y: auto;
+  padding: 28px 30px;
+  background: rgb(26 22 17 / 0.95);
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ny-esc-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.ny-esc-title {
+  margin: 0;
+  padding: 2px 0 6px;
+  color: #e7c797;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.65);
+}
+
+.ny-esc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ny-esc-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ceae86;
+}
+
+.ny-esc-segmented {
+  --menu-frame-width: 11px;
+  --menu-distress-opacity: 0.14;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+  background: rgb(14 12 10 / 0.8);
+}
+
+.ny-esc-seg-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #d7c7ad;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ny-esc-seg-btn + .ny-esc-seg-btn {
+  border-left: 1px solid rgb(223 197 157 / 0.25);
+}
+
+.ny-esc-seg-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: rgb(56 46 34 / 0.65);
+  color: #f5e7ce;
+}
+
+.ny-esc-seg-btn[aria-pressed="true"] {
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 320px;
+  color: #201b19;
+  box-shadow: inset 0 0 0 1px rgb(81 71 53 / 0.35);
+}
+
+.ny-esc-seg-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ny-esc-note {
+  margin: 0;
+  font-size: 12px;
+  color: #d2c0a5;
+}
+
+.ny-esc-error {
+  margin: 0;
+  padding: 8px 10px;
+  background: rgb(54 20 18 / 0.94);
+  border-left: 3px solid #e06b5f;
+  color: #fff2e8;
+  font-size: 13px;
+}
+
+.ny-esc-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.ny-esc-action-btn.menu-panel-button.rt-Button {
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Player Status HUD (Top-Right Period Card — clamped inside viewport)
+   ========================================================================== */
+.player-status-hud {
+  position: fixed !important;
+  top: 14px !important;
+  right: 14px !important;
+  left: auto !important;
+  width: auto !important;
+  max-width: calc(100vw - 28px);
+  z-index: 20 !important;
+  font-family: "Shippori Mincho", Georgia, serif;
+}
+
+.player-status-hud .player-status-card.rt-Card {
+  --menu-frame-width: 14px;
+  --menu-distress-opacity: 0.15;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(223 197 157 / 0.48);
+  border-radius: 0;
+  background: rgb(24 20 15 / 0.92);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.52);
+  padding: 14px 16px;
+  width: 268px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
+  color: #f5e7ce;
+}
+
+.player-status-hud .player-status-name {
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f5e7ce;
+}
+
+.player-status-hud .player-status-location {
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e7c797;
+}
+
+.player-status-hud .player-status-time {
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cbb89a;
+}
+
+.player-status-hud .player-status-resources {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.player-health-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  background: rgb(14 11 9 / 0.85);
+  border: 1px solid rgb(223 197 157 / 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-health-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #622f27, #843a30);
+  box-shadow: inset 0 1px 0 rgb(255 224 205 / 0.22);
+  transition: width 180ms ease;
+}
+
+.player-health-bar-label {
+  position: relative;
+  z-index: 1;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f8ece0;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.85);
+  white-space: nowrap;
+}
+
+.player-status-hud .player-status-yen {
+  flex: 0 0 auto;
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px !important;
+  background: rgb(88 64 34 / 0.94);
+  border: 1px solid rgb(223 197 157 / 0.45);
+  color: #fbe7be;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Period Dialogs: Notebook, Inventory, Collection & Online Players
+   ========================================================================== */
+#journal-overlay.rt-DialogContent,
+#inventory-overlay.rt-DialogContent,
+#online-players-overlay.rt-DialogContent,
+#cutscenes-overlay.rt-DialogContent,
+#travel-overlay.rt-DialogContent,
+.avatar-browser-dialog.rt-DialogContent {
+  --menu-frame-width: 18px;
+  --menu-distress-opacity: 0.15;
+  border: 1px solid rgb(223 197 157 / 0.52);
+  border-radius: 0;
+  background: rgb(26 22 17 / 0.96);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.72);
+}
+
+#journal-overlay .rt-DialogTitle,
+#inventory-overlay .rt-DialogTitle,
+#online-players-overlay .rt-DialogTitle,
+#cutscenes-overlay .rt-DialogTitle,
+#travel-overlay .rt-DialogTitle,
+.avatar-browser-dialog .rt-DialogTitle {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  padding: 2px 16px;
+  color: #201b19;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#journal-overlay .rt-DialogTitle::before,
+#inventory-overlay .rt-DialogTitle::before,
+#online-players-overlay .rt-DialogTitle::before,
+#cutscenes-overlay .rt-DialogTitle::before,
+#travel-overlay .rt-DialogTitle::before,
+.avatar-browser-dialog .rt-DialogTitle::before {
+  content: "";
+  position: absolute;
+  inset: -6px -28px;
+  z-index: -1;
+  background: #dfc59d;
+  mask: url("../assets/account/menu-brush-white.png") center / 110% 340% no-repeat;
+}
+
+.ny-travel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 16px;
+}
+
+.ny-travel-tab {
+  appearance: none;
+  padding: 10px 16px;
+  border: 1px solid rgb(223 197 157 / 0.52);
+  border-radius: 0;
+  background: rgb(32 29 24 / 0.9);
+  color: #f0e7d8;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ny-travel-tab + .ny-travel-tab {
+  border-left: 0;
+}
+
+.ny-travel-tab:hover:not([data-state="active"]) {
+  background: rgb(52 44 33 / 0.94);
+  color: #e7c797;
+}
+
+.ny-travel-tab[data-state="active"] {
+  color: #201b19;
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 420px;
+}
+
+.ny-travel-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-right: 12px;
+}
+
+.ny-online-player-row {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgb(223 197 157 / 0.36);
+  border-radius: 0;
+  background: rgb(14 12 10 / 0.62);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.ny-online-player-row:hover,
+.ny-online-player-row:focus-visible {
+  background: rgb(58 48 35 / 0.94);
+  border-color: #e7c797;
+  outline: none;
+}
+
+.ny-online-player-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ny-online-player-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f5e7ce;
+}
+
+.ny-online-player-location {
+  font-size: 13px;
+  color: #cbb89a;
+  text-align: right;
+}
+
+.avatar-browser-dialog .avatar-browser-close.rt-Button {
+  border-radius: 0;
+  background: rgb(46 40 31 / 0.92);
+  border: 1px solid rgb(223 197 157 / 0.45);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.avatar-browser-dialog .avatar-browser-close.rt-Button:hover {
+  background: #dbc39a;
+  color: #201b19;
+  border-color: #f2d9ae;
+}
+
+.ny-cutscenes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+  max-height: min(440px, 55dvh);
+  overflow-y: auto;
+}
+
+#journal-overlay .journal-page.rt-Card {
+  border-radius: 0;
+  border: 1px solid rgb(81 71 53 / 0.55);
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 420px;
+  color: #241e16;
+  min-height: 240px;
+  box-shadow: inset 0 0 0 3px rgb(81 71 53 / 0.2);
+}
+
+#journal-overlay #journal-page-title {
+  color: #622f27;
+  font-family: "Shippori Mincho", Georgia, serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#journal-overlay .journal-page-copy {
+  color: #241e16;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+#journal-overlay .rt-Button,
+#inventory-overlay .rt-Button,
+#online-players-overlay .rt-Button {
+  border-radius: 0;
+  font-family: "Shippori Mincho", Georgia, serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgb(46 40 31 / 0.92);
+  border: 1px solid rgb(223 197 157 / 0.45);
+  color: #f5e7ce;
+}
+
+#journal-overlay .rt-Button:hover:not(:disabled),
+#inventory-overlay .rt-Button:hover:not(:disabled),
+#online-players-overlay .rt-Button:hover:not(:disabled) {
+  background: #dbc39a;
+  color: #201b19;
+  border-color: #f2d9ae;
+}
+
+#inventory-overlay .inventory-slot.rt-Card {
+  border-radius: 0;
+  border: 1px solid rgb(223 197 157 / 0.36);
+  background: rgb(14 12 10 / 0.68);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+#inventory-overlay .inventory-slot.rt-Card:hover {
+  border-color: #e7c797;
+  background: rgb(42 35 26 / 0.88);
+}
+
+/* ==========================================================================
+   Movable & Collapsible Local Debug Window (reset base.css transform!)
+   ========================================================================== */
+.debug-panel {
+  position: fixed !important;
+  top: 14px;
+  left: 14px;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: 35 !important;
+  width: 280px;
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  margin: 0 !important;
+  padding: 0 12px 12px !important;
+  border: 1px solid rgb(223 197 157 / 0.38) !important;
+  border-radius: 4px;
+  background: rgb(20 19 24 / 0.92) !important;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+  pointer-events: auto !important;
+}
+
+.debug-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0 -12px 10px -12px;
+  background: rgb(32 29 24 / 0.98);
+  border-bottom: 1px solid rgb(223 197 157 / 0.32);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+/* ==========================================================================
+   Period Chat Window (Movable & Resizable)
+   ========================================================================== */
+.chat-panel {
+  --menu-frame-width: 12px;
+  --menu-distress-opacity: 0.14;
+  position: fixed !important;
+  bottom: 72px;
+  left: 14px;
+  z-index: 22 !important;
+  width: min(500px, calc(100vw - 28px));
+  height: 260px;
+  border: 1px solid rgb(223 197 157 / 0.45) !important;
+  border-radius: 0 !important;
+  background: rgb(24 20 15 / 0.88) !important;
+  color: #f5e7ce !important;
+  font-family: "Shippori Mincho", Georgia, serif;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.55) !important;
+}
+
+.chat-panel .chat-header {
+  padding: 8px 12px;
+  background: rgb(34 29 22 / 0.94);
+  border-bottom: 1px solid rgb(223 197 157 / 0.3);
+  color: #e7c797;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.chat-panel .chat-header:active {
+  cursor: grabbing;
+}
+
+.chat-panel .chat-messages {
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f0e4ce;
+}
+
+.chat-panel .chat-message-name,
+.chat-panel .chat-message-name-btn {
+  color: #e7c797;
+  font-weight: 700;
+}
+
+.chat-panel .chat-message-name-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-panel .chat-message-name-btn:hover {
+  text-decoration: underline;
+  color: #fff2d6;
+}
+
+.chat-panel .chat-message-tell {
+  color: #e9a8d8;
+}
+
+.chat-panel .chat-message-tell .chat-message-name-btn {
+  color: #f6c4e9;
+}
+
+.chat-panel .chat-message-system {
+  color: #cbb89a;
+}
+
+.chat-jump-bottom {
+  position: absolute;
+  right: 18px;
+  bottom: 44px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgb(223 197 157 / 0.6);
+  background: rgb(32 27 21 / 0.94);
+  color: #e7c797;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+}
+
+.chat-jump-bottom:hover {
+  background: #dbc39a;
+  color: #201b19;
+}
+
+.chat-panel .chat-form {
+  border-top: 1px solid rgb(223 197 157 / 0.25);
+  background: rgb(14 12 10 / 0.72);
+}
+
+.chat-panel .chat-input {
+  font-family: "Shippori Mincho", Georgia, serif;
+  color: #f5e7ce;
+  background: transparent;
+  padding: 8px 24px 8px 12px;
+}
+
+.chat-panel .chat-input::placeholder {
+  color: rgb(210 192 165 / 0.55);
+}
+
+.chat-resize-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 5;
+  touch-action: none;
+}
+
+.chat-resize-handle-br {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    rgb(223 197 157 / 0.55) 45%,
+    rgb(223 197 157 / 0.55) 56%,
+    transparent 56%,
+    transparent 70%,
+    rgb(223 197 157 / 0.78) 70%
+  );
+}
+
+.chat-resize-handle-tr {
+  right: 0;
+  top: 0;
+  cursor: nesw-resize;
+  background: linear-gradient(
+    45deg,
+    transparent 45%,
+    rgb(223 197 157 / 0.55) 45%,
+    rgb(223 197 157 / 0.55) 56%,
+    transparent 56%,
+    transparent 70%,
+    rgb(223 197 157 / 0.78) 70%
+  );
+}
+
+/* ==========================================================================
+   Period Controls Panel HUD (Bottom-Right)
+   ========================================================================== */
+.bottom-right-tools {
+  position: fixed !important;
+  right: 14px !important;
+  bottom: 72px !important;
+  z-index: 20 !important;
+}
+
+.bottom-right-tools :is(#world-controls-hud, #arcade-controls-hud, #pool-controls-hud, #dialogue-controls-hud, .controls-hud) {
+  border: 1px solid rgb(223 197 157 / 0.42) !important;
+  border-radius: 0 !important;
+  background: rgb(24 20 15 / 0.88) !important;
+  color: #f0e4ce !important;
+  font-family: "Shippori Mincho", Georgia, serif;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5) !important;
+}
+
+.bottom-right-tools kbd {
+  border-radius: 0 !important;
+  border: 1px solid rgb(223 197 157 / 0.55) !important;
+  background: rgb(48 40 30 / 0.95) !important;
+  color: #e7c797 !important;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-weight: 700;
+}
+
+.debug-panel-header:active {
+  cursor: grabbing;
+}
+
+.debug-panel-header .debug-title {
+  margin: 0;
+  pointer-events: none;
+}
+
+.debug-panel-collapse-btn {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(223 197 157 / 0.38);
+  border-radius: 3px;
+  background: rgb(14 12 10 / 0.65);
+  color: #f5e7ce;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.debug-panel-collapse-btn:hover {
+  background: #dbc39a;
+  color: #201b19;
+}
+
+.debug-panel.is-collapsed {
+  width: 210px;
+  max-height: none;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+}
+
+.debug-panel.is-collapsed .debug-panel-header {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.debug-panel.is-collapsed > :not(.debug-panel-header) {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .ny-hotbar {
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .ny-hotbar-btn {
+    padding: 7px 9px;
+    font-size: 11px;
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-hotbar-popover {
+    animation: none;
+  }
+}

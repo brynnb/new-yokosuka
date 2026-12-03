@@ -386,6 +386,10 @@ export class MenuBackgroundScene {
     });
 
     this.accountMenuVisible = accountMenuIsVisible();
+    this.pendingSplashVeil = false;
+    this.splashVeilCanvas = null;
+    this.splashVeilTimer = null;
+    this.skyDomeWarmedUp = false;
     this.wordmarkTargetAlpha = this.accountMenuVisible ? 0 : 0.9;
     this.wordmarkMaterial.alpha = this.wordmarkTargetAlpha;
 
@@ -413,7 +417,13 @@ export class MenuBackgroundScene {
     this.applyThemeBlend(this.darkModeBlend);
 
     this.onAccountMenuVisibility = (event) => {
-      this.accountMenuVisible = Boolean(event.detail?.visible);
+      const nextVisible = Boolean(event.detail?.visible);
+      if (nextVisible && !this.accountMenuVisible && !this.reducedInterfaceMotion) {
+        this.pendingSplashVeil = true;
+      } else if (!nextVisible) {
+        this.clearSplashVeil();
+      }
+      this.accountMenuVisible = nextVisible;
       this.wordmarkTargetAlpha = this.accountMenuVisible ? 0 : 0.9;
     };
     window.addEventListener(
@@ -510,12 +520,52 @@ export class MenuBackgroundScene {
     this.cloudMaterial.setFloat("aspect", layout.aspect);
   }
 
+  clearSplashVeil() {
+    if (this.splashVeilTimer !== null) {
+      window.clearTimeout(this.splashVeilTimer);
+      this.splashVeilTimer = null;
+    }
+    if (this.splashVeilCanvas) {
+      this.splashVeilCanvas.remove();
+      this.splashVeilCanvas = null;
+    }
+    this.pendingSplashVeil = false;
+  }
+
+  captureSplashVeil() {
+    this.clearSplashVeil();
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    if (!width || !height) return;
+    const veil = document.createElement("canvas");
+    veil.className = "menu-splash-veil";
+    veil.width = width;
+    veil.height = height;
+    const ctx = veil.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(this.canvas, 0, 0, width, height);
+    document.body.appendChild(veil);
+    this.splashVeilCanvas = veil;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (this.splashVeilCanvas !== veil) return;
+        veil.classList.add("is-fading");
+      });
+    });
+    this.splashVeilTimer = window.setTimeout(() => {
+      if (this.splashVeilCanvas === veil) {
+        this.clearSplashVeil();
+      }
+    }, 820);
+  }
+
   start() {
     this.engine.runRenderLoop(this.renderLoop);
     const revision = ++this.readinessRevision;
     void Promise.all([
       this.scene.whenReadyAsync(),
       this.wordmarkScene.whenReadyAsync(),
+      this.skyDomeScene.whenReadyAsync(),
     ]).then(() => {
       if (revision !== this.readinessRevision) return;
       window.requestAnimationFrame(() => {
@@ -553,7 +603,25 @@ export class MenuBackgroundScene {
       this.applyThemeBlend(this.darkModeBlend);
     }
 
+    // Warm up the sunset sky and harbor ocean shaders during the first splash
+    // frame so transitioning to the menu has zero compile stutter.
+    if (!this.skyDomeWarmedUp && !this.accountMenuVisible) {
+      this.skyDomeWarmedUp = true;
+      this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
+      this.harborWater?.update(this.elapsedSeconds);
+      this.skyDomeScene.render();
+    }
+
     if (this.accountMenuVisible) {
+      if (this.pendingSplashVeil) {
+        this.pendingSplashVeil = false;
+        // Render one crisp splash frame, snapshot it onto the top veil canvas,
+        // and immediately render the live harbor water + sky underneath it.
+        this.cloudMaterial.setFloat("time", this.elapsedSeconds);
+        this.scene.render();
+        this.wordmarkScene.render();
+        this.captureSplashVeil();
+      }
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
@@ -568,6 +636,7 @@ export class MenuBackgroundScene {
 
   dispose() {
     this.readinessRevision += 1;
+    this.clearSplashVeil();
     document.body.classList.remove("menu-scene-ready");
     this.engine.stopRenderLoop(this.renderLoop);
     this.resizeObserver.disconnect();

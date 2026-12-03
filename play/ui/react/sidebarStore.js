@@ -114,7 +114,11 @@ export function selectSidebarCharacter(characterId) {
 }
 
 export function selectSidebarPlayMode(mode) {
-  if (useSidebarStore.getState().modeBusy) return;
+  const state = useSidebarStore.getState();
+  if (state.modeBusy) return;
+  if (mode === "story" && state.defaultCharacterId && state.defaultCharacterId !== "ryo") {
+    return;
+  }
   void callbacks.onPlayMode(mode);
 }
 

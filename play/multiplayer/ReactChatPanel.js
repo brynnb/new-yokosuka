@@ -71,12 +71,26 @@ export class ReactChatPanel {
     });
   }
 
+  getLastTellSender() {
+    return useChatUiStore.getState().lastTellSender;
+  }
+
+  getOnlinePlayers() {
+    return useChatUiStore.getState().onlinePlayers || [];
+  }
+
   addMessage(message) {
     if (!message?.text) return;
+    const channel = message.channel || "chat";
+    const senderName = message.name || "Guest";
+    if (channel === "tell" && senderName) {
+      useChatUiStore.setState({ lastTellSender: senderName });
+    }
     appendChatMessage({
       id: crypto.randomUUID(),
-      type: "chat",
-      name: message.name || "Guest",
+      type: channel === "tell" || channel === "tell_echo" ? channel : "chat",
+      name: senderName,
+      targetName: message.targetName || "",
       text: message.text,
     });
   }

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-foreground.png?url";
+import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-foreground.webp?url";
+import logoUrl from "../../assets/account/new-yokosuka-logo.png?url";
 import { readReviewComments } from "../../ui/react/cutsceneReviewComments.js";
 import { isAudioActivationGesture } from "../../audio/UserActivation.js";
 import {
@@ -103,6 +104,7 @@ function ErrorMessage({ error }) {
     && /(?:unavailable|failed|request failed|network)/i.test(error);
   return (
     <Callout.Root
+      className="ny-error-callout"
       color="red"
       variant="surface"
       size="1"
@@ -244,6 +246,7 @@ function EntryThemeToggle() {
       onClick={(event) => {
         event.stopPropagation();
         setAccountEntryTheme(dark ? "light" : "dark");
+        event.currentTarget.blur();
       }}
     >
       {dark ? (
@@ -272,7 +275,10 @@ function EntryThemeToggle() {
 function IntroPrompt({ onContinue }) {
   useEffect(() => {
     const continueToMenu = (event) => {
-      if (event.target?.closest?.(".entry-theme-toggle")) return;
+      if (event.target?.closest?.(".entry-theme-toggle")) {
+        const isSpace = event.type === "keydown" && (event.key === " " || event.code === "Space");
+        if (!isSpace) return;
+      }
       if (!isAudioActivationGesture(event)) return;
       event.preventDefault();
       event.stopPropagation();
@@ -468,59 +474,136 @@ function CredentialsScreen() {
   const controller = useAccountStore((state) => state.controller);
   const mode = useAccountStore((state) => state.credentialMode);
   const error = useAccountStore((state) => state.error);
+  const isExiting = useAccountStore(
+    (state) => state.characterScreenTransition === "leaving",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const login = mode === "login";
   const title = login ? "Sign In" : "Create Account";
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      controller.showEntry();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [controller]);
+
   return (
-    <AccountShell
-      title={title}
-      copy={login
-        ? "Resume your saved characters."
-        : "Guest characters saved in this browser will move to your new account."}
-      className="account-shell-entry"
-    >
-      <form
-        className="account-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          controller.submitCredentials(email, password);
-        }}
-      >
-        <input
-          type="email"
-          placeholder="Email address"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoFocus
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          autoComplete={login ? "current-password" : "new-password"}
-          minLength="8"
-          maxLength="72"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <AccountButton
-          className="ny-button-primary account-button-big"
-          type="submit"
-        >
-          {title}
-        </AccountButton>
-        <AccountButton
-          className="ny-button-light account-button-big"
+    <section className={`ny-auth-screen${isExiting ? " is-exiting" : ""}`} aria-label={title}>
+      <header className="ny-auth-header">
+        <button
+          type="button"
+          className="ny-character-back account-control"
           onClick={() => controller.showEntry()}
         >
-          Back
-        </AccountButton>
-        <ErrorMessage error={error} />
-      </form>
-    </AccountShell>
+          ← Back
+        </button>
+        <h1 className="ny-auth-title">{title}</h1>
+        <div
+          className="ny-auth-logo"
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage: `url("${logoUrl}")`,
+            maskImage: `url("${logoUrl}")`,
+          }}
+        />
+      </header>
+
+      <div className="ny-auth-body">
+        <div className="ny-auth-card-wrap">
+          <div className="ny-auth-tabs" role="tablist" aria-label="Account mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={login}
+              className="ny-auth-tab"
+              data-state={login ? "active" : "inactive"}
+              onClick={() => {
+                if (!login) controller.showCredentials("login");
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!login}
+              className="ny-auth-tab"
+              data-state={!login ? "active" : "inactive"}
+              onClick={() => {
+                if (login) controller.showCredentials("register");
+              }}
+            >
+              Create Account
+            </button>
+          </div>
+
+          <div className="ny-auth-panel menu-framed-surface">
+            <form
+              className="ny-auth-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                controller.submitCredentials(email, password);
+              }}
+            >
+              <label className="ny-auth-field">
+                <span className="ny-auth-field-label">Email Address</span>
+                <input
+                  className="ny-auth-input"
+                  type="email"
+                  placeholder="Email address"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoFocus
+                />
+              </label>
+              <label className="ny-auth-field">
+                <span className="ny-auth-field-label">Password</span>
+                <input
+                  className="ny-auth-input"
+                  type="password"
+                  placeholder="Password"
+                  autoComplete={login ? "current-password" : "new-password"}
+                  minLength="8"
+                  maxLength="72"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              <ErrorMessage error={error} />
+              <div className="ny-auth-actions">
+                <PeriodPanelButton
+                  tone="burgundy"
+                  className="ny-auth-submit"
+                  type="submit"
+                >
+                  {title}
+                </PeriodPanelButton>
+                <PeriodPanelButton
+                  tone="olive"
+                  className="ny-auth-cancel"
+                  onClick={() => controller.showEntry()}
+                >
+                  Back
+                </PeriodPanelButton>
+              </div>
+            </form>
+            <p className="ny-auth-copy" aria-hidden={login}>
+              {login
+                ? ""
+                : "Guest characters saved in this browser will move to your new account."}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -607,8 +690,14 @@ function CharacterSelectScreen() {
   const controller = useAccountStore((state) => state.controller);
   const characters = useAccountStore((state) => state.characters);
   const selected = useAccountStore((state) => state.selectedCharacter);
+  const justCreatedCharacterId = useAccountStore(
+    (state) => state.justCreatedCharacterId,
+  );
   const selectedDestinationWorldId = useAccountStore(
     (state) => state.selectedDestinationWorldId || null,
+  );
+  const isExiting = useAccountStore(
+    (state) => Boolean(state.characterScreenTransition),
   );
   const error = useAccountStore((state) => state.error);
   const selectionRef = useRef(null);
@@ -651,7 +740,7 @@ function CharacterSelectScreen() {
   return (
     <section
       ref={selectionRef}
-      className="ny-character-screen"
+      className={`ny-character-screen${isExiting ? " is-exiting" : ""}`}
       aria-label="Character Select"
       onClick={(event) => {
         if (event.target.closest("button:not(:disabled)")) {
@@ -663,14 +752,14 @@ function CharacterSelectScreen() {
         event.preventDefault();
         event.stopPropagation();
         controller?.sounds?.confirm();
-        controller?.logout();
+        controller?.returnToMainMenu();
       }}
     >
       <header className="ny-character-header">
         <button
           type="button"
           className="ny-character-back account-control"
-          onClick={() => controller.logout()}
+          onClick={() => controller.returnToMainMenu()}
         >
           ‹ Go Back
         </button>
@@ -694,11 +783,12 @@ function CharacterSelectScreen() {
           {characters.map((character, index) => {
             const model = avatarFor(character, controller.playableCharacters);
             const isSelected = character.id === selected?.id;
+            const isNewlyCreated = character.id === justCreatedCharacterId;
             return (
               <button
                 key={character.id}
                 type="button"
-                className="ny-character-card menu-framed-surface account-control"
+                className={`ny-character-card menu-framed-surface account-control${isNewlyCreated ? " is-newly-created" : ""}`}
                 aria-pressed={isSelected}
                 onClick={() => controller.selectCharacter(character)}
               >
@@ -750,36 +840,29 @@ function CharacterSelectScreen() {
           className="ny-location-cards"
           aria-label="Major areas, arcade, and cinema"
         >
-          {CHARACTER_SELECT_DESTINATIONS.map((destination) => {
-            const isSelected = selectedDestinationWorldId === destination.id;
-            return (
-              <button
-                key={destination.id}
-                type="button"
-                className="account-menu-card account-menu-card-welcome menu-framed-surface ny-location-card account-control"
-                style={{
-                  "--ny-location-card-image": `url("${destination.image}")`,
-                }}
-                aria-pressed={isSelected}
-                onClick={() => controller.selectDestinationWorld(destination.id)}
-              >
-                <strong className="ny-location-card-title">
-                  {destination.title}
-                </strong>
-              </button>
-            );
-          })}
+          {CHARACTER_SELECT_DESTINATIONS.map((destination) => (
+            <button
+              key={destination.id}
+              type="button"
+              disabled={!selected}
+              className="account-menu-card account-menu-card-welcome menu-framed-surface ny-location-card account-control"
+              style={{
+                "--ny-location-card-image": `url("${destination.image}")`,
+              }}
+              onClick={() => controller.enterWorldAt(destination.id)}
+            >
+              <strong className="ny-location-card-title">
+                {destination.title}
+              </strong>
+            </button>
+          ))}
         </div>
 
         <button
           type="button"
+          disabled={!selected}
           className="account-menu-card account-menu-card-parchment ny-character-journey-card account-control"
-          aria-pressed={!selectedDestinationWorldId}
-          onClick={() => {
-            if (selectedDestinationWorldId) {
-              controller.selectDestinationWorld(selectedDestinationWorldId);
-            }
-          }}
+          onClick={() => controller.enterWorldAt(null)}
         >
           <span className="ny-character-journey-kicker">
             Last Known Location
@@ -790,28 +873,30 @@ function CharacterSelectScreen() {
         </button>
       </aside>
 
-      <div className="ny-character-launch">
-        <PeriodPanelButton
-          tone="burgundy"
-          className="ny-character-primary-btn"
-          disabled={!selected}
-          onClick={() => controller.enterWorld()}
-        >
-          Enter World
-        </PeriodPanelButton>
-        <ErrorMessage error={error} />
-      </div>
+      {error && (
+        <div className="ny-character-launch">
+          <ErrorMessage error={error} />
+        </div>
+      )}
     </section>
   );
 }
 
 function CharacterCreateScreen() {
   const controller = useAccountStore((state) => state.controller);
+  const creatorStep = useAccountStore((state) => state.creatorStep || "mode");
+  const creatorPlayMode = useAccountStore(
+    (state) => state.creatorPlayMode || "free_roam",
+  );
   const avatarIndex = useAccountStore(
     (state) => state.creatorAvatarIndex || 0,
   );
   const name = useAccountStore((state) => state.creatorName || "");
   const error = useAccountStore((state) => state.error);
+  const isExiting = useAccountStore(
+    (state) => Boolean(state.characterScreenTransition),
+  );
+  const isStoryMode = creatorPlayMode === "story";
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const avatarPanelRef = useRef(null);
@@ -823,7 +908,7 @@ function CharacterCreateScreen() {
   useEffect(() => {
     const panel = avatarPanelRef.current;
     const grid = avatarGridRef.current;
-    if (!panel || !grid) return undefined;
+    if (!panel || !grid || isStoryMode) return undefined;
     const onWheel = (event) => {
       if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
       const maximum = Math.max(0, grid.scrollHeight - grid.clientHeight);
@@ -837,7 +922,7 @@ function CharacterCreateScreen() {
     };
     panel.addEventListener("wheel", onWheel, { passive: false });
     return () => panel.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [creatorStep, isStoryMode]);
 
   const avatarIndexById = useMemo(() => {
     const map = new Map();
@@ -855,9 +940,86 @@ function CharacterCreateScreen() {
     return matched;
   }, [controller.playableCharacters, searchQuery, selectedCategory]);
 
+  if (creatorStep === "mode") {
+    return (
+      <section
+        className={`ny-character-screen ny-creation-mode-screen${isExiting ? " is-exiting" : ""}`}
+        aria-label="Choose Play Mode"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          controller.sounds?.confirm();
+          controller.backToCharacterSelect();
+        }}
+      >
+        <header className="ny-character-header">
+          <button
+            type="button"
+            className="ny-character-back account-control"
+            onClick={() => {
+              controller.sounds?.confirm();
+              controller.backToCharacterSelect();
+            }}
+          >
+            ‹ Go Back
+          </button>
+          <h1 className="ny-character-title">Character Creation</h1>
+          <p className="ny-creation-mode-subtitle">
+            Choose how you want to begin your journey in Yokosuka.
+          </p>
+        </header>
+
+        <div className="ny-mode-panels">
+          <button
+            type="button"
+            className="ny-mode-panel ny-mode-panel-story menu-framed-surface account-control"
+            onClick={() => {
+              controller.sounds?.confirm();
+              controller.selectCreatorPlayMode("story");
+            }}
+          >
+            <span className="ny-mode-panel-kicker">Solo Narrative</span>
+            <h2 className="ny-mode-panel-title">Story Mode</h2>
+            <p className="ny-mode-panel-body">
+              Follow the Shenmue story with your own personal progression and
+              clock.
+            </p>
+            <p className="ny-mode-panel-note">
+              Story Mode can only be done with Ryo, and you can switch to Free
+              Roam whenever you want.
+            </p>
+            <span className="ny-mode-panel-cta">Choose Story Mode</span>
+          </button>
+
+          <button
+            type="button"
+            className="ny-mode-panel ny-mode-panel-freeroam menu-framed-surface account-control"
+            onClick={() => {
+              controller.sounds?.confirm();
+              controller.selectCreatorPlayMode("free_roam");
+            }}
+          >
+            <span className="ny-mode-panel-kicker">Open World</span>
+            <h2 className="ny-mode-panel-title">Free Roam</h2>
+            <p className="ny-mode-panel-body">
+              Explore Yokosuka freely across every district, arcade, and harbor
+              at your own pace.
+            </p>
+            <p className="ny-mode-panel-note">
+              Choose from the full roster of playable Yokosuka characters in the
+              avatar picker.
+            </p>
+            <span className="ny-mode-panel-cta">Choose Free Roam</span>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <form
-      className="ny-character-screen ny-character-creator-screen"
+      className={`ny-character-screen ny-character-creator-screen${isExiting ? " is-exiting" : ""}`}
       aria-label="Character Creation"
       noValidate
       onSubmit={(event) => {
@@ -869,7 +1031,7 @@ function CharacterCreateScreen() {
         event.preventDefault();
         event.stopPropagation();
         controller.sounds?.confirm();
-        controller.backToCharacterSelect();
+        controller.backToCreatorMode();
       }}
     >
       <header className="ny-character-header">
@@ -878,12 +1040,17 @@ function CharacterCreateScreen() {
           className="ny-character-back account-control"
           onClick={() => {
             controller.sounds?.confirm();
-            controller.backToCharacterSelect();
+            controller.backToCreatorMode();
           }}
         >
-          ‹ Go Back
+          ‹ Change Mode
         </button>
-        <h1 className="ny-character-title">Character Creation</h1>
+        <div className="ny-character-title-row">
+          <h1 className="ny-character-title">Character Creation</h1>
+          <span className="ny-creation-mode-badge">
+            {isStoryMode ? "Story Mode · Ryo" : "Free Roam"}
+          </span>
+        </div>
       </header>
 
       <section className="ny-character-stage" aria-label="New character preview">
@@ -934,8 +1101,9 @@ function CharacterCreateScreen() {
 
       <aside
         ref={avatarPanelRef}
-        className="ny-creation-avatars menu-framed-surface"
+        className={`ny-creation-avatars menu-framed-surface${isStoryMode ? " is-locked" : ""}`}
         aria-label="Playable character models"
+        aria-disabled={isStoryMode}
       >
         <div className="ny-avatar-filter-bar">
           <div className="ny-avatar-search-row">
@@ -946,6 +1114,8 @@ function CharacterCreateScreen() {
               placeholder="Search by name"
               aria-label="Search by name"
               autoComplete="off"
+              disabled={isStoryMode}
+              tabIndex={isStoryMode ? -1 : 0}
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
             />
@@ -967,6 +1137,8 @@ function CharacterCreateScreen() {
                 key={item.id}
                 type="button"
                 role="tab"
+                disabled={isStoryMode}
+                tabIndex={isStoryMode ? -1 : 0}
                 aria-selected={selectedCategory === item.id}
                 className="ny-avatar-category-chip"
                 onClick={() => setSelectedCategory(item.id)}
@@ -991,10 +1163,13 @@ function CharacterCreateScreen() {
                 key={character.id}
                 type="button"
                 role="option"
+                disabled={isStoryMode}
+                tabIndex={isStoryMode ? -1 : 0}
                 aria-selected={isSelected}
                 aria-pressed={isSelected}
                 className={`ny-avatar-tile account-control${isSelected ? " is-selected" : ""}`}
                 onClick={() => {
+                  if (isStoryMode) return;
                   controller.sounds?.confirm();
                   controller.setCreatorAvatarIndex(targetIndex);
                 }}
@@ -1016,6 +1191,22 @@ function CharacterCreateScreen() {
             <p className="ny-avatar-empty">No characters match your filter.</p>
           )}
         </div>
+
+        {isStoryMode && (
+          <div className="ny-avatar-locked-overlay" role="note">
+            <div className="ny-avatar-locked-card">
+              <span className="ny-avatar-locked-kicker">Story Mode</span>
+              <strong className="ny-avatar-locked-title">
+                Avatar Picker Unavailable
+              </strong>
+              <p className="ny-avatar-locked-copy">
+                Story Mode can only be played with Ryo, so avatar selection is
+                not available for Story Mode characters. You can switch to Free
+                Roam whenever you want.
+              </p>
+            </div>
+          </div>
+        )}
       </aside>
 
       <div className="ny-creation-cancel">
@@ -1037,21 +1228,15 @@ function CharacterCreateScreen() {
 function GraphicsModeScreen() {
   const controller = useAccountStore((state) => state.controller);
   const selectedCharacter = useAccountStore((state) => state.selectedCharacter);
-  const initialPrefs = useMemo(() => graphicsPreferences.getState(), []);
-  const [selectedMode, setSelectedMode] = useState(
-    initialPrefs.graphicsMode || "enhanced",
+  const isExiting = useAccountStore(
+    (state) => Boolean(state.characterScreenTransition),
   );
-  const [remember, setRemember] = useState(
-    Boolean(initialPrefs.rememberGraphicsMode),
-  );
+  const [remember, setRemember] = useState(true);
 
   return (
-    <AccountShell
-      title="Choose Graphics Mode"
-      copy={selectedCharacter
-        ? `Select how New Yokosuka looks for ${selectedCharacter.name}. You can switch anytime in the sidebar.`
-        : "Select how New Yokosuka looks. You can switch anytime in the sidebar."}
-      className="account-shell-entry account-shell-graphics-mode"
+    <section
+      className={`ny-character-screen ny-creation-mode-screen ny-graphics-mode-screen${isExiting ? " is-exiting" : ""}`}
+      aria-label="Choose Graphics Mode"
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
@@ -1060,77 +1245,81 @@ function GraphicsModeScreen() {
         controller?.backToCharacterSelect();
       }}
     >
-      <div
-        className="graphics-mode-options"
-        role="radiogroup"
-        aria-label="Graphics mode"
-      >
-        <AccountButton
-          role="radio"
-          aria-checked={selectedMode === "enhanced"}
-          className={[
-            "selection-change",
-            "character-slot-button",
-            "graphics-mode-card",
-            selectedMode === "enhanced" ? "selected" : "",
-          ].filter(Boolean).join(" ")}
-          onClick={() => setSelectedMode("enhanced")}
+      <header className="ny-character-header">
+        <button
+          type="button"
+          className="ny-character-back account-control"
+          onClick={() => {
+            controller?.sounds?.confirm();
+            controller?.backToCharacterSelect();
+          }}
         >
-          <span className="graphics-mode-card-header">
-            <strong>Enhanced</strong>
-            <span className="graphics-mode-badge">Default</span>
-          </span>
-          <small>
-            Atmospheric skybox with drifting clouds and sun/moon scattering,
-            plus full upward look in first person.
-          </small>
-        </AccountButton>
-        <AccountButton
-          role="radio"
-          aria-checked={selectedMode === "classic"}
-          className={[
-            "selection-change",
-            "character-slot-button",
-            "graphics-mode-card",
-            selectedMode === "classic" ? "selected" : "",
-          ].filter(Boolean).join(" ")}
-          onClick={() => setSelectedMode("classic")}
+          ‹ Go Back
+        </button>
+        <h1 className="ny-character-title">Choose Graphics</h1>
+        <p className="ny-creation-mode-subtitle">
+          {selectedCharacter
+            ? `Select how New Yokosuka looks for ${selectedCharacter.name}. You can switch anytime in the pause menu or settings.`
+            : "Select how New Yokosuka looks. You can switch anytime in the pause menu or settings."}
+        </p>
+      </header>
+
+      <div className="ny-mode-panels">
+        <button
+          type="button"
+          className="ny-mode-panel ny-mode-panel-story ny-mode-panel-enhanced menu-framed-surface account-control"
+          onClick={() => {
+            controller?.sounds?.confirm();
+            controller?.confirmGraphicsMode("enhanced", { remember });
+          }}
         >
-          <span className="graphics-mode-card-header">
-            <strong>Classic</strong>
-          </span>
-          <small>
+          <span className="ny-mode-panel-kicker">Recommended</span>
+          <h2 className="ny-mode-panel-title">Enhanced</h2>
+          <p className="ny-mode-panel-body">
+            Atmospheric skybox with drifting clouds, sun and moon scattering,
+            and full upward look in first person.
+          </p>
+          <p className="ny-mode-panel-note">
+            Best for modern displays and a richer Yokosuka atmosphere.
+          </p>
+          <span className="ny-mode-panel-cta">Enter with Enhanced</span>
+        </button>
+
+        <button
+          type="button"
+          className="ny-mode-panel ny-mode-panel-freeroam ny-mode-panel-classic menu-framed-surface account-control"
+          onClick={() => {
+            controller?.sounds?.confirm();
+            controller?.confirmGraphicsMode("classic", { remember });
+          }}
+        >
+          <span className="ny-mode-panel-kicker">Original 1999 Look</span>
+          <h2 className="ny-mode-panel-title">Classic</h2>
+          <p className="ny-mode-panel-body">
             Original Dreamcast-style skybox textures and classic camera look
             limits.
-          </small>
-        </AccountButton>
+          </p>
+          <p className="ny-mode-panel-note">
+            Faithful to the original release with lighter rendering overhead.
+          </p>
+          <span className="ny-mode-panel-cta">Enter with Classic</span>
+        </button>
       </div>
-      <label className="graphics-mode-remember">
-        <Checkbox
-          id="remember-graphics-mode"
-          checked={remember}
-          onCheckedChange={(checked) => {
-            setRemember(checked === true);
-            controller?.sounds?.move();
-          }}
-        />
-        <span>Remember my choice</span>
-      </label>
-      <div className="account-footer-actions">
-        <AccountButton
-          className="selection-change ny-button-light"
-          onClick={() => controller.backToCharacterSelect()}
-        >
-          Back
-        </AccountButton>
-        <AccountButton
-          className="ny-button-primary account-button-big"
-          onClick={() => controller.confirmGraphicsMode(selectedMode, { remember })}
-        >
-          Enter World
-        </AccountButton>
+
+      <div className="ny-graphics-remember-bar">
+        <label className="ny-graphics-remember-toggle">
+          <Checkbox
+            id="remember-graphics-mode"
+            checked={remember}
+            onCheckedChange={(checked) => {
+              setRemember(checked === true);
+              controller?.sounds?.move();
+            }}
+          />
+          <span>Remember my choice for future sessions</span>
+        </label>
       </div>
-    </AccountShell>
+    </section>
   );
 }
 
@@ -1281,16 +1470,16 @@ export function AccountApp() {
   const showMenuBackdrop = !(screen === "entry" && !introAccepted);
   return (
     <>
-      {showMenuBackdrop && (
-        <img
-          className="account-menu-background"
-          src={menuBackgroundUrl}
-          alt=""
-          aria-hidden="true"
-          data-ready={backgroundReady}
-          onLoad={() => setBackgroundReady(true)}
-        />
-      )}
+      <img
+        className="account-menu-background"
+        src={menuBackgroundUrl}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        data-ready={backgroundReady}
+        data-visible={showMenuBackdrop}
+        onLoad={() => setBackgroundReady(true)}
+      />
       {!showMenuBackdrop && <EntryThemeToggle />}
       {content}
     </>

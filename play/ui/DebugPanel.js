@@ -50,6 +50,7 @@ export class DebugPanel {
   initialize(savedPhysics, savedRunSpeed = 1, savedNpcWalkSpeed = 1) {
     if (!this.enabled) return;
     this.dom.debugPanel.hidden = false;
+    this.#setupCollapsibleAndMovable();
     for (const scenario of this.scriptScenarios) {
       const option = document.createElement("option");
       option.value = scenario.id;
@@ -330,5 +331,123 @@ export class DebugPanel {
       `${screens?.blockedVideoCount || 0} blocked`,
     ].join(" · ");
     this.dom.debugArcadeReason.textContent = performance?.lastReason || "—";
+  }
+
+  #setupCollapsibleAndMovable() {
+    const panel = this.dom.debugPanel;
+    if (!panel || panel.dataset.movableReady === "true") return;
+    panel.dataset.movableReady = "true";
+
+    const title = panel.querySelector(".debug-title");
+    const header = document.createElement("div");
+    header.className = "debug-panel-header";
+    header.title = "Drag to move local debug panel";
+    if (title) {
+      header.append(title);
+    } else {
+      const fallback = document.createElement("strong");
+      fallback.className = "debug-title";
+      fallback.textContent = "Local debug";
+      header.append(fallback);
+    }
+
+    const collapseBtn = document.createElement("button");
+    collapseBtn.type = "button";
+    collapseBtn.className = "debug-panel-collapse-btn";
+    header.append(collapseBtn);
+    panel.prepend(header);
+
+    const STORAGE_POS = "new-yokosuka.debug-panel-pos.v1";
+    const STORAGE_COLLAPSED = "new-yokosuka.debug-panel-collapsed.v1";
+
+    const applyCollapsed = (collapsed) => {
+      panel.classList.toggle("is-collapsed", collapsed);
+      collapseBtn.textContent = collapsed ? "+" : "−";
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      collapseBtn.setAttribute(
+        "aria-label",
+        collapsed ? "Expand local debug" : "Collapse local debug",
+      );
+      collapseBtn.title = collapsed ? "Expand" : "Collapse";
+      try {
+        localStorage.setItem(STORAGE_COLLAPSED, collapsed ? "1" : "0");
+      } catch {}
+    };
+
+    const clampAndPosition = (left, top) => {
+      const rect = panel.getBoundingClientRect();
+      const maxLeft = Math.max(8, window.innerWidth - Math.min(rect.width || 240, window.innerWidth - 16) - 8);
+      const maxTop = Math.max(8, window.innerHeight - 48);
+      const nextLeft = Math.max(8, Math.min(maxLeft, left));
+      const nextTop = Math.max(8, Math.min(maxTop, top));
+      panel.style.left = `${Math.round(nextLeft)}px`;
+      panel.style.top = `${Math.round(nextTop)}px`;
+      return { left: Math.round(nextLeft), top: Math.round(nextTop) };
+    };
+
+    try {
+      const savedCollapsed = localStorage.getItem(STORAGE_COLLAPSED);
+      applyCollapsed(savedCollapsed === "1");
+      const rawPos = localStorage.getItem(STORAGE_POS);
+      if (rawPos) {
+        const parsed = JSON.parse(rawPos);
+        if (Number.isFinite(parsed?.left) && Number.isFinite(parsed?.top)) {
+          clampAndPosition(parsed.left, parsed.top);
+        }
+      }
+    } catch {
+      applyCollapsed(false);
+    }
+
+    collapseBtn.addEventListener("pointerdown", (event) => {
+      event.stopPropagation();
+    });
+    collapseBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      applyCollapsed(!panel.classList.contains("is-collapsed"));
+    });
+
+    let dragState = null;
+    header.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.target === collapseBtn) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = {
+        pointerId: event.pointerId,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top,
+      };
+      header.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
+    });
+
+    header.addEventListener("pointermove", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      clampAndPosition(
+        event.clientX - dragState.offsetX,
+        event.clientY - dragState.offsetY,
+      );
+    });
+
+    const endDrag = (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const pos = clampAndPosition(
+        event.clientX - dragState.offsetX,
+        event.clientY - dragState.offsetY,
+      );
+      dragState = null;
+      try {
+        localStorage.setItem(STORAGE_POS, JSON.stringify(pos));
+      } catch {}
+    };
+    header.addEventListener("pointerup", endDrag);
+    header.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("resize", () => {
+      if (!panel.style.left || !panel.style.top) return;
+      clampAndPosition(
+        parseFloat(panel.style.left) || 14,
+        parseFloat(panel.style.top) || 14,
+      );
+    });
   }
 }

@@ -359,15 +359,20 @@ export class MultiplayerClient {
     return pending.promise;
   }
 
-  sendChat(text) {
+  sendChat(text, targetName = "") {
     if (!this.canSend()) return false;
     const value = String(text || "").trim();
     if (!value) return false;
-    return this.send({
+    const payload = {
       v: MULTIPLAYER_PROTOCOL_VERSION,
       type: "chat",
       text: value,
-    });
+    };
+    const target = String(targetName || "").trim();
+    if (target) {
+      payload.targetName = target;
+    }
+    return this.send(payload);
   }
 
   startScriptEvent(

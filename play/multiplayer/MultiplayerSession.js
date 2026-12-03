@@ -120,8 +120,65 @@ export class MultiplayerSession {
       }
       return true;
     }
+    if (/^\/help$/i.test(command)) {
+      this.chat.addSystem(
+        "Commands: /tell <player> <message> (/t, /w), /reply <message> (/r), /stuck, /warp <x> <y> <z>",
+      );
+      return true;
+    }
+    if (/^\/(?:reply|r)(?:\s|$)/i.test(command)) {
+      const body = command.replace(/^\/(?:reply|r)\b/i, "").trim();
+      if (!body) {
+        this.chat.addSystem("Usage: /reply <message> (/r)");
+        return true;
+      }
+      const sender = this.chat.getLastTellSender?.();
+      if (!sender) {
+        this.chat.addSystem("You have not received a tell yet.");
+        return true;
+      }
+      return this.client?.sendChat(body, sender) || false;
+    }
+    if (/^\/(?:tell|t|w|whisper)(?:\s|$)/i.test(command)) {
+      const rest = command.replace(/^\/(?:tell|t|w|whisper)\b/i, "").trim();
+      if (!rest) {
+        this.chat.addSystem("Usage: /tell <player> <message>");
+        return true;
+      }
+      let targetName = "";
+      let messageBody = "";
+      const online = this.chat.getOnlinePlayers?.() || [];
+      const lowerRest = rest.toLowerCase();
+      // Match multi-word character names from online directory first (longest match wins).
+      const sortedNames = [...online]
+        .map((p) => String(p?.name || "").trim())
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+      for (const candidate of sortedNames) {
+        const prefix = `${candidate.toLowerCase()} `;
+        if (lowerRest.startsWith(prefix)) {
+          targetName = candidate;
+          messageBody = rest.slice(candidate.length).trim();
+          break;
+        }
+      }
+      if (!targetName) {
+        const spaceIdx = rest.indexOf(" ");
+        if (spaceIdx === -1) {
+          this.chat.addSystem("Usage: /tell <player> <message>");
+          return true;
+        }
+        targetName = rest.slice(0, spaceIdx).trim();
+        messageBody = rest.slice(spaceIdx + 1).trim();
+      }
+      if (!targetName || !messageBody) {
+        this.chat.addSystem("Usage: /tell <player> <message>");
+        return true;
+      }
+      return this.client?.sendChat(messageBody, targetName) || false;
+    }
     if (command.startsWith("/")) {
-      this.chat.addSystem("Unknown command.");
+      this.chat.addSystem("Unknown command. Type /help for available commands.");
       return true;
     }
     return this.client?.sendChat(text) || false;

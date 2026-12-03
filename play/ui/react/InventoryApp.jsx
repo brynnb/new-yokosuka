@@ -35,6 +35,7 @@ export function InventoryApp() {
     >
       <Dialog.Content
         id="inventory-overlay"
+        className="menu-framed-surface"
         maxWidth="820px"
         aria-labelledby="inventory-title"
         aria-describedby={undefined}
@@ -65,7 +66,11 @@ export function InventoryApp() {
           </Dialog.Close>
         </Flex>
         <>
-          <Dialog.Description mt="3" size="2" color="gray">{collection ? 'Capsule toys collected by this character. Duplicate toys are counted together.' : 'Items owned by this character. Story possessions are saved by the server.'}</Dialog.Description>
+          {collection && (
+            <Dialog.Description mt="3" size="2" color="gray">
+              Capsule toys collected by this character. Duplicate toys are counted together.
+            </Dialog.Description>
+          )}
           <Box role="status" aria-live="polite" mt="3">
             {readingKey && <Text color="gray">Reading scroll…</Text>}
             {readError && <Text color="gray">{readError}</Text>}

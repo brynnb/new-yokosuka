@@ -19,6 +19,10 @@ export const useAccountStore = create(() => ({
   selectedCutsceneId: null,
   characters: [],
   selectedCharacter: null,
+  justCreatedCharacterId: null,
+  characterScreenTransition: null,
+  creatorStep: "mode",
+  creatorPlayMode: "free_roam",
   deleteTarget: null,
   credentialMode: "login",
 }));
@@ -38,6 +42,10 @@ export function resetAccountStore() {
     selectedCutsceneId: null,
     characters: [],
     selectedCharacter: null,
+    justCreatedCharacterId: null,
+    characterScreenTransition: null,
+    creatorStep: "mode",
+    creatorPlayMode: "free_roam",
     deleteTarget: null,
     credentialMode: "login",
   });

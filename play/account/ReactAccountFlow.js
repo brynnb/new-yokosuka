@@ -93,8 +93,41 @@ export class ReactAccountFlow {
     });
   }
 
+  #runExitTransition(durationMs, finish) {
+    const state = useAccountStore.getState();
+    const reducedMotion = globalThis.window?.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    if (reducedMotion) {
+      finish();
+      return;
+    }
+    if (state.characterScreenTransition === "leaving") return;
+    useAccountStore.setState({ characterScreenTransition: "leaving" });
+    setTimeout(finish, durationMs);
+  }
+
   showEntry() {
-    useAccountStore.setState({ screen: "entry", error: "" });
+    const screen = useAccountStore.getState().screen;
+    const finish = () => {
+      useAccountStore.setState({
+        screen: "entry",
+        characterScreenTransition: null,
+        error: "",
+      });
+    };
+    if (screen === "credentials" || screen === "guestWarning" || screen === "cutscenes") {
+      this.#runExitTransition(180, finish);
+      return;
+    }
+    finish();
+  }
+
+  returnToMainMenu() {
+    this.#runExitTransition(180, () => {
+      useAccountStore.setState({ characterScreenTransition: null });
+      this.logout();
+    });
   }
 
   showCutscenes() {
@@ -199,11 +232,23 @@ export class ReactAccountFlow {
   }
 
   selectDestinationWorld(worldId) {
-    const current = useAccountStore.getState().selectedDestinationWorldId;
+    const next = worldId || null;
+    if (useAccountStore.getState().selectedDestinationWorldId === next) return;
     useAccountStore.setState({
-      selectedDestinationWorldId: current === worldId ? null : worldId,
+      selectedDestinationWorldId: next,
     });
     this.sounds?.select?.();
+  }
+
+  enterWorldAt(worldId) {
+    const next = typeof worldId === "string" && worldId.trim()
+      ? worldId.trim()
+      : null;
+    useAccountStore.setState({
+      selectedDestinationWorldId: next,
+    });
+    this.sounds?.confirm?.();
+    this.enterWorld();
   }
 
   enterWorld({ skipGraphicsPrompt = false } = {}) {
@@ -214,7 +259,18 @@ export class ReactAccountFlow {
       !skipGraphicsPrompt
       && !graphicsPreferences.getState().rememberGraphicsMode
     ) {
-      useAccountStore.setState({ screen: "graphicsMode", error: "" });
+      const openGraphics = () => {
+        useAccountStore.setState({
+          screen: "graphicsMode",
+          characterScreenTransition: null,
+          error: "",
+        });
+      };
+      if (state.screen === "characterSelect") {
+        this.#runExitTransition(180, openGraphics);
+        return;
+      }
+      openGraphics();
       return;
     }
     const destinationWorldId = state.selectedDestinationWorldId;
@@ -235,16 +291,57 @@ export class ReactAccountFlow {
     this.enterWorld({ skipGraphicsPrompt: true });
   }
 
+  #ryoAvatarIndex() {
+    const idx = this.playableCharacters.findIndex(({ id }) => id === "ryo");
+    return idx >= 0 ? idx : 0;
+  }
+
   showCharacterCreator() {
-    useAccountStore.setState({
-      screen: "characterCreate",
-      creatorAvatarIndex: 0,
-      creatorName: "",
-      error: "",
+    const finish = () => {
+      useAccountStore.setState({
+        screen: "characterCreate",
+        creatorStep: "mode",
+        creatorPlayMode: "free_roam",
+        creatorAvatarIndex: 0,
+        creatorName: "",
+        justCreatedCharacterId: null,
+        characterScreenTransition: null,
+        error: "",
+      });
+    };
+    if (useAccountStore.getState().screen === "characterSelect") {
+      this.#runExitTransition(180, finish);
+      return;
+    }
+    finish();
+  }
+
+  selectCreatorPlayMode(mode) {
+    const playMode = mode === "story" ? "story" : "free_roam";
+    const avatarIndex = playMode === "story" ? this.#ryoAvatarIndex() : 0;
+    this.#runExitTransition(160, () => {
+      useAccountStore.setState({
+        creatorPlayMode: playMode,
+        creatorStep: "customize",
+        creatorAvatarIndex: avatarIndex,
+        characterScreenTransition: null,
+        error: "",
+      });
+    });
+  }
+
+  backToCreatorMode() {
+    this.#runExitTransition(160, () => {
+      useAccountStore.setState({
+        creatorStep: "mode",
+        characterScreenTransition: null,
+        error: "",
+      });
     });
   }
 
   setCreatorAvatarIndex(index) {
+    if (useAccountStore.getState().creatorPlayMode === "story") return;
     const count = this.playableCharacters.length;
     useAccountStore.setState({
       creatorAvatarIndex: (index + count) % count,
@@ -260,28 +357,63 @@ export class ReactAccountFlow {
 
   async createCharacter() {
     const state = useAccountStore.getState();
-    const avatar = this.playableCharacters[state.creatorAvatarIndex || 0];
+    if (state.characterScreenTransition === "leaving-create") return;
+    const playMode = state.creatorPlayMode === "story" ? "story" : "free_roam";
+    const avatarIndex = playMode === "story"
+      ? this.#ryoAvatarIndex()
+      : (state.creatorAvatarIndex || 0);
+    const avatar = this.playableCharacters[avatarIndex] || this.playableCharacters[0];
     try {
-      const character = await this.request("/api/characters", {
+      let character = await this.request("/api/characters", {
         method: "POST",
         body: JSON.stringify({
           name: state.creatorName,
-          avatarId: avatar.id,
+          avatarId: playMode === "story" ? "ryo" : avatar.id,
         }),
       });
+      if (character?.id && character.playMode && character.playMode !== playMode) {
+        try {
+          const updated = await this.request(`/api/characters/${character.id}/play-mode`, {
+            method: "POST",
+            body: JSON.stringify({
+              mode: playMode,
+              revision: character.modeRevision,
+            }),
+          });
+          if (updated?.character) character = updated.character;
+          else character = { ...character, playMode };
+        } catch {
+          // Proceed with created character if play-mode endpoint is unavailable.
+        }
+      }
       const characters = [...state.characters, character];
-      useAccountStore.setState({
-        screen: "characterSelect",
-        characters,
-        selectedCharacter: character,
-        error: "",
-      });
       this.sounds?.success();
-      // Creation immediately enters the first-login opening. Existing slots
-      // still use the normal explicit Enter World action.
-      this.enterWorld();
+      const reducedMotion = globalThis.window?.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      )?.matches;
+      const finish = () => {
+        useAccountStore.setState({
+          screen: "characterSelect",
+          characters,
+          selectedCharacter: character,
+          justCreatedCharacterId: character.id,
+          selectedDestinationWorldId: null,
+          characterScreenTransition: null,
+          error: "",
+        });
+      };
+      if (reducedMotion) {
+        finish();
+      } else {
+        useAccountStore.setState({
+          characterScreenTransition: "leaving-create",
+          error: "",
+        });
+        setTimeout(finish, 210);
+      }
     } catch (error) {
       useAccountStore.setState({
+        characterScreenTransition: null,
         error: error.validationErrors?.length
           ? error.validationErrors
           : [error.message],
@@ -320,11 +452,29 @@ export class ReactAccountFlow {
   }
 
   backToCharacterSelect() {
-    useAccountStore.setState({
-      screen: "characterSelect",
-      deleteTarget: null,
-      error: "",
-    });
+    const state = useAccountStore.getState();
+    const reducedMotion = globalThis.window?.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    const finish = () => {
+      useAccountStore.setState({
+        screen: "characterSelect",
+        deleteTarget: null,
+        justCreatedCharacterId: null,
+        characterScreenTransition: null,
+        error: "",
+      });
+    };
+    if (
+      (state.screen === "characterCreate" || state.screen === "graphicsMode")
+      && !reducedMotion
+    ) {
+      if (state.characterScreenTransition === "leaving-create") return;
+      useAccountStore.setState({ characterScreenTransition: "leaving-create" });
+      setTimeout(finish, 180);
+      return;
+    }
+    finish();
   }
 
   canCreateCharacter() {

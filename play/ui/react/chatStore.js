@@ -20,6 +20,7 @@ export const useChatUiStore = create(() => ({
   onlinePlayers: [],
   playerDirectoryOpen: false,
   playerDirectoryStatus: "idle",
+  lastTellSender: null,
   messages: [],
 }));
 
@@ -60,4 +61,13 @@ export function appendChatMessage(message) {
   useChatUiStore.setState((state) => ({
     messages: [...state.messages, message].slice(-MAX_MESSAGES),
   }));
+}
+
+export function prefillChatMessage(draft) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent("new-yokosuka:prefill-chat", {
+      detail: { text: String(draft || "") },
+    }),
+  );
 }

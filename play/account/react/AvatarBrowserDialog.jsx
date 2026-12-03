@@ -93,7 +93,7 @@ export function AvatarBrowserDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content
         className={[
-          "avatar-browser-dialog",
+          "avatar-browser-dialog menu-framed-surface",
           dark ? "avatar-browser-dialog-dark dark-theme" : "",
         ].filter(Boolean).join(" ")}
         aria-describedby="avatar-browser-description"

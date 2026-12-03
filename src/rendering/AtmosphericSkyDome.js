@@ -531,24 +531,47 @@ ${volumeSamplerFns}
     float rayleighBoost = 0.90 + 0.18 * (rayleighPhase(viewDotSun) / (3.0 / (16.0 * PI)));
     skyColor *= mix(1.0, rayleighBoost, smoothstep(0.0, 0.35, h));
 
-    // Two-band UE Mie atmospheric scatter + smooth inner solar aura so the sun
-    // blooms naturally into the sky without looking like a hard cutout or washing out.
+    // Two-band UE Mie atmospheric scatter + multi-scale physical solar corona & limb-darkened disc
     float mieBroad = min(henyeyGreensteinPhase(uSunHaloG * 0.82, viewDotSun) * 0.42, 0.62);
     float mieCorona = min(henyeyGreensteinPhase(0.955, viewDotSun) * 0.026, 0.95);
-    float sunInnerAura = pow(max(0.0, viewDotSun), 180.0) * 0.55 * clamp(uSunDiscIntensity, 0.0, 1.0)
+    float sunInnerAura = pow(max(0.0, viewDotSun), 180.0) * 0.42 * clamp(uSunDiscIntensity, 0.0, 1.0)
       + pow(max(0.0, viewDotSun), 28.0) * 0.14 * clamp(uSunDiscIntensity, 0.0, 1.0);
     float horizonScatterBoost = 1.0 + 0.52 * pow(1.0 - h, 2.4);
     float aboveHorizon = smoothstep(-0.06, 0.06, elev);
-    vec3 sunHalo = uSunHaloColor * ((mieBroad + mieCorona) * uSunHaloStrength * horizonScatterBoost + sunInnerAura) * aboveHorizon;
+
+    // Subtle horizontal atmospheric haze stretch when the sun sits low near the sea horizon
+    float lowSunFactor = 1.0 - smoothstep(0.04, 0.34, sunDir.y);
+    float dAz = dot(normalize(vec3(dir.x, 0.0, dir.z) + vec3(1e-5)), normalize(vec3(sunDir.x, 0.0, sunDir.z) + vec3(1e-5)));
+    float horizGlare = pow(max(0.0, dAz), 16.0) * exp(-abs(elev - sunDir.y * 0.72) * 14.0) * lowSunFactor * 0.34;
+
+    vec3 sunHalo = uSunHaloColor * ((mieBroad + mieCorona) * uSunHaloStrength * horizonScatterBoost + sunInnerAura + horizGlare) * aboveHorizon;
     skyColor += sunHalo;
 
-    // UE SkyAtmosphereCommon.ush GetLightDiskLuminance soft-edge sun disc
-    float sunDiscMask = clamp(
-      2.0 * (viewDotSun - uSunCosHalfApex) / max(1e-5, 1.0 - uSunCosHalfApex),
-      0.0,
-      1.0
-    );
-    vec3 sunDisc = uSunDiscColor * sunDiscMask * uSunDiscIntensity * smoothstep(-0.02, 0.05, elev);
+    // Realistic limb-darkened solar disc with incandescent white-gold core & soft atmospheric bloom
+    float sunAngle = acos(clamp(viewDotSun, -1.0, 1.0));
+    float sunHalfApex = max(acos(clamp(uSunCosHalfApex, -1.0, 1.0)), 1e-4);
+    // Slight visual expansion from atmospheric refraction near the horizon
+    float effectiveApex = sunHalfApex * (1.0 + 0.22 * lowSunFactor);
+    float rSun = sunAngle / effectiveApex;
+
+    float discEdge = 1.0 - smoothstep(0.76, 1.18, rSun);
+    float mu = sqrt(max(0.0, 1.0 - min(rSun * rSun, 1.0)));
+    float limb = pow(mu, 0.48);
+
+    // Core burns warm incandescent white; limb transitions to rich golden-amber
+    vec3 sunCoreColor = mix(uSunHaloColor * 1.12, mix(uSunDiscColor, vec3(1.0, 0.99, 0.95), 0.78), limb);
+    float coreIntensity = uSunDiscIntensity * (0.68 + 0.95 * limb);
+
+    // Tight inner corona & mid-range atmospheric aureole smoothly dissolve the disc edge into the sky
+    float innerCorona = exp(-rSun * 1.25) * 0.72;
+    float midAureole = exp(-rSun * 0.38) * 0.26;
+    vec3 coronaColor = mix(uSunHaloColor, uSunDiscColor, 0.55) * innerCorona
+      + uSunHaloColor * midAureole;
+
+    float discVisibility = smoothstep(-0.02, 0.05, elev);
+    vec3 rawSun = (sunCoreColor * discEdge * coreIntensity + coronaColor * uSunDiscIntensity) * discVisibility;
+    // Soft highlight rolloff preserves fiery rim saturation instead of clipping flat yellow
+    vec3 sunDisc = rawSun / (1.0 + rawSun * 0.22);
 
     // --- 3. Night Starfield (UE T_Sky_Stars) + Luminous Soft-Edged Moon ---
     vec3 celestialColor = sunDisc;

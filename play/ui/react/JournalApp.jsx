@@ -47,6 +47,7 @@ export function JournalApp() {
     >
       <Dialog.Content
         id="journal-overlay"
+        className="menu-framed-surface"
         maxWidth="720px"
         aria-describedby={undefined}
         onOpenAutoFocus={(event) => {
