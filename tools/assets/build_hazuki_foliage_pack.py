@@ -245,7 +245,7 @@ def build_cherry_textures():
     # 2048x1024 power-of-two sakura blossom atlas (4x2 grid of 512x512 padded tiles)
     # Graded to Shenmue's soft Somei-Yoshino pale blush pink-white petals while
     # neutralizing purple-plum burgundy leaf casts on dark twigs/leaves.
-    cherry_atlas = Image.new("RGBA", (2048, 1024), (232, 214, 222, 0))
+    cherry_atlas = Image.new("RGBA", (2048, 1024), (248, 198, 214, 0))
     for i in range(1, 7):
         rgb = (
             Image.open(CHERRY_DIR / f"nature_blossoms_prunusserrulata_01_m_000{i}.jpg")
@@ -264,16 +264,17 @@ def build_cherry_textures():
                 rn, gn, bn = pr / 255.0, pg / 255.0, pb / 255.0
                 luma = 0.299 * rn + 0.587 * gn + 0.114 * bn
                 petal_t = max(0.0, min(1.0, (luma - 0.18) / 0.26))
-                # Lift dark purple-brown leaves/twigs to soft airy sage-taupe so no dark spots appear
+                # Soften leaves/twigs to airy spring olive-sage (no dark spots or flat grey)
                 lift = luma ** 0.55
-                dark_r = min(1.0, 0.46 + lift * 0.34 + rn * 0.12)
-                dark_g = min(1.0, 0.44 + lift * 0.34 + gn * 0.14)
-                dark_b = min(1.0, 0.39 + lift * 0.30 + bn * 0.10)
-                # Pale pastel Somei-Yoshino sakura blush-white petals matching Classic Shenmue
-                bright_base = luma ** 0.58
-                pet_r = min(1.0, bright_base * 1.06 + 0.16)
-                pet_g = min(1.0, bright_base * 0.94 + 0.09)
-                pet_b = min(1.0, bright_base * 0.99 + 0.12)
+                dark_r = min(1.0, 0.44 + lift * 0.30 + rn * 0.12)
+                dark_g = min(1.0, 0.48 + lift * 0.32 + gn * 0.14)
+                dark_b = min(1.0, 0.36 + lift * 0.26 + bn * 0.10)
+                # Clear pastel sakura pink petals (preserving pink chroma on highlights)
+                bright_base = luma ** 0.55
+                pink_chroma = max(0.0, rn - 0.5 * (gn + bn))
+                pet_r = min(1.0, 0.72 + bright_base * 0.28 + pink_chroma * 0.10)
+                pet_g = min(1.0, 0.46 + bright_base * 0.36 - pink_chroma * 0.08)
+                pet_b = min(1.0, 0.56 + bright_base * 0.33 + pink_chroma * 0.02)
                 nr = dark_r * (1.0 - petal_t) + pet_r * petal_t
                 ng = dark_g * (1.0 - petal_t) + pet_g * petal_t
                 nb = dark_b * (1.0 - petal_t) + pet_b * petal_t
@@ -287,7 +288,7 @@ def build_cherry_textures():
         merged = dilate_alpha_rgb(
             Image.merge("RGBA", (r, g, b, alp)),
             iterations=8,
-            clear_outside_rgb=(232, 214, 222),
+            clear_outside_rgb=(248, 198, 214),
         )
         col = (i - 1) % 4
         row = (i - 1) // 4
