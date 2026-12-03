@@ -263,17 +263,17 @@ def build_cherry_textures():
                 pr, pg, pb = px[x, y]
                 rn, gn, bn = pr / 255.0, pg / 255.0, pb / 255.0
                 luma = 0.299 * rn + 0.587 * gn + 0.114 * bn
-                petal_t = max(0.0, min(1.0, (luma - 0.22) / 0.30))
-                # Soften dark stems/calyces to warm sakura taupe-olive (no harsh black specks)
-                avg_gb = 0.5 * (gn + bn)
-                dark_r = min(1.0, (avg_gb * 1.05 + rn * 0.22) * 0.82 + 0.14)
-                dark_g = min(1.0, (gn * 0.88 + rn * 0.12) * 0.80 + 0.11)
-                dark_b = min(1.0, (bn * 0.84 + gn * 0.12) * 0.78 + 0.12)
+                petal_t = max(0.0, min(1.0, (luma - 0.18) / 0.26))
+                # Lift dark purple-brown leaves/twigs to soft airy sage-taupe so no dark spots appear
+                lift = luma ** 0.55
+                dark_r = min(1.0, 0.46 + lift * 0.34 + rn * 0.12)
+                dark_g = min(1.0, 0.44 + lift * 0.34 + gn * 0.14)
+                dark_b = min(1.0, 0.39 + lift * 0.30 + bn * 0.10)
                 # Pale pastel Somei-Yoshino sakura blush-white petals matching Classic Shenmue
-                bright_base = luma ** 0.60
-                pet_r = min(1.0, bright_base * 1.09 + 0.12)
-                pet_g = min(1.0, bright_base * 0.95 + 0.05)
-                pet_b = min(1.0, bright_base * 1.01 + 0.08)
+                bright_base = luma ** 0.58
+                pet_r = min(1.0, bright_base * 1.06 + 0.16)
+                pet_g = min(1.0, bright_base * 0.94 + 0.09)
+                pet_b = min(1.0, bright_base * 0.99 + 0.12)
                 nr = dark_r * (1.0 - petal_t) + pet_r * petal_t
                 ng = dark_g * (1.0 - petal_t) + pet_g * petal_t
                 nb = dark_b * (1.0 - petal_t) + pet_b * petal_t
