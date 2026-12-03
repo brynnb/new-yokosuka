@@ -206,3 +206,38 @@ test("SpatialActionTriggerRuntime stages JOMO genkan approach, avoids post-put-o
     "lock:release",
   ]);
 });
+
+test("SpatialActionTriggerRuntime acquires and releases third-person camera detour on start/finish and cancel", async () => {
+  const events = [];
+  let pendingComplete = null;
+  let clock = 10_000;
+  const runtime = new SpatialActionTriggerRuntime({
+    isOutdoorFootwear: () => false,
+    setOutdoorFootwear: () => {},
+    now: () => clock,
+    retriggerCooldownMs: 0,
+    acquireThirdPersonView: () => {
+      events.push("view:acquire");
+      return () => events.push("view:release");
+    },
+    playEmote: (_emote, _option, { onComplete }) => {
+      pendingComplete = onComplete;
+      return true;
+    },
+  });
+
+  const world = { id: "interior", nativeArea: "JOMO" };
+  runtime.update(world, { x: -14.84, y: 0, z: 2.5 }, { yawRadians: 0, moving: true });
+  const started = runtime.update(world, { x: -14.84, y: 0, z: 2.8 }, { yawRadians: 0, moving: true });
+  assert.ok(started);
+  assert.deepEqual(events, ["view:acquire"]);
+
+  pendingComplete?.({ completed: true });
+  assert.deepEqual(events, ["view:acquire", "view:release"]);
+
+  // Cancellation also releases the third-person view.
+  clock += 1000;
+  runtime.update(world, { x: -14.84, y: 0, z: 2.8 }, { yawRadians: 0, moving: true });
+  runtime.cancelActiveSequence();
+  assert.deepEqual(events, ["view:acquire", "view:release", "view:acquire", "view:release"]);
+});

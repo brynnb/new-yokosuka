@@ -76,6 +76,7 @@ export class TransitionVignetteRuntime {
     isOutdoorFootwear = null,
     onSequenceStart = null,
     onFootwearChanged = null,
+    acquireThirdPersonView = null,
     isDailyAllowanceAvailable = null,
     showHint = null,
     fadeOverlay = null,
@@ -94,6 +95,9 @@ export class TransitionVignetteRuntime {
       : null;
     this.onFootwearChanged = typeof onFootwearChanged === "function"
       ? onFootwearChanged
+      : null;
+    this.acquireThirdPersonView = typeof acquireThirdPersonView === "function"
+      ? acquireThirdPersonView
       : null;
     this.isDailyAllowanceAvailable = typeof isDailyAllowanceAvailable === "function"
       ? isDailyAllowanceAvailable
@@ -177,74 +181,81 @@ export class TransitionVignetteRuntime {
       motionId,
       outdoorFootwear: targetOutdoorFootwear,
     });
+    const releaseThirdPersonView = this.acquireThirdPersonView?.() || null;
 
-    if (profile.preDoorApproachPose && this.approach) {
-      try {
-        await this.approach(profile.preDoorApproachPose, signal);
-      } catch (error) {
-        if (!signal.aborted && error?.name !== "AbortError" && error?.message) {
-          this.showHint?.(error.message);
+    try {
+      if (profile.preDoorApproachPose && this.approach) {
+        try {
+          await this.approach(profile.preDoorApproachPose, signal);
+        } catch (error) {
+          if (!signal.aborted && error?.name !== "AbortError" && error?.message) {
+            this.showHint?.(error.message);
+          }
+          return false;
+        }
+        if (signal.aborted) return false;
+      }
+
+      const emote = EMOTE_BY_ID.get(motionId);
+      let completed = true;
+      if (emote && this.playEmote) {
+        const waitAbort = new AbortController();
+        completed = await new Promise((resolve) => {
+          let settled = false;
+          const settle = (value) => {
+            if (settled) return;
+            settled = true;
+            signal.removeEventListener("abort", onAbort);
+            waitAbort.abort();
+            resolve(value);
+          };
+          const onAbort = () => settle(false);
+          signal.addEventListener("abort", onAbort, { once: true });
+          const played = Boolean(this.playEmote(emote, null, {
+            transitionVignette: transition.id,
+            onComplete: ({ completed: finished = true } = {}) => settle(Boolean(finished)),
+          }));
+          if (!played) {
+            settle(!signal.aborted);
+            return;
+          }
+          if (!settled && profile.preDoorDurationMs > 0) {
+            void Promise.resolve(this.wait(profile.preDoorDurationMs, waitAbort.signal))
+              .then(() => {
+                settle(!signal.aborted);
+              });
+          } else if (!settled) {
+            settle(!signal.aborted);
+          }
+        });
+      }
+
+      if (signal.aborted || !completed) {
+        if (initialOutdoorFootwear !== null) {
+          this.setOutdoorFootwear?.(initialOutdoorFootwear);
+          this.onFootwearChanged?.(initialOutdoorFootwear, {
+            transition,
+            motionId,
+            animateShoeTurn: false,
+          });
         }
         return false;
       }
-      if (signal.aborted) return false;
-    }
 
-    const emote = EMOTE_BY_ID.get(motionId);
-    let completed = true;
-    if (emote && this.playEmote) {
-      const waitAbort = new AbortController();
-      completed = await new Promise((resolve) => {
-        let settled = false;
-        const settle = (value) => {
-          if (settled) return;
-          settled = true;
-          signal.removeEventListener("abort", onAbort);
-          waitAbort.abort();
-          resolve(value);
-        };
-        const onAbort = () => settle(false);
-        signal.addEventListener("abort", onAbort, { once: true });
-        const played = Boolean(this.playEmote(emote, null, {
-          transitionVignette: transition.id,
-          onComplete: ({ completed: finished = true } = {}) => settle(Boolean(finished)),
-        }));
-        if (!played) {
-          settle(!signal.aborted);
-          return;
-        }
-        if (!settled && profile.preDoorDurationMs > 0) {
-          void Promise.resolve(this.wait(profile.preDoorDurationMs, waitAbort.signal))
-            .then(() => {
-              settle(!signal.aborted);
-            });
-        } else if (!settled) {
-          settle(!signal.aborted);
-        }
-      });
-    }
-
-    if (signal.aborted || !completed) {
-      if (initialOutdoorFootwear !== null) {
-        this.setOutdoorFootwear?.(initialOutdoorFootwear);
-        this.onFootwearChanged?.(initialOutdoorFootwear, {
+      if (targetOutdoorFootwear !== null) {
+        this.setOutdoorFootwear?.(targetOutdoorFootwear);
+        this.onFootwearChanged?.(targetOutdoorFootwear, {
           transition,
           motionId,
           animateShoeTurn: false,
         });
       }
-      return false;
+      return true;
+    } finally {
+      if (typeof releaseThirdPersonView === "function") {
+        releaseThirdPersonView();
+      }
     }
-
-    if (targetOutdoorFootwear !== null) {
-      this.setOutdoorFootwear?.(targetOutdoorFootwear);
-      this.onFootwearChanged?.(targetOutdoorFootwear, {
-        transition,
-        motionId,
-        animateShoeTurn: false,
-      });
-    }
-    return true;
   }
 
   async runPreWarpFade(transition) {

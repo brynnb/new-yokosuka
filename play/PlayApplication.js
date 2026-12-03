@@ -1404,11 +1404,15 @@ function createPlayRuntime() {
       { signal },
     );
   };
+  const acquireVignetteThirdPersonView = () => (
+    controller?.acquireThirdPersonVignetteView?.() || null
+  );
   const transitionVignettes = new TransitionVignetteRuntime({
     playEmote,
     approach: approachFootwearPose,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
     onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
     isDailyAllowanceAvailable,
@@ -1421,12 +1425,14 @@ function createPlayRuntime() {
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
     isDailyAllowanceAvailable,
     acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
     onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
   });
   const worldActionVignettes = new WorldActionVignetteRuntime({
     playEmote,
     showHint: message => inspectableInteractions.showHint(message),
+    acquireThirdPersonView: acquireVignetteThirdPersonView,
   });
   everydayAuthVignettes = new EverydayAuthVignetteRuntime({
     startCutscene: cutscene => nativeCutsceneDirector.start(cutscene),

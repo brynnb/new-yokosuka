@@ -82,6 +82,8 @@ export class ThirdPersonController {
         this.thirdPersonCameraDistance = this.cameraDistance;
         this.cameraResolvedDistance = this.cameraDistance;
         this.firstPerson = false;
+        this.vignetteCameraDetour = null;
+        this._applyingVignetteDetour = false;
         this.cameraTarget = actorRoot.position.add(
             new BABYLON.Vector3(0, this.options.cameraTargetHeight, 0),
         );
@@ -447,6 +449,7 @@ export class ThirdPersonController {
     }
 
     applyCameraZoom(deltaY) {
+        this.vignetteCameraDetour = null;
         const wasFirstPerson = this.firstPerson;
         const previousDistance = this.cameraDistance;
         const zoom = cameraZoomState(
@@ -1127,6 +1130,7 @@ export class ThirdPersonController {
     }
 
     updateCamera(deltaSeconds) {
+        this.updateVignetteCameraDetour(deltaSeconds);
         updateControllerCamera(this, deltaSeconds);
     }
 
@@ -1595,6 +1599,9 @@ export class ThirdPersonController {
         resetThirdPersonView =
             this.options.resetThirdPersonViewOnFirstPersonExit,
     } = {}) {
+        if (!this._applyingVignetteDetour) {
+            this.vignetteCameraDetour = null;
+        }
         const wasFirstPerson = this.firstPerson;
         const firstPerson = Boolean(enabled) && this.options.firstPersonEnabled;
         if (firstPerson) {
@@ -1629,6 +1636,149 @@ export class ThirdPersonController {
             this.options.onFirstPersonChanged?.(firstPerson, wasFirstPerson);
         }
         return this.firstPerson;
+    }
+
+    /**
+     * Temporarily zooms out from first-person to third-person for a short
+     * character vignette, returning a one-shot release callback that smoothly
+     * zooms back into first-person once all overlapping leases end.
+     * Returns a no-op callback if the player is already in third-person.
+     */
+    acquireThirdPersonVignetteView({
+        durationSeconds = 0.24,
+        thirdPersonDistance = null,
+    } = {}) {
+        if (this.disposed) return () => {};
+        const duration = Math.max(0.05, Number(durationSeconds) || 0.24);
+        const makeRelease = () => {
+            let released = false;
+            return () => {
+                if (released) return;
+                released = true;
+                const activeDetour = this.vignetteCameraDetour;
+                if (this.disposed || !activeDetour) return;
+                activeDetour.activeCount = Math.max(0, activeDetour.activeCount - 1);
+                if (activeDetour.activeCount > 0) return;
+                if (this.firstPerson) {
+                    this.vignetteCameraDetour = null;
+                    return;
+                }
+                activeDetour.phase = "zoomIn";
+                activeDetour.elapsed = 0;
+                activeDetour.duration = duration;
+                activeDetour.startDistance = this.cameraDistance;
+                activeDetour.targetDistance = 0.35;
+            };
+        };
+
+        if (this.vignetteCameraDetour) {
+            const detour = this.vignetteCameraDetour;
+            detour.activeCount += 1;
+            if (detour.phase === "zoomIn") {
+                detour.phase = "zoomOut";
+                detour.elapsed = 0;
+                detour.duration = duration;
+                detour.startDistance = this.cameraDistance;
+                detour.targetDistance = detour.zoomOutTargetDistance;
+            }
+            return makeRelease();
+        }
+
+        if (!this.firstPerson) return () => {};
+
+        const savedThirdPersonDistance = Math.max(
+            this.options.cameraMinDistance,
+            Math.min(
+                this.options.cameraMaxDistance,
+                this.thirdPersonCameraDistance,
+            ),
+        );
+        const zoomOutTargetDistance = Number.isFinite(thirdPersonDistance)
+            ? Math.max(
+                this.options.cameraMinDistance,
+                Math.min(this.options.cameraMaxDistance, thirdPersonDistance),
+            )
+            : Math.max(
+                Math.min(2.4, this.options.cameraMaxDistance),
+                savedThirdPersonDistance,
+            );
+        const savedFirstPersonPitch = this.cameraPitch;
+
+        this.firstPerson = false;
+        this.cameraPitch = Math.max(
+            this.options.cameraMinPitch,
+            Math.min(this.options.cameraMaxPitch, this.cameraPitch),
+        );
+        this.cameraDistance = 0.35;
+        this.vignetteCameraDetour = {
+            activeCount: 1,
+            savedThirdPersonDistance,
+            savedFirstPersonPitch,
+            zoomOutTargetDistance,
+            phase: "zoomOut",
+            elapsed: 0,
+            duration,
+            startDistance: 0.35,
+            targetDistance: zoomOutTargetDistance,
+        };
+        this.options.onFirstPersonChanged?.(false, true);
+        updateControllerCamera(this, 0);
+        return makeRelease();
+    }
+
+    updateVignetteCameraDetour(deltaSeconds) {
+        const detour = this.vignetteCameraDetour;
+        if (!detour || this.firstPerson) {
+            if (detour && this.firstPerson) this.vignetteCameraDetour = null;
+            return;
+        }
+        if (detour.phase === "hold") return;
+        detour.elapsed += Math.max(0, Number(deltaSeconds) || 0);
+        const t = detour.duration > 0
+            ? Math.min(1, detour.elapsed / detour.duration)
+            : 1;
+        if (detour.phase === "zoomOut") {
+            const eased = 1 - Math.pow(1 - t, 3);
+            this.cameraDistance = detour.startDistance
+                + (detour.targetDistance - detour.startDistance) * eased;
+            if (t >= 1) {
+                this.cameraDistance = detour.targetDistance;
+                detour.phase = "hold";
+            }
+            return;
+        }
+        if (detour.phase === "zoomIn") {
+            const eased = t < 0.5
+                ? 2 * t * t
+                : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            this.cameraDistance = detour.startDistance
+                + (detour.targetDistance - detour.startDistance) * eased;
+            if (t >= 1) {
+                this.vignetteCameraDetour = null;
+                this._applyingVignetteDetour = true;
+                try {
+                    this.cameraPitch = Math.max(
+                        this.options.cameraMinPitch,
+                        Math.min(
+                            this.options.cameraMaxPitch,
+                            detour.savedFirstPersonPitch,
+                        ),
+                    );
+                    this.setFirstPerson(true);
+                    this.thirdPersonCameraDistance = detour.savedThirdPersonDistance;
+                    this.cameraPitch = Math.max(
+                        this.effectiveMinPitch(),
+                        Math.min(
+                            this.options.cameraMaxPitch,
+                            detour.savedFirstPersonPitch,
+                        ),
+                    );
+                    updateControllerCamera(this, 1);
+                } finally {
+                    this._applyingVignetteDetour = false;
+                }
+            }
+        }
     }
 
     toggleRun() {
@@ -1673,6 +1823,7 @@ export class ThirdPersonController {
         this.cameraDistance = this.options.cameraDistance;
         this.thirdPersonCameraDistance = this.cameraDistance;
         this.firstPerson = false;
+        this.vignetteCameraDetour = null;
         this.cameraTarget = position.add(
             new BABYLON.Vector3(0, this.options.cameraTargetHeight, 0),
         );
@@ -1688,6 +1839,7 @@ export class ThirdPersonController {
     dispose() {
         if (this.disposed) return;
         this.cancelApproach();
+        this.vignetteCameraDetour = null;
         this.disposed = true;
         for (const remove of this.listeners.splice(0)) remove();
         this.keys.clear();

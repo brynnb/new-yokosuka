@@ -57,9 +57,13 @@ export class WorldActionVignetteRuntime {
   constructor({
     playEmote = null,
     showHint = null,
+    acquireThirdPersonView = null,
   } = {}) {
     this.playEmote = typeof playEmote === "function" ? playEmote : null;
     this.showHint = typeof showHint === "function" ? showHint : null;
+    this.acquireThirdPersonView = typeof acquireThirdPersonView === "function"
+      ? acquireThirdPersonView
+      : null;
     this.lastTriggered = null;
   }
 
@@ -83,12 +87,31 @@ export class WorldActionVignetteRuntime {
     const emote = EMOTE_BY_ID.get(vignette.emoteId);
     let played = false;
     if (emote && this.playEmote) {
+      const releaseThirdPersonView = this.acquireThirdPersonView?.() || null;
+      const callerOnComplete = typeof context?.onComplete === "function"
+        ? context.onComplete
+        : null;
+      let viewReleased = false;
+      const releaseView = () => {
+        if (viewReleased) return;
+        viewReleased = true;
+        if (typeof releaseThirdPersonView === "function") {
+          releaseThirdPersonView();
+        }
+      };
       played = Boolean(
         this.playEmote(emote, null, {
           worldActionVignette: vignette.id,
           ...context,
+          onComplete: (result) => {
+            releaseView();
+            callerOnComplete?.(result);
+          },
         }),
       );
+      if (!played) {
+        releaseView();
+      }
     }
     const hintText = context?.hint ?? vignette.hint;
     if (hintText && this.showHint) {

@@ -1486,3 +1486,114 @@ test("terrain sampling skips an interior ceiling without a map height cap", () =
     scene.dispose();
     engine.dispose();
 });
+
+test("acquireThirdPersonVignetteView zooms out from first-person and restores smoothly", () => {
+    const engine = new BABYLON.NullEngine();
+    const scene = new BABYLON.Scene(engine);
+    const camera = new BABYLON.FreeCamera("cam", new BABYLON.Vector3(0, 1.6, 0), scene);
+    const actorRoot = new BABYLON.TransformNode("actor", scene);
+    const modeChanges = [];
+    const controller = Object.assign(
+        Object.create(ThirdPersonController.prototype),
+        {
+            scene,
+            camera,
+            actorRoot,
+            collider: { position: BABYLON.Vector3.Zero() },
+            options: {
+                ...DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
+                cameraDistance: 3.4,
+                onFirstPersonChanged: (firstPerson, wasFirstPerson) => {
+                    modeChanges.push({ firstPerson, wasFirstPerson });
+                },
+            },
+            cameraYaw: Math.PI,
+            cameraPitch: DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS.cameraPitch,
+            cameraDistance: 3.4,
+            thirdPersonCameraDistance: 3.4,
+            cameraResolvedDistance: 3.4,
+            cameraTarget: new BABYLON.Vector3(0, 1.12, 0),
+            firstPerson: false,
+            vignetteCameraDetour: null,
+            _applyingVignetteDetour: false,
+            disposed: false,
+            listeners: [],
+            keys: new Set(),
+            touchPointers: new Map(),
+            safePositionHistory: [],
+            safePositionSampleSeconds: 0,
+            lastRecoveryRequestAt: null,
+            cameraBlockerPredicate: () => false,
+            terrainPredicate: () => false,
+            stepSurfacePredicate: () => false,
+            pickWithRay: () => ({ hit: false }),
+            snapToTerrain: () => null,
+            recordSafePosition: () => {},
+            cancelApproach: () => {},
+            clearTouchMovement: () => {},
+        },
+    );
+
+    // Already in third-person: no-op detour leaves state untouched.
+    const thirdPersonRelease = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    assert.equal(controller.cameraDistance, 3.4);
+    thirdPersonRelease();
+    assert.equal(controller.firstPerson, false);
+    assert.equal(modeChanges.length, 0);
+
+    // Enter first-person, then start a vignette detour.
+    controller.setFirstPerson(true);
+    modeChanges.length = 0;
+    assert.equal(controller.firstPerson, true);
+    assert.equal(controller.thirdPersonCameraDistance, 3.4);
+
+    const release = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    assert.deepEqual(modeChanges, [{ firstPerson: false, wasFirstPerson: true }]);
+    assert.ok(controller.cameraDistance < 1.0);
+
+    // Mid-zoom-out: smoothly pulls back toward 3.4m.
+    controller.updateCamera(0.1);
+    const midOutDistance = controller.cameraDistance;
+    assert.ok(midOutDistance > 0.5 && midOutDistance < 3.4);
+
+    // Complete zoom-out and hold in third-person.
+    controller.updateCamera(0.15);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+    controller.updateCamera(0.5);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+
+    // Overlapping second lease keeps third-person until both are released.
+    const release2 = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    release();
+    controller.updateCamera(0.3);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(Math.abs(controller.cameraDistance - 3.4) < 1e-6);
+
+    // Release final lease -> smoothly zooms back in and restores first-person + saved distance.
+    release2();
+    controller.updateCamera(0.1);
+    assert.equal(controller.firstPerson, false);
+    assert.ok(controller.cameraDistance > 0.35 && controller.cameraDistance < 3.4);
+
+    controller.updateCamera(0.15);
+    assert.equal(controller.firstPerson, true);
+    assert.equal(controller.thirdPersonCameraDistance, 3.4);
+    assert.deepEqual(modeChanges, [
+        { firstPerson: false, wasFirstPerson: true },
+        { firstPerson: true, wasFirstPerson: false },
+    ]);
+
+    // Resetting mid-detour cancels any pending auto-return to first-person.
+    const releaseInterrupted = controller.acquireThirdPersonVignetteView({ durationSeconds: 0.2 });
+    assert.equal(controller.firstPerson, false);
+    controller.reset();
+    releaseInterrupted();
+    controller.updateCamera(0.5);
+    assert.equal(controller.firstPerson, false);
+
+    scene.dispose();
+    engine.dispose();
+});

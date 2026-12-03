@@ -119,3 +119,31 @@ test("WorldActionVignetteRuntime resolves and triggers everyday JOMO/Dobuita vig
   assert.equal(resolveWorldActionVignette("MFSY", { objectTag: "UNRELATED_CRATE" }), null);
   assert.equal(played.length, 4);
 });
+
+test("WorldActionVignetteRuntime acquires and releases third-person view around vignette emotes", () => {
+  const events = [];
+  let pendingComplete = null;
+  let shouldPlay = true;
+  const runtime = createWorldActionVignetteRuntime({
+    acquireThirdPersonView: () => {
+      events.push("view:acquire");
+      return () => events.push("view:release");
+    },
+    playEmote: (_emote, _target, meta) => {
+      pendingComplete = meta.onComplete;
+      return shouldPlay;
+    },
+  });
+
+  const result = runtime.triggerById("check-watch");
+  assert.equal(result.played, true);
+  assert.deepEqual(events, ["view:acquire"]);
+  pendingComplete?.({ completed: true });
+  assert.deepEqual(events, ["view:acquire", "view:release"]);
+
+  // If playEmote fails to start, release immediately.
+  shouldPlay = false;
+  const failed = runtime.triggerById("check-watch");
+  assert.equal(failed.played, false);
+  assert.deepEqual(events, ["view:acquire", "view:release", "view:acquire", "view:release"]);
+});

@@ -209,6 +209,7 @@ export class SpatialActionTriggerRuntime {
     isOutdoorFootwear = null,
     isDailyAllowanceAvailable = null,
     acquireMovementLock = null,
+    acquireThirdPersonView = null,
     onFootwearChanged = null,
     onSequenceStart = null,
     now = Date.now,
@@ -227,6 +228,9 @@ export class SpatialActionTriggerRuntime {
       : null;
     this.acquireMovementLock = typeof acquireMovementLock === "function"
       ? acquireMovementLock
+      : null;
+    this.acquireThirdPersonView = typeof acquireThirdPersonView === "function"
+      ? acquireThirdPersonView
       : null;
     this.onFootwearChanged = typeof onFootwearChanged === "function"
       ? onFootwearChanged
@@ -266,6 +270,11 @@ export class SpatialActionTriggerRuntime {
       seq.releaseLock = null;
       release();
     }
+    if (seq.releaseThirdPersonView) {
+      const releaseView = seq.releaseThirdPersonView;
+      seq.releaseThirdPersonView = null;
+      releaseView();
+    }
   }
 
   reset(worldId = null, position = null) {
@@ -298,6 +307,7 @@ export class SpatialActionTriggerRuntime {
     const initialOutdoorFootwear = !outdoorFootwear;
     const abortController = new AbortController();
     const releaseLock = this.acquireMovementLock?.() || null;
+    const releaseThirdPersonView = this.acquireThirdPersonView?.() || null;
     this.onSequenceStart?.({ world, threshold, motionId, outdoorFootwear });
     const sequence = {
       generation,
@@ -305,6 +315,9 @@ export class SpatialActionTriggerRuntime {
       phase: approachPose && this.approach ? "approaching" : "animating",
       abortController,
       releaseLock: typeof releaseLock === "function" ? releaseLock : null,
+      releaseThirdPersonView: typeof releaseThirdPersonView === "function"
+        ? releaseThirdPersonView
+        : null,
       fallbackTimer: null,
       finished: false,
     };
@@ -346,6 +359,11 @@ export class SpatialActionTriggerRuntime {
         const release = sequence.releaseLock;
         sequence.releaseLock = null;
         release();
+      }
+      if (sequence.releaseThirdPersonView) {
+        const releaseView = sequence.releaseThirdPersonView;
+        sequence.releaseThirdPersonView = null;
+        releaseView();
       }
       if (cooldownMs > 0) {
         this.cooldownUntilMs = Math.max(this.cooldownUntilMs, this.now() + cooldownMs);
