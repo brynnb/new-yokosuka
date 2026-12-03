@@ -5,6 +5,7 @@ import {
   UE_SKY_TEXTURES,
   createAtmosphericSkyDome,
 } from "../../src/rendering/AtmosphericSkyDome.js";
+import { createMenuOceanWater } from "./OceanWater.js";
 import {
   MENU_BACKGROUND_COLOR,
   MENU_NIGHT_BACKGROUND_COLOR,
@@ -191,177 +192,6 @@ function createCloudMaterial(scene, starTexture) {
     material.setTexture("starTex", starTexture);
   }
   return material;
-}
-
-const HARBOR_WATER_LEVEL = -42;
-const HARBOR_WATER_SUN_DIRECTION = new BABYLON.Vector3(0.76, 0.14, 0.63).normalize();
-
-function createMenuHarborWater(scene) {
-  const mesh = BABYLON.MeshBuilder.CreateGround(
-    "menu_harbor_water",
-    {
-      width: 5600,
-      height: 5600,
-      subdivisions: 96,
-    },
-    scene,
-  );
-  mesh.position.set(1350, HARBOR_WATER_LEVEL, 2150);
-
-  const material = new BABYLON.ShaderMaterial(
-    "menu_harbor_water_material",
-    scene,
-    {
-      vertexSource: `
-        precision highp float;
-
-        attribute vec3 position;
-
-        uniform mat4 world;
-        uniform mat4 worldViewProjection;
-        uniform float uTime;
-
-        varying vec3 vWorldPos;
-
-        const float TAU = 6.28318530718;
-        const float GRAVITY = 9.81;
-
-        float waveHeight(vec2 pos, vec2 dir, float wavelength, float amp, float t) {
-          float k = TAU / wavelength;
-          float w = sqrt(GRAVITY * k);
-          return amp * sin(k * dot(dir, pos) - w * t * 0.55);
-        }
-
-        void main(void) {
-          vec4 wp = world * vec4(position, 1.0);
-          float dist = length(wp.xz);
-          float dispFade = 1.0 - smoothstep(140.0, 900.0, dist);
-          float h =
-            waveHeight(wp.xz, vec2(0.96, 0.28), 22.0, 0.24, uTime) +
-            waveHeight(wp.xz, vec2(0.72, 0.69), 13.0, 0.14, uTime) +
-            waveHeight(wp.xz, vec2(0.88, -0.47), 8.5, 0.08, uTime);
-          vec3 displaced = position;
-          displaced.y += h * dispFade;
-          vec4 finalWorld = world * vec4(displaced, 1.0);
-          vWorldPos = finalWorld.xyz;
-          gl_Position = worldViewProjection * vec4(displaced, 1.0);
-        }
-      `,
-      fragmentSource: `
-        precision highp float;
-
-        uniform float uTime;
-        uniform vec3 uSunDir;
-
-        varying vec3 vWorldPos;
-
-        const float TAU = 6.28318530718;
-        const float GRAVITY = 9.81;
-
-        float hash(vec2 p) {
-          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-        }
-
-        float noise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          vec2 u = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-            u.y
-          );
-        }
-
-        vec2 waveSlope(vec2 pos, vec2 dir, float wavelength, float amp, float t) {
-          float k = TAU / wavelength;
-          float w = sqrt(GRAVITY * k);
-          float phase = k * dot(dir, pos) - w * t * 0.55;
-          return dir * (amp * k * cos(phase));
-        }
-
-        vec3 sunsetSkySample(vec3 dir) {
-          float elev = clamp(dir.y, 0.0, 1.0);
-          vec3 horizon = vec3(0.66, 0.36, 0.22);
-          vec3 mid = vec3(0.36, 0.25, 0.25);
-          vec3 zenith = vec3(0.15, 0.18, 0.26);
-          vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.24, elev));
-          sky = mix(sky, zenith, smoothstep(0.18, 0.72, elev));
-          float sunDot = max(dot(normalize(dir), uSunDir), 0.0);
-          sky += vec3(0.85, 0.48, 0.20) * pow(sunDot, 12.0) * 0.45;
-          return sky;
-        }
-
-        void main(void) {
-          vec3 p = vWorldPos;
-          float dist = length(p.xz);
-          float t = uTime * 1.15;
-
-          // Combine directional swells with layered surface ripples (matching GlobalWater.js)
-          vec2 slope =
-            waveSlope(p.xz, vec2(0.96, 0.28), 22.0, 0.28, uTime) +
-            waveSlope(p.xz, vec2(0.72, 0.69), 13.0, 0.18, uTime) +
-            waveSlope(p.xz, vec2(0.88, -0.47), 8.5, 0.12, uTime);
-
-          float detailFade = 1.0 - smoothstep(220.0, 2600.0, dist);
-          float scale = 0.11;
-          float n1 = noise(p.xz * scale + vec2(t * 0.42, t * 0.16))
-            + noise(p.xz * scale * 2.9 - vec2(t * 0.55, -t * 0.24)) * 0.55;
-          float n2 = noise(p.xz * scale * 1.45 - vec2(t * 0.30, t * 0.38))
-            + noise(p.xz * scale * 3.8 + vec2(-t * 0.48, t * 0.35)) * 0.5;
-
-          float rippleStrength = mix(0.06, 0.20, detailFade);
-          vec3 normal = normalize(vec3(
-            -slope.x * 0.85 + (n1 - 0.775) * rippleStrength,
-            1.0,
-            -slope.y * 0.85 + (n2 - 0.75) * rippleStrength
-          ));
-
-          vec3 eye = normalize(p);
-          vec3 reflDir = reflect(eye, normal);
-          reflDir.y = max(reflDir.y, 0.008);
-
-          float fresnel = 1.0 - max(dot(normal, -eye), 0.0);
-          fresnel = clamp(0.16 + pow(fresnel, 2.5) * 0.72, 0.0, 0.88);
-
-          vec3 reflected = sunsetSkySample(reflDir);
-          vec3 deepWater = vec3(0.06, 0.07, 0.10);
-          vec3 warmScatter = vec3(0.19, 0.12, 0.10);
-          float sunAlign = max(dot(eye, uSunDir), 0.0);
-          vec3 baseWater = mix(deepWater, warmScatter, pow(sunAlign, 2.0));
-          vec3 color = mix(baseWater, reflected, fresnel);
-
-          // Warm dusk sun path across the animated harbor waves (kept rich, not blown-out)
-          float sunSpecBroad = pow(max(dot(reflDir, uSunDir), 0.0), 28.0);
-          float sunSpecSharp = pow(max(dot(reflDir, uSunDir), 0.0), 160.0);
-          color += vec3(0.95, 0.54, 0.22) * sunSpecBroad * 0.42;
-          color += vec3(1.0, 0.78, 0.44) * sunSpecSharp * 0.72;
-
-          // Subtle moving wave-crest highlight
-          float sparkle = smoothstep(0.96, 1.46, n1 + n2 * 0.5) * detailFade;
-          color += vec3(0.68, 0.42, 0.24) * sparkle * 0.08;
-
-          // Blend distant water cleanly into the dusky sunset horizon haze
-          float horizonFog = smoothstep(900.0, 3800.0, dist);
-          vec3 hazeColor = mix(vec3(0.32, 0.24, 0.26), vec3(0.68, 0.39, 0.22), pow(sunAlign, 1.6));
-          color = mix(color, hazeColor, horizonFog * 0.76);
-
-          gl_FragColor = vec4(color, 1.0);
-        }
-      `,
-    },
-    {
-      attributes: ["position"],
-      uniforms: ["world", "worldViewProjection", "uTime", "uSunDir"],
-      needAlphaBlending: false,
-    },
-  );
-  material.backFaceCulling = false;
-  material.setFloat("uTime", 0);
-  material.setVector3("uSunDir", HARBOR_WATER_SUN_DIRECTION);
-  mesh.material = material;
-  mesh.isPickable = false;
-  return { mesh, material };
 }
 
 export class MenuBackgroundScene {
@@ -571,14 +401,14 @@ export class MenuBackgroundScene {
     );
     this.skyDomeCamera.fov = 0.85;
     this.skyDomeCamera.minZ = 0.1;
-    this.skyDomeCamera.maxZ = 12000;
+    this.skyDomeCamera.maxZ = 24000;
     // Slight downward pitch aligns the 3D sky horizon (~39.3% from top) with
     // the harbor sea horizon and centers the sunset sun above the water glint.
     this.skyDomeCamera.setTarget(new BABYLON.Vector3(0.525, -0.096, 0.846));
     this.skyDomeScene.activeCamera = this.skyDomeCamera;
     this.skyDome = createAtmosphericSkyDome(this.skyDomeScene);
     this.skyDome.metadata?.atmosphericSky?.setMode("sunset", 1);
-    this.harborWater = createMenuHarborWater(this.skyDomeScene);
+    this.harborWater = createMenuOceanWater(this.skyDomeScene, this.skyDome);
 
     this.applyThemeBlend(this.darkModeBlend);
 
@@ -725,7 +555,7 @@ export class MenuBackgroundScene {
 
     if (this.accountMenuVisible) {
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
-      this.harborWater?.material?.setFloat("uTime", this.elapsedSeconds);
+      this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
       return;
     }
@@ -750,6 +580,7 @@ export class MenuBackgroundScene {
       this.onEntryThemeChange,
     );
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
+    this.harborWater?.dispose();
     this.skyDomeScene.dispose();
     this.wordmarkScene.dispose();
     this.scene.dispose();
