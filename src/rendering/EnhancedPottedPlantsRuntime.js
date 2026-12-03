@@ -135,12 +135,9 @@ async function loadPlantTemplateGeometries(scene) {
           } else {
             lhCol.fill(1);
           }
-          const lhIdx = new Uint32Array(indices.length);
-          for (let t = 0; t < indices.length; t += 3) {
-            lhIdx[t] = indices[t];
-            lhIdx[t + 1] = indices[t + 2];
-            lhIdx[t + 2] = indices[t + 1];
-          }
+          // Single-axis reflection (-X, +Y, +Z) converts right-handed glTF CCW winding
+          // directly into Babylon left-handed CW front-facing winding, so keep index order intact.
+          const lhIdx = new Uint32Array(indices);
 
           if (!templates.has(parentName)) templates.set(parentName, []);
           templates.get(parentName).push({
@@ -223,8 +220,7 @@ function createPlantMaterials(scene, decodedImages) {
       mat.backFaceCulling = false;
       mat.twoSidedLighting = true;
     } else {
-      mat.backFaceCulling = false;
-      mat.twoSidedLighting = false;
+      mat.backFaceCulling = true;
     }
     materials[key] = mat;
   }
