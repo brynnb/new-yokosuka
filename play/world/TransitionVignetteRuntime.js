@@ -124,20 +124,23 @@ export class TransitionVignetteRuntime {
   #ensureOverlay() {
     if (this.fadeOverlay) return this.fadeOverlay;
     if (typeof document === "undefined" || !document.body) return null;
+    const container = document.querySelector?.(".viewport") || document.body;
+    const inViewport = container !== document.body;
     let el = document.getElementById("transition-vignette-fade");
     if (!el) {
       el = document.createElement("div");
       el.id = "transition-vignette-fade";
       Object.assign(el.style, {
-        position: "fixed",
+        position: inViewport ? "absolute" : "fixed",
         inset: "0",
         background: "#000",
         opacity: "0",
         pointerEvents: "none",
-        zIndex: "900",
+        // Keep below .map-loading (z-index: 5) so the loading screen renders on top of the fade.
+        zIndex: "4",
         transition: "opacity 0ms linear",
       });
-      document.body.appendChild(el);
+      container.appendChild(el);
     }
     this.fadeOverlay = el;
     return el;

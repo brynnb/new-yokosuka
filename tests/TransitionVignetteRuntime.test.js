@@ -276,3 +276,35 @@ test("JOMO front door skips duplicate pre-door shoe emote when outdoor shoes are
     false,
   );
 });
+
+test("transition fade overlay mounts inside .viewport below .map-loading z-index", async () => {
+  const appended = [];
+  const viewport = {
+    appendChild: (el) => appended.push({ parent: "viewport", el }),
+  };
+  const created = [];
+  const prevDocument = globalThis.document;
+  globalThis.document = {
+    body: { appendChild: (el) => appended.push({ parent: "body", el }) },
+    querySelector: (selector) => (selector === ".viewport" ? viewport : null),
+    getElementById: () => null,
+    createElement: (tag) => {
+      const el = { tag, id: "", style: {} };
+      created.push(el);
+      return el;
+    },
+  };
+  try {
+    const vignettes = new TransitionVignetteRuntime({ wait: async () => {} });
+    await vignettes.runPreWarpFade({ id: "d000-bus-to-new-yokosuka-harbor" });
+    assert.equal(created.length, 1);
+    assert.equal(appended[0].parent, "viewport");
+    assert.equal(created[0].style.position, "absolute");
+    assert.equal(created[0].style.zIndex, "4");
+    assert.equal(created[0].style.opacity, "1");
+    await vignettes.runPostArrival({ id: "d000-bus-to-new-yokosuka-harbor" });
+    assert.equal(created[0].style.opacity, "0");
+  } finally {
+    globalThis.document = prevDocument;
+  }
+});
