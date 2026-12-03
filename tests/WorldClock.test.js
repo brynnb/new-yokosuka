@@ -211,3 +211,23 @@ test("offline season follows the game calendar", () => {
   assert.equal(seasonIndexForDate(new Date(Date.UTC(1986, 5, 9))), 0);
   assert.equal(seasonIndexForDate(new Date(Date.UTC(1986, 10, 29))), 1);
 });
+
+test("debug season override applies in Free roam and is ignored in Story mode", () => {
+  let playMode = "free";
+  const clock = new WorldClock({
+    fallbackGameTimeMs: Date.UTC(1986, 6, 2, 12, 0),
+    getPlayMode: () => playMode,
+  });
+  assert.equal(clock.environmentState({ interior: false }).seasonIndex, 0);
+
+  clock.setDebugSeasonIndex(1);
+  assert.equal(clock.environmentState({ interior: false }).seasonIndex, 1);
+  assert.equal(clock.environmentState({ interior: false }).season, "winter");
+
+  playMode = "story";
+  assert.equal(clock.environmentState({ interior: false }).seasonIndex, 0);
+
+  playMode = "free";
+  clock.setDebugSeasonIndex(null);
+  assert.equal(clock.environmentState({ interior: false }).seasonIndex, 0);
+});

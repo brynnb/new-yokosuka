@@ -391,6 +391,22 @@ function createPlayRuntime() {
     getPlayerCollider: () => controller?.collider || null,
     getWorldEnvironment: () => worldEnvironment,
     synchronizeWorldTime,
+    onSeasonChange: mode => {
+      const seasonIdx = mode === "winter" ? 1 : mode === "summer" ? 0 : null;
+      worldEnvironment.setDebugSeasonIndex(seasonIdx);
+      synchronizeWorldTime();
+      if (worldRuntime.ready && !worldRuntime.switching && worldRuntime.activeWorld) {
+        const active = worldRuntime.activeWorld;
+        const pos = controller?.collider?.position;
+        const yaw = controller?.actorRoot?.rotation?.y;
+        void selectWorld(active, pos ? {
+          debugSpawn: {
+            position: [pos.x, pos.y, pos.z],
+            yaw: Number.isFinite(yaw) ? yaw : active.yaw,
+          },
+        } : {});
+      }
+    },
     refreshLoadingDateTime,
     setRunSpeedMultiplier: multiplier => {
       debugRunSpeedMultiplier = multiplier;
@@ -655,6 +671,7 @@ function createPlayRuntime() {
       const isStoryMode = accountSession.character?.playMode === "story";
       if (isStoryMode) {
         if (clock.debugHour !== null) clock.setDebugHour(null);
+        if (clock.debugSeasonIndex !== null) clock.setDebugSeasonIndex(null);
         dom.debugTimeOfDay.value = String(
           serverDate.getUTCHours() + serverDate.getUTCMinutes() / 60,
         );
@@ -662,7 +679,19 @@ function createPlayRuntime() {
         dom.debugTimeOfDay.title = "Disabled in Story mode; use Wait until in the sidebar.";
         dom.debugTimeOfDayValue.value = `Story · ${formatGameTime(serverDate)}`;
         dom.debugLiveClock.disabled = true;
+        if (dom.debugSeason) {
+          dom.debugSeason.value = "auto";
+          dom.debugSeason.disabled = true;
+        }
         return;
+      }
+      if (dom.debugSeason) {
+        dom.debugSeason.disabled = false;
+        dom.debugSeason.value = clock.debugSeasonIndex === 1
+          ? "winter"
+          : clock.debugSeasonIndex === 0
+            ? "summer"
+            : "auto";
       }
       dom.debugTimeOfDay.title = "";
       if (!dom.debugTimeOfDay.dataset.updating) {

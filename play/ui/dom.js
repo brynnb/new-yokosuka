@@ -230,6 +230,7 @@ export function queryPlayDom(root = document) {
   debugTimeOfDay: root.getElementById("debug-time-of-day"),
   debugTimeOfDayValue: root.getElementById("debug-time-of-day-value"),
   debugLiveClock: root.getElementById("debug-live-clock"),
+  debugSeason: root.getElementById("debug-season"),
   debugRunSpeed: root.getElementById("debug-run-speed"),
   debugRunSpeedValue: root.getElementById("debug-run-speed-value"),
   debugNpcWalkSpeed: root.getElementById("debug-npc-walk-speed"),

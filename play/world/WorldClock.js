@@ -109,6 +109,7 @@ export class WorldClock {
     this.worldState = null;
     this.serverClockOffsetMs = 0;
     this.debugHour = null;
+    this.debugSeasonIndex = null;
   }
 
   gameDate() {
@@ -143,7 +144,12 @@ export class WorldClock {
     const hasFixedSeasonName = (
       fixedSeasonName === "summer" || fixedSeasonName === "winter"
     );
-    const resolvedSeasonIndex = seasonIndex(
+    const overrideSeasonIndex = (
+      this.getPlayMode() !== "story" && this.debugSeasonIndex !== null
+    )
+      ? this.debugSeasonIndex
+      : null;
+    const resolvedSeasonIndex = overrideSeasonIndex ?? seasonIndex(
       fixedSeasonIndex ?? (
         hasFixedSeasonName ? null : this.worldState?.seasonIndex
       ),
@@ -168,6 +174,10 @@ export class WorldClock {
 
   setDebugHour(hour) {
     this.debugHour = Number.isFinite(hour) ? hour : null;
+  }
+
+  setDebugSeasonIndex(seasonIdx) {
+    this.debugSeasonIndex = (seasonIdx === 0 || seasonIdx === 1) ? seasonIdx : null;
   }
 
   storyEnvironment(world, date = dateAtDebugHour(this.gameDate(), this.debugHour)) {

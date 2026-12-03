@@ -74,6 +74,7 @@ export class WorldEnvironmentRuntime {
   dayLengthMs() { return this.clock.worldState?.dayLengthMs; }
   lightingState(world = this.getWorld()) { return this.clock.lightingState(world); }
   setDebugHour(hour) { this.clock.setDebugHour(hour); }
+  setDebugSeasonIndex(seasonIdx) { this.clock.setDebugSeasonIndex(seasonIdx); }
   setServerGameHour(hour) { return this.clock.setServerGameHour(hour); }
   setServerState(state, receivedAtMs = Date.now()) {
     this.clock.setWorldState(state, receivedAtMs);

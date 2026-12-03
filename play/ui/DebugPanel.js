@@ -9,6 +9,7 @@ export class DebugPanel {
     onTimeOfDay,
     onServerTimeOfDay,
     onLiveClock,
+    onSeasonChange = () => {},
     onRunSpeed,
     persistRunSpeed,
     onNpcWalkSpeed,
@@ -31,6 +32,7 @@ export class DebugPanel {
     this.onTimeOfDay = onTimeOfDay;
     this.onServerTimeOfDay = onServerTimeOfDay;
     this.onLiveClock = onLiveClock;
+    this.onSeasonChange = onSeasonChange;
     this.onRunSpeed = onRunSpeed;
     this.persistRunSpeed = persistRunSpeed;
     this.onNpcWalkSpeed = onNpcWalkSpeed;
@@ -151,6 +153,10 @@ export class DebugPanel {
       }
     });
     this.dom.debugLiveClock.addEventListener("click", this.onLiveClock);
+    this.dom.debugSeason?.addEventListener("change", () => {
+      if (this.dom.debugSeason.disabled) return;
+      this.onSeasonChange(this.dom.debugSeason.value);
+    });
     this.dom.debugRunSpeed.value = String(savedRunSpeed);
     this.dom.debugRunSpeedValue.value = `${savedRunSpeed}×`;
     this.onRunSpeed(savedRunSpeed);

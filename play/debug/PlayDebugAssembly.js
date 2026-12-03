@@ -22,6 +22,7 @@ export class PlayDebugAssembly {
     getPlayerCollider,
     getWorldEnvironment,
     synchronizeWorldTime,
+    onSeasonChange = () => {},
     refreshLoadingDateTime,
     setRunSpeedMultiplier,
     playerPersistence,
@@ -117,6 +118,7 @@ export class PlayDebugAssembly {
         getWorldEnvironment().setDebugHour(null);
         synchronizeWorldTime();
       },
+      onSeasonChange,
       onRunSpeed: setRunSpeedMultiplier,
       persistRunSpeed: multiplier => (
         playerPersistence.saveDebugRunSpeed(multiplier)
