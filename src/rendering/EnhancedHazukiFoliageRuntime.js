@@ -33,6 +33,15 @@ const TEXTURE_SPECS = Object.freeze({
     url: `${ASSET_BASE_URL}/hazuki_fir_bark.webp`,
     alphaTest: false,
   },
+  hazuki_cherry_blossoms: {
+    url: `${ASSET_BASE_URL}/hazuki_cherry_blossoms.webp`,
+    alphaTest: true,
+    alphaCutOff: 0.38,
+  },
+  hazuki_cherry_bark: {
+    url: `${ASSET_BASE_URL}/hazuki_cherry_bark.webp`,
+    alphaTest: false,
+  },
 });
 
 let cachedTemplatePackPromise = null;
