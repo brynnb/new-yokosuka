@@ -721,6 +721,13 @@ export class EnhancedTextureRuntime {
   }
 
   #setMaterialDiffuse(material, texture) {
+    const prevHash = pixelHashForTexture(material.diffuseTexture);
+    if (prevHash && !material.metadata?.classicPixelHash) {
+      material.metadata = {
+        ...(material.metadata || {}),
+        classicPixelHash: prevHash,
+      };
+    }
     const wasFrozen = material.isFrozen === true;
     if (wasFrozen) material.unfreeze();
     material.diffuseTexture = texture;

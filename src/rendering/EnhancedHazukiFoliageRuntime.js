@@ -289,7 +289,31 @@ function remapBatchSources(sources, prefix, totalFaces) {
   return remapped;
 }
 
-function partitionClassicHazukiFoliage(scene, roots, replacedMaterialNames, replacedHashPrefixes) {
+async function resolveClassicTextureHashPrefix(mat) {
+  const tex = mat?.diffuseTexture;
+  const internal = tex?.getInternalTexture?.() || tex?._texture;
+  const directHash = (
+    tex?._shenmuePixelHash
+    || internal?._shenmuePixelHash
+    || mat?.metadata?.classicPixelHash
+  );
+  if (typeof directHash === "string" && directHash.length >= 12) {
+    return directHash.slice(0, 12).toLowerCase();
+  }
+  const buf = internal?._bufferView;
+  if (buf && buf.byteLength > 0 && globalThis.crypto?.subtle) {
+    const view = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", view);
+    const hex = Array.from(new Uint8Array(digest.slice(0, 6)), (b) =>
+      b.toString(16).padStart(2, "0")
+    ).join("");
+    if (tex) tex._shenmuePixelHash = hex;
+    return hex;
+  }
+  return null;
+}
+
+async function partitionClassicHazukiFoliage(scene, roots, replacedMaterialNames, replacedHashPrefixes) {
   const classicMeshes = [];
   const matNameSet = new Set(replacedMaterialNames);
 
@@ -322,7 +346,13 @@ function partitionClassicHazukiFoliage(scene, roots, replacedMaterialNames, repl
     }
 
     const plugin = mat._sceneryTextureArrayPlugin;
-    if (!plugin || !Array.isArray(plugin.layerHashes)) continue;
+    if (!plugin || !Array.isArray(plugin.layerHashes)) {
+      const prefix = await resolveClassicTextureHashPrefix(mat);
+      if (prefix && replacedHashPrefixes.has(prefix)) {
+        classicMeshes.push(mesh);
+      }
+      continue;
+    }
 
     const replacedLayers = new Set();
     for (let layer = 0; layer < plugin.layerHashes.length; layer += 1) {
@@ -590,7 +620,7 @@ export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }
   const replacedHashPrefixes = new Set(
     (manifestData.replacedLayerHashes || []).map((h) => h.slice(0, 12).toLowerCase()),
   );
-  const classicMeshes = partitionClassicHazukiFoliage(
+  const classicMeshes = await partitionClassicHazukiFoliage(
     scene,
     state.currentMeshes,
     manifestData.replacedMaterialNames || [],
