@@ -9,6 +9,7 @@ export const MENU_DIORAMA_PLACEMENT_EVENT = "new-yokosuka:menu-diorama-placement
 export const MENU_HARBOR_PLACEMENT_EVENT = "new-yokosuka:menu-harbor-placement";
 export const MENU_MOUNTAIN_PLACEMENT_EVENT = "new-yokosuka:menu-mountain-placement";
 export const MENU_SHIP_PLACEMENT_EVENT = "new-yokosuka:menu-ship-placement";
+export const MENU_WIND_SETTINGS_EVENT = "new-yokosuka:menu-wind-settings";
 
 let menuHarborLoadState = {
   ready: false,
@@ -45,10 +46,17 @@ let menuMountainPlacement = {
 
 let menuShipPlacement = {
   scale: 1.45,
-  yaw: -1.9457,
-  offsetX: 378.03,
+  yaw: -1.8417,
+  offsetX: 400.97,
   offsetY: -165,
-  offsetZ: 261.45,
+  offsetZ: 261.74,
+};
+
+let menuWindSettings = {
+  strength: 0.4,
+  speed: 1.15,
+  flutter: 1.0,
+  groundPlants: 1.0,
 };
 
 export function getMenuDioramaPlacement() {
@@ -109,6 +117,21 @@ export function setMenuShipPlacement(partial) {
     detail: menuShipPlacement,
   }));
   return menuShipPlacement;
+}
+
+export function getMenuWindSettings() {
+  return menuWindSettings;
+}
+
+export function setMenuWindSettings(partial) {
+  menuWindSettings = {
+    ...menuWindSettings,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_WIND_SETTINGS_EVENT, {
+    detail: menuWindSettings,
+  }));
+  return menuWindSettings;
 }
 
 export function getMenuHarborLoadState() {

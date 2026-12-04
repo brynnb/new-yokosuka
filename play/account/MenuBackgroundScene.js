@@ -30,14 +30,17 @@ import {
   MENU_HARBOR_PLACEMENT_EVENT,
   MENU_MOUNTAIN_PLACEMENT_EVENT,
   MENU_SHIP_PLACEMENT_EVENT,
+  MENU_WIND_SETTINGS_EVENT,
   accountMenuIsVisible,
   getEntryTheme,
+  getMenuWindSettings,
   readStoredEntryTheme,
   setMenuDioramaPlacement,
   setMenuHarborLoadState,
   setMenuHarborPlacement,
   setMenuMountainPlacement,
   setMenuShipPlacement,
+  setMenuWindSettings,
 } from "./AccountMenuPresentation.js";
 
 const WORDMARK_ASPECT_RATIO = 926 / 350;
@@ -51,6 +54,8 @@ class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
   constructor(material, { windStrength = 1.0, flutterScale = 1.0 } = {}) {
     super(material, "MenuFoliageWind", 200, { MENU_FOLIAGE_WIND: true });
     this.time = 0;
+    this.baseWindStrength = windStrength;
+    this.baseFlutterScale = flutterScale;
     this.windStrength = windStrength;
     this.flutterScale = flutterScale;
     this._enable(true);
@@ -92,7 +97,7 @@ class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
           float detailWeight = windH * (1.0 - windH * 0.55);
           // Per-instance world origin phase so neighboring trees/bushes sway out of sync.
           float instPhase = dot(world[3].xz, vec2(0.037, 0.051));
-          float wt = uMenuWindTime * 1.15 + instPhase;
+          float wt = uMenuWindTime + instPhase;
           float amp = 0.028 * uMenuWindStrength;
           float swayX = (sin(wt * 0.85) * 0.7 + sin(wt * 1.45 + 1.1) * 0.3) * amp;
           float swayZ = (cos(wt * 0.65 + 0.5) * 0.7 + sin(wt * 1.25 + 2.3) * 0.3) * amp * 0.75;
@@ -103,6 +108,58 @@ class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
           positionUpdated.x += dx;
           positionUpdated.z += dz;
           positionUpdated.y -= (abs(dx) + abs(dz)) * 0.10;
+        #endif
+      `,
+    };
+  }
+}
+
+// Gentle breeze sway for the diorama's built-in hillside wildflowers & bushes
+// (Plants material). In the GLB's pre-rotated local space, X and Y are the
+// horizontal plane (100 units = 1m) and -Z is vertical up.
+class MenuDioramaPlantsWindPlugin extends BABYLON.MaterialPluginBase {
+  constructor(material, { windStrength = 1.0 } = {}) {
+    super(material, "MenuDioramaPlantsWind", 200, { MENU_DIORAMA_PLANTS_WIND: true });
+    this.time = 0;
+    this.windStrength = windStrength;
+    this._enable(true);
+  }
+
+  getClassName() {
+    return "MenuDioramaPlantsWindPlugin";
+  }
+
+  getUniforms() {
+    return {
+      ubo: [
+        { name: "uPlantsWindTime", size: 1, type: "float" },
+        { name: "uPlantsWindStrength", size: 1, type: "float" },
+      ],
+      vertex: `
+        uniform float uPlantsWindTime;
+        uniform float uPlantsWindStrength;
+      `,
+    };
+  }
+
+  bindForSubMesh(uniformBuffer) {
+    uniformBuffer.updateFloat("uPlantsWindTime", this.time);
+    uniformBuffer.updateFloat("uPlantsWindStrength", this.windStrength);
+  }
+
+  getCustomCode(shaderType) {
+    if (shaderType !== "vertex") return null;
+    return {
+      CUSTOM_VERTEX_UPDATE_POSITION: `
+        #ifdef MENU_DIORAMA_PLANTS_WIND
+          float plantPhase = positionUpdated.x * 0.012 + positionUpdated.y * 0.015;
+          float pwt = uPlantsWindTime * 1.15 + plantPhase;
+          float pAmp = 4.2 * uPlantsWindStrength;
+          float pdx = (sin(pwt * 0.95) * 0.65 + sin(pwt * 2.1 + positionUpdated.z * 0.03) * 0.35) * pAmp;
+          float pdy = (cos(pwt * 0.78 + 0.6) * 0.65 + cos(pwt * 1.9 + positionUpdated.x * 0.02) * 0.35) * pAmp * 0.75;
+          positionUpdated.x += pdx;
+          positionUpdated.y += pdy;
+          positionUpdated.z += (abs(pdx) + abs(pdy)) * 0.12;
         #endif
       `,
     };
@@ -137,10 +194,10 @@ const MENU_MOUNTAIN_PLACEMENT = {
 // military ship in the foreground harbor channel.
 const MENU_SHIP_PLACEMENT = {
   scale: 1.45,
-  yaw: -1.9457,
-  offsetX: 378.03,
+  yaw: -1.8417,
+  offsetX: 400.97,
   offsetY: -165,
-  offsetZ: 261.45,
+  offsetZ: 261.74,
 };
 // Transform placing the 3D New Yokosuka Harbor (mfsy) on the menu ocean plane
 // from the fixed skyDomeCamera perspective.
@@ -696,8 +753,14 @@ export class MenuBackgroundScene {
     // Yokosuka harbor foreground once the account/character menu is open.
     this.skyDomeScene = new BABYLON.Scene(engine);
     this.skyDomeScene.autoClear = true;
-    this.skyDomeScene.clearColor = new BABYLON.Color4(0.18, 0.10, 0.06, 1);
-    this.skyDomeScene.ambientColor = new BABYLON.Color3(0.52, 0.42, 0.34);
+    this.skyDomeScene.clearColor = new BABYLON.Color4(0.14, 0.08, 0.05, 1);
+    // Warm dusk ambient lifted enough so backlit pine needles keep green detail
+    // while keeping strong sunset contrast across the harbor and ocean.
+    this.skyDomeScene.ambientColor = new BABYLON.Color3(0.24, 0.19, 0.15);
+    // Exponential golden-amber sunset haze separating foreground, ship, harbor, and mountain.
+    this.skyDomeScene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+    this.skyDomeScene.fogColor = new BABYLON.Color3(0.76, 0.42, 0.20);
+    this.skyDomeScene.fogDensity = 0.00052;
     this.skyDomeCamera = new BABYLON.FreeCamera(
       "menu_sky_dome_camera",
       BABYLON.Vector3.Zero(),
@@ -711,19 +774,23 @@ export class MenuBackgroundScene {
     this.skyDomeCamera.setTarget(new BABYLON.Vector3(0.525, -0.096, 0.846));
     this.skyDomeScene.activeCamera = this.skyDomeCamera;
     this.skyDome = createAtmosphericSkyDome(this.skyDomeScene);
+    this.skyDome.applyFog = false;
     this.skyDome.metadata?.atmosphericSky?.setMode("sunset", 1);
     this.harborWater = createMenuOceanWater(this.skyDomeScene, this.skyDome);
+    if (this.harborWater?.mesh) {
+      this.harborWater.mesh.applyFog = false;
+    }
 
-    // Warm sunset lighting for the 3D Yokosuka Harbor meshes aligned with the
-    // existing menu sky dome and ocean sun direction.
+    // High-contrast golden-hour lighting: balanced dusky ambient fill + strong
+    // warm sunset directional key aligned with the menu sun.
     this.harborHemiLight = new BABYLON.HemisphericLight(
       "menu_harbor_hemi_light",
       new BABYLON.Vector3(0.15, 1, 0.25),
       this.skyDomeScene,
     );
-    this.harborHemiLight.intensity = 0.72;
-    this.harborHemiLight.diffuse = new BABYLON.Color3(1.0, 0.78, 0.58);
-    this.harborHemiLight.groundColor = new BABYLON.Color3(0.28, 0.22, 0.24);
+    this.harborHemiLight.intensity = 0.48;
+    this.harborHemiLight.diffuse = new BABYLON.Color3(0.76, 0.54, 0.40);
+    this.harborHemiLight.groundColor = new BABYLON.Color3(0.20, 0.17, 0.16);
     this.harborHemiLight.specular = BABYLON.Color3.Black();
 
     this.harborSunLight = new BABYLON.DirectionalLight(
@@ -731,9 +798,61 @@ export class MenuBackgroundScene {
       MENU_HARBOR_SUN_DIRECTION.scale(-1),
       this.skyDomeScene,
     );
-    this.harborSunLight.intensity = 1.05;
-    this.harborSunLight.diffuse = new BABYLON.Color3(1.0, 0.72, 0.45);
-    this.harborSunLight.specular = new BABYLON.Color3(0.45, 0.30, 0.18);
+    this.harborSunLight.position = MENU_HARBOR_SUN_DIRECTION.scale(150);
+    this.harborSunLight.intensity = 1.85;
+    this.harborSunLight.diffuse = new BABYLON.Color3(1.0, 0.62, 0.30);
+    this.harborSunLight.specular = new BABYLON.Color3(0.95, 0.58, 0.28);
+    this.harborSunLight.shadowMinZ = 20;
+    this.harborSunLight.shadowMaxZ = 280;
+    this.harborSunLight.shadowFrustumSize = 180;
+
+    // Soft sunset shadows cast by the foreground pine trees, fence, and bushes
+    // across the dirt/grass overlook.
+    this.foregroundShadowGenerator = new BABYLON.ShadowGenerator(
+      1024,
+      this.harborSunLight,
+    );
+    this.foregroundShadowGenerator.usePercentageCloserFiltering = true;
+    this.foregroundShadowGenerator.filteringQuality =
+      BABYLON.ShadowGenerator.QUALITY_LOW;
+    this.foregroundShadowGenerator.bias = 0.0008;
+    this.foregroundShadowGenerator.normalBias = 0.02;
+    this.foregroundShadowGenerator.setDarkness(0.32);
+
+    // Filmic ACES tone mapping, soft golden bloom (sun, water glint, lit harbor
+    // windows), warm sunset color grading, and subtle edge vignette.
+    this.menuPostPipeline = new BABYLON.DefaultRenderingPipeline(
+      "menu_sunset_pipeline",
+      true,
+      this.skyDomeScene,
+      [this.skyDomeCamera],
+    );
+    this.menuPostPipeline.samples = 2;
+    this.menuPostPipeline.fxaaEnabled = true;
+    this.menuPostPipeline.bloomEnabled = true;
+    this.menuPostPipeline.bloomThreshold = 0.72;
+    this.menuPostPipeline.bloomWeight = 0.32;
+    this.menuPostPipeline.bloomKernel = 56;
+    this.menuPostPipeline.bloomScale = 0.5;
+    this.menuPostPipeline.imageProcessingEnabled = true;
+    const imgProc = this.menuPostPipeline.imageProcessing;
+    imgProc.toneMappingEnabled = true;
+    imgProc.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+    imgProc.exposure = 1.08;
+    imgProc.contrast = 1.14;
+    imgProc.vignetteEnabled = true;
+    imgProc.vignetteWeight = 1.45;
+    imgProc.vignetteStretch = 0.4;
+    imgProc.vignetteColor = new BABYLON.Color4(0.06, 0.03, 0.02, 0);
+    imgProc.colorCurvesEnabled = true;
+    const curves = new BABYLON.ColorCurves();
+    curves.highlightsHue = 30;
+    curves.highlightsDensity = 24;
+    curves.highlightsSaturation = 18;
+    curves.shadowsHue = 22;
+    curves.shadowsDensity = 20;
+    curves.shadowsSaturation = 10;
+    imgProc.colorCurves = curves;
 
     this.harborRoot = new BABYLON.TransformNode(
       "menu_harbor_root",
@@ -763,6 +882,9 @@ export class MenuBackgroundScene {
     this.dioramaMeshes = [];
     this.dioramaFirResources = [];
     this.foliageWindPlugins = [];
+    this.plantsWindPlugin = null;
+    this.windSettings = { ...getMenuWindSettings() };
+    this.windElapsedSeconds = 0;
     this.dioramaPlacement = { ...MENU_DIORAMA_PLACEMENT };
     this.harborAbortController = new AbortController();
     this.harborPlacement = { ...MENU_HARBOR_PLACEMENT };
@@ -775,6 +897,7 @@ export class MenuBackgroundScene {
       setMenuHarborPlacement(this.harborPlacement);
       setMenuMountainPlacement(this.mountainPlacement);
       setMenuShipPlacement(this.shipPlacement);
+      setMenuWindSettings(this.windSettings);
       this.onDioramaPlacementChange = (event) => {
         if (!event.detail) return;
         this.dioramaPlacement = { ...this.dioramaPlacement, ...event.detail };
@@ -800,6 +923,11 @@ export class MenuBackgroundScene {
         this.shipPlacement = { ...this.shipPlacement, ...event.detail };
         this.applyShipPlacement();
       };
+      this.onWindSettingsChange = (event) => {
+        if (!event.detail) return;
+        this.windSettings = { ...this.windSettings, ...event.detail };
+        this.applyWindSettings();
+      };
       window.addEventListener(
         MENU_DIORAMA_PLACEMENT_EVENT,
         this.onDioramaPlacementChange,
@@ -815,6 +943,10 @@ export class MenuBackgroundScene {
       window.addEventListener(
         MENU_SHIP_PLACEMENT_EVENT,
         this.onShipPlacementChange,
+      );
+      window.addEventListener(
+        MENU_WIND_SETTINGS_EVENT,
+        this.onWindSettingsChange,
       );
     }
 
@@ -1052,6 +1184,22 @@ export class MenuBackgroundScene {
     this.dioramaRoot.computeWorldMatrix(true);
   }
 
+  applyWindSettings() {
+    const strength = Math.max(0, Number(this.windSettings?.strength) || 0);
+    const flutter = Math.max(0, Number(this.windSettings?.flutter) || 0);
+    const groundPlants = Math.max(0, Number(this.windSettings?.groundPlants) || 0);
+    // Base strength is normalized around 0.9 so default settings match the
+    // tuned gentle breeze while the slider scales smoothly from 0 to 3.
+    const strengthRatio = strength / 0.9;
+    for (const plugin of this.foliageWindPlugins) {
+      plugin.windStrength = plugin.baseWindStrength * strengthRatio;
+      plugin.flutterScale = plugin.baseFlutterScale * flutter;
+    }
+    if (this.plantsWindPlugin) {
+      this.plantsWindPlugin.windStrength = groundPlants;
+    }
+  }
+
   async loadEnhancedFirTrees(signal) {
     const glbUrl = enhancedFoliageUrl("hazuki-foliage.glb");
     const response = await fetch(glbUrl, { signal });
@@ -1091,21 +1239,27 @@ export class MenuBackgroundScene {
         this.skyDomeScene,
       );
       barkMat.diffuseTexture = barkTex;
+      barkMat.emissiveTexture = barkTex;
+      barkMat.emissiveColor = new BABYLON.Color3(0.20, 0.16, 0.12);
       barkMat.backFaceCulling = false;
       barkMat.specularColor = BABYLON.Color3.Black();
-      barkMat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+      barkMat.ambientColor = new BABYLON.Color3(0.60, 0.50, 0.42);
 
       const needleMat = new BABYLON.StandardMaterial(
         "menu_diorama_fir_needle_mat",
         this.skyDomeScene,
       );
       needleMat.diffuseTexture = needleTex;
+      needleMat.emissiveTexture = needleTex;
+      // Subtle warm backlit sunset glow through pine needles so the trees read
+      // as rich sunlit evergreens instead of flat black silhouettes.
+      needleMat.emissiveColor = new BABYLON.Color3(0.36, 0.32, 0.22);
       needleMat.useAlphaFromDiffuseTexture = true;
       needleMat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
       needleMat.alphaCutOff = 0.28;
       needleMat.backFaceCulling = false;
       needleMat.specularColor = BABYLON.Color3.Black();
-      needleMat.ambientColor = new BABYLON.Color3(0.46, 0.38, 0.30);
+      needleMat.ambientColor = new BABYLON.Color3(0.76, 0.70, 0.56);
 
       const leafBarkTex = new BABYLON.Texture(
         enhancedFoliageUrl("hazuki_bark.webp"),
@@ -1128,21 +1282,25 @@ export class MenuBackgroundScene {
         this.skyDomeScene,
       );
       leafBarkMat.diffuseTexture = leafBarkTex;
+      leafBarkMat.emissiveTexture = leafBarkTex;
+      leafBarkMat.emissiveColor = new BABYLON.Color3(0.18, 0.15, 0.11);
       leafBarkMat.backFaceCulling = false;
       leafBarkMat.specularColor = BABYLON.Color3.Black();
-      leafBarkMat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+      leafBarkMat.ambientColor = new BABYLON.Color3(0.58, 0.48, 0.40);
 
       const leafMat = new BABYLON.StandardMaterial(
         "menu_diorama_shrub_leaf_mat",
         this.skyDomeScene,
       );
       leafMat.diffuseTexture = leafAtlasTex;
+      leafMat.emissiveTexture = leafAtlasTex;
+      leafMat.emissiveColor = new BABYLON.Color3(0.30, 0.27, 0.18);
       leafMat.useAlphaFromDiffuseTexture = true;
       leafMat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
       leafMat.alphaCutOff = 0.35;
       leafMat.backFaceCulling = false;
       leafMat.specularColor = BABYLON.Color3.Black();
-      leafMat.ambientColor = new BABYLON.Color3(0.48, 0.40, 0.32);
+      leafMat.ambientColor = new BABYLON.Color3(0.72, 0.66, 0.52);
 
       const materialByKey = {
         hazuki_fir_bark: barkMat,
@@ -1159,6 +1317,7 @@ export class MenuBackgroundScene {
         new MenuFoliageWindPlugin(leafBarkMat, { windStrength: 1.15, flutterScale: 0.25 }),
         new MenuFoliageWindPlugin(leafMat, { windStrength: 1.15, flutterScale: 1.35 }),
       );
+      this.applyWindSettings();
 
       this.dioramaFirResources.push(
         barkTex,
@@ -1276,6 +1435,7 @@ export class MenuBackgroundScene {
           mesh.material = materialByKey[part.matKey] || needleMat;
           mesh.parent = treeNode;
           mesh.isPickable = false;
+          this.foregroundShadowGenerator?.addShadowCaster(mesh, false);
           this.dioramaFirResources.push(mesh);
         });
       });
@@ -1316,6 +1476,10 @@ export class MenuBackgroundScene {
       }
       if (/^pasted__trunk$/i.test(matName)) {
         stripOldPineTrunksFromMesh(mesh);
+        this.foregroundShadowGenerator?.addShadowCaster(mesh, false);
+      }
+      if (/^(grass|dirt|rock|roadtrim|bricks|mossbricks)$/i.test(matName)) {
+        mesh.receiveShadows = true;
       }
       if (mat) {
         if ("metallic" in mat) {
@@ -1333,6 +1497,17 @@ export class MenuBackgroundScene {
         ) {
           mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;
           mat.alphaCutOff = 0.35;
+        }
+        if (/plant/i.test(matName)) {
+          if ("albedoTexture" in mat && mat.albedoTexture && "emissiveTexture" in mat) {
+            mat.emissiveTexture = mat.albedoTexture;
+            mat.emissiveColor = new BABYLON.Color3(0.22, 0.19, 0.12);
+          }
+          if (!this.plantsWindPlugin) {
+            this.plantsWindPlugin = new MenuDioramaPlantsWindPlugin(mat, {
+              windStrength: this.windSettings?.groundPlants ?? 1.0,
+            });
+          }
         }
       }
     }
@@ -1418,15 +1593,31 @@ export class MenuBackgroundScene {
       }
       const mat = mesh.material;
       if (mat) {
-        if ("metallic" in mat) mat.metallic = Math.min(mat.metallic ?? 0.2, 0.25);
-        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.72, 0.72);
+        if ("metallic" in mat) mat.metallic = Math.min(mat.metallic ?? 0.14, 0.14);
+        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.68, 0.68);
         if ("ambientColor" in mat) {
-          mat.ambientColor = new BABYLON.Color3(0.45, 0.38, 0.34);
+          mat.ambientColor = new BABYLON.Color3(0.75, 0.68, 0.62);
+        }
+        // Subtle warm sunset sky-fill so the backlit destroyer hull, bridge,
+        // and 975 markings stay legible under ACES filmic tone mapping.
+        if ("albedoTexture" in mat && mat.albedoTexture && "emissiveTexture" in mat) {
+          mat.emissiveTexture = mat.albedoTexture;
+          mat.emissiveColor = new BABYLON.Color3(0.90, 0.86, 0.80);
+        } else if ("emissiveColor" in mat) {
+          const base = mat.albedoColor || mat.diffuseColor || new BABYLON.Color3(0.55, 0.55, 0.58);
+          mat.emissiveColor = new BABYLON.Color3(
+            base.r * 0.75,
+            base.g * 0.72,
+            base.b * 0.68,
+          );
         }
       }
     }
     this.applyShipPlacement();
     this.shipRoot.setEnabled(true);
+    this.harborWater?.setReflectionMeshes?.(
+      this.shipMeshes.filter((m) => m.getTotalVertices() > 0),
+    );
   }
 
   async loadHarborScenery() {
@@ -1509,7 +1700,7 @@ export class MenuBackgroundScene {
               mat.emissiveTexture = mat.diffuseTexture;
             }
             if ("emissiveColor" in mat) {
-              mat.emissiveColor = new BABYLON.Color3(0.95, 0.88, 0.72);
+              mat.emissiveColor = new BABYLON.Color3(1.35, 1.05, 0.65);
             }
           }
         }
@@ -1631,9 +1822,30 @@ export class MenuBackgroundScene {
         this.wordmarkScene.render();
         this.captureSplashVeil();
       }
-      const windTime = this.reducedInterfaceMotion ? 0 : this.elapsedSeconds;
+      const windSpeed = Math.max(0, Number(this.windSettings?.speed) || 0);
+      if (!this.reducedInterfaceMotion) {
+        this.windElapsedSeconds += frameSeconds * windSpeed;
+      }
+      const windTime = this.reducedInterfaceMotion ? 0 : this.windElapsedSeconds;
       for (const plugin of this.foliageWindPlugins) {
         plugin.time = windTime;
+      }
+      if (this.plantsWindPlugin) {
+        this.plantsWindPlugin.time = windTime;
+      }
+      // Subtle heavy-destroyer swell: slow roll/list, gentle pitch, and tiny heave.
+      if (this.shipRoot?.isEnabled()) {
+        if (this.reducedInterfaceMotion) {
+          this.shipRoot.rotation.set(0, this.shipPlacement.yaw, 0);
+          this.shipRoot.position.y = this.shipPlacement.offsetY;
+        } else {
+          const t = this.elapsedSeconds;
+          const roll = Math.sin(t * 0.42) * 0.008 + Math.sin(t * 0.71 + 1.2) * 0.003;
+          const pitch = Math.sin(t * 0.31 + 0.7) * 0.003;
+          const heave = Math.sin(t * 0.52 + 0.4) * 0.16;
+          this.shipRoot.rotation.set(pitch, this.shipPlacement.yaw, roll);
+          this.shipRoot.position.y = this.shipPlacement.offsetY + heave;
+        }
       }
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
@@ -1693,6 +1905,14 @@ export class MenuBackgroundScene {
       );
       this.onShipPlacementChange = null;
     }
+    if (this.onWindSettingsChange) {
+      window.removeEventListener(
+        MENU_WIND_SETTINGS_EVENT,
+        this.onWindSettingsChange,
+      );
+      this.onWindSettingsChange = null;
+    }
+    this.plantsWindPlugin = null;
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
     this.harborBundle?.dispose();
     this.harborBundle = null;
@@ -1720,6 +1940,10 @@ export class MenuBackgroundScene {
     this.dioramaFirResources = [];
     this.dioramaRoot?.dispose();
     this.dioramaRoot = null;
+    this.menuPostPipeline?.dispose();
+    this.menuPostPipeline = null;
+    this.foregroundShadowGenerator?.dispose();
+    this.foregroundShadowGenerator = null;
     this.harborHemiLight?.dispose();
     this.harborSunLight?.dispose();
     this.harborWater?.dispose();

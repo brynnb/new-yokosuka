@@ -252,6 +252,7 @@ uniform float uTime;
 
 varying vec3 vWorldPos;
 varying float vCrestHeight;
+varying vec4 vClipPos;
 
 const float TAU = 6.28318530718;
 const float G = 9.81;
@@ -281,6 +282,7 @@ void main(void) {
   vWorldPos = finalWorld.xyz;
   vCrestHeight = 0.5;
   gl_Position = worldViewProjection * vec4(position, 1.0);
+  vClipPos = gl_Position;
 }
 `;
 
@@ -291,9 +293,12 @@ uniform float uTime;
 uniform vec3 uSunDir;
 uniform sampler2D uFftTexA;
 uniform sampler2D uFftTexB;
+uniform sampler2D uShipReflTex;
+uniform float uHasShipRefl;
 
 varying vec3 vWorldPos;
 varying float vCrestHeight;
+varying vec4 vClipPos;
 
 const float PI = 3.14159265359;
 
@@ -396,8 +401,27 @@ void main(void) {
   float roughSharp = mix(0.042, 0.11, smoothstep(650.0, 8200.0, dist));
   float specSharp = ggxDistribution(NdotH, roughSharp) * fresnel;
   float specBroad = ggxDistribution(NdotH, 0.24) * fresnel;
-  color += vec3(1.0, 0.72, 0.38) * min(specSharp * 0.075, 1.35);
   color += vec3(0.98, 0.54, 0.22) * min(specBroad * 0.26, 0.48);
+
+  // Cheap single-ship planar reflection perturbed by live FFT ocean ripples.
+  // Applied after sky/corridor sheen because the reflected hull occludes sky glare,
+  // while leaving fine sun sparkles dancing on top of the ripples.
+  if (uHasShipRefl > 0.5) {
+    vec2 reflUV = (vClipPos.xy / max(vClipPos.w, 0.0001)) * 0.5 + 0.5;
+    vec2 rippleOffset = vec2(totalSlope.x * 0.022 + sin(vWorldPos.x * 0.18 + t * 2.4) * 0.0025, totalSlope.y * 0.014);
+    vec2 uvC = clamp(reflUV + rippleOffset, vec2(0.002), vec2(0.998));
+    vec2 uvL = clamp(reflUV + rippleOffset + vec2(-0.0025, 0.0), vec2(0.002), vec2(0.998));
+    vec2 uvR = clamp(reflUV + rippleOffset + vec2(0.0025, 0.0), vec2(0.002), vec2(0.998));
+    vec4 sC = texture2D(uShipReflTex, uvC);
+    vec4 sL = texture2D(uShipReflTex, uvL);
+    vec4 sR = texture2D(uShipReflTex, uvR);
+    vec4 shipRefl = sC * 0.5 + (sL + sR) * 0.25;
+    float reflMask = clamp(0.62 + fresnel * 0.25, 0.56, 0.82) * (1.0 - smoothstep(1400.0, 5000.0, dist));
+    vec3 tintedRefl = shipRefl.rgb * vec3(0.58, 0.48, 0.42);
+    color = mix(color, tintedRefl, shipRefl.a * reflMask);
+  }
+
+  color += vec3(1.0, 0.72, 0.38) * min(specSharp * 0.075, 1.35);
 
   // Subtle distant foam hints along sharpest sheltered harbor crests
   float foamRaw = (c0.a * 0.55 + c1.a * 0.45) * fade1;
@@ -442,6 +466,22 @@ export function createMenuOceanWater(scene) {
     seed: 2001,
   });
 
+  // Low-res planar mirror texture that renders ONLY the ship (transparent clear)
+  // so we get a shimmering, wave-distorted reflection at practically zero GPU cost.
+  const shipMirrorTex = new BABYLON.MirrorTexture(
+    "menu_ship_water_reflection",
+    { width: 512, height: 256 },
+    scene,
+    false,
+  );
+  shipMirrorTex.mirrorPlane = new BABYLON.Plane(0, -1, 0, HARBOR_WATER_LEVEL);
+  shipMirrorTex.clearColor = new BABYLON.Color4(0, 0, 0, 0);
+  shipMirrorTex.renderList = [];
+  shipMirrorTex.renderParticles = false;
+  shipMirrorTex.renderSprites = false;
+  shipMirrorTex.ignoreCameraViewport = true;
+  shipMirrorTex.refreshRate = BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+
   const material = new BABYLON.ShaderMaterial(
     "menu_harbor_ocean_material",
     scene,
@@ -451,25 +491,52 @@ export function createMenuOceanWater(scene) {
     },
     {
       attributes: ["position"],
-      uniforms: ["world", "worldViewProjection", "uTime", "uSunDir"],
-      samplers: ["uFftTexA", "uFftTexB"],
+      uniforms: ["world", "worldViewProjection", "uTime", "uSunDir", "uHasShipRefl"],
+      samplers: ["uFftTexA", "uFftTexB", "uShipReflTex"],
       needAlphaBlending: false,
     },
   );
   material.backFaceCulling = false;
   material.setFloat("uTime", 0);
+  material.setFloat("uHasShipRefl", 0);
   material.setVector3("uSunDir", HARBOR_SUN_DIRECTION);
   material.setTexture("uFftTexA", fftTexA);
   material.setTexture("uFftTexB", fftTexB);
+  material.setTexture("uShipReflTex", shipMirrorTex);
   mesh.material = material;
+
+  let mirrorRegistered = false;
 
   return {
     mesh,
     material,
+    setReflectionMeshes(meshes) {
+      const list = Array.isArray(meshes) ? meshes.filter(Boolean) : [];
+      shipMirrorTex.renderList = list;
+      const hasAny = list.length > 0;
+      material.setFloat("uHasShipRefl", hasAny ? 1 : 0);
+      shipMirrorTex.refreshRate = hasAny
+        ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+        : BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+      if (hasAny && !mirrorRegistered) {
+        scene.customRenderTargets.push(shipMirrorTex);
+        mirrorRegistered = true;
+      } else if (!hasAny && mirrorRegistered) {
+        const idx = scene.customRenderTargets.indexOf(shipMirrorTex);
+        if (idx >= 0) scene.customRenderTargets.splice(idx, 1);
+        mirrorRegistered = false;
+      }
+    },
     update(elapsedSeconds) {
       material.setFloat("uTime", elapsedSeconds);
     },
     dispose() {
+      if (mirrorRegistered) {
+        const idx = scene.customRenderTargets.indexOf(shipMirrorTex);
+        if (idx >= 0) scene.customRenderTargets.splice(idx, 1);
+        mirrorRegistered = false;
+      }
+      shipMirrorTex.dispose();
       fftTexA.dispose();
       fftTexB.dispose();
       material.dispose();
