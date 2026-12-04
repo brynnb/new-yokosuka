@@ -117,35 +117,35 @@ export const SKY_MODE_PRESETS = Object.freeze({
     starIntensity: 0.0,
   }),
   menuSunset: Object.freeze({
-    zenithColor: Object.freeze([0.14, 0.14, 0.42]),
-    midSkyColor: Object.freeze([0.62, 0.24, 0.56]),
-    horizonColor: Object.freeze([0.98, 0.44, 0.30]),
-    horizonBandColor: Object.freeze([0.96, 0.38, 0.26]),
-    nadirColor: Object.freeze([0.24, 0.14, 0.28]),
-    horizonFalloff: 2.35,
-    horizonBandSharpness: 8.5,
-    sunDirection: Object.freeze([0.78, 0.048, 0.62]),
-    sunDiscColor: Object.freeze([1.0, 0.98, 0.86]),
-    sunHaloColor: Object.freeze([1.0, 0.48, 0.20]),
-    sunDiscIntensity: 2.85,
-    sunHaloStrength: 0.56,
-    sunHaloG: 0.82,
-    sunCosHalfApex: 0.99956,
-    sunRayStrength: 0.68,
+    zenithColor: Object.freeze([0.14, 0.09, 0.32]),
+    midSkyColor: Object.freeze([0.66, 0.22, 0.36]),
+    horizonColor: Object.freeze([0.92, 0.34, 0.10]),
+    horizonBandColor: Object.freeze([0.18, 0.05, 0.01]),
+    nadirColor: Object.freeze([0.24, 0.10, 0.16]),
+    horizonFalloff: 2.25,
+    horizonBandSharpness: 7.5,
+    sunDirection: Object.freeze([0.78, 0.052, 0.62]),
+    sunDiscColor: Object.freeze([1.0, 0.94, 0.38]),
+    sunHaloColor: Object.freeze([1.0, 0.68, 0.10]),
+    sunDiscIntensity: 2.2,
+    sunHaloStrength: 0.12,
+    sunHaloG: 0.88,
+    sunCosHalfApex: 0.99968,
+    sunRayStrength: 0.50,
     moonDirection: Object.freeze([-0.62, 0.42, -0.66]),
     moonColor: Object.freeze([0.78, 0.84, 0.96]),
     moonIntensity: 0.0,
-    cloudLitColor: Object.freeze([0.98, 0.40, 0.62]),
-    cloudShadowColor: Object.freeze([0.24, 0.14, 0.40]),
-    cloudRimColor: Object.freeze([1.0, 0.72, 0.36]),
-    cloudCoverage: 0.58,
+    cloudLitColor: Object.freeze([0.92, 0.30, 0.44]),
+    cloudShadowColor: Object.freeze([0.20, 0.10, 0.34]),
+    cloudRimColor: Object.freeze([1.0, 0.64, 0.18]),
+    cloudCoverage: 0.56,
     cloudOpacity: 0.95,
-    cloudHorizonBoost: 0.18,
-    cloudShadowStrength: 1.75,
-    cloudSilverLining: 0.88,
+    cloudHorizonBoost: 0.14,
+    cloudShadowStrength: 1.85,
+    cloudSilverLining: 0.82,
     cloudSpeed: 0.00072,
     cloudScale: 0.062,
-    cloudDetailContrast: 1.48,
+    cloudDetailContrast: 1.50,
     starIntensity: 0.0,
   }),
   evening: Object.freeze({
@@ -555,7 +555,9 @@ ${volumeSamplerFns}
     skyColor = mix(skyColor, uHorizonColor, horizonCurve);
 
     // Low atmospheric horizon glow band (dawn peach-mist / sunset ember)
-    float horizonBand = exp(-abs(elev - 0.045) * uHorizonBandSharpness);
+    float horizonBand = uSunRayStrength > 0.001
+      ? pow(1.0 - h, uHorizonBandSharpness)
+      : exp(-abs(elev - 0.045) * uHorizonBandSharpness);
     skyColor += uHorizonBandColor * horizonBand;
 
     // --- 2. Unreal SkyAtmosphere Rayleigh + Mie Scattering & Soft Sun Disc ---
@@ -567,15 +569,22 @@ ${volumeSamplerFns}
     // Two-band UE Mie atmospheric scatter + multi-scale physical solar corona & limb-darkened disc
     float mieBroad = min(henyeyGreensteinPhase(uSunHaloG * 0.82, viewDotSun) * 0.42, 0.62);
     float mieCorona = min(henyeyGreensteinPhase(0.955, viewDotSun) * 0.026, 0.95);
-    float sunInnerAura = pow(max(0.0, viewDotSun), 180.0) * 0.42 * clamp(uSunDiscIntensity, 0.0, 1.0)
-      + pow(max(0.0, viewDotSun), 28.0) * 0.14 * clamp(uSunDiscIntensity, 0.0, 1.0);
-    float horizonScatterBoost = 1.0 + 0.52 * pow(1.0 - h, 2.4);
-    float aboveHorizon = smoothstep(-0.06, 0.06, elev);
+    float sunInnerAura = pow(max(0.0, viewDotSun), 180.0) * 0.36 * clamp(uSunDiscIntensity, 0.0, 1.0)
+      + pow(max(0.0, viewDotSun), 36.0) * 0.10 * clamp(uSunDiscIntensity, 0.0, 1.0);
+    float horizonScatterBoost = uSunRayStrength > 0.001
+      ? 1.0
+      : (1.0 + 0.52 * pow(1.0 - h, 2.4));
+    float aboveHorizon = uSunRayStrength > 0.001
+      ? smoothstep(-0.04, 0.005, elev)
+      : smoothstep(-0.06, 0.06, elev);
 
     // Subtle horizontal atmospheric haze stretch when the sun sits low near the sea horizon
+    // (disabled when uSunRayStrength > 0 so the low sun stays smoothly round with no almond cusp)
     float lowSunFactor = 1.0 - smoothstep(0.04, 0.34, sunDir.y);
     float dAz = dot(normalize(vec3(dir.x, 0.0, dir.z) + vec3(1e-5)), normalize(vec3(sunDir.x, 0.0, sunDir.z) + vec3(1e-5)));
-    float horizGlare = pow(max(0.0, dAz), 16.0) * exp(-abs(elev - sunDir.y * 0.72) * 14.0) * lowSunFactor * 0.34;
+    float horizGlare = uSunRayStrength > 0.001
+      ? 0.0
+      : pow(max(0.0, dAz), 16.0) * exp(-abs(elev - sunDir.y * 0.72) * 14.0) * lowSunFactor * 0.34;
 
     vec3 sunHalo = uSunHaloColor * ((mieBroad + mieCorona) * uSunHaloStrength * horizonScatterBoost + sunInnerAura + horizGlare) * aboveHorizon;
     skyColor += sunHalo;
@@ -584,30 +593,37 @@ ${volumeSamplerFns}
     float sunAngle = acos(clamp(viewDotSun, -1.0, 1.0));
     float sunHalfApex = max(acos(clamp(uSunCosHalfApex, -1.0, 1.0)), 1e-4);
     // Slight visual expansion from atmospheric refraction near the horizon
-    float effectiveApex = sunHalfApex * (1.0 + 0.22 * lowSunFactor);
+    float effectiveApex = sunHalfApex * (1.0 + 0.10 * lowSunFactor);
     float rSun = sunAngle / effectiveApex;
 
-    float discEdge = 1.0 - smoothstep(0.76, 1.18, rSun);
+    float discEdge = uSunRayStrength > 0.001
+      ? (1.0 - smoothstep(0.55, 1.32, rSun))
+      : (1.0 - smoothstep(0.76, 1.18, rSun));
     float mu = sqrt(max(0.0, 1.0 - min(rSun * rSun, 1.0)));
     float limb = pow(mu, 0.48);
 
-    // Core burns warm incandescent white; limb transitions to rich golden-amber
-    vec3 sunCoreColor = mix(uSunHaloColor * 1.12, mix(uSunDiscColor, vec3(1.0, 0.99, 0.95), 0.78), limb);
-    float coreIntensity = uSunDiscIntensity * (0.68 + 0.95 * limb);
+    // Core burns incandescent white-yellow; limb transitions to vivid golden-yellow
+    vec3 sunCoreColor = uSunRayStrength > 0.001
+      ? mix(vec3(1.0, 0.90, 0.24), vec3(1.0, 1.0, 0.96), pow(limb, 0.65))
+      : mix(uSunHaloColor * 1.12, mix(uSunDiscColor, vec3(1.0, 0.99, 0.95), 0.78), limb);
+    float coreIntensity = uSunDiscIntensity * (0.72 + 1.05 * limb);
 
-    // Tight inner corona & mid-range atmospheric aureole smoothly dissolve the disc edge into the sky
-    float innerCorona = exp(-rSun * 1.15) * (0.72 + 0.55 * uSunRayStrength);
-    float midAureole = exp(-rSun * 0.34) * (0.26 + 0.34 * uSunRayStrength);
-    float wideBloom = exp(-rSun * 0.14) * 0.22 * uSunRayStrength;
-    vec3 coronaColor = mix(uSunHaloColor, vec3(1.0, 0.96, 0.78), 0.62) * innerCorona
-      + mix(uSunHaloColor, uSunDiscColor, 0.35) * midAureole
-      + uSunHaloColor * wideBloom;
+    // Smooth multi-scale radial golden-yellow corona with zero outer edge line
+    float innerCorona = exp(-rSun * 1.15) * (0.46 + 0.24 * uSunRayStrength);
+    float midAureole = exp(-rSun * 0.42) * 0.22;
+    float outerVeil = exp(-rSun * 0.16) * 0.09 * uSunRayStrength;
+    vec3 yellowGlow = mix(uSunHaloColor, vec3(1.0, 0.90, 0.22), 0.78);
+    vec3 coronaColor = yellowGlow * innerCorona
+      + vec3(1.0, 0.62, 0.12) * midAureole
+      + vec3(1.0, 0.46, 0.10) * outerVeil;
 
-    float discVisibility = smoothstep(-0.02, 0.035, elev);
+    float discVisibility = smoothstep(-0.02, 0.028, elev);
     vec3 rawSun = (sunCoreColor * discEdge * coreIntensity + coronaColor * uSunDiscIntensity) * discVisibility;
-    // Soft highlight rolloff preserves fiery rim saturation while allowing an
-    // incandescent white-gold core gradient when uSunRayStrength > 0.
-    vec3 sunDisc = rawSun / (1.0 + rawSun * mix(0.22, 0.12, uSunRayStrength));
+    // Preserve HDR peak brightness on the menu sunset so ACES renders a truly
+    // radiant white-to-yellow sun instead of clamping the disc to dull grey.
+    vec3 sunDisc = uSunRayStrength > 0.001
+      ? rawSun
+      : (rawSun / (1.0 + rawSun * 0.22));
 
     // Radial crepuscular sun rays fanning outward from a low horizon sunset sun
     vec3 sunRaysColor = vec3(0.0);
@@ -621,12 +637,12 @@ ${volumeSamplerFns}
       float r1 = 0.5 + 0.5 * sin(rayAng * 9.0 + rayT * 0.7);
       float r2 = 0.5 + 0.5 * sin(rayAng * 17.0 - rayT * 0.5 + 1.4);
       float r3 = 0.5 + 0.5 * sin(rayAng * 29.0 + rayT * 0.3 + 2.7);
-      float shafts = pow(r1 * 0.48 + r2 * 0.34 + r3 * 0.18, 2.4);
+      float shafts = pow(r1 * 0.48 + r2 * 0.34 + r3 * 0.18, 2.6);
       // Fan upward & diagonally across the sky above the horizon
-      float radialFade = exp(-sunAngle * 3.1) * smoothstep(0.012, 0.055, sunAngle);
-      float upwardMask = smoothstep(-0.01, 0.06, elev) * (0.45 + 0.55 * smoothstep(-0.15, 0.45, ly));
-      float rayVal = shafts * radialFade * upwardMask * uSunRayStrength * 0.95;
-      vec3 rayTint = mix(vec3(1.0, 0.56, 0.32), vec3(1.0, 0.90, 0.62), exp(-sunAngle * 4.5));
+      float radialFade = exp(-sunAngle * 3.8) * smoothstep(0.022, 0.075, sunAngle);
+      float upwardMask = smoothstep(-0.01, 0.055, elev) * (0.42 + 0.58 * smoothstep(-0.15, 0.45, ly));
+      float rayVal = shafts * radialFade * upwardMask * uSunRayStrength * 0.85;
+      vec3 rayTint = mix(vec3(1.0, 0.58, 0.24), vec3(1.0, 0.92, 0.38), exp(-sunAngle * 5.0));
       sunRaysColor = rayTint * rayVal;
     }
 
@@ -833,11 +849,16 @@ ${volumeSamplerFns}
     color *= uBrightness;
 
     // Gentle shoulder roll-off keeps bright sun/sunset highlights lush without harsh clipping
-    color = color / (1.0 + max(vec3(0.0), color - vec3(0.92)) * 0.55);
+    // (preserve HDR peaks when uSunRayStrength > 0 so ACES tone mapping renders an
+    // incandescent white-gold sun core instead of clamping it to dull grey)
+    if (uSunRayStrength <= 0.001) {
+      color = color / (1.0 + max(vec3(0.0), color - vec3(0.92)) * 0.55);
+    }
 
     // Subtle dithering prevents 8-bit sky gradient banding
     float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
-    gl_FragColor = vec4(clamp(color + dither, 0.0, 1.0), 1.0);
+    float maxOut = uSunRayStrength > 0.001 ? 3.5 : 1.0;
+    gl_FragColor = vec4(clamp(color + dither, 0.0, maxOut), 1.0);
   }
 `;
 }

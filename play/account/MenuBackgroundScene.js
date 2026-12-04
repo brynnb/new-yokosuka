@@ -892,9 +892,9 @@ export class MenuBackgroundScene {
     this.menuPostPipeline.samples = 2;
     this.menuPostPipeline.fxaaEnabled = true;
     this.menuPostPipeline.bloomEnabled = true;
-    this.menuPostPipeline.bloomThreshold = 0.72;
-    this.menuPostPipeline.bloomWeight = 0.32;
-    this.menuPostPipeline.bloomKernel = 56;
+    this.menuPostPipeline.bloomThreshold = 1.85;
+    this.menuPostPipeline.bloomWeight = 0.22;
+    this.menuPostPipeline.bloomKernel = 72;
     this.menuPostPipeline.bloomScale = 0.5;
     this.menuPostPipeline.imageProcessingEnabled = true;
     const imgProc = this.menuPostPipeline.imageProcessing;

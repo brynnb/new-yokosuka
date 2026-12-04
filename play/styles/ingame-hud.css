@@ -788,6 +788,23 @@ body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visi
   background: rgb(42 35 26 / 0.88);
 }
 
+#inventory-overlay .inventory-slot-empty.rt-Card {
+  border-color: rgb(223 197 157 / 0.18);
+  background: rgb(12 10 8 / 0.44);
+  cursor: default;
+}
+
+#inventory-overlay .inventory-slot-empty.rt-Card:hover {
+  border-color: rgb(223 197 157 / 0.18);
+  background: rgb(12 10 8 / 0.44);
+}
+
+#inventory-overlay .inventory-empty-state {
+  min-height: 180px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
 /* ==========================================================================
    Movable & Collapsible Local Debug Window (reset base.css transform!)
    ========================================================================== */

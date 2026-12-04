@@ -311,18 +311,18 @@ vec3 sampleSunsetSkyReflection(vec3 reflDir, float t) {
   vec3 d = normalize(vec3(reflDir.x, max(reflDir.y, 0.004), reflDir.z));
   float elev = clamp(d.y, 0.0, 1.0);
 
-  vec3 horizon = vec3(0.98, 0.46, 0.28);
-  vec3 lowSky = vec3(0.86, 0.36, 0.42);
-  vec3 midSky = vec3(0.46, 0.24, 0.44);
-  vec3 zenith = vec3(0.16, 0.14, 0.34);
+  vec3 horizon = vec3(0.78, 0.28, 0.22);
+  vec3 lowSky = vec3(0.62, 0.22, 0.36);
+  vec3 midSky = vec3(0.34, 0.16, 0.38);
+  vec3 zenith = vec3(0.12, 0.10, 0.30);
 
   vec3 sky = mix(horizon, lowSky, smoothstep(0.0, 0.09, elev));
   sky = mix(sky, midSky, smoothstep(0.07, 0.28, elev));
   sky = mix(sky, zenith, smoothstep(0.24, 0.72, elev));
 
   float sunDot = max(dot(d, uSunDir), 0.0);
-  sky += vec3(1.0, 0.58, 0.28) * pow(sunDot, 5.0) * 0.62;
-  sky += vec3(1.0, 0.90, 0.58) * pow(sunDot, 36.0) * 0.65;
+  sky += vec3(1.0, 0.68, 0.18) * pow(sunDot, 12.0) * 0.55;
+  sky += vec3(1.0, 0.94, 0.48) * pow(sunDot, 48.0) * 0.75;
 
   // Reflected drifting pink & purple sunset clouds projected onto a high cloud dome
   vec2 cloudUv = d.xz / (d.y + 0.16) * 0.28 + vec2(t * 0.014, t * 0.005);
