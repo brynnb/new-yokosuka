@@ -4,6 +4,8 @@ import { OFFLINE_MODE, R2_PREFIX, R2_URL } from "../../src/constants.js";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
 import newYokosukaLogoUrl from "../assets/account/new-yokosuka-logo.png?url";
 import dioramaForestUrl from "../assets/account/diorama-forest-overlook.glb?url";
+import distantMountainUrl from "../assets/account/menu-distant-mountain.glb?url";
+import ussObrienUrl from "../assets/account/uss-obrien-dd975.glb?url";
 import {
   UE_SKY_TEXTURES,
   createAtmosphericSkyDome,
@@ -26,16 +28,86 @@ import {
   ENTRY_THEME_CHANGE_EVENT,
   MENU_DIORAMA_PLACEMENT_EVENT,
   MENU_HARBOR_PLACEMENT_EVENT,
+  MENU_MOUNTAIN_PLACEMENT_EVENT,
+  MENU_SHIP_PLACEMENT_EVENT,
   accountMenuIsVisible,
   getEntryTheme,
   readStoredEntryTheme,
   setMenuDioramaPlacement,
   setMenuHarborLoadState,
   setMenuHarborPlacement,
+  setMenuMountainPlacement,
+  setMenuShipPlacement,
 } from "./AccountMenuPresentation.js";
 
 const WORDMARK_ASPECT_RATIO = 926 / 350;
 const THEME_TRANSITION_SECONDS = 0.35;
+
+// Gentle GPU vertex-shader breeze ported from Eternal Sagas's Godot foliage
+// wind formula: pinned roots (height = 0), quadratic trunk/crown sway, subtle
+// leaf/needle flutter, natural arc dip, and world-position phase offset so
+// neighboring trees and bushes sway independently in the harbor breeze.
+class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
+  constructor(material, { windStrength = 1.0, flutterScale = 1.0 } = {}) {
+    super(material, "MenuFoliageWind", 200, { MENU_FOLIAGE_WIND: true });
+    this.time = 0;
+    this.windStrength = windStrength;
+    this.flutterScale = flutterScale;
+    this._enable(true);
+  }
+
+  getClassName() {
+    return "MenuFoliageWindPlugin";
+  }
+
+  getUniforms() {
+    return {
+      ubo: [
+        { name: "uMenuWindTime", size: 1, type: "float" },
+        { name: "uMenuWindStrength", size: 1, type: "float" },
+        { name: "uMenuWindFlutter", size: 1, type: "float" },
+      ],
+      vertex: `
+        uniform float uMenuWindTime;
+        uniform float uMenuWindStrength;
+        uniform float uMenuWindFlutter;
+      `,
+    };
+  }
+
+  bindForSubMesh(uniformBuffer) {
+    uniformBuffer.updateFloat("uMenuWindTime", this.time);
+    uniformBuffer.updateFloat("uMenuWindStrength", this.windStrength);
+    uniformBuffer.updateFloat("uMenuWindFlutter", this.flutterScale);
+  }
+
+  getCustomCode(shaderType) {
+    if (shaderType !== "vertex") return null;
+    return {
+      CUSTOM_VERTEX_UPDATE_POSITION: `
+        #ifdef MENU_FOLIAGE_WIND
+          // Normalized height (0 at roots -> 1 at top) for unit-normalized foliage templates.
+          float windH = clamp(positionUpdated.y, 0.0, 1.0);
+          float trunkWeight = windH * windH;
+          float detailWeight = windH * (1.0 - windH * 0.55);
+          // Per-instance world origin phase so neighboring trees/bushes sway out of sync.
+          float instPhase = dot(world[3].xz, vec2(0.037, 0.051));
+          float wt = uMenuWindTime * 1.15 + instPhase;
+          float amp = 0.028 * uMenuWindStrength;
+          float swayX = (sin(wt * 0.85) * 0.7 + sin(wt * 1.45 + 1.1) * 0.3) * amp;
+          float swayZ = (cos(wt * 0.65 + 0.5) * 0.7 + sin(wt * 1.25 + 2.3) * 0.3) * amp * 0.75;
+          float flutterX = sin(wt * 3.2 + positionUpdated.x * 7.5 + positionUpdated.z * 5.0) * amp * 0.16 * uMenuWindFlutter;
+          float flutterZ = cos(wt * 3.5 + positionUpdated.z * 6.5 + positionUpdated.y * 4.0) * amp * 0.14 * uMenuWindFlutter;
+          float dx = swayX * trunkWeight + flutterX * detailWeight;
+          float dz = swayZ * trunkWeight + flutterZ * detailWeight;
+          positionUpdated.x += dx;
+          positionUpdated.z += dz;
+          positionUpdated.y -= (abs(dx) + abs(dz)) * 0.10;
+        #endif
+      `,
+    };
+  }
+}
 const MENU_HARBOR_WATER_LEVEL = -165;
 const MENU_HARBOR_NATIVE_WATER_Y = -2;
 const MENU_HARBOR_SUN_DIRECTION = new BABYLON.Vector3(0.76, 0.14, 0.63).normalize();
@@ -46,6 +118,30 @@ const MENU_HARBOR_HIDDEN_LAYERS = new Set([
   "S2_MFSY_MAP12.MT5",
   "S2_MFSY_MAP17.MT5",
 ]);
+// Distant boxy cliff meshes in S2_MFSY_MAP03.MT5 replaced by menu-distant-mountain.glb.
+const MENU_HARBOR_HIDDEN_CLIFF_TEXTURES = new Set([
+  "dca6c4926135425f",
+  "c9a2d3926135425f",
+  "dca6c4926235425f",
+]);
+// World-space placement of the distant replacement mountain with its base
+// submerged below the ocean waterline (y = -165) and less-snowy side facing camera.
+const MENU_MOUNTAIN_PLACEMENT = {
+  scale: 0.52,
+  yaw: -3.2805,
+  offsetX: 1184.61,
+  offsetY: -189.5,
+  offsetZ: 466.34,
+};
+// World-space placement of USS O'Brien (DD-975) replacing the original 975
+// military ship in the foreground harbor channel.
+const MENU_SHIP_PLACEMENT = {
+  scale: 1.45,
+  yaw: -1.9457,
+  offsetX: 378.03,
+  offsetY: -165,
+  offsetZ: 261.45,
+};
 // Transform placing the 3D New Yokosuka Harbor (mfsy) on the menu ocean plane
 // from the fixed skyDomeCamera perspective.
 const MENU_HARBOR_PLACEMENT = {
@@ -121,6 +217,43 @@ function stripOldPineTrunksFromMesh(mesh) {
     }
   }
   mesh.setIndices(kept);
+}
+
+// Strip the original incomplete 975 military ship and the foreground steel truss
+// crane (plus their red warning lights) from MFSY's MAP03/MAP13 meshes while
+// leaving every dock, warehouse, and cargo ship behind Z = -82 intact.
+function stripOldMilitaryShipAndCraneFromMesh(mesh) {
+  const positions = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+  const indices = mesh.getIndices();
+  if (!positions || !indices || indices.length < 3) return;
+  mesh.computeWorldMatrix(true);
+  const m = mesh.getWorldMatrix().m;
+  const kept = [];
+  let removed = 0;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3;
+    const b = indices[i + 1] * 3;
+    const c = indices[i + 2] * 3;
+    const lx = (positions[a] + positions[b] + positions[c]) / 3;
+    const ly = (positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3;
+    const lz = (positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3;
+    const x = lx * m[0] + ly * m[4] + lz * m[8] + m[12];
+    const z = lx * m[2] + ly * m[6] + lz * m[10] + m[14];
+    const isOldShipOrCraneChannel = x >= -25 && x <= 110 && z >= -155 && z <= -60;
+    const isOldShipStern = x >= 110 && x <= 185 && z >= -155 && z <= -92;
+    if (isOldShipOrCraneChannel || isOldShipStern) {
+      removed += 1;
+    } else {
+      kept.push(indices[i], indices[i + 1], indices[i + 2]);
+    }
+  }
+  if (removed > 0) {
+    if (kept.length === 0) {
+      mesh.setEnabled(false);
+    } else {
+      mesh.setIndices(kept);
+    }
+  }
 }
 
 function menuHarborBundleUrl(filename) {
@@ -608,6 +741,20 @@ export class MenuBackgroundScene {
     );
     this.harborRoot.setEnabled(false);
     this.harborBundle = null;
+    this.mountainRoot = new BABYLON.TransformNode(
+      "menu_distant_mountain_root",
+      this.skyDomeScene,
+    );
+    this.mountainRoot.setEnabled(false);
+    this.mountainMeshes = [];
+    this.mountainPlacement = { ...MENU_MOUNTAIN_PLACEMENT };
+    this.shipRoot = new BABYLON.TransformNode(
+      "menu_military_ship_root",
+      this.skyDomeScene,
+    );
+    this.shipRoot.setEnabled(false);
+    this.shipMeshes = [];
+    this.shipPlacement = { ...MENU_SHIP_PLACEMENT };
     this.dioramaRoot = new BABYLON.TransformNode(
       "menu_diorama_root",
       this.skyDomeScene,
@@ -615,14 +762,19 @@ export class MenuBackgroundScene {
     this.dioramaRoot.setEnabled(false);
     this.dioramaMeshes = [];
     this.dioramaFirResources = [];
+    this.foliageWindPlugins = [];
     this.dioramaPlacement = { ...MENU_DIORAMA_PLACEMENT };
     this.harborAbortController = new AbortController();
     this.harborPlacement = { ...MENU_HARBOR_PLACEMENT };
     this.applyHarborPlacement();
     this.applyDioramaPlacement();
+    this.applyMountainPlacement();
+    this.applyShipPlacement();
     if (import.meta.env.DEV) {
       setMenuDioramaPlacement(this.dioramaPlacement);
       setMenuHarborPlacement(this.harborPlacement);
+      setMenuMountainPlacement(this.mountainPlacement);
+      setMenuShipPlacement(this.shipPlacement);
       this.onDioramaPlacementChange = (event) => {
         if (!event.detail) return;
         this.dioramaPlacement = { ...this.dioramaPlacement, ...event.detail };
@@ -638,6 +790,16 @@ export class MenuBackgroundScene {
         };
         this.applyHarborPlacement({ keepUnfrozen: true });
       };
+      this.onMountainPlacementChange = (event) => {
+        if (!event.detail) return;
+        this.mountainPlacement = { ...this.mountainPlacement, ...event.detail };
+        this.applyMountainPlacement();
+      };
+      this.onShipPlacementChange = (event) => {
+        if (!event.detail) return;
+        this.shipPlacement = { ...this.shipPlacement, ...event.detail };
+        this.applyShipPlacement();
+      };
       window.addEventListener(
         MENU_DIORAMA_PLACEMENT_EVENT,
         this.onDioramaPlacementChange,
@@ -645,6 +807,14 @@ export class MenuBackgroundScene {
       window.addEventListener(
         MENU_HARBOR_PLACEMENT_EVENT,
         this.onHarborPlacementChange,
+      );
+      window.addEventListener(
+        MENU_MOUNTAIN_PLACEMENT_EVENT,
+        this.onMountainPlacementChange,
+      );
+      window.addEventListener(
+        MENU_SHIP_PLACEMENT_EVENT,
+        this.onShipPlacementChange,
       );
     }
 
@@ -981,6 +1151,15 @@ export class MenuBackgroundScene {
         hazuki_leaves: leafMat,
       };
 
+      // Attach gentle GPU breeze sway to trunks/bark (zero flutter so branches
+      // stay locked to trunks) and needles/leaves (same sway + subtle flutter).
+      this.foliageWindPlugins.push(
+        new MenuFoliageWindPlugin(barkMat, { windStrength: 0.9, flutterScale: 0.0 }),
+        new MenuFoliageWindPlugin(needleMat, { windStrength: 0.9, flutterScale: 1.0 }),
+        new MenuFoliageWindPlugin(leafBarkMat, { windStrength: 1.15, flutterScale: 0.25 }),
+        new MenuFoliageWindPlugin(leafMat, { windStrength: 1.15, flutterScale: 1.35 }),
+      );
+
       this.dioramaFirResources.push(
         barkTex,
         needleTex,
@@ -1163,6 +1342,93 @@ export class MenuBackgroundScene {
     this.dioramaRoot.setEnabled(true);
   }
 
+  applyMountainPlacement() {
+    if (!this.mountainRoot) return;
+    const { scale, yaw, offsetX, offsetY, offsetZ } = this.mountainPlacement;
+    this.mountainRoot.position.set(offsetX, offsetY, offsetZ);
+    this.mountainRoot.rotation.set(0, yaw, 0);
+    // Slightly gentler vertical ratio so the coastal ridge feels broad and natural.
+    this.mountainRoot.scaling.set(scale, scale * 0.72, scale);
+    this.mountainRoot.computeWorldMatrix(true);
+  }
+
+  async loadDistantMountain(signal) {
+    await import("@babylonjs/loaders/glTF/index.js");
+    if (signal?.aborted) return;
+    const result = await BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      "",
+      distantMountainUrl,
+      this.skyDomeScene,
+      undefined,
+      ".glb",
+    );
+    if (signal?.aborted) {
+      for (const mesh of result.meshes) mesh.dispose();
+      return;
+    }
+    this.mountainMeshes = result.meshes;
+    for (const mesh of result.meshes) {
+      mesh.isPickable = false;
+      if (!mesh.parent) {
+        mesh.parent = this.mountainRoot;
+      }
+      const mat = mesh.material;
+      if (mat) {
+        if ("metallic" in mat) mat.metallic = 0;
+        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.9, 0.92);
+        if ("ambientColor" in mat) {
+          mat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+        }
+      }
+    }
+    this.applyMountainPlacement();
+    this.mountainRoot.setEnabled(true);
+  }
+
+  applyShipPlacement() {
+    if (!this.shipRoot) return;
+    const { scale, yaw, offsetX, offsetY, offsetZ } = this.shipPlacement;
+    this.shipRoot.position.set(offsetX, offsetY, offsetZ);
+    this.shipRoot.rotation.set(0, yaw, 0);
+    this.shipRoot.scaling.set(scale, scale, scale);
+    this.shipRoot.computeWorldMatrix(true);
+  }
+
+  async loadMilitaryShip(signal) {
+    await import("@babylonjs/loaders/glTF/index.js");
+    if (signal?.aborted) return;
+    const result = await BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      "",
+      ussObrienUrl,
+      this.skyDomeScene,
+      undefined,
+      ".glb",
+    );
+    if (signal?.aborted) {
+      for (const mesh of result.meshes) mesh.dispose();
+      return;
+    }
+    this.shipMeshes = result.meshes;
+    for (const mesh of result.meshes) {
+      mesh.isPickable = false;
+      if (!mesh.parent) {
+        mesh.parent = this.shipRoot;
+      }
+      const mat = mesh.material;
+      if (mat) {
+        if ("metallic" in mat) mat.metallic = Math.min(mat.metallic ?? 0.2, 0.25);
+        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.72, 0.72);
+        if ("ambientColor" in mat) {
+          mat.ambientColor = new BABYLON.Color3(0.45, 0.38, 0.34);
+        }
+      }
+    }
+    this.applyShipPlacement();
+    this.shipRoot.setEnabled(true);
+  }
+
   async loadHarborScenery() {
     const signal = this.harborAbortController?.signal;
     setMenuHarborLoadState({
@@ -1217,10 +1483,22 @@ export class MenuBackgroundScene {
       this.harborBundle = bundle;
 
       for (const root of bundle.roots) {
-        root.parent = this.harborRoot;
         const modelName = (root.metadata?.model || root.name || "").toUpperCase();
         const enabled = !MENU_HARBOR_HIDDEN_LAYERS.has(modelName);
         root.setEnabled(enabled);
+        // Hide the distant low-res boxy rocky cliff and strip the old 975
+        // military ship + foreground crane before parenting to harborRoot.
+        if (enabled && (modelName === "S2_MFSY_MAP03.MT5" || modelName === "S2_MFSY_MAP13.MT5")) {
+          for (const mesh of root.getChildMeshes(false)) {
+            const texId = mesh.metadata?.mt5TextureId;
+            if (modelName === "S2_MFSY_MAP03.MT5" && texId && MENU_HARBOR_HIDDEN_CLIFF_TEXTURES.has(texId)) {
+              mesh.setEnabled(false);
+              continue;
+            }
+            stripOldMilitaryShipAndCraneFromMesh(mesh);
+          }
+        }
+        root.parent = this.harborRoot;
         // Make the nighttime lit-window / harbor-lamp overlay self-illuminated
         // so interior windows glow warmly from inside even on shadowed walls.
         if (enabled && modelName === "S2_MFSY_MAP13.MT5") {
@@ -1240,10 +1518,24 @@ export class MenuBackgroundScene {
       this.harborRoot.setEnabled(true);
 
       setMenuHarborLoadState({
-        progress: 0.82,
+        progress: 0.78,
         status: "Loading hillside overlook...",
       });
       await this.loadDioramaOverlook(signal);
+      if (signal?.aborted) return;
+
+      setMenuHarborLoadState({
+        progress: 0.85,
+        status: "Loading distant mountain...",
+      });
+      await this.loadDistantMountain(signal);
+      if (signal?.aborted) return;
+
+      setMenuHarborLoadState({
+        progress: 0.90,
+        status: "Loading USS O'Brien...",
+      });
+      await this.loadMilitaryShip(signal);
       if (signal?.aborted) return;
 
       setMenuHarborLoadState({
@@ -1339,6 +1631,10 @@ export class MenuBackgroundScene {
         this.wordmarkScene.render();
         this.captureSplashVeil();
       }
+      const windTime = this.reducedInterfaceMotion ? 0 : this.elapsedSeconds;
+      for (const plugin of this.foliageWindPlugins) {
+        plugin.time = windTime;
+      }
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
@@ -1383,9 +1679,35 @@ export class MenuBackgroundScene {
       );
       this.onHarborPlacementChange = null;
     }
+    if (this.onMountainPlacementChange) {
+      window.removeEventListener(
+        MENU_MOUNTAIN_PLACEMENT_EVENT,
+        this.onMountainPlacementChange,
+      );
+      this.onMountainPlacementChange = null;
+    }
+    if (this.onShipPlacementChange) {
+      window.removeEventListener(
+        MENU_SHIP_PLACEMENT_EVENT,
+        this.onShipPlacementChange,
+      );
+      this.onShipPlacementChange = null;
+    }
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
     this.harborBundle?.dispose();
     this.harborBundle = null;
+    for (const mesh of this.mountainMeshes) {
+      mesh.dispose();
+    }
+    this.mountainMeshes = [];
+    this.mountainRoot?.dispose();
+    this.mountainRoot = null;
+    for (const mesh of this.shipMeshes) {
+      mesh.dispose();
+    }
+    this.shipMeshes = [];
+    this.shipRoot?.dispose();
+    this.shipRoot = null;
     this.harborRoot?.dispose();
     this.harborRoot = null;
     for (const mesh of this.dioramaMeshes) {

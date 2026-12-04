@@ -7,6 +7,8 @@ export const ENTRY_THEME_CHANGE_EVENT = "new-yokosuka:entry-theme-change";
 export const MENU_HARBOR_LOAD_EVENT = "new-yokosuka:menu-harbor-load";
 export const MENU_DIORAMA_PLACEMENT_EVENT = "new-yokosuka:menu-diorama-placement";
 export const MENU_HARBOR_PLACEMENT_EVENT = "new-yokosuka:menu-harbor-placement";
+export const MENU_MOUNTAIN_PLACEMENT_EVENT = "new-yokosuka:menu-mountain-placement";
+export const MENU_SHIP_PLACEMENT_EVENT = "new-yokosuka:menu-ship-placement";
 
 let menuHarborLoadState = {
   ready: false,
@@ -31,6 +33,22 @@ let menuHarborPlacement = {
   offsetX: 533.54,
   offsetY: 1.5,
   offsetZ: 426.72,
+};
+
+let menuMountainPlacement = {
+  scale: 0.52,
+  yaw: -3.2805,
+  offsetX: 1184.61,
+  offsetY: -189.5,
+  offsetZ: 466.34,
+};
+
+let menuShipPlacement = {
+  scale: 1.45,
+  yaw: -1.9457,
+  offsetX: 378.03,
+  offsetY: -165,
+  offsetZ: 261.45,
 };
 
 export function getMenuDioramaPlacement() {
@@ -61,6 +79,36 @@ export function setMenuHarborPlacement(partial) {
     detail: menuHarborPlacement,
   }));
   return menuHarborPlacement;
+}
+
+export function getMenuMountainPlacement() {
+  return menuMountainPlacement;
+}
+
+export function setMenuMountainPlacement(partial) {
+  menuMountainPlacement = {
+    ...menuMountainPlacement,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_MOUNTAIN_PLACEMENT_EVENT, {
+    detail: menuMountainPlacement,
+  }));
+  return menuMountainPlacement;
+}
+
+export function getMenuShipPlacement() {
+  return menuShipPlacement;
+}
+
+export function setMenuShipPlacement(partial) {
+  menuShipPlacement = {
+    ...menuShipPlacement,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_SHIP_PLACEMENT_EVENT, {
+    detail: menuShipPlacement,
+  }));
+  return menuShipPlacement;
 }
 
 export function getMenuHarborLoadState() {

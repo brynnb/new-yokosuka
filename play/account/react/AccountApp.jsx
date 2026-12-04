@@ -22,13 +22,19 @@ import {
   MENU_DIORAMA_PLACEMENT_EVENT,
   MENU_HARBOR_LOAD_EVENT,
   MENU_HARBOR_PLACEMENT_EVENT,
+  MENU_MOUNTAIN_PLACEMENT_EVENT,
+  MENU_SHIP_PLACEMENT_EVENT,
   getMenuDioramaPlacement,
   getMenuHarborLoadState,
   getMenuHarborPlacement,
+  getMenuMountainPlacement,
+  getMenuShipPlacement,
   readStoredEntryTheme,
   setAccountMenuVisible,
   setMenuDioramaPlacement,
   setMenuHarborPlacement,
+  setMenuMountainPlacement,
+  setMenuShipPlacement,
 } from "../AccountMenuPresentation.js";
 import {
   openSettings,
@@ -1573,7 +1579,9 @@ const MENU_CAM_RIGHT_Z = -0.527;
 function MenuDioramaDebugPanel() {
   const initialDioramaRef = useRef(null);
   const initialHarborRef = useRef(null);
-  const [target, setTarget] = useState("harbor");
+  const initialMountainRef = useRef(null);
+  const initialShipRef = useRef(null);
+  const [target, setTarget] = useState("ship");
   const [diorama, setDiorama] = useState(() => {
     const current = getMenuDioramaPlacement();
     initialDioramaRef.current = { ...current };
@@ -1582,6 +1590,16 @@ function MenuDioramaDebugPanel() {
   const [harbor, setHarbor] = useState(() => {
     const current = getMenuHarborPlacement();
     initialHarborRef.current = { ...current };
+    return current;
+  });
+  const [mountain, setMountain] = useState(() => {
+    const current = getMenuMountainPlacement();
+    initialMountainRef.current = { ...current };
+    return current;
+  });
+  const [ship, setShip] = useState(() => {
+    const current = getMenuShipPlacement();
+    initialShipRef.current = { ...current };
     return current;
   });
   const [open, setOpen] = useState(true);
@@ -1595,17 +1613,33 @@ function MenuDioramaDebugPanel() {
     const curHarbor = getMenuHarborPlacement();
     if (!initialHarborRef.current) initialHarborRef.current = { ...curHarbor };
     setHarbor(curHarbor);
+    const curMountain = getMenuMountainPlacement();
+    if (!initialMountainRef.current) initialMountainRef.current = { ...curMountain };
+    setMountain(curMountain);
+    const curShip = getMenuShipPlacement();
+    if (!initialShipRef.current) initialShipRef.current = { ...curShip };
+    setShip(curShip);
     const onDiorama = (event) => {
       if (event.detail) setDiorama(event.detail);
     };
     const onHarbor = (event) => {
       if (event.detail) setHarbor(event.detail);
     };
+    const onMountain = (event) => {
+      if (event.detail) setMountain(event.detail);
+    };
+    const onShip = (event) => {
+      if (event.detail) setShip(event.detail);
+    };
     window.addEventListener(MENU_DIORAMA_PLACEMENT_EVENT, onDiorama);
     window.addEventListener(MENU_HARBOR_PLACEMENT_EVENT, onHarbor);
+    window.addEventListener(MENU_MOUNTAIN_PLACEMENT_EVENT, onMountain);
+    window.addEventListener(MENU_SHIP_PLACEMENT_EVENT, onShip);
     return () => {
       window.removeEventListener(MENU_DIORAMA_PLACEMENT_EVENT, onDiorama);
       window.removeEventListener(MENU_HARBOR_PLACEMENT_EVENT, onHarbor);
+      window.removeEventListener(MENU_MOUNTAIN_PLACEMENT_EVENT, onMountain);
+      window.removeEventListener(MENU_SHIP_PLACEMENT_EVENT, onShip);
     };
   }, []);
 
@@ -1639,15 +1673,43 @@ function MenuDioramaDebugPanel() {
       if (target === "harbor") {
         const cur = getMenuHarborPlacement();
         if (mode === "pan") {
-          // Slide flat across the water plane (horizontal right + forward; height stays locked).
           const speed = 1.4;
           setMenuHarborPlacement({
             offsetX: +(cur.offsetX + (dx * MENU_CAM_RIGHT_X - dy * MENU_CAM_FWD_X) * speed).toFixed(2),
             offsetZ: +(cur.offsetZ + (dx * MENU_CAM_RIGHT_Z - dy * MENU_CAM_FWD_Z) * speed).toFixed(2),
           });
         } else if (mode === "rotate") {
-          // Rotate yaw only so the harbor stays flat on the water.
           setMenuHarborPlacement({
+            yaw: +(cur.yaw + dx * 0.005).toFixed(4),
+          });
+        }
+        return;
+      }
+      if (target === "mountain") {
+        const cur = getMenuMountainPlacement();
+        if (mode === "pan") {
+          const speed = 2.0;
+          setMenuMountainPlacement({
+            offsetX: +(cur.offsetX + (dx * MENU_CAM_RIGHT_X - dy * MENU_CAM_FWD_X) * speed).toFixed(2),
+            offsetZ: +(cur.offsetZ + (dx * MENU_CAM_RIGHT_Z - dy * MENU_CAM_FWD_Z) * speed).toFixed(2),
+          });
+        } else if (mode === "rotate") {
+          setMenuMountainPlacement({
+            yaw: +(cur.yaw + dx * 0.005).toFixed(4),
+          });
+        }
+        return;
+      }
+      if (target === "ship") {
+        const cur = getMenuShipPlacement();
+        if (mode === "pan") {
+          const speed = 1.1;
+          setMenuShipPlacement({
+            offsetX: +(cur.offsetX + (dx * MENU_CAM_RIGHT_X - dy * MENU_CAM_FWD_X) * speed).toFixed(2),
+            offsetZ: +(cur.offsetZ + (dx * MENU_CAM_RIGHT_Z - dy * MENU_CAM_FWD_Z) * speed).toFixed(2),
+          });
+        } else if (mode === "rotate") {
+          setMenuShipPlacement({
             yaw: +(cur.yaw + dx * 0.005).toFixed(4),
           });
         }
@@ -1685,6 +1747,24 @@ function MenuDioramaDebugPanel() {
         });
         return;
       }
+      if (target === "mountain") {
+        const step = -Math.sign(event.deltaY) * 28;
+        const cur = getMenuMountainPlacement();
+        setMenuMountainPlacement({
+          offsetX: +(cur.offsetX + step * MENU_CAM_FWD_X).toFixed(2),
+          offsetZ: +(cur.offsetZ + step * MENU_CAM_FWD_Z).toFixed(2),
+        });
+        return;
+      }
+      if (target === "ship") {
+        const step = -Math.sign(event.deltaY) * 14;
+        const cur = getMenuShipPlacement();
+        setMenuShipPlacement({
+          offsetX: +(cur.offsetX + step * MENU_CAM_FWD_X).toFixed(2),
+          offsetZ: +(cur.offsetZ + step * MENU_CAM_FWD_Z).toFixed(2),
+        });
+        return;
+      }
       const step = -Math.sign(event.deltaY) * 3.5;
       const cur = getMenuDioramaPlacement();
       setMenuDioramaPlacement({
@@ -1716,6 +1796,10 @@ function MenuDioramaDebugPanel() {
     if (!Number.isFinite(value)) return;
     if (target === "harbor") {
       setMenuHarborPlacement({ [key]: value });
+    } else if (target === "mountain") {
+      setMenuMountainPlacement({ [key]: value });
+    } else if (target === "ship") {
+      setMenuShipPlacement({ [key]: value });
     } else {
       setMenuDioramaPlacement({ [key]: value });
     }
@@ -1740,15 +1824,31 @@ function MenuDioramaDebugPanel() {
       { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((harbor.yaw || 0) * RAD_TO_DEG).toFixed(1) },
       { key: "scale", label: "Scale", min: 0.5, max: 6, step: 0.05, val: harbor.scale },
     ]
-    : [
-      { key: "offsetX", label: "Pos X", min: -250, max: 250, step: 0.5, val: diorama.offsetX },
-      { key: "offsetY", label: "Pos Y", min: -250, max: 120, step: 0.5, val: diorama.offsetY },
-      { key: "offsetZ", label: "Pos Z", min: -250, max: 250, step: 0.5, val: diorama.offsetZ },
-      { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((diorama.yaw || 0) * RAD_TO_DEG).toFixed(1) },
-      { key: "pitch", label: "Pitch (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.pitch || 0) * RAD_TO_DEG).toFixed(1) },
-      { key: "roll", label: "Roll (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.roll || 0) * RAD_TO_DEG).toFixed(1) },
-      { key: "scale", label: "Scale", min: 0.5, max: 20, step: 0.1, val: diorama.scale },
-    ];
+    : target === "mountain"
+      ? [
+        { key: "offsetX", label: "Pos X", min: -500, max: 3000, step: 5, val: mountain.offsetX },
+        { key: "offsetY", label: "Pos Y", min: -350, max: -120, step: 1, val: mountain.offsetY },
+        { key: "offsetZ", label: "Pos Z", min: -1000, max: 2500, step: 5, val: mountain.offsetZ },
+        { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((mountain.yaw || 0) * RAD_TO_DEG).toFixed(1) },
+        { key: "scale", label: "Scale", min: 0.1, max: 2.5, step: 0.02, val: mountain.scale },
+      ]
+      : target === "ship"
+        ? [
+          { key: "offsetX", label: "Pos X", min: -600, max: 1200, step: 2, val: ship.offsetX },
+          { key: "offsetY", label: "Pos Y", min: -240, max: -100, step: 0.5, val: ship.offsetY },
+          { key: "offsetZ", label: "Pos Z", min: -600, max: 1200, step: 2, val: ship.offsetZ },
+          { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((ship.yaw || 0) * RAD_TO_DEG).toFixed(1) },
+          { key: "scale", label: "Scale", min: 0.3, max: 6, step: 0.05, val: ship.scale },
+        ]
+        : [
+          { key: "offsetX", label: "Pos X", min: -250, max: 250, step: 0.5, val: diorama.offsetX },
+          { key: "offsetY", label: "Pos Y", min: -250, max: 120, step: 0.5, val: diorama.offsetY },
+          { key: "offsetZ", label: "Pos Z", min: -250, max: 250, step: 0.5, val: diorama.offsetZ },
+          { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((diorama.yaw || 0) * RAD_TO_DEG).toFixed(1) },
+          { key: "pitch", label: "Pitch (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.pitch || 0) * RAD_TO_DEG).toFixed(1) },
+          { key: "roll", label: "Roll (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.roll || 0) * RAD_TO_DEG).toFixed(1) },
+          { key: "scale", label: "Scale", min: 0.5, max: 20, step: 0.1, val: diorama.scale },
+        ];
 
   const handleCopy = () => {
     const payload = target === "harbor"
@@ -1759,15 +1859,31 @@ function MenuDioramaDebugPanel() {
         offsetY: +harbor.offsetY.toFixed(2),
         offsetZ: +harbor.offsetZ.toFixed(2),
       }, null, 2)
-      : JSON.stringify({
-        scale: +diorama.scale.toFixed(3),
-        yaw: +(diorama.yaw || 0).toFixed(4),
-        pitch: +(diorama.pitch || 0).toFixed(4),
-        roll: +(diorama.roll || 0).toFixed(4),
-        offsetX: +diorama.offsetX.toFixed(2),
-        offsetY: +diorama.offsetY.toFixed(2),
-        offsetZ: +diorama.offsetZ.toFixed(2),
-      }, null, 2);
+      : target === "mountain"
+        ? JSON.stringify({
+          scale: +mountain.scale.toFixed(4),
+          yaw: +(mountain.yaw || 0).toFixed(4),
+          offsetX: +mountain.offsetX.toFixed(2),
+          offsetY: +mountain.offsetY.toFixed(2),
+          offsetZ: +mountain.offsetZ.toFixed(2),
+        }, null, 2)
+        : target === "ship"
+          ? JSON.stringify({
+            scale: +ship.scale.toFixed(4),
+            yaw: +(ship.yaw || 0).toFixed(4),
+            offsetX: +ship.offsetX.toFixed(2),
+            offsetY: +ship.offsetY.toFixed(2),
+            offsetZ: +ship.offsetZ.toFixed(2),
+          }, null, 2)
+          : JSON.stringify({
+            scale: +diorama.scale.toFixed(3),
+            yaw: +(diorama.yaw || 0).toFixed(4),
+            pitch: +(diorama.pitch || 0).toFixed(4),
+            roll: +(diorama.roll || 0).toFixed(4),
+            offsetX: +diorama.offsetX.toFixed(2),
+            offsetY: +diorama.offsetY.toFixed(2),
+            offsetZ: +diorama.offsetZ.toFixed(2),
+          }, null, 2);
     navigator.clipboard?.writeText(payload).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
@@ -1797,6 +1913,24 @@ function MenuDioramaDebugPanel() {
           onClick={() => setTarget("harbor")}
         >
           Harbor
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={target === "mountain"}
+          className={target === "mountain" ? "is-active" : ""}
+          onClick={() => setTarget("mountain")}
+        >
+          Mountain
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={target === "ship"}
+          className={target === "ship" ? "is-active" : ""}
+          onClick={() => setTarget("ship")}
+        >
+          Ship
         </button>
       </div>
       {rows.map((row) => (
@@ -1828,7 +1962,9 @@ function MenuDioramaDebugPanel() {
       <p className="menu-diorama-debug-hint">
         {target === "harbor"
           ? "Flat on water (height locked) · Left-drag: slide · Right-drag: yaw · Wheel: depth"
-          : "Left-drag: pan · Right-drag: rotate · Wheel: depth"}
+          : target === "mountain" || target === "ship"
+            ? "Left-drag: slide on water · Right-drag: yaw · Wheel: depth · Pos Y: height"
+            : "Left-drag: pan · Right-drag: rotate · Wheel: depth"}
       </p>
       <div className="menu-diorama-debug-actions">
         <button
@@ -1843,6 +1979,10 @@ function MenuDioramaDebugPanel() {
           onClick={() => {
             if (target === "harbor") {
               if (initialHarborRef.current) setMenuHarborPlacement(initialHarborRef.current);
+            } else if (target === "mountain") {
+              if (initialMountainRef.current) setMenuMountainPlacement(initialMountainRef.current);
+            } else if (target === "ship") {
+              if (initialShipRef.current) setMenuShipPlacement(initialShipRef.current);
             } else if (initialDioramaRef.current) {
               setMenuDioramaPlacement(initialDioramaRef.current);
             }
@@ -1879,24 +2019,29 @@ export function AccountApp() {
       setAccountMenuVisible(false);
       return;
     }
-    if (screen !== "cutscenes") return;
-    setAccountMenuVisible(true);
-    setIntroAccepted(true);
-  }, [screen]);
+    if (screen === "cutscenes" && !introAccepted) {
+      setIntroAccepted(true);
+    }
+    const wantsMenu = screen !== "entry" || introAccepted;
+    // Keep the splash screen visible behind the loading panel until every
+    // 3D menu asset is 100% ready, then crossfade cleanly to the full menu.
+    setAccountMenuVisible(wantsMenu && harborLoad.ready);
+  }, [screen, introAccepted, harborLoad.ready]);
   if (screen === "closed") {
     return null;
   }
-  let content;
+  const wantsMenu = screen !== "entry" || introAccepted;
+  const waitingForMenuScene = wantsMenu && !harborLoad.ready;
+  let content = null;
   if (screen === "entry" && !introAccepted) {
     content = (
       <IntroPrompt
         onContinue={() => {
-          setAccountMenuVisible(true);
           setIntroAccepted(true);
         }}
       />
     );
-  } else {
+  } else if (!waitingForMenuScene) {
     switch (screen) {
       case "cutscenes":
         content = <CutsceneSelectionScreen />;
@@ -1938,17 +2083,17 @@ export function AccountApp() {
         break;
     }
   }
-  const showMenuBackdrop = !(screen === "entry" && !introAccepted);
+  const showMenuBackdrop = wantsMenu && harborLoad.ready;
   return (
     <>
       <MenuHarborLoadingOverlay
         loadState={harborLoad}
-        visible={showMenuBackdrop && !harborLoad.ready}
+        visible={waitingForMenuScene}
       />
-      {import.meta.env.DEV && showMenuBackdrop && harborLoad.ready && (
+      {import.meta.env.DEV && showMenuBackdrop && (
         <MenuDioramaDebugPanel />
       )}
-      {!showMenuBackdrop && <EntryThemeToggle />}
+      {!wantsMenu && <EntryThemeToggle />}
       {content}
     </>
   );
