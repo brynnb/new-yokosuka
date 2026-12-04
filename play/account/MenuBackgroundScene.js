@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
 import { OFFLINE_MODE, R2_PREFIX, R2_URL } from "../../src/constants.js";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
@@ -17,6 +17,7 @@ import {
 import { sceneryAssetUrl } from "../../src/rendering/SceneryAssetCatalog.js";
 import publishedSceneryCatalog from "../data/scenery-bundles.generated.json" with { type: "json" };
 import { createMenuOceanWater } from "./OceanWater.js";
+import { createHarborForkliftActivity } from "./HarborForkliftActivity.js";
 import {
   MENU_BACKGROUND_COLOR,
   MENU_NIGHT_BACKGROUND_COLOR,
@@ -189,6 +190,14 @@ const MENU_MOUNTAIN_PLACEMENT = {
   offsetX: 1184.61,
   offsetY: -189.5,
   offsetZ: 466.34,
+};
+// Second distant coastal mountain framing the left horizon across the bay.
+const MENU_MOUNTAIN_2_PLACEMENT = {
+  scale: 0.6,
+  yaw: -5.7805,
+  offsetX: -138.71,
+  offsetY: -189.5,
+  offsetZ: 494.21,
 };
 // World-space placement of USS O'Brien (DD-975) replacing the original 975
 // military ship in the foreground harbor channel.
@@ -380,6 +389,7 @@ function createCloudMaterial(scene, starTexture) {
         uniform float time;
         uniform float aspect;
         uniform float darkMode;
+        uniform float opacity;
         uniform sampler2D starTex;
 
         const float TWO_PI = 6.28318530718;
@@ -477,7 +487,7 @@ function createCloudMaterial(scene, starTexture) {
           vec3 dayFinal = mix(daySky, dayCloudColor, density);
 
           if (darkMode <= 0.001) {
-            gl_FragColor = vec4(dayFinal, 1.0);
+            gl_FragColor = vec4(dayFinal, opacity);
             return;
           }
 
@@ -532,18 +542,19 @@ function createCloudMaterial(scene, starTexture) {
           nightFinal += starTint * stars * twinkle * starHorizonFade * 1.15 * (1.0 - nightCloudAlpha * 0.88);
           nightFinal = mix(nightFinal, nightCloudColor, nightCloudAlpha);
 
-          gl_FragColor = vec4(mix(dayFinal, nightFinal, darkMode), 1.0);
+          gl_FragColor = vec4(mix(dayFinal, nightFinal, darkMode), opacity);
         }
       `,
     },
     {
       attributes: ["position", "uv"],
-      uniforms: ["worldViewProjection", "time", "aspect", "darkMode"],
+      uniforms: ["worldViewProjection", "time", "aspect", "darkMode", "opacity"],
       samplers: ["starTex"],
-      needAlphaBlending: false,
+      needAlphaBlending: true,
     },
   );
   material.backFaceCulling = false;
+  material.setFloat("opacity", 1.0);
   if (starTexture) {
     material.setTexture("starTex", starTexture);
   }
@@ -565,7 +576,7 @@ export class MenuBackgroundScene {
     this.previousTime = performance.now();
     this.darkModeTarget = getEntryTheme() === "dark" ? 1 : 0;
     this.darkModeBlend = this.darkModeTarget;
-    this.scene = new BABYLON.Scene(engine);
+    this.scene = new BABYLON.Scene(engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     this.scene.clearColor = new BABYLON.Color4(
       MENU_BACKGROUND_COLOR.red,
       MENU_BACKGROUND_COLOR.green,
@@ -599,6 +610,7 @@ export class MenuBackgroundScene {
       this.scene,
     );
     this.cloudPlane.position.z = 0;
+    this.cloudPlane.alphaIndex = 0;
     this.cloudMaterial = createCloudMaterial(this.scene, this.starTexture);
     this.cloudMaterial.setFloat("darkMode", this.darkModeBlend);
     this.cloudPlane.material = this.cloudMaterial;
@@ -666,7 +678,7 @@ export class MenuBackgroundScene {
     this.logoGlow.intensity = 0.2;
     this.logoGlow.addIncludedOnlyMesh(this.logoPlane);
 
-    this.wordmarkScene = new BABYLON.Scene(engine);
+    this.wordmarkScene = new BABYLON.Scene(engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     this.wordmarkScene.autoClear = false;
     this.wordmarkScene.autoClearDepthAndStencil = true;
     this.wordmarkCamera = new BABYLON.FreeCamera(
@@ -742,6 +754,7 @@ export class MenuBackgroundScene {
     });
 
     this.accountMenuVisible = accountMenuIsVisible();
+    this.splashFade = this.accountMenuVisible ? 0 : 1;
     this.pendingSplashVeil = false;
     this.splashVeilCanvas = null;
     this.splashVeilTimer = null;
@@ -751,16 +764,17 @@ export class MenuBackgroundScene {
 
     // Live 3D in-game atmospheric sky dome shown behind the transparent-sky
     // Yokosuka harbor foreground once the account/character menu is open.
-    this.skyDomeScene = new BABYLON.Scene(engine);
+    this.skyDomeScene = new BABYLON.Scene(engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     this.skyDomeScene.autoClear = true;
     this.skyDomeScene.clearColor = new BABYLON.Color4(0.14, 0.08, 0.05, 1);
     // Warm dusk ambient lifted enough so backlit pine needles keep green detail
     // while keeping strong sunset contrast across the harbor and ocean.
     this.skyDomeScene.ambientColor = new BABYLON.Color3(0.24, 0.19, 0.15);
-    // Exponential golden-amber sunset haze separating foreground, ship, harbor, and mountain.
+    // Light atmospheric sunset haze so distant mountains stay crisp and match
+    // the harbor rather than washing out into thick orange fog.
     this.skyDomeScene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
-    this.skyDomeScene.fogColor = new BABYLON.Color3(0.76, 0.42, 0.20);
-    this.skyDomeScene.fogDensity = 0.00052;
+    this.skyDomeScene.fogColor = new BABYLON.Color3(0.72, 0.50, 0.34);
+    this.skyDomeScene.fogDensity = 0.00026;
     this.skyDomeCamera = new BABYLON.FreeCamera(
       "menu_sky_dome_camera",
       BABYLON.Vector3.Zero(),
@@ -775,7 +789,7 @@ export class MenuBackgroundScene {
     this.skyDomeScene.activeCamera = this.skyDomeCamera;
     this.skyDome = createAtmosphericSkyDome(this.skyDomeScene);
     this.skyDome.applyFog = false;
-    this.skyDome.metadata?.atmosphericSky?.setMode("sunset", 1);
+    this.skyDome.metadata?.atmosphericSky?.setMode("menuSunset", 1);
     this.harborWater = createMenuOceanWater(this.skyDomeScene, this.skyDome);
     if (this.harborWater?.mesh) {
       this.harborWater.mesh.applyFog = false;
@@ -819,6 +833,54 @@ export class MenuBackgroundScene {
     this.foregroundShadowGenerator.normalBias = 0.02;
     this.foregroundShadowGenerator.setDarkness(0.32);
 
+    // Dedicated golden-hour lighting + static shadow map exclusively for the
+    // harbor buildings: a raking warm-orange sunset key against a cool slate-blue
+    // dusk fill so building walls show distinct sunlit vs. shadowed faces, cast
+    // real shadows across docks/roofs, and catch grazing golden rooftop glints.
+    this.harborRakingSunDir = new BABYLON.Vector3(0.76, 0.22, 0.61).normalize();
+    this.harborBuildingHemiLight = new BABYLON.HemisphericLight(
+      "menu_harbor_buildings_hemi",
+      new BABYLON.Vector3(-0.45, 0.85, -0.45).normalize(),
+      this.skyDomeScene,
+    );
+    this.harborBuildingHemiLight.intensity = 1.32;
+    this.harborBuildingHemiLight.diffuse = new BABYLON.Color3(0.94, 0.88, 0.84);
+    this.harborBuildingHemiLight.groundColor = new BABYLON.Color3(0.56, 0.48, 0.42);
+    this.harborBuildingHemiLight.specular = BABYLON.Color3.Black();
+    this.harborBuildingHemiLight.includedOnlyMeshes = [];
+
+    this.harborBuildingSunLight = new BABYLON.DirectionalLight(
+      "menu_harbor_buildings_sun",
+      this.harborRakingSunDir.scale(-1),
+      this.skyDomeScene,
+    );
+    this.harborBuildingSunLight.position = new BABYLON.Vector3(533, -150, 426).add(
+      this.harborRakingSunDir.scale(480),
+    );
+    this.harborBuildingSunLight.intensity = 1.95;
+    this.harborBuildingSunLight.diffuse = new BABYLON.Color3(1.0, 0.68, 0.36);
+    this.harborBuildingSunLight.specular = new BABYLON.Color3(0.92, 0.66, 0.34);
+    this.harborBuildingSunLight.shadowMinZ = 80;
+    this.harborBuildingSunLight.shadowMaxZ = 1050;
+    this.harborBuildingSunLight.shadowFrustumSize = 660;
+    this.harborBuildingSunLight.includedOnlyMeshes = [];
+
+    this.harborShadowGenerator = new BABYLON.ShadowGenerator(
+      2048,
+      this.harborBuildingSunLight,
+    );
+    this.harborShadowGenerator.usePercentageCloserFiltering = true;
+    this.harborShadowGenerator.filteringQuality =
+      BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+    this.harborShadowGenerator.bias = 0.0012;
+    this.harborShadowGenerator.normalBias = 0.03;
+    this.harborShadowGenerator.setDarkness(0.72);
+    const harborShadowMap = this.harborShadowGenerator.getShadowMap();
+    if (harborShadowMap) {
+      harborShadowMap.refreshRate =
+        BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+    }
+
     // Filmic ACES tone mapping, soft golden bloom (sun, water glint, lit harbor
     // windows), warm sunset color grading, and subtle edge vignette.
     this.menuPostPipeline = new BABYLON.DefaultRenderingPipeline(
@@ -846,12 +908,12 @@ export class MenuBackgroundScene {
     imgProc.vignetteColor = new BABYLON.Color4(0.06, 0.03, 0.02, 0);
     imgProc.colorCurvesEnabled = true;
     const curves = new BABYLON.ColorCurves();
-    curves.highlightsHue = 30;
-    curves.highlightsDensity = 24;
-    curves.highlightsSaturation = 18;
-    curves.shadowsHue = 22;
-    curves.shadowsDensity = 20;
-    curves.shadowsSaturation = 10;
+    curves.highlightsHue = 28;
+    curves.highlightsDensity = 10;
+    curves.highlightsSaturation = 12;
+    curves.shadowsHue = 280;
+    curves.shadowsDensity = 10;
+    curves.shadowsSaturation = 8;
     imgProc.colorCurves = curves;
 
     this.harborRoot = new BABYLON.TransformNode(
@@ -860,11 +922,18 @@ export class MenuBackgroundScene {
     );
     this.harborRoot.setEnabled(false);
     this.harborBundle = null;
+    this.harborForkliftActivity = null;
+    this.harborStaticReflectionMeshes = [];
     this.mountainRoot = new BABYLON.TransformNode(
       "menu_distant_mountain_root",
       this.skyDomeScene,
     );
     this.mountainRoot.setEnabled(false);
+    this.mountain2Root = new BABYLON.TransformNode(
+      "menu_distant_mountain_2_root",
+      this.skyDomeScene,
+    );
+    this.mountain2Root.setEnabled(false);
     this.mountainMeshes = [];
     this.mountainPlacement = { ...MENU_MOUNTAIN_PLACEMENT };
     this.shipRoot = new BABYLON.TransformNode(
@@ -954,10 +1023,13 @@ export class MenuBackgroundScene {
 
     this.onAccountMenuVisibility = (event) => {
       const nextVisible = Boolean(event.detail?.visible);
-      if (nextVisible && !this.accountMenuVisible && !this.reducedInterfaceMotion) {
-        this.pendingSplashVeil = true;
+      if (nextVisible && !this.accountMenuVisible) {
+        this.splashFade = this.reducedInterfaceMotion ? 0 : 1;
+        this.harborWater?.refreshStaticReflection?.();
       } else if (!nextVisible) {
+        this.splashFade = 1;
         this.clearSplashVeil();
+        this.applyThemeBlend(this.darkModeBlend);
       }
       this.accountMenuVisible = nextVisible;
       this.wordmarkTargetAlpha = this.accountMenuVisible ? 0 : 0.9;
@@ -1085,6 +1157,8 @@ export class MenuBackgroundScene {
     if (!ctx) return;
     ctx.drawImage(this.canvas, 0, 0, width, height);
     document.body.appendChild(veil);
+    // Force initial opacity: 1 style flush so the CSS transition always animates smoothly.
+    void veil.offsetWidth;
     this.splashVeilCanvas = veil;
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -1096,7 +1170,7 @@ export class MenuBackgroundScene {
       if (this.splashVeilCanvas === veil) {
         this.clearSplashVeil();
       }
-    }, 820);
+    }, 1250);
   }
 
   applyHarborPlacement({ keepUnfrozen = false } = {}) {
@@ -1542,20 +1616,74 @@ export class MenuBackgroundScene {
       for (const mesh of result.meshes) mesh.dispose();
       return;
     }
-    this.mountainMeshes = result.meshes;
+    this.mountainMeshes = [...result.meshes];
+    const tunedMountainMats = new Set();
+    const topLevelRoots = [];
     for (const mesh of result.meshes) {
       mesh.isPickable = false;
       if (!mesh.parent) {
         mesh.parent = this.mountainRoot;
+        topLevelRoots.push(mesh);
       }
       const mat = mesh.material;
-      if (mat) {
+      if (mat && !tunedMountainMats.has(mat)) {
+        tunedMountainMats.add(mat);
         if ("metallic" in mat) mat.metallic = 0;
-        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.9, 0.92);
+        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.9, 0.94);
+        // Cool and slightly desaturate the warm brown rock albedo so the
+        // mountains match the harbor's dusk stone palette instead of turning sepia.
+        if ("albedoColor" in mat) {
+          mat.albedoColor = new BABYLON.Color3(0.64, 0.72, 0.86);
+        }
         if ("ambientColor" in mat) {
-          mat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+          mat.ambientColor = new BABYLON.Color3(0.32, 0.36, 0.48);
+        }
+        if ("emissiveColor" in mat) {
+          mat.emissiveColor = new BABYLON.Color3(0.03, 0.038, 0.055);
         }
       }
+    }
+    // Second coastal mountain instance on the left horizon (reuses the same
+    // geometry and material with zero extra download).
+    for (const rootMesh of topLevelRoots) {
+      const cloned = rootMesh.clone(`${rootMesh.name}_mtn2`, this.mountain2Root);
+      if (cloned) {
+        cloned.isPickable = false;
+        this.mountainMeshes.push(cloned);
+        for (const child of cloned.getChildMeshes(false)) {
+          child.isPickable = false;
+          this.mountainMeshes.push(child);
+        }
+      }
+    }
+    if (this.mountain2Root) {
+      const m2 = MENU_MOUNTAIN_2_PLACEMENT;
+      this.mountain2Root.position.set(m2.offsetX, m2.offsetY, m2.offsetZ);
+      this.mountain2Root.rotation.set(0, m2.yaw, 0);
+      this.mountain2Root.scaling.set(m2.scale, m2.scale * 0.72, m2.scale);
+      this.mountain2Root.computeWorldMatrix(true);
+      this.mountain2Root.setEnabled(true);
+    }
+    // Route both mountains through the harbor's cool-dusk / raking-sun light rig
+    // so they share the exact same color temperature as the harbor buildings.
+    const mountainDrawable = this.mountainMeshes.filter((m) => m.getTotalVertices() > 0);
+    if (mountainDrawable.length > 0) {
+      this.harborBuildingHemiLight.includedOnlyMeshes = [
+        ...this.harborBuildingHemiLight.includedOnlyMeshes,
+        ...mountainDrawable,
+      ];
+      this.harborBuildingSunLight.includedOnlyMeshes = [
+        ...this.harborBuildingSunLight.includedOnlyMeshes,
+        ...mountainDrawable,
+      ];
+      this.harborHemiLight.excludedMeshes = [
+        ...this.harborHemiLight.excludedMeshes,
+        ...mountainDrawable,
+      ];
+      this.harborSunLight.excludedMeshes = [
+        ...this.harborSunLight.excludedMeshes,
+        ...mountainDrawable,
+      ];
     }
     this.applyMountainPlacement();
     this.mountainRoot.setEnabled(true);
@@ -1673,6 +1801,9 @@ export class MenuBackgroundScene {
       }
       this.harborBundle = bundle;
 
+      const harborLitMeshes = [];
+      const tunedHarborMats = new Set();
+
       for (const root of bundle.roots) {
         const modelName = (root.metadata?.model || root.name || "").toUpperCase();
         const enabled = !MENU_HARBOR_HIDDEN_LAYERS.has(modelName);
@@ -1690,23 +1821,92 @@ export class MenuBackgroundScene {
           }
         }
         root.parent = this.harborRoot;
+        if (!enabled) continue;
         // Make the nighttime lit-window / harbor-lamp overlay self-illuminated
         // so interior windows glow warmly from inside even on shadowed walls.
-        if (enabled && modelName === "S2_MFSY_MAP13.MT5") {
+        if (modelName === "S2_MFSY_MAP13.MT5") {
           for (const mesh of root.getChildMeshes(false)) {
+            if (!mesh.isEnabled(false)) continue;
             const mat = mesh.material;
             if (!mat) continue;
             if ("emissiveTexture" in mat && !mat.emissiveTexture && mat.diffuseTexture) {
               mat.emissiveTexture = mat.diffuseTexture;
             }
             if ("emissiveColor" in mat) {
-              mat.emissiveColor = new BABYLON.Color3(1.35, 1.05, 0.65);
+              mat.emissiveColor = new BABYLON.Color3(1.55, 1.12, 0.58);
+            }
+          }
+          continue;
+        }
+        const isHarborGroundLayer = modelName === "S2_MFSY_MAP04.MT5" || modelName === "S2_MFSY_MAP10.MT5";
+        for (const mesh of root.getChildMeshes(false)) {
+          if (!mesh.isEnabled(false) || mesh.getTotalVertices() === 0) continue;
+          harborLitMeshes.push(mesh);
+          const mat = mesh.material;
+          if (mat && !tunedHarborMats.has(mat)) {
+            tunedHarborMats.add(mat);
+            if (isHarborGroundLayer) {
+              // Keep horizontal concrete dock/yard surfaces matte and grounded
+              // so they don't blow out under the sky fill light.
+              if ("diffuseColor" in mat) {
+                mat.diffuseColor = new BABYLON.Color3(0.62, 0.60, 0.58);
+              }
+              if ("emissiveColor" in mat) {
+                mat.emissiveColor = new BABYLON.Color3(0.04, 0.04, 0.045);
+              }
+              if ("ambientColor" in mat) {
+                mat.ambientColor = new BABYLON.Color3(0.34, 0.34, 0.36);
+              }
+              if ("specularColor" in mat) {
+                mat.specularColor = new BABYLON.Color3(0.05, 0.04, 0.02);
+              }
+              if ("specularPower" in mat) {
+                mat.specularPower = 64;
+              }
+              continue;
+            }
+            // Keep twoSidedLighting enabled (Dreamcast MT5 building normals rely
+            // on it so camera-facing walls don't crush to black) and lift the
+            // diffuse/emissive floor so buildings stay bright and legible.
+            if ("emissiveColor" in mat) {
+              mat.emissiveColor = new BABYLON.Color3(0.16, 0.14, 0.12);
+            }
+            if ("ambientColor" in mat) {
+              mat.ambientColor = new BABYLON.Color3(0.55, 0.52, 0.50);
+            }
+            // Broad grazing sunset sheen so flat horizontal rooftops catch warm
+            // golden light from the low sunset sun without blowing out to white.
+            if ("specularColor" in mat) {
+              mat.specularColor = new BABYLON.Color3(0.58, 0.40, 0.22);
+            }
+            if ("specularPower" in mat) {
+              mat.specularPower = 11;
             }
           }
         }
       }
+      // Spawn animated dock forklift stacking crates on the waterfront apron.
+      this.harborForkliftActivity = createHarborForkliftActivity(
+        this.skyDomeScene,
+        this.harborRoot,
+      );
+      const allHarborLitMeshes = [
+        ...harborLitMeshes,
+        ...this.harborForkliftActivity.meshes,
+      ];
+      if (allHarborLitMeshes.length > 0) {
+        this.harborBuildingHemiLight.includedOnlyMeshes = allHarborLitMeshes;
+        this.harborBuildingSunLight.includedOnlyMeshes = allHarborLitMeshes;
+        this.harborHemiLight.excludedMeshes = allHarborLitMeshes;
+        this.harborSunLight.excludedMeshes = allHarborLitMeshes;
+      }
+      this.harborStaticReflectionMeshes = harborLitMeshes;
       this.applyHarborPlacement();
       this.harborRoot.setEnabled(true);
+      const harborShadowMap = this.harborShadowGenerator?.getShadowMap();
+      if (harborShadowMap) {
+        harborShadowMap.resetRefreshCounter();
+      }
 
       setMenuHarborLoadState({
         progress: 0.78,
@@ -1721,6 +1921,10 @@ export class MenuBackgroundScene {
       });
       await this.loadDistantMountain(signal);
       if (signal?.aborted) return;
+      this.harborWater?.setStaticReflectionMeshes?.([
+        ...this.harborStaticReflectionMeshes,
+        ...this.mountainMeshes.filter((m) => m.getTotalVertices() > 0),
+      ]);
 
       setMenuHarborLoadState({
         progress: 0.90,
@@ -1813,15 +2017,6 @@ export class MenuBackgroundScene {
     }
 
     if (this.accountMenuVisible) {
-      if (this.pendingSplashVeil) {
-        this.pendingSplashVeil = false;
-        // Render one crisp splash frame, snapshot it onto the top veil canvas,
-        // and immediately render the live harbor water + sky underneath it.
-        this.cloudMaterial.setFloat("time", this.elapsedSeconds);
-        this.scene.render();
-        this.wordmarkScene.render();
-        this.captureSplashVeil();
-      }
       const windSpeed = Math.max(0, Number(this.windSettings?.speed) || 0);
       if (!this.reducedInterfaceMotion) {
         this.windElapsedSeconds += frameSeconds * windSpeed;
@@ -1847,12 +2042,50 @@ export class MenuBackgroundScene {
           this.shipRoot.position.y = this.shipPlacement.offsetY + heave;
         }
       }
+      if (this.harborForkliftActivity) {
+        this.harborForkliftActivity.update(
+          this.reducedInterfaceMotion ? 0 : frameSeconds,
+          this.elapsedSeconds,
+        );
+      }
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
+
+      // Smooth 1.15-second live GPU crossfade: keep the spinning Phoenix logo
+      // and drifting clouds fading smoothly over the live 3D harbor scene.
+      if (this.splashFade > 0) {
+        const fadeStep = this.reducedInterfaceMotion
+          ? this.splashFade
+          : frameSeconds / 1.15;
+        this.splashFade = Math.max(0, this.splashFade - fadeStep);
+        const s = this.splashFade;
+        const alpha = s * s * (3 - 2 * s);
+        if (alpha > 0.002) {
+          const t = this.darkModeBlend;
+          const baseLogoAlpha = 1.0 + (0.34 - 1.0) * t;
+          const baseDepthAlpha = 0.24 + (0.09 - 0.24) * t;
+          this.scene.autoClear = false;
+          this.scene.autoClearDepthAndStencil = true;
+          this.cloudMaterial.setFloat("time", this.elapsedSeconds);
+          this.cloudMaterial.setFloat("opacity", alpha);
+          this.logoMaterial.alpha = baseLogoAlpha * alpha;
+          this.logoGlow.intensity = (0.2 + (0.08 - 0.2) * t) * alpha;
+          for (const plane of this.logoDepthPlanes) {
+            plane.material.alpha = baseDepthAlpha * alpha;
+          }
+          this.logoRoot.rotation.z = -this.elapsedSeconds * Math.PI / 120;
+          this.scene.render();
+          this.wordmarkMaterial.alpha = 0.9 * alpha;
+          this.wordmarkShadowMaterial.alpha = 0.62 * t * alpha;
+          this.wordmarkScene.render();
+        }
+      }
       return;
     }
 
+    this.scene.autoClear = true;
+    this.cloudMaterial.setFloat("opacity", 1.0);
     this.cloudMaterial.setFloat("time", this.elapsedSeconds);
     this.logoRoot.rotation.z = -this.elapsedSeconds * Math.PI / 120;
     this.scene.render();
@@ -1914,6 +2147,9 @@ export class MenuBackgroundScene {
     }
     this.plantsWindPlugin = null;
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
+    this.harborForkliftActivity?.dispose();
+    this.harborForkliftActivity = null;
+    this.harborStaticReflectionMeshes = [];
     this.harborBundle?.dispose();
     this.harborBundle = null;
     for (const mesh of this.mountainMeshes) {
@@ -1922,6 +2158,8 @@ export class MenuBackgroundScene {
     this.mountainMeshes = [];
     this.mountainRoot?.dispose();
     this.mountainRoot = null;
+    this.mountain2Root?.dispose();
+    this.mountain2Root = null;
     for (const mesh of this.shipMeshes) {
       mesh.dispose();
     }
@@ -1942,6 +2180,12 @@ export class MenuBackgroundScene {
     this.dioramaRoot = null;
     this.menuPostPipeline?.dispose();
     this.menuPostPipeline = null;
+    this.harborShadowGenerator?.dispose();
+    this.harborShadowGenerator = null;
+    this.harborBuildingHemiLight?.dispose();
+    this.harborBuildingHemiLight = null;
+    this.harborBuildingSunLight?.dispose();
+    this.harborBuildingSunLight = null;
     this.foregroundShadowGenerator?.dispose();
     this.foregroundShadowGenerator = null;
     this.harborHemiLight?.dispose();

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import { seasonPresets } from "../constants.js";
 
 // Sky textures:
@@ -114,6 +114,38 @@ export const SKY_MODE_PRESETS = Object.freeze({
     cloudSpeed: 0.00080,
     cloudScale: 0.066,
     cloudDetailContrast: 1.42,
+    starIntensity: 0.0,
+  }),
+  menuSunset: Object.freeze({
+    zenithColor: Object.freeze([0.14, 0.14, 0.42]),
+    midSkyColor: Object.freeze([0.62, 0.24, 0.56]),
+    horizonColor: Object.freeze([0.98, 0.44, 0.30]),
+    horizonBandColor: Object.freeze([0.96, 0.38, 0.26]),
+    nadirColor: Object.freeze([0.24, 0.14, 0.28]),
+    horizonFalloff: 2.35,
+    horizonBandSharpness: 8.5,
+    sunDirection: Object.freeze([0.78, 0.048, 0.62]),
+    sunDiscColor: Object.freeze([1.0, 0.98, 0.86]),
+    sunHaloColor: Object.freeze([1.0, 0.48, 0.20]),
+    sunDiscIntensity: 2.85,
+    sunHaloStrength: 0.56,
+    sunHaloG: 0.82,
+    sunCosHalfApex: 0.99956,
+    sunRayStrength: 0.68,
+    moonDirection: Object.freeze([-0.62, 0.42, -0.66]),
+    moonColor: Object.freeze([0.78, 0.84, 0.96]),
+    moonIntensity: 0.0,
+    cloudLitColor: Object.freeze([0.98, 0.40, 0.62]),
+    cloudShadowColor: Object.freeze([0.24, 0.14, 0.40]),
+    cloudRimColor: Object.freeze([1.0, 0.72, 0.36]),
+    cloudCoverage: 0.58,
+    cloudOpacity: 0.95,
+    cloudHorizonBoost: 0.18,
+    cloudShadowStrength: 1.75,
+    cloudSilverLining: 0.88,
+    cloudSpeed: 0.00072,
+    cloudScale: 0.062,
+    cloudDetailContrast: 1.48,
     starIntensity: 0.0,
   }),
   evening: Object.freeze({
@@ -377,6 +409,7 @@ ${volumeSamplerDecls}
   uniform float uSunHaloStrength;
   uniform float uSunHaloG;
   uniform float uSunCosHalfApex;
+  uniform float uSunRayStrength;
 
   uniform vec3 uMoonDirection;
   uniform vec3 uMoonColor;
@@ -563,15 +596,39 @@ ${volumeSamplerFns}
     float coreIntensity = uSunDiscIntensity * (0.68 + 0.95 * limb);
 
     // Tight inner corona & mid-range atmospheric aureole smoothly dissolve the disc edge into the sky
-    float innerCorona = exp(-rSun * 1.25) * 0.72;
-    float midAureole = exp(-rSun * 0.38) * 0.26;
-    vec3 coronaColor = mix(uSunHaloColor, uSunDiscColor, 0.55) * innerCorona
-      + uSunHaloColor * midAureole;
+    float innerCorona = exp(-rSun * 1.15) * (0.72 + 0.55 * uSunRayStrength);
+    float midAureole = exp(-rSun * 0.34) * (0.26 + 0.34 * uSunRayStrength);
+    float wideBloom = exp(-rSun * 0.14) * 0.22 * uSunRayStrength;
+    vec3 coronaColor = mix(uSunHaloColor, vec3(1.0, 0.96, 0.78), 0.62) * innerCorona
+      + mix(uSunHaloColor, uSunDiscColor, 0.35) * midAureole
+      + uSunHaloColor * wideBloom;
 
-    float discVisibility = smoothstep(-0.02, 0.05, elev);
+    float discVisibility = smoothstep(-0.02, 0.035, elev);
     vec3 rawSun = (sunCoreColor * discEdge * coreIntensity + coronaColor * uSunDiscIntensity) * discVisibility;
-    // Soft highlight rolloff preserves fiery rim saturation instead of clipping flat yellow
-    vec3 sunDisc = rawSun / (1.0 + rawSun * 0.22);
+    // Soft highlight rolloff preserves fiery rim saturation while allowing an
+    // incandescent white-gold core gradient when uSunRayStrength > 0.
+    vec3 sunDisc = rawSun / (1.0 + rawSun * mix(0.22, 0.12, uSunRayStrength));
+
+    // Radial crepuscular sun rays fanning outward from a low horizon sunset sun
+    vec3 sunRaysColor = vec3(0.0);
+    if (uSunRayStrength > 0.001 && elev > -0.01 && viewDotSun > 0.45) {
+      vec3 sunRight = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir));
+      vec3 sunUp = normalize(cross(sunDir, sunRight));
+      float lx = dot(dir, sunRight);
+      float ly = dot(dir, sunUp);
+      float rayAng = atan(ly, lx);
+      float rayT = uTime * 0.08;
+      float r1 = 0.5 + 0.5 * sin(rayAng * 9.0 + rayT * 0.7);
+      float r2 = 0.5 + 0.5 * sin(rayAng * 17.0 - rayT * 0.5 + 1.4);
+      float r3 = 0.5 + 0.5 * sin(rayAng * 29.0 + rayT * 0.3 + 2.7);
+      float shafts = pow(r1 * 0.48 + r2 * 0.34 + r3 * 0.18, 2.4);
+      // Fan upward & diagonally across the sky above the horizon
+      float radialFade = exp(-sunAngle * 3.1) * smoothstep(0.012, 0.055, sunAngle);
+      float upwardMask = smoothstep(-0.01, 0.06, elev) * (0.45 + 0.55 * smoothstep(-0.15, 0.45, ly));
+      float rayVal = shafts * radialFade * upwardMask * uSunRayStrength * 0.95;
+      vec3 rayTint = mix(vec3(1.0, 0.56, 0.32), vec3(1.0, 0.90, 0.62), exp(-sunAngle * 4.5));
+      sunRaysColor = rayTint * rayVal;
+    }
 
     // --- 3. Night Starfield (UE T_Sky_Stars) + Luminous Soft-Edged Moon ---
     vec3 celestialColor = sunDisc;
@@ -716,7 +773,18 @@ ${volumeSamplerFns}
               // Sculptural ambient shading: bright sunlit crowns + subtle tuft relief on undersides
               float heightLight = mix(0.24, 1.0, pow(hFrac, 0.58));
               float litMix = clamp(sunTerm * 0.72 + heightLight * 0.28, 0.0, 1.0);
-              vec3 sampleCol = mix(uCloudShadowColor, uCloudLitColor, litMix);
+              vec3 dynLitColor = uCloudLitColor;
+              vec3 dynShadowColor = uCloudShadowColor;
+              if (uSunRayStrength > 0.001) {
+                // Rich sunset cloud gradient: fiery peach-gold near the low sun,
+                // rosy pink-magenta across mid-sky, deep purple-indigo overhead.
+                float sunProx = pow(max(0.0, cloudCosTheta), 3.0) * (1.0 - smoothstep(0.05, 0.42, elev));
+                float highViolet = smoothstep(0.14, 0.52, elev);
+                dynLitColor = mix(uCloudLitColor, vec3(0.62, 0.34, 0.62), highViolet * 0.58);
+                dynLitColor = mix(dynLitColor, vec3(1.0, 0.66, 0.32), sunProx * 0.85);
+                dynShadowColor = mix(uCloudShadowColor, vec3(0.15, 0.12, 0.28), highViolet * 0.55);
+              }
+              vec3 sampleCol = mix(dynShadowColor, dynLitColor, litMix);
               sampleCol += uCloudRimColor * silverBase * (0.24 + 0.76 * beer) * (0.45 + 0.55 * heightLight);
 
               // Energy-conserving transmittance step
@@ -735,11 +803,23 @@ ${volumeSamplerFns}
 
           // Distance aerial perspective blends distant clouds smoothly into horizon haze
           float aerialHaze = exp(-max(0.0, firstHitDist - 8.0) * 0.048);
-          float horizonFade = smoothstep(0.015, 0.11, elev);
+          // When the sun sits low beneath the clouds, keep a clean glowing band
+          // above the sea horizon so the sun shines unobstructed under the cloud deck.
+          float horizonFade = uSunRayStrength > 0.001
+            ? smoothstep(0.052, 0.145, elev)
+            : smoothstep(0.015, 0.11, elev);
           vec3 finalCloud = mix(uHorizonColor, cloudRgb, mix(0.20, 1.0, aerialHaze));
           color = mix(color, finalCloud, cloudAlpha * horizonFade);
+          // Let crepuscular sun shafts stream across cloud breaks & glowing undersides
+          color += sunRaysColor * mix(0.32, 1.0, transmittance);
+        } else {
+          color += sunRaysColor;
         }
+      } else {
+        color += sunRaysColor;
       }
+    } else {
+      color += sunRaysColor;
     }
 
     // --- 5. Seamless Lower Hemisphere / Nadir Ground Haze ---
@@ -1126,6 +1206,7 @@ export function applyAtmosphericSkyUniforms(skyDome, skyState) {
   setFloatUniform(material, cache, "uSunHaloStrength", params.sunHaloStrength);
   setFloatUniform(material, cache, "uSunHaloG", params.sunHaloG);
   setFloatUniform(material, cache, "uSunCosHalfApex", params.sunCosHalfApex);
+  setFloatUniform(material, cache, "uSunRayStrength", params.sunRayStrength ?? 0);
 
   setVec3Uniform(material, cache, "uMoonDirection", params.moonDirection);
   setVec3Uniform(material, cache, "uMoonColor", params.moonColor);
@@ -1193,6 +1274,7 @@ export function createAtmosphericSkyDome(scene) {
         "uSunHaloStrength",
         "uSunHaloG",
         "uSunCosHalfApex",
+        "uSunRayStrength",
         "uMoonDirection",
         "uMoonColor",
         "uMoonIntensity",

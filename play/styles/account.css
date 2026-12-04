@@ -149,7 +149,7 @@ body.account-settings-open #account-ui-root .entry-theme-toggle {
 }
 
 .account-shell-reveal {
-  animation: account-shell-reveal 180ms ease-out both;
+  animation: account-shell-reveal 950ms ease-out both;
 }
 
 @keyframes account-intro-pulse {

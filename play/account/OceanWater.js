@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 // WebGL2 port of the Babylon.js FFT Ocean Demo (Popov72/OceanDemo, based on
 // gasgiant/FFT-Ocean). Synthesizes tileable JONSWAP/Phillips ocean height,
@@ -11,7 +11,7 @@ const FFT_SIZE = 128;
 const GRAVITY = 9.81;
 const TWO_PI = Math.PI * 2;
 const HARBOR_WATER_LEVEL = -165;
-const HARBOR_SUN_DIRECTION = new BABYLON.Vector3(0.76, 0.14, 0.63).normalize();
+const HARBOR_SUN_DIRECTION = new BABYLON.Vector3(0.78, 0.048, 0.62).normalize();
 
 function mulberry32(seed) {
   let state = seed >>> 0;
@@ -293,6 +293,8 @@ uniform float uTime;
 uniform vec3 uSunDir;
 uniform sampler2D uFftTexA;
 uniform sampler2D uFftTexB;
+uniform sampler2D uHarborReflTex;
+uniform float uHasHarborRefl;
 uniform sampler2D uShipReflTex;
 uniform float uHasShipRefl;
 
@@ -309,28 +311,30 @@ vec3 sampleSunsetSkyReflection(vec3 reflDir, float t) {
   vec3 d = normalize(vec3(reflDir.x, max(reflDir.y, 0.004), reflDir.z));
   float elev = clamp(d.y, 0.0, 1.0);
 
-  vec3 horizon = vec3(0.96, 0.56, 0.25);
-  vec3 lowSky = vec3(0.84, 0.44, 0.24);
-  vec3 midSky = vec3(0.46, 0.34, 0.36);
-  vec3 zenith = vec3(0.22, 0.27, 0.40);
+  vec3 horizon = vec3(0.98, 0.46, 0.28);
+  vec3 lowSky = vec3(0.86, 0.36, 0.42);
+  vec3 midSky = vec3(0.46, 0.24, 0.44);
+  vec3 zenith = vec3(0.16, 0.14, 0.34);
 
-  vec3 sky = mix(horizon, lowSky, smoothstep(0.0, 0.08, elev));
-  sky = mix(sky, midSky, smoothstep(0.06, 0.26, elev));
-  sky = mix(sky, zenith, smoothstep(0.22, 0.72, elev));
+  vec3 sky = mix(horizon, lowSky, smoothstep(0.0, 0.09, elev));
+  sky = mix(sky, midSky, smoothstep(0.07, 0.28, elev));
+  sky = mix(sky, zenith, smoothstep(0.24, 0.72, elev));
 
   float sunDot = max(dot(d, uSunDir), 0.0);
-  sky += vec3(1.0, 0.68, 0.30) * pow(sunDot, 5.0) * 0.55;
-  sky += vec3(1.0, 0.85, 0.52) * pow(sunDot, 36.0) * 0.45;
+  sky += vec3(1.0, 0.58, 0.28) * pow(sunDot, 5.0) * 0.62;
+  sky += vec3(1.0, 0.90, 0.58) * pow(sunDot, 36.0) * 0.65;
 
-  // Reflected drifting sunset clouds projected onto a high cloud dome
+  // Reflected drifting pink & purple sunset clouds projected onto a high cloud dome
   vec2 cloudUv = d.xz / (d.y + 0.16) * 0.28 + vec2(t * 0.014, t * 0.005);
   float cA = texture2D(uFftTexA, cloudUv).b;
   float cB = texture2D(uFftTexB, cloudUv * 1.7 - vec2(t * 0.008, -t * 0.004)).b;
-  float cloud = smoothstep(0.36, 0.78, cA * 0.65 + cB * 0.35);
-  vec3 cloudDark = vec3(0.34, 0.22, 0.24);
-  vec3 cloudLit = vec3(0.98, 0.60, 0.28);
-  vec3 cloudCol = mix(cloudDark, cloudLit, 0.32 + 0.68 * pow(sunDot, 2.2));
-  sky = mix(sky, cloudCol, cloud * 0.42 * smoothstep(0.01, 0.18, elev));
+  float cloud = smoothstep(0.34, 0.76, cA * 0.65 + cB * 0.35);
+  vec3 cloudDark = vec3(0.22, 0.14, 0.30);
+  vec3 cloudPink = vec3(0.92, 0.38, 0.48);
+  vec3 cloudGold = vec3(1.0, 0.68, 0.34);
+  vec3 cloudLit = mix(cloudPink, cloudGold, pow(sunDot, 2.4));
+  vec3 cloudCol = mix(cloudDark, cloudLit, 0.32 + 0.68 * pow(sunDot, 1.8));
+  sky = mix(sky, cloudCol, cloud * 0.50 * smoothstep(0.01, 0.16, elev));
 
   return sky;
 }
@@ -403,20 +407,35 @@ void main(void) {
   float specBroad = ggxDistribution(NdotH, 0.24) * fresnel;
   color += vec3(0.98, 0.54, 0.22) * min(specBroad * 0.26, 0.48);
 
-  // Cheap single-ship planar reflection perturbed by live FFT ocean ripples.
-  // Applied after sky/corridor sheen because the reflected hull occludes sky glare,
-  // while leaving fine sun sparkles dancing on top of the ripples.
+  // Cheap planar reflections perturbed by live FFT ocean ripples:
+  // 1) Static harbor & mountain reflection (rendered once at load = 0ms/frame),
+  // 2) Live moving ship reflection layered on top.
+  vec2 reflUV = (vClipPos.xy / max(vClipPos.w, 0.0001)) * 0.5 + 0.5;
+  vec2 rippleOffset = vec2(
+    totalSlope.x * 0.022 + sin(vWorldPos.x * 0.18 + t * 2.4) * 0.0025,
+    totalSlope.y * 0.014
+  );
+  vec2 uvC = clamp(reflUV + rippleOffset, vec2(0.002), vec2(0.998));
+  vec2 uvL = clamp(reflUV + rippleOffset + vec2(-0.0025, 0.0), vec2(0.002), vec2(0.998));
+  vec2 uvR = clamp(reflUV + rippleOffset + vec2(0.0025, 0.0), vec2(0.002), vec2(0.998));
+  float reflDistFade = 1.0 - smoothstep(1600.0, 5200.0, dist);
+
+  if (uHasHarborRefl > 0.5) {
+    vec4 hC = texture2D(uHarborReflTex, uvC);
+    vec4 hL = texture2D(uHarborReflTex, uvL);
+    vec4 hR = texture2D(uHarborReflTex, uvR);
+    vec4 harborRefl = hC * 0.5 + (hL + hR) * 0.25;
+    float harborMask = clamp(0.60 + fresnel * 0.25, 0.56, 0.82) * reflDistFade;
+    vec3 tintedHarbor = harborRefl.rgb * vec3(0.54, 0.45, 0.40);
+    color = mix(color, tintedHarbor, harborRefl.a * harborMask);
+  }
+
   if (uHasShipRefl > 0.5) {
-    vec2 reflUV = (vClipPos.xy / max(vClipPos.w, 0.0001)) * 0.5 + 0.5;
-    vec2 rippleOffset = vec2(totalSlope.x * 0.022 + sin(vWorldPos.x * 0.18 + t * 2.4) * 0.0025, totalSlope.y * 0.014);
-    vec2 uvC = clamp(reflUV + rippleOffset, vec2(0.002), vec2(0.998));
-    vec2 uvL = clamp(reflUV + rippleOffset + vec2(-0.0025, 0.0), vec2(0.002), vec2(0.998));
-    vec2 uvR = clamp(reflUV + rippleOffset + vec2(0.0025, 0.0), vec2(0.002), vec2(0.998));
     vec4 sC = texture2D(uShipReflTex, uvC);
     vec4 sL = texture2D(uShipReflTex, uvL);
     vec4 sR = texture2D(uShipReflTex, uvR);
     vec4 shipRefl = sC * 0.5 + (sL + sR) * 0.25;
-    float reflMask = clamp(0.62 + fresnel * 0.25, 0.56, 0.82) * (1.0 - smoothstep(1400.0, 5000.0, dist));
+    float reflMask = clamp(0.62 + fresnel * 0.25, 0.56, 0.82) * reflDistFade;
     vec3 tintedRefl = shipRefl.rgb * vec3(0.58, 0.48, 0.42);
     color = mix(color, tintedRefl, shipRefl.a * reflMask);
   }
@@ -466,6 +485,22 @@ export function createMenuOceanWater(scene) {
     seed: 2001,
   });
 
+  // Static low-res planar mirror texture for the harbor & distant mountain:
+  // rendered ONCE at load (0ms/frame ongoing) and rippled live by the ocean shader.
+  const harborMirrorTex = new BABYLON.MirrorTexture(
+    "menu_harbor_water_reflection",
+    { width: 512, height: 256 },
+    scene,
+    false,
+  );
+  harborMirrorTex.mirrorPlane = new BABYLON.Plane(0, -1, 0, HARBOR_WATER_LEVEL);
+  harborMirrorTex.clearColor = new BABYLON.Color4(0, 0, 0, 0);
+  harborMirrorTex.renderList = [];
+  harborMirrorTex.renderParticles = false;
+  harborMirrorTex.renderSprites = false;
+  harborMirrorTex.ignoreCameraViewport = true;
+  harborMirrorTex.refreshRate = BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+
   // Low-res planar mirror texture that renders ONLY the ship (transparent clear)
   // so we get a shimmering, wave-distorted reflection at practically zero GPU cost.
   const shipMirrorTex = new BABYLON.MirrorTexture(
@@ -491,25 +526,62 @@ export function createMenuOceanWater(scene) {
     },
     {
       attributes: ["position"],
-      uniforms: ["world", "worldViewProjection", "uTime", "uSunDir", "uHasShipRefl"],
-      samplers: ["uFftTexA", "uFftTexB", "uShipReflTex"],
+      uniforms: [
+        "world",
+        "worldViewProjection",
+        "uTime",
+        "uSunDir",
+        "uHasHarborRefl",
+        "uHasShipRefl",
+      ],
+      samplers: ["uFftTexA", "uFftTexB", "uHarborReflTex", "uShipReflTex"],
       needAlphaBlending: false,
     },
   );
   material.backFaceCulling = false;
   material.setFloat("uTime", 0);
+  material.setFloat("uHasHarborRefl", 0);
   material.setFloat("uHasShipRefl", 0);
   material.setVector3("uSunDir", HARBOR_SUN_DIRECTION);
   material.setTexture("uFftTexA", fftTexA);
   material.setTexture("uFftTexB", fftTexB);
+  material.setTexture("uHarborReflTex", harborMirrorTex);
   material.setTexture("uShipReflTex", shipMirrorTex);
   mesh.material = material;
 
+  let harborMirrorRegistered = false;
   let mirrorRegistered = false;
 
   return {
     mesh,
     material,
+    setStaticReflectionMeshes(meshes) {
+      const list = Array.isArray(meshes) ? meshes.filter(Boolean) : [];
+      harborMirrorTex.renderList = list;
+      const hasAny = list.length > 0;
+      material.setFloat("uHasHarborRefl", hasAny ? 1 : 0);
+      // Re-render once every 60 frames (~1 Hz) so textures/resizes always stay
+      // fresh while keeping average per-frame GPU cost practically zero.
+      harborMirrorTex.refreshRate = hasAny
+        ? 60
+        : BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+      if (hasAny) {
+        if (!harborMirrorRegistered) {
+          scene.customRenderTargets.push(harborMirrorTex);
+          harborMirrorRegistered = true;
+        }
+        harborMirrorTex.resetRefreshCounter();
+      } else if (harborMirrorRegistered) {
+        const idx = scene.customRenderTargets.indexOf(harborMirrorTex);
+        if (idx >= 0) scene.customRenderTargets.splice(idx, 1);
+        harborMirrorRegistered = false;
+      }
+    },
+    refreshStaticReflection() {
+      if (harborMirrorRegistered) {
+        harborMirrorTex.resetRefreshCounter();
+      }
+    },
     setReflectionMeshes(meshes) {
       const list = Array.isArray(meshes) ? meshes.filter(Boolean) : [];
       shipMirrorTex.renderList = list;
@@ -531,11 +603,17 @@ export function createMenuOceanWater(scene) {
       material.setFloat("uTime", elapsedSeconds);
     },
     dispose() {
+      if (harborMirrorRegistered) {
+        const idx = scene.customRenderTargets.indexOf(harborMirrorTex);
+        if (idx >= 0) scene.customRenderTargets.splice(idx, 1);
+        harborMirrorRegistered = false;
+      }
       if (mirrorRegistered) {
         const idx = scene.customRenderTargets.indexOf(shipMirrorTex);
         if (idx >= 0) scene.customRenderTargets.splice(idx, 1);
         mirrorRegistered = false;
       }
+      harborMirrorTex.dispose();
       shipMirrorTex.dispose();
       fftTexA.dispose();
       fftTexB.dispose();
