@@ -4,6 +4,79 @@ export const ACCOUNT_MENU_FADE_SECONDS = 0.18;
 
 export const ENTRY_THEME_STORAGE_KEY = "new-yokosuka.entry-theme.v1";
 export const ENTRY_THEME_CHANGE_EVENT = "new-yokosuka:entry-theme-change";
+export const MENU_HARBOR_LOAD_EVENT = "new-yokosuka:menu-harbor-load";
+export const MENU_DIORAMA_PLACEMENT_EVENT = "new-yokosuka:menu-diorama-placement";
+export const MENU_HARBOR_PLACEMENT_EVENT = "new-yokosuka:menu-harbor-placement";
+
+let menuHarborLoadState = {
+  ready: false,
+  failed: false,
+  progress: 0,
+  status: "Loading Yokosuka Harbor...",
+};
+
+let menuDioramaPlacement = {
+  scale: 6,
+  yaw: -4.6028,
+  pitch: 0.0323,
+  roll: 0,
+  offsetX: 55.48,
+  offsetY: -74,
+  offsetZ: 10.46,
+};
+
+let menuHarborPlacement = {
+  scale: 2.1711,
+  yaw: 1.3103,
+  offsetX: 533.54,
+  offsetY: 1.5,
+  offsetZ: 426.72,
+};
+
+export function getMenuDioramaPlacement() {
+  return menuDioramaPlacement;
+}
+
+export function setMenuDioramaPlacement(partial) {
+  menuDioramaPlacement = {
+    ...menuDioramaPlacement,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_DIORAMA_PLACEMENT_EVENT, {
+    detail: menuDioramaPlacement,
+  }));
+  return menuDioramaPlacement;
+}
+
+export function getMenuHarborPlacement() {
+  return menuHarborPlacement;
+}
+
+export function setMenuHarborPlacement(partial) {
+  menuHarborPlacement = {
+    ...menuHarborPlacement,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_HARBOR_PLACEMENT_EVENT, {
+    detail: menuHarborPlacement,
+  }));
+  return menuHarborPlacement;
+}
+
+export function getMenuHarborLoadState() {
+  return menuHarborLoadState;
+}
+
+export function setMenuHarborLoadState(partial) {
+  menuHarborLoadState = {
+    ...menuHarborLoadState,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_HARBOR_LOAD_EVENT, {
+    detail: menuHarborLoadState,
+  }));
+  return menuHarborLoadState;
+}
 
 export function accountMenuIsVisible() {
   return document.body.classList.contains("account-menu-visible");

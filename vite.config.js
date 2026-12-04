@@ -537,6 +537,9 @@ export default defineConfig({
     },
   ],
   server: {
+    watch: {
+      ignored: ["**/.disc-work/**", "**/extracted_disc*/**"],
+    },
     proxy: {
       "/r2-assets": {
         target: assetDevTarget,

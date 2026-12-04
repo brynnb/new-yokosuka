@@ -277,21 +277,10 @@ vec3 gerstnerWave(
 }
 
 void main(void) {
-  vec4 wp = world * vec4(position, 1.0);
-  float dist = length(wp.xz);
-  float dispFade = 1.0 - smoothstep(600.0, 3600.0, dist);
-
-  vec3 offset =
-    gerstnerWave(wp.xz, vec2(0.92, 0.39), 58.0, 0.055, uTime) +
-    gerstnerWave(wp.xz, vec2(0.68, 0.73), 34.0, 0.045, uTime) +
-    gerstnerWave(wp.xz, vec2(0.95, -0.31), 21.0, 0.038, uTime) +
-    gerstnerWave(wp.xz, vec2(0.42, 0.91), 13.0, 0.030, uTime);
-
-  vec3 displaced = position + offset * dispFade;
-  vec4 finalWorld = world * vec4(displaced, 1.0);
+  vec4 finalWorld = world * vec4(position, 1.0);
   vWorldPos = finalWorld.xyz;
-  vCrestHeight = clamp((offset.y * dispFade + 0.35) * 0.65, 0.0, 1.0);
-  gl_Position = worldViewProjection * vec4(displaced, 1.0);
+  vCrestHeight = 0.5;
+  gl_Position = worldViewProjection * vec4(position, 1.0);
 }
 `;
 

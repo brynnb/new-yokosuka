@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import menuBackgroundUrl from "../../assets/account/menu-yokosuka-harbor-foreground.webp?url";
 import logoUrl from "../../assets/account/new-yokosuka-logo.png?url";
 import { readReviewComments } from "../../ui/react/cutsceneReviewComments.js";
 import { isAudioActivationGesture } from "../../audio/UserActivation.js";
@@ -20,8 +19,16 @@ import {
 import "../../styles/character-screens.css";
 import { AccountMenuKeyboard } from "../AccountMenuKeyboard.js";
 import {
+  MENU_DIORAMA_PLACEMENT_EVENT,
+  MENU_HARBOR_LOAD_EVENT,
+  MENU_HARBOR_PLACEMENT_EVENT,
+  getMenuDioramaPlacement,
+  getMenuHarborLoadState,
+  getMenuHarborPlacement,
   readStoredEntryTheme,
   setAccountMenuVisible,
+  setMenuDioramaPlacement,
+  setMenuHarborPlacement,
 } from "../AccountMenuPresentation.js";
 import {
   openSettings,
@@ -1511,10 +1518,350 @@ function SessionEndedScreen() {
   );
 }
 
+function useMenuHarborLoadState() {
+  const [loadState, setLoadState] = useState(() => getMenuHarborLoadState());
+  useEffect(() => {
+    setLoadState(getMenuHarborLoadState());
+    const onUpdate = (event) => {
+      setLoadState(event.detail || getMenuHarborLoadState());
+    };
+    window.addEventListener(MENU_HARBOR_LOAD_EVENT, onUpdate);
+    return () => window.removeEventListener(MENU_HARBOR_LOAD_EVENT, onUpdate);
+  }, []);
+  return loadState;
+}
+
+function MenuHarborLoadingOverlay({ loadState, visible }) {
+  const pct = Math.max(0, Math.min(100, Math.round((loadState?.progress || 0) * 100)));
+  return (
+    <div
+      className={`menu-harbor-loading-overlay${visible ? "" : " is-hidden"}`}
+      role="status"
+      aria-live="polite"
+      aria-hidden={!visible}
+    >
+      <div className="menu-harbor-loading-panel menu-framed-surface">
+        <div className="menu-harbor-loading-header">
+          <p className="menu-harbor-loading-title">LOADING...</p>
+          <span className="menu-harbor-loading-percent">{pct}%</span>
+        </div>
+        <div
+          className="menu-harbor-loading-track"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+        >
+          <div
+            className="menu-harbor-loading-fill"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const RAD_TO_DEG = 180 / Math.PI;
+const DEG_TO_RAD = Math.PI / 180;
+// Camera forward & right basis in XZ for intuitive screen-relative panning.
+const MENU_CAM_FWD_X = 0.527;
+const MENU_CAM_FWD_Z = 0.85;
+const MENU_CAM_RIGHT_X = 0.85;
+const MENU_CAM_RIGHT_Z = -0.527;
+
+function MenuDioramaDebugPanel() {
+  const initialDioramaRef = useRef(null);
+  const initialHarborRef = useRef(null);
+  const [target, setTarget] = useState("harbor");
+  const [diorama, setDiorama] = useState(() => {
+    const current = getMenuDioramaPlacement();
+    initialDioramaRef.current = { ...current };
+    return current;
+  });
+  const [harbor, setHarbor] = useState(() => {
+    const current = getMenuHarborPlacement();
+    initialHarborRef.current = { ...current };
+    return current;
+  });
+  const [open, setOpen] = useState(true);
+  const [dragEnabled, setDragEnabled] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const curDiorama = getMenuDioramaPlacement();
+    if (!initialDioramaRef.current) initialDioramaRef.current = { ...curDiorama };
+    setDiorama(curDiorama);
+    const curHarbor = getMenuHarborPlacement();
+    if (!initialHarborRef.current) initialHarborRef.current = { ...curHarbor };
+    setHarbor(curHarbor);
+    const onDiorama = (event) => {
+      if (event.detail) setDiorama(event.detail);
+    };
+    const onHarbor = (event) => {
+      if (event.detail) setHarbor(event.detail);
+    };
+    window.addEventListener(MENU_DIORAMA_PLACEMENT_EVENT, onDiorama);
+    window.addEventListener(MENU_HARBOR_PLACEMENT_EVENT, onHarbor);
+    return () => {
+      window.removeEventListener(MENU_DIORAMA_PLACEMENT_EVENT, onDiorama);
+      window.removeEventListener(MENU_HARBOR_PLACEMENT_EVENT, onHarbor);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!dragEnabled) return undefined;
+    let mode = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    const isInteractive = (targetEl) => Boolean(
+      targetEl?.closest?.(
+        ".menu-diorama-debug-panel, .menu-diorama-debug-toggle, button, a, input, select, textarea, [role='dialog']",
+      ),
+    );
+
+    const onPointerDown = (event) => {
+      if (isInteractive(event.target)) return;
+      if (event.button === 0) mode = "pan";
+      else if (event.button === 2) mode = "rotate";
+      else return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+    };
+
+    const onPointerMove = (event) => {
+      if (!mode) return;
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (target === "harbor") {
+        const cur = getMenuHarborPlacement();
+        if (mode === "pan") {
+          // Slide flat across the water plane (horizontal right + forward; height stays locked).
+          const speed = 1.4;
+          setMenuHarborPlacement({
+            offsetX: +(cur.offsetX + (dx * MENU_CAM_RIGHT_X - dy * MENU_CAM_FWD_X) * speed).toFixed(2),
+            offsetZ: +(cur.offsetZ + (dx * MENU_CAM_RIGHT_Z - dy * MENU_CAM_FWD_Z) * speed).toFixed(2),
+          });
+        } else if (mode === "rotate") {
+          // Rotate yaw only so the harbor stays flat on the water.
+          setMenuHarborPlacement({
+            yaw: +(cur.yaw + dx * 0.005).toFixed(4),
+          });
+        }
+        return;
+      }
+      const cur = getMenuDioramaPlacement();
+      if (mode === "pan") {
+        const speed = 0.25;
+        setMenuDioramaPlacement({
+          offsetX: +(cur.offsetX + dx * speed * MENU_CAM_RIGHT_X).toFixed(2),
+          offsetY: +(cur.offsetY - dy * speed).toFixed(2),
+          offsetZ: +(cur.offsetZ + dx * speed * MENU_CAM_RIGHT_Z).toFixed(2),
+        });
+      } else if (mode === "rotate") {
+        setMenuDioramaPlacement({
+          yaw: +(cur.yaw + dx * 0.005).toFixed(4),
+          pitch: +Math.max(-Math.PI / 2, Math.min(Math.PI / 2, (cur.pitch || 0) + dy * 0.004)).toFixed(4),
+        });
+      }
+    };
+
+    const onPointerUp = () => {
+      mode = null;
+    };
+
+    const onWheel = (event) => {
+      if (isInteractive(event.target)) return;
+      event.preventDefault();
+      if (target === "harbor") {
+        const step = -Math.sign(event.deltaY) * 18;
+        const cur = getMenuHarborPlacement();
+        setMenuHarborPlacement({
+          offsetX: +(cur.offsetX + step * MENU_CAM_FWD_X).toFixed(2),
+          offsetZ: +(cur.offsetZ + step * MENU_CAM_FWD_Z).toFixed(2),
+        });
+        return;
+      }
+      const step = -Math.sign(event.deltaY) * 3.5;
+      const cur = getMenuDioramaPlacement();
+      setMenuDioramaPlacement({
+        offsetX: +(cur.offsetX + step * MENU_CAM_FWD_X).toFixed(2),
+        offsetZ: +(cur.offsetZ + step * MENU_CAM_FWD_Z).toFixed(2),
+      });
+    };
+
+    const onContextMenu = (event) => {
+      if (isInteractive(event.target)) return;
+      event.preventDefault();
+    };
+
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("contextmenu", onContextMenu);
+    };
+  }, [dragEnabled, target]);
+
+  const updateField = (key, value) => {
+    if (!Number.isFinite(value)) return;
+    if (target === "harbor") {
+      setMenuHarborPlacement({ [key]: value });
+    } else {
+      setMenuDioramaPlacement({ [key]: value });
+    }
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="menu-diorama-debug-toggle"
+        onClick={() => setOpen(true)}
+      >
+        Scene Debug
+      </button>
+    );
+  }
+
+  const rows = target === "harbor"
+    ? [
+      { key: "offsetX", label: "Pos X", min: -1200, max: 1600, step: 2, val: harbor.offsetX },
+      { key: "offsetZ", label: "Pos Z", min: -1200, max: 1600, step: 2, val: harbor.offsetZ },
+      { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((harbor.yaw || 0) * RAD_TO_DEG).toFixed(1) },
+      { key: "scale", label: "Scale", min: 0.5, max: 6, step: 0.05, val: harbor.scale },
+    ]
+    : [
+      { key: "offsetX", label: "Pos X", min: -250, max: 250, step: 0.5, val: diorama.offsetX },
+      { key: "offsetY", label: "Pos Y", min: -250, max: 120, step: 0.5, val: diorama.offsetY },
+      { key: "offsetZ", label: "Pos Z", min: -250, max: 250, step: 0.5, val: diorama.offsetZ },
+      { key: "yaw", label: "Yaw (°)", min: -360, max: 360, step: 0.5, deg: true, val: +((diorama.yaw || 0) * RAD_TO_DEG).toFixed(1) },
+      { key: "pitch", label: "Pitch (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.pitch || 0) * RAD_TO_DEG).toFixed(1) },
+      { key: "roll", label: "Roll (°)", min: -90, max: 90, step: 0.5, deg: true, val: +((diorama.roll || 0) * RAD_TO_DEG).toFixed(1) },
+      { key: "scale", label: "Scale", min: 0.5, max: 20, step: 0.1, val: diorama.scale },
+    ];
+
+  const handleCopy = () => {
+    const payload = target === "harbor"
+      ? JSON.stringify({
+        scale: +harbor.scale.toFixed(4),
+        yaw: +(harbor.yaw || 0).toFixed(4),
+        offsetX: +harbor.offsetX.toFixed(2),
+        offsetY: +harbor.offsetY.toFixed(2),
+        offsetZ: +harbor.offsetZ.toFixed(2),
+      }, null, 2)
+      : JSON.stringify({
+        scale: +diorama.scale.toFixed(3),
+        yaw: +(diorama.yaw || 0).toFixed(4),
+        pitch: +(diorama.pitch || 0).toFixed(4),
+        roll: +(diorama.roll || 0).toFixed(4),
+        offsetX: +diorama.offsetX.toFixed(2),
+        offsetY: +diorama.offsetY.toFixed(2),
+        offsetZ: +diorama.offsetZ.toFixed(2),
+      }, null, 2);
+    navigator.clipboard?.writeText(payload).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <aside className="menu-diorama-debug-panel" aria-label="Menu Scene Placement Debug">
+      <div className="menu-diorama-debug-header">
+        <strong>Menu Scene (Local)</strong>
+        <button type="button" onClick={() => setOpen(false)}>Hide</button>
+      </div>
+      <div className="menu-diorama-debug-tabs" role="tablist" aria-label="Active scene object">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={target === "forest"}
+          className={target === "forest" ? "is-active" : ""}
+          onClick={() => setTarget("forest")}
+        >
+          Forest
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={target === "harbor"}
+          className={target === "harbor" ? "is-active" : ""}
+          onClick={() => setTarget("harbor")}
+        >
+          Harbor
+        </button>
+      </div>
+      {rows.map((row) => (
+        <div className="menu-diorama-debug-row" key={`${target}-${row.key}`}>
+          <label htmlFor={`scene-${target}-${row.key}`}>{row.label}</label>
+          <input
+            id={`scene-${target}-${row.key}`}
+            type="range"
+            min={row.min}
+            max={row.max}
+            step={row.step}
+            value={row.val}
+            onChange={(e) => {
+              const num = Number(e.target.value);
+              updateField(row.key, row.deg ? +(num * DEG_TO_RAD).toFixed(4) : num);
+            }}
+          />
+          <input
+            type="number"
+            step={row.step}
+            value={row.val}
+            onChange={(e) => {
+              const num = Number(e.target.value);
+              updateField(row.key, row.deg ? +(num * DEG_TO_RAD).toFixed(4) : num);
+            }}
+          />
+        </div>
+      ))}
+      <p className="menu-diorama-debug-hint">
+        {target === "harbor"
+          ? "Flat on water (height locked) · Left-drag: slide · Right-drag: yaw · Wheel: depth"
+          : "Left-drag: pan · Right-drag: rotate · Wheel: depth"}
+      </p>
+      <div className="menu-diorama-debug-actions">
+        <button
+          type="button"
+          className={dragEnabled ? "is-active" : ""}
+          onClick={() => setDragEnabled((v) => !v)}
+        >
+          {dragEnabled ? "Mouse: On" : "Mouse: Off"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (target === "harbor") {
+              if (initialHarborRef.current) setMenuHarborPlacement(initialHarborRef.current);
+            } else if (initialDioramaRef.current) {
+              setMenuDioramaPlacement(initialDioramaRef.current);
+            }
+          }}
+        >
+          Reset
+        </button>
+        <button type="button" onClick={handleCopy}>
+          {copied ? "Copied!" : "Copy"}
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 export function AccountApp() {
   const screen = useAccountStore((state) => state.screen);
   const [introAccepted, setIntroAccepted] = useState(false);
-  const [backgroundReady, setBackgroundReady] = useState(false);
+  const harborLoad = useMenuHarborLoadState();
   useEffect(() => {
     const media = globalThis.window?.matchMedia?.("(prefers-color-scheme: dark)");
     if (!media) return undefined;
@@ -1594,16 +1941,13 @@ export function AccountApp() {
   const showMenuBackdrop = !(screen === "entry" && !introAccepted);
   return (
     <>
-      <img
-        className="account-menu-background"
-        src={menuBackgroundUrl}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        data-ready={backgroundReady}
-        data-visible={showMenuBackdrop}
-        onLoad={() => setBackgroundReady(true)}
+      <MenuHarborLoadingOverlay
+        loadState={harborLoad}
+        visible={showMenuBackdrop && !harborLoad.ready}
       />
+      {import.meta.env.DEV && showMenuBackdrop && harborLoad.ready && (
+        <MenuDioramaDebugPanel />
+      )}
       {!showMenuBackdrop && <EntryThemeToggle />}
       {content}
     </>

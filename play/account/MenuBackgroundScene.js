@@ -1,10 +1,19 @@
 import * as BABYLON from "@babylonjs/core";
+import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
+import { OFFLINE_MODE, R2_PREFIX, R2_URL } from "../../src/constants.js";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
 import newYokosukaLogoUrl from "../assets/account/new-yokosuka-logo.png?url";
+import dioramaForestUrl from "../assets/account/diorama-forest-overlook.glb?url";
 import {
   UE_SKY_TEXTURES,
   createAtmosphericSkyDome,
 } from "../../src/rendering/AtmosphericSkyDome.js";
+import {
+  SCENERY_BUNDLE_SCHEMA,
+  loadSceneryBundle,
+} from "../../src/rendering/PreparedSceneryBundle.js";
+import { sceneryAssetUrl } from "../../src/rendering/SceneryAssetCatalog.js";
+import publishedSceneryCatalog from "../data/scenery-bundles.generated.json" with { type: "json" };
 import { createMenuOceanWater } from "./OceanWater.js";
 import {
   MENU_BACKGROUND_COLOR,
@@ -15,13 +24,148 @@ import {
   ACCOUNT_MENU_FADE_SECONDS,
   ACCOUNT_MENU_VISIBILITY_EVENT,
   ENTRY_THEME_CHANGE_EVENT,
+  MENU_DIORAMA_PLACEMENT_EVENT,
+  MENU_HARBOR_PLACEMENT_EVENT,
   accountMenuIsVisible,
   getEntryTheme,
   readStoredEntryTheme,
+  setMenuDioramaPlacement,
+  setMenuHarborLoadState,
+  setMenuHarborPlacement,
 } from "./AccountMenuPresentation.js";
 
 const WORDMARK_ASPECT_RATIO = 926 / 350;
 const THEME_TRANSITION_SECONDS = 0.35;
+const MENU_HARBOR_WATER_LEVEL = -165;
+const MENU_HARBOR_NATIVE_WATER_Y = -2;
+const MENU_HARBOR_SUN_DIRECTION = new BABYLON.Vector3(0.76, 0.14, 0.63).normalize();
+// Hide daytime-only MFSY variants so sunset/evening layers render cleanly with zero z-fighting.
+const MENU_HARBOR_HIDDEN_LAYERS = new Set([
+  "S2_MFSY_MAP02.MT5",
+  "S2_MFSY_MAP08.MT5",
+  "S2_MFSY_MAP12.MT5",
+  "S2_MFSY_MAP17.MT5",
+]);
+// Transform placing the 3D New Yokosuka Harbor (mfsy) on the menu ocean plane
+// from the fixed skyDomeCamera perspective.
+const MENU_HARBOR_PLACEMENT = {
+  scale: 2.1711,
+  yaw: 1.3103,
+  offsetX: 533.54,
+  offsetY: 1.5,
+  offsetZ: 426.72,
+};
+// Foreground forest overlook diorama framing the harbor view from the hillside
+// fence and pine trees.
+const MENU_DIORAMA_PLACEMENT = {
+  scale: 6,
+  yaw: -4.6028,
+  pitch: 0.0323,
+  roll: 0,
+  offsetX: 55.48,
+  offsetY: -74,
+  offsetZ: 10.46,
+};
+// Remaining foreground overlook trees replaced with the enhanced in-game fir/pine
+// templates (omitting the two trees that previously blocked the sun & harbor).
+// Each tree uses its natural in-game width/height ratio (0.54–0.59 for tall/med,
+// ~0.46 for spire) so branches stay firmly attached to the trunk without stretching.
+const MENU_ENHANCED_FIR_TREES = Object.freeze([
+  { template: "fir_tall_a", gx: 10.71, baseY: 3.5, gz: -9.04, width: 6.8, height: 11.5, rotY: 0.4 },
+  { template: "fir_med", gx: 12.58, baseY: 4.0, gz: -7.87, width: 4.9, height: 8.8, rotY: 2.1 },
+  { template: "fir_med", gx: 8.76, baseY: 4.5, gz: -7.43, width: 5.0, height: 9.0, rotY: 1.2 },
+  { template: "fir_tall_a", gx: 10.83, baseY: 4.6, gz: -5.01, width: 5.4, height: 9.2, rotY: 3.6 },
+  { template: "fir_med", gx: 10.96, baseY: 5.0, gz: -1.85, width: 4.5, height: 8.0, rotY: 5.0 },
+  { template: "fir_tall_a", gx: 6.19, baseY: 4.0, gz: 8.31, width: 4.8, height: 8.2, rotY: 0.9 },
+  // Foreground bushes on the lower slope behind the right-hand panels.
+  { template: "mound_cool_a", gx: 2.96, baseY: 7.95, gz: -3.89, width: 1.55, height: 0.9, rotY: 0.6 },
+  { template: "shrub_airy_a", gx: 3.38, baseY: 7.1, gz: -1.78, width: 1.5, height: 1.15, rotY: 2.1 },
+  { template: "mound_gold_a", gx: 2.76, baseY: 7.25, gz: -0.79, width: 1.65, height: 0.95, rotY: 3.8 },
+  { template: "shrub_airy_b", gx: 2.62, baseY: 7.65, gz: 0.45, width: 1.45, height: 1.05, rotY: 5.2 },
+  // Overlapping bushes along the flat grass ridge at the bottom-right.
+  { template: "mound_gold_a", gx: 1.98, baseY: 9.02, gz: -5.25, width: 0.87, height: 0.52, rotY: 1.4 },
+  { template: "shrub_airy_a", gx: 1.78, baseY: 8.65, gz: -3.65, width: 1.35, height: 0.92, rotY: 0.3 },
+  { template: "mound_cool_a", gx: 2.25, baseY: 8.1, gz: -2.05, width: 1.4, height: 0.82, rotY: 2.9 },
+  { template: "shrub_airy_b", gx: 1.82, baseY: 8.05, gz: -0.95, width: 2.7, height: 1.75, rotY: 4.5 },
+  { template: "mound_gold_a", gx: 1.55, baseY: 8.05, gz: 0.15, width: 2.8, height: 1.65, rotY: 5.4 },
+]);
+
+function enhancedFoliageUrl(filename) {
+  if (!import.meta.env.DEV && !OFFLINE_MODE && R2_URL) {
+    return `${R2_URL}/${R2_PREFIX}/assets/enhanced-foliage/${filename}`;
+  }
+  return `/assets/enhanced-foliage/${filename}`;
+}
+
+function stripOldPineTrunksFromMesh(mesh) {
+  const positions = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+  const indices = mesh.getIndices();
+  if (!positions || !indices || indices.length < 3) return;
+  const kept = [];
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3;
+    const b = indices[i + 1] * 3;
+    const c = indices[i + 2] * 3;
+    // Diorama mesh local coords before node0 (+90 deg X, scale 0.01):
+    // gx = rx * 0.01, gy = -rz * 0.01, gz = ry * 0.01
+    const gx = ((positions[a] + positions[b] + positions[c]) / 3) * 0.01;
+    const gz = ((positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3) * 0.01;
+    const gy = -((positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3) * 0.01;
+    // Remove all cliff-side old pine trunks (gx > 7.8), the far-right pine trunk
+    // around (6.0, 8.1), and any upper trunk geometry above fence height (gy > 10.8).
+    const isOldPineTrunk = gx > 7.8
+      || Math.hypot(gx - 6.0, gz - 8.1) < 1.6
+      || gy > 10.8;
+    if (!isOldPineTrunk) {
+      kept.push(indices[i], indices[i + 1], indices[i + 2]);
+    }
+  }
+  mesh.setIndices(kept);
+}
+
+function menuHarborBundleUrl(filename) {
+  if (import.meta.env.DEV) {
+    return `/scenery-output/mfsy/${filename}`;
+  }
+  const record = publishedSceneryCatalog?.bundles?.mfsy?.[
+    filename === "world.json" ? "manifest" : "binary"
+  ];
+  if (record) {
+    return sceneryAssetUrl("mfsy", filename, record);
+  }
+  return `/scenery-output/mfsy/${filename}`;
+}
+
+async function fetchBinaryWithProgress(url, { signal, onProgress } = {}) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${url} (${response.status})`);
+  }
+  const contentLength = Number(response.headers.get("content-length")) || 0;
+  if (!response.body || !contentLength) {
+    const buffer = await response.arrayBuffer();
+    onProgress?.(1);
+    return new Uint8Array(buffer);
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onProgress?.(Math.min(1, received / contentLength));
+  }
+  const merged = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  onProgress?.(1);
+  return merged;
+}
 
 function createCloudMaterial(scene, starTexture) {
   const material = new BABYLON.ShaderMaterial(
@@ -420,13 +564,14 @@ export class MenuBackgroundScene {
     this.skyDomeScene = new BABYLON.Scene(engine);
     this.skyDomeScene.autoClear = true;
     this.skyDomeScene.clearColor = new BABYLON.Color4(0.18, 0.10, 0.06, 1);
+    this.skyDomeScene.ambientColor = new BABYLON.Color3(0.52, 0.42, 0.34);
     this.skyDomeCamera = new BABYLON.FreeCamera(
       "menu_sky_dome_camera",
       BABYLON.Vector3.Zero(),
       this.skyDomeScene,
     );
     this.skyDomeCamera.fov = 0.85;
-    this.skyDomeCamera.minZ = 0.1;
+    this.skyDomeCamera.minZ = 2;
     this.skyDomeCamera.maxZ = 24000;
     // Slight downward pitch aligns the 3D sky horizon (~39.3% from top) with
     // the harbor sea horizon and centers the sunset sun above the water glint.
@@ -435,6 +580,73 @@ export class MenuBackgroundScene {
     this.skyDome = createAtmosphericSkyDome(this.skyDomeScene);
     this.skyDome.metadata?.atmosphericSky?.setMode("sunset", 1);
     this.harborWater = createMenuOceanWater(this.skyDomeScene, this.skyDome);
+
+    // Warm sunset lighting for the 3D Yokosuka Harbor meshes aligned with the
+    // existing menu sky dome and ocean sun direction.
+    this.harborHemiLight = new BABYLON.HemisphericLight(
+      "menu_harbor_hemi_light",
+      new BABYLON.Vector3(0.15, 1, 0.25),
+      this.skyDomeScene,
+    );
+    this.harborHemiLight.intensity = 0.72;
+    this.harborHemiLight.diffuse = new BABYLON.Color3(1.0, 0.78, 0.58);
+    this.harborHemiLight.groundColor = new BABYLON.Color3(0.28, 0.22, 0.24);
+    this.harborHemiLight.specular = BABYLON.Color3.Black();
+
+    this.harborSunLight = new BABYLON.DirectionalLight(
+      "menu_harbor_sun_light",
+      MENU_HARBOR_SUN_DIRECTION.scale(-1),
+      this.skyDomeScene,
+    );
+    this.harborSunLight.intensity = 1.05;
+    this.harborSunLight.diffuse = new BABYLON.Color3(1.0, 0.72, 0.45);
+    this.harborSunLight.specular = new BABYLON.Color3(0.45, 0.30, 0.18);
+
+    this.harborRoot = new BABYLON.TransformNode(
+      "menu_harbor_root",
+      this.skyDomeScene,
+    );
+    this.harborRoot.setEnabled(false);
+    this.harborBundle = null;
+    this.dioramaRoot = new BABYLON.TransformNode(
+      "menu_diorama_root",
+      this.skyDomeScene,
+    );
+    this.dioramaRoot.setEnabled(false);
+    this.dioramaMeshes = [];
+    this.dioramaFirResources = [];
+    this.dioramaPlacement = { ...MENU_DIORAMA_PLACEMENT };
+    this.harborAbortController = new AbortController();
+    this.harborPlacement = { ...MENU_HARBOR_PLACEMENT };
+    this.applyHarborPlacement();
+    this.applyDioramaPlacement();
+    if (import.meta.env.DEV) {
+      setMenuDioramaPlacement(this.dioramaPlacement);
+      setMenuHarborPlacement(this.harborPlacement);
+      this.onDioramaPlacementChange = (event) => {
+        if (!event.detail) return;
+        this.dioramaPlacement = { ...this.dioramaPlacement, ...event.detail };
+        this.applyDioramaPlacement();
+      };
+      this.onHarborPlacementChange = (event) => {
+        if (!event.detail) return;
+        this.harborPlacement = {
+          ...this.harborPlacement,
+          ...event.detail,
+          // Keep the harbor locked flat at its fixed waterline height.
+          offsetY: MENU_HARBOR_PLACEMENT.offsetY,
+        };
+        this.applyHarborPlacement({ keepUnfrozen: true });
+      };
+      window.addEventListener(
+        MENU_DIORAMA_PLACEMENT_EVENT,
+        this.onDioramaPlacementChange,
+      );
+      window.addEventListener(
+        MENU_HARBOR_PLACEMENT_EVENT,
+        this.onHarborPlacementChange,
+      );
+    }
 
     this.applyThemeBlend(this.darkModeBlend);
 
@@ -585,8 +797,487 @@ export class MenuBackgroundScene {
     }, 820);
   }
 
+  applyHarborPlacement({ keepUnfrozen = false } = {}) {
+    if (!this.harborRoot) return;
+    const { scale, yaw, offsetX, offsetY, offsetZ } = this.harborPlacement;
+    this.harborRoot.scaling.set(scale, scale, scale);
+    this.harborRoot.rotation.set(0, yaw, 0);
+    // Align MFSY's native waterline (y = -2) with the menu ocean surface (y = -165).
+    const baseY = MENU_HARBOR_WATER_LEVEL - MENU_HARBOR_NATIVE_WATER_Y * scale + offsetY;
+    this.harborRoot.position.set(offsetX, baseY, offsetZ);
+    this.harborRoot.computeWorldMatrix(true);
+    if (this.harborBundle) {
+      for (const root of this.harborBundle.roots) {
+        root.unfreezeWorldMatrix();
+        root.computeWorldMatrix(true);
+        for (const node of root.getDescendants(false)) {
+          if (typeof node.unfreezeWorldMatrix === "function") {
+            node.unfreezeWorldMatrix();
+          }
+          if (typeof node.computeWorldMatrix === "function") {
+            node.computeWorldMatrix(true);
+          }
+          if (typeof node.refreshBoundingInfo === "function") {
+            node.refreshBoundingInfo(true);
+          }
+          if (!keepUnfrozen && typeof node.freezeWorldMatrix === "function") {
+            node.freezeWorldMatrix();
+          }
+        }
+        if (!keepUnfrozen) {
+          root.freezeWorldMatrix();
+        }
+      }
+    }
+  }
+
+  computeHarborLocalBounds() {
+    if (!this.harborBundle) return null;
+    let minX = Infinity;
+    let minY = Infinity;
+    let minZ = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    let maxZ = -Infinity;
+    let meshCount = 0;
+    for (const root of this.harborBundle.roots) {
+      if (!root.isEnabled()) continue;
+      for (const mesh of root.getChildMeshes(false)) {
+        mesh.computeWorldMatrix(true);
+        const bb = mesh.getBoundingInfo()?.boundingBox;
+        if (!bb) continue;
+        const mn = bb.minimum;
+        const mx = bb.maximum;
+        if (mn.x < minX) minX = mn.x;
+        if (mn.y < minY) minY = mn.y;
+        if (mn.z < minZ) minZ = mn.z;
+        if (mx.x > maxX) maxX = mx.x;
+        if (mx.y > maxY) maxY = mx.y;
+        if (mx.z > maxZ) maxZ = mx.z;
+        meshCount += 1;
+      }
+    }
+    return {
+      meshCount,
+      min: [minX, minY, minZ],
+      max: [maxX, maxY, maxZ],
+      center: [(minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2],
+    };
+  }
+
+  applyDioramaPlacement() {
+    if (!this.dioramaRoot) return;
+    const {
+      scale,
+      yaw,
+      pitch = 0,
+      roll = 0,
+      offsetX,
+      offsetY,
+      offsetZ,
+    } = this.dioramaPlacement;
+    this.dioramaRoot.scaling.set(scale, scale, scale);
+    this.dioramaRoot.rotation.set(pitch, yaw, roll);
+    this.dioramaRoot.position.set(offsetX, offsetY, offsetZ);
+    this.dioramaRoot.computeWorldMatrix(true);
+  }
+
+  async loadEnhancedFirTrees(signal) {
+    const glbUrl = enhancedFoliageUrl("hazuki-foliage.glb");
+    const response = await fetch(glbUrl, { signal });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch enhanced foliage GLB (${response.status})`);
+    }
+    const glbBytes = new Uint8Array(await response.arrayBuffer());
+    if (signal?.aborted) return;
+    const blobUrl = URL.createObjectURL(
+      new Blob([glbBytes], { type: "model/gltf-binary" }),
+    );
+    let container = null;
+    try {
+      container = await LoadAssetContainerAsync(blobUrl, this.skyDomeScene, {
+        pluginExtension: ".glb",
+      });
+      if (signal?.aborted) return;
+
+      const barkTex = new BABYLON.Texture(
+        enhancedFoliageUrl("hazuki_fir_bark.webp"),
+        this.skyDomeScene,
+        false,
+        false,
+        BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+      );
+      const needleTex = new BABYLON.Texture(
+        enhancedFoliageUrl("hazuki_fir_needles.webp"),
+        this.skyDomeScene,
+        false,
+        false,
+        BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+      );
+      needleTex.hasAlpha = true;
+
+      const barkMat = new BABYLON.StandardMaterial(
+        "menu_diorama_fir_bark_mat",
+        this.skyDomeScene,
+      );
+      barkMat.diffuseTexture = barkTex;
+      barkMat.backFaceCulling = false;
+      barkMat.specularColor = BABYLON.Color3.Black();
+      barkMat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+
+      const needleMat = new BABYLON.StandardMaterial(
+        "menu_diorama_fir_needle_mat",
+        this.skyDomeScene,
+      );
+      needleMat.diffuseTexture = needleTex;
+      needleMat.useAlphaFromDiffuseTexture = true;
+      needleMat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
+      needleMat.alphaCutOff = 0.28;
+      needleMat.backFaceCulling = false;
+      needleMat.specularColor = BABYLON.Color3.Black();
+      needleMat.ambientColor = new BABYLON.Color3(0.46, 0.38, 0.30);
+
+      const leafBarkTex = new BABYLON.Texture(
+        enhancedFoliageUrl("hazuki_bark.webp"),
+        this.skyDomeScene,
+        false,
+        false,
+        BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+      );
+      const leafAtlasTex = new BABYLON.Texture(
+        enhancedFoliageUrl("hazuki_foliage_atlas.webp"),
+        this.skyDomeScene,
+        false,
+        false,
+        BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
+      );
+      leafAtlasTex.hasAlpha = true;
+
+      const leafBarkMat = new BABYLON.StandardMaterial(
+        "menu_diorama_shrub_bark_mat",
+        this.skyDomeScene,
+      );
+      leafBarkMat.diffuseTexture = leafBarkTex;
+      leafBarkMat.backFaceCulling = false;
+      leafBarkMat.specularColor = BABYLON.Color3.Black();
+      leafBarkMat.ambientColor = new BABYLON.Color3(0.42, 0.34, 0.28);
+
+      const leafMat = new BABYLON.StandardMaterial(
+        "menu_diorama_shrub_leaf_mat",
+        this.skyDomeScene,
+      );
+      leafMat.diffuseTexture = leafAtlasTex;
+      leafMat.useAlphaFromDiffuseTexture = true;
+      leafMat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
+      leafMat.alphaCutOff = 0.35;
+      leafMat.backFaceCulling = false;
+      leafMat.specularColor = BABYLON.Color3.Black();
+      leafMat.ambientColor = new BABYLON.Color3(0.48, 0.40, 0.32);
+
+      const materialByKey = {
+        hazuki_fir_bark: barkMat,
+        hazuki_fir_needles: needleMat,
+        hazuki_bark: leafBarkMat,
+        hazuki_leaves: leafMat,
+      };
+
+      this.dioramaFirResources.push(
+        barkTex,
+        needleTex,
+        barkMat,
+        needleMat,
+        leafBarkTex,
+        leafAtlasTex,
+        leafBarkMat,
+        leafMat,
+      );
+
+      // Extract the requested fir/pine and shrub/mound bush templates.
+      const neededTemplates = new Set(MENU_ENHANCED_FIR_TREES.map((s) => s.template));
+      const templates = new Map();
+      for (const mesh of container.meshes) {
+        if (!mesh || mesh.name === "__root__" || mesh.getTotalVertices() === 0) continue;
+        const templateName = mesh.parent && mesh.parent.name !== "__root__"
+          ? mesh.parent.name
+          : mesh.name.replace(/_primitive\d+$/, "");
+        if (!neededTemplates.has(templateName)) continue;
+        const rawMatName = (mesh.material?.name || "").replace(/\.\d+$/, "");
+        const positions = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+        const normals = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+        const uvs = mesh.getVerticesData(BABYLON.VertexBuffer.UVKind);
+        const colors = mesh.getVerticesData(BABYLON.VertexBuffer.ColorKind);
+        const indices = mesh.getIndices();
+        if (!positions || !indices) continue;
+
+        const lhPos = new Float32Array(positions.length);
+        const lhNrm = new Float32Array(positions.length);
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < positions.length; i += 3) {
+          lhPos[i] = -positions[i];
+          lhPos[i + 1] = positions[i + 1];
+          lhPos[i + 2] = positions[i + 2];
+          if (positions[i] < minX) minX = positions[i];
+          if (positions[i] > maxX) maxX = positions[i];
+          if (positions[i + 1] < minY) minY = positions[i + 1];
+          if (positions[i + 1] > maxY) maxY = positions[i + 1];
+          if (normals) {
+            lhNrm[i] = -normals[i];
+            lhNrm[i + 1] = normals[i + 1];
+            lhNrm[i + 2] = normals[i + 2];
+          } else {
+            lhNrm[i + 1] = 1;
+          }
+        }
+        if (!templates.has(templateName)) {
+          templates.set(templateName, {
+            parts: [],
+            minX: Infinity,
+            maxX: -Infinity,
+            minY: Infinity,
+            maxY: -Infinity,
+          });
+        }
+        const entry = templates.get(templateName);
+        entry.minX = Math.min(entry.minX, minX);
+        entry.maxX = Math.max(entry.maxX, maxX);
+        entry.minY = Math.min(entry.minY, minY);
+        entry.maxY = Math.max(entry.maxY, maxY);
+        const matKey = materialByKey[rawMatName]
+          ? rawMatName
+          : (templateName.startsWith("fir_")
+            ? (rawMatName.includes("bark") ? "hazuki_fir_bark" : "hazuki_fir_needles")
+            : (rawMatName.includes("bark") ? "hazuki_bark" : "hazuki_leaves"));
+        entry.parts.push({
+          matKey,
+          positions: lhPos,
+          normals: lhNrm,
+          uvs: uvs ? new Float32Array(uvs) : null,
+          colors: colors ? new Float32Array(colors) : null,
+          indices: new Uint32Array(indices),
+        });
+      }
+
+      MENU_ENHANCED_FIR_TREES.forEach((spec, idx) => {
+        const entry = templates.get(spec.template) || templates.get("fir_tall_a");
+        if (!entry) return;
+        const nativeWidth = Math.max(0.1, entry.maxX - entry.minX);
+        const nativeHeight = Math.max(0.1, entry.maxY - entry.minY);
+        const scaleXZ = spec.width / nativeWidth;
+        const scaleY = spec.height / nativeHeight;
+        const treeNode = new BABYLON.TransformNode(
+          `menu_diorama_fir_${idx}`,
+          this.skyDomeScene,
+        );
+        treeNode.parent = this.dioramaRoot;
+        // Match Babylon __root__ coordinate mapping (-gx, gy, gz).
+        treeNode.position.set(
+          -spec.gx,
+          spec.baseY - entry.minY * scaleY,
+          spec.gz,
+        );
+        treeNode.rotation.set(0, spec.rotY, 0);
+        treeNode.scaling.set(scaleXZ, scaleY, scaleXZ);
+        this.dioramaFirResources.push(treeNode);
+
+        entry.parts.forEach((part, partIdx) => {
+          const mesh = new BABYLON.Mesh(
+            `menu_diorama_fir_${idx}_p${partIdx}`,
+            this.skyDomeScene,
+          );
+          const vd = new BABYLON.VertexData();
+          vd.positions = part.positions;
+          vd.normals = part.normals;
+          if (part.uvs) vd.uvs = part.uvs;
+          if (part.colors) vd.colors = part.colors;
+          vd.indices = part.indices;
+          vd.applyToMesh(mesh, false);
+          mesh.material = materialByKey[part.matKey] || needleMat;
+          mesh.parent = treeNode;
+          mesh.isPickable = false;
+          this.dioramaFirResources.push(mesh);
+        });
+      });
+    } finally {
+      container?.dispose();
+      URL.revokeObjectURL(blobUrl);
+    }
+  }
+
+  async loadDioramaOverlook(signal) {
+    await import("@babylonjs/loaders/glTF/index.js");
+    if (signal?.aborted) return;
+    const result = await BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      "",
+      dioramaForestUrl,
+      this.skyDomeScene,
+      undefined,
+      ".glb",
+    );
+    if (signal?.aborted) {
+      for (const mesh of result.meshes) mesh.dispose();
+      return;
+    }
+    this.dioramaMeshes = result.meshes;
+    for (const mesh of result.meshes) {
+      mesh.isPickable = false;
+      if (!mesh.parent) {
+        mesh.parent = this.dioramaRoot;
+      }
+      const mat = mesh.material;
+      const matName = mat?.name || "";
+      // Hide old diorama pine branches and strip old pine tree trunks while
+      // preserving the wooden split-rail fence and ground logs.
+      if (/^branshes$/i.test(matName)) {
+        mesh.setEnabled(false);
+        continue;
+      }
+      if (/^pasted__trunk$/i.test(matName)) {
+        stripOldPineTrunksFromMesh(mesh);
+      }
+      if (mat) {
+        if ("metallic" in mat) {
+          mat.metallic = 0;
+        }
+        if ("roughness" in mat) {
+          mat.roughness = Math.max(mat.roughness ?? 0.85, 0.85);
+        }
+        if ("ambientColor" in mat) {
+          mat.ambientColor = new BABYLON.Color3(0.45, 0.36, 0.30);
+        }
+        if (
+          mat.transparencyMode === BABYLON.Material.MATERIAL_ALPHABLEND
+          && /plant/i.test(matName)
+        ) {
+          mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;
+          mat.alphaCutOff = 0.35;
+        }
+      }
+    }
+    await this.loadEnhancedFirTrees(signal);
+    if (signal?.aborted) return;
+    this.applyDioramaPlacement();
+    this.dioramaRoot.setEnabled(true);
+  }
+
+  async loadHarborScenery() {
+    const signal = this.harborAbortController?.signal;
+    setMenuHarborLoadState({
+      ready: false,
+      failed: false,
+      progress: 0.02,
+      status: "Loading Yokosuka Harbor manifest...",
+    });
+    try {
+      const manifestUrl = menuHarborBundleUrl("world.json");
+      const binaryUrl = menuHarborBundleUrl("world.bin");
+      const manifestBytes = await fetchBinaryWithProgress(manifestUrl, {
+        signal,
+        onProgress: (p) => {
+          setMenuHarborLoadState({
+            progress: 0.02 + p * 0.06,
+            status: "Loading Yokosuka Harbor manifest...",
+          });
+        },
+      });
+      if (signal?.aborted) return;
+      const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
+      if (manifest.schema !== SCENERY_BUNDLE_SCHEMA) {
+        throw new Error("Unsupported menu harbor scenery schema");
+      }
+
+      const binaryBytes = await fetchBinaryWithProgress(binaryUrl, {
+        signal,
+        onProgress: (p) => {
+          setMenuHarborLoadState({
+            progress: 0.08 + p * 0.56,
+            status: "Streaming Yokosuka Harbor scenery...",
+          });
+        },
+      });
+      if (signal?.aborted) return;
+
+      setMenuHarborLoadState({
+        progress: 0.68,
+        status: "Building Yokosuka Harbor 3D scene...",
+      });
+      const bundle = await loadSceneryBundle(
+        this.skyDomeScene,
+        manifest,
+        binaryBytes,
+        { signal },
+      );
+      if (signal?.aborted) {
+        bundle.dispose();
+        return;
+      }
+      this.harborBundle = bundle;
+
+      for (const root of bundle.roots) {
+        root.parent = this.harborRoot;
+        const modelName = (root.metadata?.model || root.name || "").toUpperCase();
+        const enabled = !MENU_HARBOR_HIDDEN_LAYERS.has(modelName);
+        root.setEnabled(enabled);
+        // Make the nighttime lit-window / harbor-lamp overlay self-illuminated
+        // so interior windows glow warmly from inside even on shadowed walls.
+        if (enabled && modelName === "S2_MFSY_MAP13.MT5") {
+          for (const mesh of root.getChildMeshes(false)) {
+            const mat = mesh.material;
+            if (!mat) continue;
+            if ("emissiveTexture" in mat && !mat.emissiveTexture && mat.diffuseTexture) {
+              mat.emissiveTexture = mat.diffuseTexture;
+            }
+            if ("emissiveColor" in mat) {
+              mat.emissiveColor = new BABYLON.Color3(0.95, 0.88, 0.72);
+            }
+          }
+        }
+      }
+      this.applyHarborPlacement();
+      this.harborRoot.setEnabled(true);
+
+      setMenuHarborLoadState({
+        progress: 0.82,
+        status: "Loading hillside overlook...",
+      });
+      await this.loadDioramaOverlook(signal);
+      if (signal?.aborted) return;
+
+      setMenuHarborLoadState({
+        progress: 0.92,
+        status: "Compiling harbor shaders and textures...",
+      });
+      await this.skyDomeScene.whenReadyAsync(true);
+      if (signal?.aborted) return;
+      // Render one warm frame so every texture and shader is resident before reveal.
+      this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
+      this.harborWater?.update(this.elapsedSeconds);
+      this.skyDomeScene.render();
+
+      setMenuHarborLoadState({
+        ready: true,
+        failed: false,
+        progress: 1,
+        status: "Yokosuka Harbor ready",
+      });
+    } catch (error) {
+      if (signal?.aborted) return;
+      console.error("[MenuBackgroundScene] Failed to load 3D Yokosuka Harbor:", error);
+      setMenuHarborLoadState({
+        ready: true,
+        failed: true,
+        progress: 1,
+        status: "Yokosuka Harbor unavailable",
+      });
+    }
+  }
+
   start() {
     this.engine.runRenderLoop(this.renderLoop);
+    void this.loadHarborScenery();
     const revision = ++this.readinessRevision;
     void Promise.all([
       this.scene.whenReadyAsync(),
@@ -662,6 +1353,8 @@ export class MenuBackgroundScene {
 
   dispose() {
     this.readinessRevision += 1;
+    this.harborAbortController?.abort();
+    this.harborAbortController = null;
     this.clearSplashVeil();
     document.body.classList.remove("menu-scene-ready");
     this.engine.stopRenderLoop(this.renderLoop);
@@ -676,7 +1369,37 @@ export class MenuBackgroundScene {
       ENTRY_THEME_CHANGE_EVENT,
       this.onEntryThemeChange,
     );
+    if (this.onDioramaPlacementChange) {
+      window.removeEventListener(
+        MENU_DIORAMA_PLACEMENT_EVENT,
+        this.onDioramaPlacementChange,
+      );
+      this.onDioramaPlacementChange = null;
+    }
+    if (this.onHarborPlacementChange) {
+      window.removeEventListener(
+        MENU_HARBOR_PLACEMENT_EVENT,
+        this.onHarborPlacementChange,
+      );
+      this.onHarborPlacementChange = null;
+    }
     this.colorSchemeMedia?.removeEventListener?.("change", this.onColorSchemeChange);
+    this.harborBundle?.dispose();
+    this.harborBundle = null;
+    this.harborRoot?.dispose();
+    this.harborRoot = null;
+    for (const mesh of this.dioramaMeshes) {
+      mesh.dispose();
+    }
+    this.dioramaMeshes = [];
+    for (const resource of this.dioramaFirResources) {
+      resource?.dispose?.();
+    }
+    this.dioramaFirResources = [];
+    this.dioramaRoot?.dispose();
+    this.dioramaRoot = null;
+    this.harborHemiLight?.dispose();
+    this.harborSunLight?.dispose();
     this.harborWater?.dispose();
     this.skyDomeScene.dispose();
     this.wordmarkScene.dispose();
