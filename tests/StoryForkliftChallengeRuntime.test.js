@@ -104,3 +104,79 @@ test("a cancelled loading callback cannot end a newer delivery attempt",async()=
     h.runtime.finish(next);assert.equal(h.assembly.mode.driving,false);
   }finally{h.engine.dispose();}
 });
+
+
+test("multi-leg deliveries dynamically move drop/pickup zones, highlight settling, and drive the harbor route map", async () => {
+  const mapEvents = [];
+  const fakeMap = {
+    mount() { mapEvents.push(["mount"]); },
+    updateDelivery(v) { mapEvents.push(["delivery", v.dropLabel, v.crateStyle, v.crateInZone]); },
+    updatePositions(p) { mapEvents.push(["pos", p.vehicle?.x, p.cargo?.x]); },
+    dispose() { mapEvents.push(["dispose"]); },
+  };
+  const engine = new NullEngine(), scene = new Scene(engine);
+  const floor = MeshBuilder.CreateGround("floor", { width: 100, height: 100 }, scene);
+  floor.metadata = { terrain: true };
+  floor.computeWorldMatrix(true);
+  const assembly = {
+    fleet: new Map([["forklift-test", { root: { position: { x: 4, z: 6 }, rotation: { y: 0.5 } } }]]),
+    cargo: { physics: { entries: new Map([["cargo-0", { visualRoot: { position: { x: 5, z: 7 } } }], ["cargo-1", { visualRoot: { position: { x: -4, z: 10 } } }]]) } },
+    mode: {
+      race: { setObservedRace() {}, clearObservedRace() {} },
+      driving: false, activeId: null,
+      enter() { this.driving = true; this.activeId = "forklift-test"; return true; },
+      exit() { this.driving = false; this.activeId = null; return true; },
+    },
+  };
+  const transaction = { releaseMovementLock() {} };
+  const runtime = new StoryForkliftChallengeRuntime({
+    scene,
+    getForklifts: () => assembly,
+    getController: () => ({ setFirstPerson() {}, updateCamera() {} }),
+    capturePlayerState: () => ({}),
+    restorePlayerState: () => {},
+    acquireMovementLock: () => () => {},
+    onIntent: () => true,
+    createRouteMap: () => fakeMap,
+  });
+  try {
+    const leg0 = {
+      id: "day5", token: "0123456789abcdef0123456789abcdef", ready: true,
+      delivery: {
+        worldId: "mfsy", vehicleId: "forklift-test", cargoId: "cargo-0",
+        pickup: [-6, 0.6, 0], pickupLabel: "Cargo Yard",
+        dropMin: [0, -0.2, 8], dropMax: [4, 2, 12], dropLabel: "Warehouse No. 8",
+        crateStyle: "standard", crateInZone: false, crateCarrying: false,
+      },
+    };
+    await runtime.show(leg0, transaction);
+    assert.equal(runtime.active.marker.position.x, 2);
+    assert.equal(runtime.active.pickupMarker.position.x, -6);
+
+    // Feed a frame tick so routeMap receives live vehicle/cargo coordinates
+    runtime.update(transaction, 0.1);
+    assert.ok(mapEvents.some(e => e[0] === "pos" && e[1] === 4 && e[2] === 5));
+
+    // Switch to leg 1 (red-marked crate to Warehouse No. 18, settling in zone)
+    const leg1 = {
+      ...leg0,
+      delivery: {
+        ...leg0.delivery,
+        cargoId: "cargo-1",
+        pickup: [-4, 0.6, 10], pickupLabel: "Warehouse No. 8 (Red Crate)",
+        dropMin: [14, -0.2, 4], dropMax: [18, 2, 8], dropLabel: "Warehouse No. 18",
+        crateStyle: "red-marked", crateInZone: true, crateSettlingMs: 400,
+      },
+    };
+    await runtime.show(leg1, transaction);
+    assert.equal(runtime.active.marker.position.x, 16);
+    assert.equal(runtime.active.pickupMarker.position.x, -4);
+    assert.ok(runtime.active.material.alpha > 0.75);
+    assert.ok(mapEvents.some(e => e[0] === "delivery" && e[1] === "Warehouse No. 18" && e[2] === "red-marked" && e[3] === true));
+
+    runtime.finish(transaction);
+    assert.ok(mapEvents.some(e => e[0] === "dispose"));
+  } finally {
+    engine.dispose();
+  }
+});

@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import catalog from "../../play/data/story-driving.json" with {type:"json"};
 import regions from "../../play/data/story-regions.json" with {type:"json"};
@@ -10,7 +11,7 @@ export async function verifyMotorcycleRide(page,testInfo,character){
     for(const key of new Set([...Object.keys(initial.character.storyFlags),...Object.keys(s.character.storyFlags)]))if(![done,"story.s1.nozomi-ride-entry.completed"].includes(key))expect(s.character.storyFlags[key]).toBe(initial.character.storyFlags[key]);
     expect(s.character.storyFlags[done]===true).toBe(complete);expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const world=async id=>page.waitForFunction(id=>{const w=window.storyProbe.lifecycle.worldRuntime;return w.activeWorld.id===id&&w.ready&&!w.switching;},id,{timeout:90_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);};
   const declinePendingGuards=async(stage)=>{
     const region=regions.regions.find(region=>region.id==="s1.mfsy.nozomi-outside-guards");

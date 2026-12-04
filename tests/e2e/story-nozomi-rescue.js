@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {openStoryRoomDoor} from "./story-object-input.js";
 import transitions from "../../play/data/native-map-transitions.json" with {type:"json"};
@@ -13,7 +14,7 @@ export async function verifyNozomiTransport(page,testInfo,character,{residentCli
     expect(s.character.storyTimeMs).toBeGreaterThanOrEqual(initial.character.storyTimeMs);expect(s.character.storyTimeMs).toBeLessThan(nightEnd.getTime());
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");await page.waitForFunction(()=>{const w=window.storyProbe.lifecycle.worldRuntime;return w.ready&&!w.switching;});await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);};
-  const reload=async({idleAfter=true}={})=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);if(idleAfter)await idle();};
+  const reload=async({idleAfter=true}={})=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);if(idleAfter)await idle();};
   const declinePendingRide=async(stage)=>{
     const {default:catalog}=await import("../../play/data/story-regions.json",{with:{type:"json"}});
     const region=catalog.regions.find(region=>region.id==="s1.jd00.nozomi-ride-entry");
@@ -99,7 +100,7 @@ export async function verifyNozomiNightCall(page,testInfo,character,{musicRespon
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");await page.waitForFunction(()=>{const w=window.storyProbe.lifecycle.worldRuntime;return w.ready&&!w.switching;});await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);};
   const reset=async(position,yaw=0)=>{await page.evaluate(({position,yaw})=>{const l=window.storyProbe.lifecycle,c=l.getController();l.resetPlayer(l.vectorFromArray(position),yaw,{persist:false});c.setFirstPerson(true);c.cameraYaw=yaw;c.cameraPitch=0;c.updateCamera(1);},{position,yaw});await page.waitForTimeout(250);};
   const walk=async(predicate)=>{await page.locator("#renderCanvas").focus();await page.keyboard.down("KeyW");try{await page.waitForFunction(predicate,null,{timeout:20_000});}finally{await page.keyboard.up("KeyW");}};
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const movie=()=>page.waitForFunction(()=>window.storyProbe.director?.activeCutscene?.cutscene.id==="story-s1-nozomi-night-call"||window.storyProbe.sceneErrors.length,null,{timeout:60_000});
   if(!initial.character.storyFlags[call]){
     await page.evaluate(()=>window.storyProbe.lifecycle.travelToWorld("interior"));await page.waitForFunction(()=>window.storyProbe.lifecycle.worldRuntime.activeWorld.id==="interior"&&window.storyProbe.lifecycle.worldRuntime.ready);await idle();

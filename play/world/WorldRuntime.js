@@ -183,7 +183,10 @@ export class WorldRuntime {
         this.syncAnimationMenu();
         this.markPresenceDirty();
         this.advanceLoading();
-        if (reveal && this.warmScene) this.warmScene(signal);
+        if (reveal && this.warmScene) {
+          await this.warmScene(signal);
+          this.ensureLoadActive(signal);
+        }
         if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();
@@ -232,7 +235,10 @@ export class WorldRuntime {
         this.ready = true;
         this.syncAnimationMenu();
         this.advanceLoading();
-        if (reveal && this.warmScene) this.warmScene(signal);
+        if (reveal && this.warmScene) {
+          await this.warmScene(signal);
+          this.ensureLoadActive(signal);
+        }
         if (reveal) await this.finishLoading(signal);
         this.ensureLoadActive(signal);
         this.syncCombat();

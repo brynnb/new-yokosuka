@@ -129,6 +129,12 @@ import {
   createNativeProceduralModelControllerState,
 } from "./NativeProceduralModelControllerRuntime.js";
 import {
+  createNativeEfptControllerState,
+} from "./NativeEfptControllerRuntime.js";
+import {
+  createNativeEfptPrimaryControllerState,
+} from "./NativeEfptPrimaryControllerRuntime.js";
+import {
   createNativeCameraShakeState,
 } from "./NativeCameraShakeRuntime.js";
 import creationContract from "../data/events/nativeSceneObjectCreation.generated.json" with { type: "json" };
@@ -251,6 +257,9 @@ export class NativeSceneGameplayState {
     this.nativeOperation0166State = createNativeOperation0166State();
     this.nativeProceduralModelControllerState =
       createNativeProceduralModelControllerState();
+    this.nativeEfptControllerState = createNativeEfptControllerState();
+    this.nativeEfptPrimaryControllerState =
+      createNativeEfptPrimaryControllerState();
     this.nativeCameraShakeState = createNativeCameraShakeState();
     this.nativeOperation0166Mode28GlobalDword = undefined;
     this.nativeOperation0120State = createNativeOperation0120State();

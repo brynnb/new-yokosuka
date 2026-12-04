@@ -1,8 +1,10 @@
 import { INTERACTION_EMOTES } from "../config/animations.js";
 
 const EMOTE_BY_ID = new Map(INTERACTION_EMOTES.map(emote => [emote.id, emote]));
-const DEFAULT_RETRIGGER_COOLDOWN_MS = 600;
+const DEFAULT_RETRIGGER_COOLDOWN_MS = 900;
 const FALLBACK_LOCK_TIMEOUT_MS = 8000;
+const REARM_INTENT_FACING_DOT = 0.65;
+const REARM_INTENT_MOVEMENT_DOT = 0.45;
 
 // Data-driven footwear-swap thresholds recovered from Dreamcast SCN3 MAPINFOs:
 // - JOMO Genkan step (0x40474 -> 0x40610 -> 0x571b6 -> 0x57dec / 0x58464):
@@ -48,7 +50,7 @@ export const FOOTWEAR_THRESHOLDS = Object.freeze([
       }),
       // Facing +X (into the dojo), or already stepped onto veranda X >= 0.52.
       facingVector: Object.freeze([1, 0]),
-      minFacingDot: 0.25,
+      minFacingDot: 0.45,
       requireMoving: true,
       forceTriggerMinX: 0.52,
       approachPose: Object.freeze({
@@ -69,7 +71,7 @@ export const FOOTWEAR_THRESHOLDS = Object.freeze([
       }),
       // Facing -X (out toward stairs/yard), or already stepped off veranda X <= 0.45.
       facingVector: Object.freeze([-1, 0]),
-      minFacingDot: 0.25,
+      minFacingDot: 0.45,
       requireMoving: true,
       forceTriggerMaxX: 0.45,
       approachPose: Object.freeze({
@@ -165,6 +167,16 @@ function facingDot(yawRadians, [fx, fz]) {
   return Math.sin(yawRadians) * fx + Math.cos(yawRadians) * fz;
 }
 
+function movementDirectionDot(movementVector, [fx, fz]) {
+  if (!movementVector) return null;
+  const mx = Number(movementVector.x);
+  const mz = Number(movementVector.z);
+  if (!Number.isFinite(mx) || !Number.isFinite(mz)) return null;
+  const length = Math.hypot(mx, mz);
+  if (length < 1e-4) return null;
+  return (mx / length) * fx + (mz / length) * fz;
+}
+
 function isForcedByDepth(stage, position) {
   return Boolean(
     (Number.isFinite(stage.forceTriggerMinZ) && position.z >= stage.forceTriggerMinZ)
@@ -207,6 +219,7 @@ export class SpatialActionTriggerRuntime {
     approach = null,
     setOutdoorFootwear = null,
     isOutdoorFootwear = null,
+    supportsOutdoorFootwear = null,
     isDailyAllowanceAvailable = null,
     acquireMovementLock = null,
     acquireThirdPersonView = null,
@@ -222,6 +235,9 @@ export class SpatialActionTriggerRuntime {
       : null;
     this.isOutdoorFootwear = typeof isOutdoorFootwear === "function"
       ? isOutdoorFootwear
+      : null;
+    this.supportsOutdoorFootwear = typeof supportsOutdoorFootwear === "function"
+      ? supportsOutdoorFootwear
       : null;
     this.isDailyAllowanceAvailable = typeof isDailyAllowanceAvailable === "function"
       ? isDailyAllowanceAvailable
@@ -242,6 +258,7 @@ export class SpatialActionTriggerRuntime {
     this.retriggerCooldownMs = retriggerCooldownMs;
     this.activeWorldId = null;
     this.insideThresholdById = new Map();
+    this.pendingRearmById = new Map();
     this.activeSequence = null;
     this.generation = 0;
     this.cooldownUntilMs = 0;
@@ -282,6 +299,7 @@ export class SpatialActionTriggerRuntime {
     this.cancelActiveSequence();
     this.activeWorldId = worldId;
     this.insideThresholdById.clear();
+    this.pendingRearmById.clear();
     this.cooldownUntilMs = 0;
     if (!worldId || !position) return;
     for (const threshold of FOOTWEAR_THRESHOLDS) {
@@ -336,6 +354,10 @@ export class SpatialActionTriggerRuntime {
       if (this.generation === generation) {
         if (applyFootwear) {
           this.insideThresholdById.set(threshold.id, enteredIndoor);
+          this.pendingRearmById.set(threshold.id, {
+            completedOutdoorFootwear: outdoorFootwear,
+            finishedAtMs: this.now(),
+          });
           this.setOutdoorFootwear?.(outdoorFootwear);
           this.onFootwearChanged?.(outdoorFootwear, {
             world,
@@ -346,6 +368,10 @@ export class SpatialActionTriggerRuntime {
         } else {
           // Restore initial footwear so mid-animation cancellation never leaves
           // one shoe on and one shoe off.
+          this.pendingRearmById.set(threshold.id, {
+            completedOutdoorFootwear: initialOutdoorFootwear,
+            finishedAtMs: this.now(),
+          });
           this.setOutdoorFootwear?.(initialOutdoorFootwear);
           this.onFootwearChanged?.(initialOutdoorFootwear, {
             world,
@@ -427,23 +453,58 @@ export class SpatialActionTriggerRuntime {
     };
   }
 
-  #evaluateStagedStep(threshold, world, position, { yawRadians = null, moving = true } = {}) {
+  #stageTriggered(threshold, stage, position, { yawRadians = null, moving = true, movementVector = null } = {}) {
+    const hasYaw = Number.isFinite(yawRadians);
+    const dot = facingDot(yawRadians, stage.facingVector);
+    const moveDot = movementDirectionDot(movementVector, stage.facingVector);
+    const pendingRearm = this.pendingRearmById.get(threshold.id) || null;
+
+    if (pendingRearm) {
+      // After a footwear swap completes, never auto-force the opposite swap
+      // (which can spin Ryo 180° back onto the stairs/veranda). Only re-arm
+      // once the player either leaves the trigger box or deliberately turns
+      // toward the threshold and moves into it.
+      const deliberateReentry = Boolean(
+        moving
+        && hasYaw
+        && dot >= REARM_INTENT_FACING_DOT
+        && (moveDot === null || moveDot >= REARM_INTENT_MOVEMENT_DOT),
+      );
+      if (!deliberateReentry) {
+        return false;
+      }
+      this.pendingRearmById.delete(threshold.id);
+      return true;
+    }
+
+    const forcedByDepth = isForcedByDepth(stage, position);
+    if (forcedByDepth) {
+      // Even when past the step lip, never yank a player who is actively
+      // walking or facing away from the threshold.
+      if (moveDot !== null && moveDot < -0.15) return false;
+      if (hasYaw && dot < -0.35) return false;
+      return true;
+    }
+
+    if (!hasYaw) return false;
+    if (dot < stage.minFacingDot) return false;
+    if (stage.requireMoving && !moving) return false;
+    if (moveDot !== null && moveDot < 0.2) return false;
+    return true;
+  }
+
+  #evaluateStagedStep(threshold, world, position, options = {}) {
     const currentlyOutdoor = this.isOutdoorFootwear
       ? Boolean(this.isOutdoorFootwear())
       : !(this.insideThresholdById.get(threshold.id) ?? thresholdIsIndoor(threshold, position));
 
-    const hasYaw = Number.isFinite(yawRadians);
     if (!currentlyOutdoor) {
       const stage = threshold.putOn;
-      if (!insideBox(position, stage.triggerBounds)) return null;
-      const dot = facingDot(yawRadians, stage.facingVector);
-      const forcedByDepth = isForcedByDepth(stage, position);
-      if (hasYaw && !forcedByDepth) {
-        if (dot < stage.minFacingDot) return null;
-        if (stage.requireMoving && !moving) return null;
-      } else if (!hasYaw && !forcedByDepth) {
+      if (!insideBox(position, stage.triggerBounds)) {
+        this.pendingRearmById.delete(threshold.id);
         return null;
       }
+      if (!this.#stageTriggered(threshold, stage, position, options)) return null;
       const motionId = (
         stage.allowanceMotionId && this.isDailyAllowanceAvailable?.(threshold)
       )
@@ -461,16 +522,17 @@ export class SpatialActionTriggerRuntime {
     }
 
     const stage = threshold.takeOff;
-    if (!insideBox(position, stage.triggerBounds)) return null;
-    const dot = facingDot(yawRadians, stage.facingVector);
-    const forcedByDepth = isForcedByDepth(stage, position);
-    if (hasYaw && !forcedByDepth) {
-      if (dot < stage.minFacingDot) return null;
-      if (stage.requireMoving && !moving) return null;
-    } else if (!hasYaw && !forcedByDepth) {
-      // Headless call without yaw: only trigger once crossing onto upper floor.
+    if (!insideBox(position, stage.triggerBounds)) {
+      this.pendingRearmById.delete(threshold.id);
+      if (threshold.indoorBounds && insideBox(position, threshold.indoorBounds)) {
+        this.insideThresholdById.set(threshold.id, true);
+        this.setOutdoorFootwear?.(false);
+        this.onFootwearChanged?.({ thresholdId: threshold.id, outdoorFootwear: false });
+        return { thresholdId: threshold.id, enteredIndoor: true, outdoorFootwear: false, motionId: null, approaching: false };
+      }
       return null;
     }
+    if (!this.#stageTriggered(threshold, stage, position, options)) return null;
     return this.#startSequence({
       world,
       threshold,
@@ -490,6 +552,9 @@ export class SpatialActionTriggerRuntime {
     }
     if (this.activeSequence) return null;
     if (this.now() < this.cooldownUntilMs) return null;
+    if (this.supportsOutdoorFootwear && !this.supportsOutdoorFootwear()) {
+      return null;
+    }
 
     for (const threshold of FOOTWEAR_THRESHOLDS) {
       if (threshold.worldId !== world.id && threshold.area !== world.nativeArea) {

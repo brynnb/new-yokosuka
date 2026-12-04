@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 // Seed only the earlier Jimmy milestone in a disposable character. The lead
@@ -145,8 +146,7 @@ export async function verifyHarborHiring(page,testInfo,character){
   };
   const cancel=async()=>{await page.evaluate(()=>window.storyProbe.regions.controller.cancel("test-harbor-hiring-cancel"));await idle();};
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   };
   await page.evaluate(()=>window.storyProbe.lifecycle.travelToWorld("mfsy"));await idle();

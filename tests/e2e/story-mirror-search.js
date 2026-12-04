@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import nativeMapTransitions from "../../play/data/native-map-transitions.json" with {type:"json"};
 import jomoPlacements from "../../play/data/jomo-runtime-placements.json" with {type:"json"};
@@ -62,8 +63,7 @@ export async function verifyBasementTravel(page,testInfo,character){
   await approach("descent");await confirm("Descend into the basement");await arrived("ydb1");
   const after=await saved();expect(after.inventory).toEqual(before.inventory);expect(after.character.yen).toBe(character.yen);expect(after.character.currentHp).toBe(character.currentHp);
   expect(after.character.storyFlags["story.s1.phoenix-mirror.completed"]).not.toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await arrived("ydb1");
   await page.screenshot({path:testInfo.outputPath("basement-saved-reload.png")});
 }
@@ -119,8 +119,7 @@ export async function verifyDojoSwitches(page,testInfo,character){
   const after=await saved();expect(after.inventory).toEqual(before.inventory);expect(after.character.yen).toBe(before.character.yen);expect(after.character.currentHp).toBe(before.character.currentHp);
   expect(after.character.storyFlags["story.s1.phoenix-mirror.completed"]).not.toBe(true);
   await page.screenshot({path:testInfo.outputPath("dojo-switches-saved.png")});
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await idle();
   for(const tag of ["KAK1","KAK2"])expect((await objectState(tag)).enabled).toBe(false);
   expect((await objectState("SKAB")).position[2]).toBeCloseTo(wallBefore.position[2]+2.15,5);
@@ -189,8 +188,7 @@ export async function verifyDojoItems(page,testInfo,character){
   await expect(dialog.getByText("Mysterious Key",{exact:true})).toBeVisible();await expect(dialog.getByText("Hazuki Sword",{exact:true})).toBeVisible();
   await expect(dialog.getByRole("img",{name:"Hazuki Sword",exact:true})).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("dojo-owned-quest-items.png")});await dialog.getByRole("button",{name:"Close inventory"}).click();
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await idle();await noErrors();
   for(const item of ["mysterious_key","dojo_sword"])expect((await saved()).inventory.filter(i=>i.key===item)).toMatchObject([{quantity:1}]);
   await click("KHKS","interactiveInspectable",[9.2,1.05,-24.5]);await page.waitForTimeout(800);await idle();
@@ -292,8 +290,7 @@ export async function verifyHandguardFamily(page,testInfo,character){
     await page.waitForTimeout(700);
   };
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await idle();await noErrors();
   };
   const clean=async()=>{
@@ -457,8 +454,7 @@ export async function verifyGuiZhangEncounter(page,testInfo,character){
   expect(after.character.storyFlags["story.s1.phoenix-mirror.completed"]).not.toBe(true);
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().firstPerson)).toBe(false);
   await page.locator("#renderCanvas").focus();await page.keyboard.down("KeyW");await page.waitForTimeout(500);await page.keyboard.up("KeyW");
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await idle();await noErrors();
   expect((await saved()).character.storyFlags["story.s1.gui-zhang-street.completed"]).toBe(true);
   expect(await page.evaluate(()=>window.storyProbe.director?.activeCutscene)).toBeFalsy();
@@ -514,8 +510,7 @@ export async function verifyBunkadoHandguard(page,testInfo,character,enterInteri
   await page.screenshot({path:testInfo.outputPath("handguard-owned-inventory.png")});
   await dialog.getByRole("button",{name:"Close inventory"}).click();
   await page.locator("#renderCanvas").focus();await page.keyboard.down("KeyW");await page.waitForTimeout(600);await page.keyboard.up("KeyW");
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await idle();await noErrors();
   after=await saved();expect(after.inventory.filter(i=>i.key==="sword_handguard")).toMatchObject([{quantity:1}]);
   expect(await page.evaluate(()=>window.storyProbe.director?.activeCutscene)).toBeFalsy();
@@ -617,8 +612,7 @@ export async function verifyFamilyMirrorLead(page,testInfo,character,residentCli
   expect(proof.colliderDistance,"real collider movement after family completion").toBeGreaterThan(.2);
   expect(proof.actorDistance,"visible actor follows the actual movement").toBeGreaterThan(.2);
   await idle();await noErrors();
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});
   await idle();await noErrors();
   const reloaded=await saved();

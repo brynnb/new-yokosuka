@@ -241,3 +241,62 @@ test("SpatialActionTriggerRuntime acquires and releases third-person camera deto
   runtime.cancelActiveSequence();
   assert.deepEqual(events, ["view:acquire", "view:release", "view:acquire", "view:release"]);
 });
+
+test("leaving the dojo never immediately retriggers take-off if Ryo stays near the veranda lip or walks outward", async () => {
+  let wearingOutdoorShoes = false;
+  let pendingComplete = null;
+  let clock = 5000;
+  const runtime = new SpatialActionTriggerRuntime({
+    approach: async () => {},
+    playEmote: (_emote, _option, context) => {
+      pendingComplete = context?.onComplete || null;
+      return true;
+    },
+    setOutdoorFootwear: (enabled) => { wearingOutdoorShoes = enabled; },
+    isOutdoorFootwear: () => wearingOutdoorShoes,
+    now: () => clock,
+  });
+  const world = { id: "exterior", nativeArea: "JHD0" };
+
+  // Baseline inside dojo.
+  assert.equal(runtime.update(world, { x: 2.0, y: 1.0, z: -22.45 }, { yawRadians: -Math.PI / 2, moving: true }), null);
+
+  // Trigger put-on while leaving the dojo.
+  const putOn = runtime.update(world, { x: 0.76, y: 1.0, z: -22.45 }, {
+    yawRadians: -Math.PI / 2,
+    moving: true,
+    movementVector: { x: -1, z: 0 },
+  });
+  assert.equal(putOn.motionId, "genkanPutOnShoes");
+
+  await new Promise(resolve => setTimeout(resolve, 0));
+  pendingComplete?.({ completed: true });
+  assert.equal(wearingOutdoorShoes, true);
+
+  // Even after cooldown, if collider is still at x >= 0.52 (veranda lip) while facing outward or standing still,
+  // forcedByDepth MUST NOT spin Ryo around into takeOff.
+  clock += 1500;
+  assert.equal(runtime.update(world, { x: 0.58, y: 0.9, z: -22.45 }, {
+    yawRadians: -Math.PI / 2,
+    moving: false,
+  }), null);
+  assert.equal(runtime.update(world, { x: 0.55, y: 0.85, z: -22.45 }, {
+    yawRadians: -Math.PI / 2,
+    moving: true,
+    movementVector: { x: -1, z: 0 },
+  }), null);
+  // Sideways grazing movement on Step 3 MUST NOT retrigger takeOff either.
+  assert.equal(runtime.update(world, { x: 0.30, y: 0.774, z: -22.45 }, {
+    yawRadians: 0.25,
+    moving: true,
+    movementVector: { x: 0.2, z: 0.98 },
+  }), null);
+
+  // Deliberately turning straight toward the dojo and walking back in DOES trigger takeOff.
+  const takeOff = runtime.update(world, { x: 0.30, y: 0.774, z: -22.45 }, {
+    yawRadians: Math.PI / 2,
+    moving: true,
+    movementVector: { x: 1, z: 0 },
+  });
+  assert.equal(takeOff?.motionId, "genkanTakeOffShoes");
+});

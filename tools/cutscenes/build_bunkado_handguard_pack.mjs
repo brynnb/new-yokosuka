@@ -109,9 +109,9 @@ const sceneObjects=Object.fromEntries(["HAKO","TUBA","TOKE"].map(tag=>{
 const attachedObjects=Object.fromEntries(Object.entries(sceneObjects).map(([tag,object])=>{
   const attachments=presentation.flatMap(p=>p.objects.attachedObjectCues).filter(c=>c.objectTag===tag);
   return [tag,{...object,sceneObject:true,
-    // AUTH owns the prop before/after a grip. A same-frame transfer has one
-    // final visible owner, so never instantiate a second copy for the wrist.
-    attachments:attachments.filter((c,i)=>attachments.findLastIndex(v=>v.activitySlot===c.activitySlot&&v.frame===c.frame)===i),
+    // AUTH owns the prop before/after a grip. Same-frame transfers collapse
+    // inside compileNativeAseqAttachedObjects while preserving switchedFrom.
+    attachments,
     presentation:presentation.flatMap(p=>p.visibility).filter(c=>c.objectTag===tag)}];
 }));
 const hand=filename=>{const member=members.find(m=>m.name===filename);if(!member)throw Error(`Missing original ${filename}`);return {path:`${prefix}/${filename}`,bytes:member.bytes};};

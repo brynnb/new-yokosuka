@@ -20,7 +20,7 @@ function finiteMatrix(value) {
 
 function exactReceiverBinding(binding) {
   return (
-    binding?.objectTag === "TEL_"
+    /^[A-Z0-9_]{4}$/.test(binding?.objectTag || "")
     && /^[A-Z0-9_]{4}$/.test(binding.actorCode || "")
     && [3, 4].includes(binding.bindingIndex)
     && binding.objectRenderKey === 3

@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {fightStoryAmbush} from "./story-fight-input.js";
 import regions from "../../play/data/story-regions.json" with {type:"json"};
@@ -11,8 +12,7 @@ export async function verifyNozomiWarehouse(page,testInfo,character,{musicRespon
   const errors=async()=>expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);
   const check=async()=>{const s=await saved();for(const key of ["yen","currentHp","maxHp"])expect(s.character[key]).toBe(initial.character[key]);expect(s.inventory).toEqual(initial.inventory);expect(s.character.storyFlags[flag("nozomi-home")]).not.toBe(true);await errors();return s;};
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   };
   const choose=async name=>{await page.getByRole("button",{name,exact:true}).click({timeout:90_000});await errors();};

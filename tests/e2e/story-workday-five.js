@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {driveObservedDeliveries} from "./story-forklift-training.js";
 import {verifyWorkdayNight} from "./story-workday-two.js";
@@ -26,7 +27,7 @@ export async function verifyFifthMorning(page,testInfo,character){
     await begin();await expect.poll(async()=>(await saved()).character.storyFlags[done],{timeout:100_000,intervals:[1000]}).toBe(true);await idle();
   }
   const final=await check();for(const f of ["notebook.s1.workday-five-morning","notebook.s1.workday-five-race","notebook.s1.workday-five-lunch","notebook.s1.goro-mai-marriage"])expect(final.character.storyFlags[f]).toBe(true);expect(new Date(final.character.storyTimeMs).getUTCHours()).toBe(12);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-goro-mai-marriage"))).toBe(false);await page.screenshot({path:testInfo.outputPath("fifth-morning-earned-lunch-reload.png")});
 }
 
@@ -60,14 +61,14 @@ export async function verifyChenWarning(page,testInfo,character){
     const cancelled=await check();expect(cancelled.character.worldId).toBe("ms08");expect(cancelled.character.storyFlags["story.s1.chen-warning-visit.completed"]).toBe(true);
     // Travel is durable, but the cancelled conversation is not. Reload the
     // actual saved entry and allow its ordinary region to offer the film again.
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await movie();await check();
     console.info("Post-letter Chen: original 137-second conversation, natural ending and atomic saved chapter");
     await page.waitForTimeout(36000);await page.screenshot({path:testInfo.outputPath("chen-warning-original-conversation.png")});
     await expect.poll(async()=>(await saved()).character.storyFlags[done],{timeout:145_000,intervals:[1000]}).toBe(true);await idle();await check(true);
   }
   await check(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check(true);
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check(true);
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-chen-warning"))).toBe(false);
   const position=await page.evaluate(()=>window.storyProbe.lifecycle.getController().actorRoot.position.asArray());
   const final=await saved();expect(final.character.worldId).toBe("ms08");expect(position[0]).toBeCloseTo(final.character.x,1);expect(position[2]).toBeCloseTo(final.character.z,1);
@@ -115,7 +116,7 @@ export async function verifyWarningLetter(page,testInfo,character,{musicResponse
     expect(musicResponses.some(response=>[200,206].includes(response.status)),JSON.stringify(musicResponses)).toBe(true);
   }
   expect((await check()).character.storyFlags["notebook.s1.gui-zhang-warning"]).toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await leavePendingChenVisit(page,(await saved()).character);await idle();await check();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await leavePendingChenVisit(page,(await saved()).character);await idle();await check();
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-warning-letter"))).toBe(false);
   await page.screenshot({path:testInfo.outputPath("warning-letter-earned-notebook-reload.png")});
 }
@@ -173,7 +174,7 @@ export async function verifyFifthAfternoon(page,testInfo,character,{musicRespons
   else await leavePendingChenVisit(page,(await saved()).character);
   await idle();
   const final=await check();for(const f of [quota,pay,"notebook.s1.workday-five-quota","notebook.s1.fifth-payday"])expect(final.character.storyFlags[f]).toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await leavePendingChenVisit(page,(await saved()).character);await idle();await check();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await leavePendingChenVisit(page,(await saved()).character);await idle();await check();
   await page.screenshot({path:testInfo.outputPath("fifth-payday-earned-reload.png")});
 }
 
@@ -200,7 +201,7 @@ export async function verifyFifthSailorChase(page,testInfo,character,{reconnectO
     }
     await idle();
   };
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await loaded();};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await loaded();};
   await loaded();
   if(initial.character.storyFlags[done]){
     console.info("Fifth afternoon sailors: earned saved arrival, completed re-entry and no replay");await check(true);

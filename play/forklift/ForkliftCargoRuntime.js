@@ -115,6 +115,7 @@ export class ForkliftCargoRuntime {
       z,
     );
     root.rotationQuaternion = this.quaternionFromNetworkState(latestState);
+    const isRedMarked = latestState?.style === "red-marked";
     for (const node of [root, ...root.getDescendants(false)]) {
       if (
         typeof node.getTotalVertices !== "function"
@@ -128,8 +129,24 @@ export class ForkliftCargoRuntime {
         ...(node.metadata || {}),
         cameraBlocker: true,
         forkliftCargo: true,
+        crateStyle: latestState?.style || "standard",
         sourceModel: FORKLIFT_CRATE_MODEL,
       };
+      if (isRedMarked && node.material) {
+        const tinted = typeof node.material.clone === "function"
+          ? node.material.clone(`${node.material.name || "crate"}_red_marked_${cargoId}`)
+          : node.material;
+        if (tinted.diffuseColor) {
+          tinted.diffuseColor = new BABYLON.Color3(0.95, 0.22, 0.18);
+        }
+        if (tinted.albedoColor) {
+          tinted.albedoColor = new BABYLON.Color3(0.95, 0.22, 0.18);
+        }
+        if (tinted.emissiveColor) {
+          tinted.emissiveColor = new BABYLON.Color3(0.32, 0.04, 0.03);
+        }
+        node.material = tinted;
+      }
     }
     this.state.currentMeshes.push(root);
     const entry = manager.addCargo({
@@ -165,15 +182,9 @@ export class ForkliftCargoRuntime {
     this.physics = await ForkliftCargoPhysics.create(this.scene, {
       groundY,
       pickWithRay: this.pickWithRay,
+      serverAuthoritative: true,
       localPlayerId: () => (
         this.getMultiplayerClient()?.identity?.id || null
-      ),
-      onClaim: (id) => (
-        this.getMultiplayerClient()?.claimCargo(id) || false
-      ),
-      onUpdate: (cargoState, options) => (
-        this.getMultiplayerClient()?.sendCargoUpdate(cargoState, options)
-        || false
       ),
     });
     this.physics.addStaticTerrain(

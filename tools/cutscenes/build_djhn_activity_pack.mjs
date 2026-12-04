@@ -125,11 +125,9 @@ buildNativeAseqActivityPack({
       browserFilename: "S1_D000_MALS509G.MT5",
       assetPath: "play/assets/dobuita/djhn/MALS509G.CHRM",
       attachments: [
-        // Detach/rebind at one authored frame has one final visible pose.
-        // Keep the last source operation, as for TOKI's same-frame handoff.
-        ...firstLetterObjects.attachedObjectCues.filter((cue, index, values) => (
-          values.findLastIndex(value => value.frame === cue.frame) === index
-        )).map(firstLetterCue),
+        // Same-frame detach/rebind sequences collapse to the final effective pose
+        // inside compileNativeAseqAttachedObjects while preserving switchedFrom provenance.
+        ...firstLetterObjects.attachedObjectCues.map(firstLetterCue),
         ...letterObjects.attachedObjectCues.map(letterCue),
       ],
       nodeTransforms: [

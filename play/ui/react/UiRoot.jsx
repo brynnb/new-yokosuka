@@ -6,6 +6,7 @@ import { ChatPanel } from "./ChatPanel.jsx";
 import { ArcadeResultsDialog } from "./ArcadeResultsDialog.jsx";
 import { JournalApp } from "./JournalApp.jsx";
 import { InventoryApp } from "./InventoryApp.jsx";
+import { CassettePlayerApp } from "./CassettePlayerApp.jsx";
 import { PlayerStatus } from "./PlayerStatus.jsx";
 import { PoolApp } from "./PoolApp.jsx";
 import { SettingsApp } from "./SettingsApp.jsx";
@@ -22,6 +23,7 @@ const PORTALS = Object.freeze([
   ["chat-ui-root", ChatPanel, false],
   ["journal-ui-root", JournalApp, true],
   ["inventory-ui-root", InventoryApp, true],
+  ["cassette-player-ui-root", CassettePlayerApp, true, true],
   ["pool-ui-root", PoolApp, true],
   ["sidebar-ui-root", SidebarApp, true, true],
   ["audio-recovery-ui-root", AudioRecoveryButton, true, true],

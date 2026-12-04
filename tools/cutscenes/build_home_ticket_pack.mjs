@@ -57,7 +57,7 @@ function homePresentation(profile,mapSource,source,props){
     const grips=objects.attachedObjectCues.filter(c=>c.objectTag===tag),nodes=objects.nodeTransformCues.filter(c=>c.objectTag===tag);
     if(!grips.length&&!nodes.length)return [];
     return [[tag,{...prop,sceneObject:true,
-      attachments:grips.filter((c,i)=>grips.findLastIndex(v=>v.frame===c.frame)===i),nodeTransforms:nodes}]];
+      attachments:grips,nodeTransforms:nodes}]];
   }));
   const inventory=JSON.parse(fs.readFileSync(path.join(root,"play/assets/introduction/op00/asset-inventory.generated.json")));
   const handTags=new Set([...cues.nativeHandPoseCues,...cues.nativeHandComponentCues,...cues.nativeBodyHandPoseCues].map(c=>c.actorTag));

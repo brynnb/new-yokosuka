@@ -1,5 +1,6 @@
 import * as BABYLON from "@babylonjs/core";
 import { setCutsceneReviewSession, updateCutsceneReviewTransport } from "./ui/react/cutsceneReviewStore.js";
+import { configureCassettePlayerUi, syncCassettePlayerState } from "./ui/react/cassettePlayerStore.js";
 import { fetchAssetBuffer as fetchArrayBuffer } from "../src/AssetCache.js";
 import {
   applyGlobalWaterTimeOfDay,
@@ -282,7 +283,30 @@ function createPlayRuntime() {
     dialogueAudio,
     dialogueAudioControls,
     explorationMusic,
+    cassettePlayer,
   } = audioRuntime;
+  cassettePlayer.onStateChange = syncCassettePlayerState;
+  syncCassettePlayerState(cassettePlayer.getState());
+  configureCassettePlayerUi({
+    play: (tapeKey) => cassettePlayer.play(tapeKey),
+    pause: () => cassettePlayer.pause(),
+    togglePlayPause: () => cassettePlayer.togglePlayPause(),
+    stop: () => cassettePlayer.stop(),
+    nextTrack: () => cassettePlayer.nextTrack(),
+    previousTrack: () => cassettePlayer.previousTrack(),
+    fastForward: () => cassettePlayer.fastForward(),
+    rewind: () => cassettePlayer.rewind(),
+    stopSeek: (options) => cassettePlayer.stopSeek(options),
+    seekTo: (seconds) => cassettePlayer.seekTo(seconds),
+    selectTape: (tapeKey, options) => cassettePlayer.selectTape(tapeKey, options),
+    toggleRepeatOne: () => cassettePlayer.toggleRepeatOne(),
+  });
+  const cassetteSeekTimer = window.setInterval(() => {
+    const { state: cassetteState } = cassettePlayer;
+    if (cassetteState === "fast_forwarding" || cassetteState === "rewinding") {
+      cassettePlayer.update(0.1);
+    }
+  }, 100);
   const playerPersistence = new PlayerPersistence();
 
   function applyArcadeEmulatorAudioPreferences(state) {
@@ -451,8 +475,10 @@ function createPlayRuntime() {
         .map(([key, index]) => [key, pose[index]])));
     },
     getController: () => controller,
+    getCamera: () => camera,
     worldSounds,
     getMultiplayerClient: () => multiplayerRuntime.client,
+    getAccountSession: () => accountSession,
     publishPresence: force => publishLocalPresence(force),
     playEmote,
     runtimeEmotes: RUNTIME_EMOTES,
@@ -469,6 +495,15 @@ function createPlayRuntime() {
         ...purchase,
       });
     },
+    onTelephoneActiveChanged: () => {
+      syncExitControlHint();
+      syncAnimationMenuAvailability();
+    },
+    onItemInspectionActiveChanged: () => {
+      syncExitControlHint();
+      syncAnimationMenuAvailability();
+    },
+    setPlayerModelVisible: visible => playerRuntime.setModelVisible(visible),
     localDebug: LOCAL_DEBUG,
   });
   const {
@@ -478,6 +513,7 @@ function createPlayRuntime() {
     inspectable: inspectableInteractions,
     authMovement: authMovementRuntime,
     vending: vendingInteractions,
+    telephone: telephoneInteractions,
     manager: interactionManager,
     dobuitaProps: dobuitaInteractionProps,
     placement: placementRuntime,
@@ -504,6 +540,7 @@ function createPlayRuntime() {
     document.body.classList.toggle("cutscene-active", Boolean(active));
     mobileControls.setCutsceneActive(active || document.body.classList.contains("cutscene-starting"));
     setDialogueControlsActive("cutscene", active);
+    cassettePlayer.setCutsceneActive(Boolean(active));
   }
 
   function setCutsceneStarting(active) {
@@ -796,11 +833,13 @@ function createPlayRuntime() {
       dobuitaInteractionProps.update(frame, nextFrame, amount);
       vendingInteractions.updateProp(frame, nextFrame, amount, state);
       genkanShoeChoreography?.updatePose({ state, tick });
+      telephoneInteractions.updatePose({ state, tick });
     },
     onActionCue: event => worldSounds.handleActionCue(event),
     onEmoteCleared: (emote) => {
       dobuitaInteractionProps.restore();
       inspectableInteractions.finishAnimation(emote);
+      telephoneInteractions.onEmoteCleared(emote);
       if (NETWORK_EMOTE_IDS.has(emote?.id)) {
         vendingInteractions.finishAnimation();
         multiplayerRuntime.markPresenceDirty();
@@ -1444,6 +1483,7 @@ function createPlayRuntime() {
     approach: approachFootwearPose,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    supportsOutdoorFootwear: () => playerRuntime.hasOutdoorFootwear(),
     acquireThirdPersonView: acquireVignetteThirdPersonView,
     onSequenceStart: ({ motionId }) => genkanShoeChoreography.prepareForSequence(motionId),
     onFootwearChanged: syncJomoGenkanShoes,
@@ -1455,6 +1495,7 @@ function createPlayRuntime() {
     approach: approachFootwearPose,
     setOutdoorFootwear: enabled => playerRuntime.setOutdoorFootwear(enabled),
     isOutdoorFootwear: () => playerRuntime.isOutdoorFootwear(),
+    supportsOutdoorFootwear: () => playerRuntime.hasOutdoorFootwear(),
     isDailyAllowanceAvailable,
     acquireMovementLock: () => controller?.acquireMovementLock?.() || null,
     acquireThirdPersonView: acquireVignetteThirdPersonView,
@@ -1555,20 +1596,21 @@ function createPlayRuntime() {
     return loadingScreen.begin(world, signal, presentation);
   }
 
-  function warmActiveWorldScene(signal = null) {
+  async function warmActiveWorldScene(signal = null) {
     if (signal?.aborted || !controller || !scene || scene.isDisposed) return;
     // Sweep 360 degrees around the spawn position while the opaque loading
     // overlay still covers the canvas so newly visible materials compile their
     // WebGL shaders behind the loading screen instead of hitching on first turn.
     const WARMUP_BUDGET_MS = 650;
+    const READY_TIMEOUT_MS = 12_000;
     const startedAt = performance.now();
+    const syncSky = () => {
+      if (state.currentSkybox && !state.currentSkybox.isDisposed()) {
+        state.currentSkybox.position.copyFrom(camera.position);
+      }
+    };
     const runSweep = () => {
       const savedYaw = controller.cameraYaw;
-      const syncSky = () => {
-        if (state.currentSkybox && !state.currentSkybox.isDisposed()) {
-          state.currentSkybox.position.copyFrom(camera.position);
-        }
-      };
       try {
         for (const offset of [Math.PI * 0.5, Math.PI, Math.PI * 1.5, 0]) {
           if (signal?.aborted || performance.now() - startedAt >= WARMUP_BUDGET_MS) break;
@@ -1587,6 +1629,39 @@ function createPlayRuntime() {
       playLoop.runWarmup(runSweep);
     } else {
       runSweep();
+    }
+    if (signal?.aborted || scene.isDisposed) return;
+
+    // Wait for all world textures, materials, and compiled shaders to be 100%
+    // ready before dropping the loading screen so the full world renders on
+    // frame 1 instead of only Ryo appearing while textures finish decoding.
+    if (typeof scene.whenReadyAsync === "function") {
+      await new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          signal?.removeEventListener("abort", done);
+          resolve();
+        };
+        const timer = setTimeout(done, READY_TIMEOUT_MS);
+        signal?.addEventListener("abort", done, { once: true });
+        Promise.resolve(scene.whenReadyAsync(true)).then(done, done);
+      });
+    }
+    if (signal?.aborted || scene.isDisposed) return;
+
+    // Render one complete, ready frame at the spawn camera before revealing.
+    const renderReadyFrame = () => {
+      controller.updateCamera(1);
+      syncSky();
+      scene.render(false, true);
+    };
+    if (typeof playLoop?.runWarmup === "function") {
+      playLoop.runWarmup(renderReadyFrame);
+    } else {
+      renderReadyFrame();
     }
   }
 
@@ -1769,10 +1844,18 @@ function createPlayRuntime() {
     const forkliftActive = forkliftModeRuntime.driving
       && Boolean(forkliftModeRuntime.rig);
     const cinemaSeated = Boolean(cinemaSeatInteractions.active);
-    dom.forkliftExitControlRow.hidden = !forkliftActive && !cinemaSeated;
+    const phoneActive = Boolean(telephoneInteractions.active);
+    const inspectingItem = Boolean(inspectableInteractions.itemInspection?.active);
+    dom.forkliftExitControlRow.hidden = !forkliftActive && !cinemaSeated && !phoneActive && !inspectingItem;
     dom.exitControlLabel.textContent = forkliftActive
       ? "Exit Forklift"
-      : "Exit";
+      : cinemaSeated
+        ? "Stand Up"
+        : phoneActive
+          ? "Hang Up"
+          : inspectingItem
+            ? "Put Back"
+            : "Exit";
   }
 
   function syncAnimationMenuAvailability() {
@@ -1790,6 +1873,14 @@ function createPlayRuntime() {
     }
     if (cinemaSeatInteractions.active) {
       selectionMenus.setAnimationDisabled(true, "Stand up to select an emote");
+      return;
+    }
+    if (telephoneInteractions.active) {
+      selectionMenus.setAnimationDisabled(true, "Hang up the telephone to select an emote");
+      return;
+    }
+    if (inspectableInteractions.itemInspection?.active) {
+      selectionMenus.setAnimationDisabled(true, "Put the item back to select an emote");
       return;
     }
     if (forkliftModeRuntime.driving) {
@@ -1934,6 +2025,12 @@ function createPlayRuntime() {
   selectionMenus.prepare();
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (inspectableInteractions.itemInspection?.active) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        inspectableInteractions.itemInspection.close();
+        return;
+      }
       if (arcadeGames?.active) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -1954,7 +2051,25 @@ function createPlayRuntime() {
     }
     const tag = event.target?.tagName;
     if (
-      event.code === generalPreferences.binding("cancel")
+      telephoneInteractions.active
+      && !event.repeat
+      && !event.ctrlKey
+      && !event.metaKey
+      && !event.altKey
+      && tag !== "INPUT"
+      && tag !== "TEXTAREA"
+      && tag !== "SELECT"
+      && tag !== "BUTTON"
+    ) {
+      if (telephoneInteractions.handleKeyDown(event)) {
+        return;
+      }
+    }
+    if (
+      (
+        event.code === generalPreferences.binding("cancel")
+        || (cinemaSeatInteractions.active && event.code === "Space")
+      )
       && !event.repeat
       && !event.ctrlKey
       && !event.metaKey
@@ -2094,6 +2209,7 @@ function createPlayRuntime() {
     onServerContract: (serverContract, character) => {
       contractMonitor.checkWelcome(serverContract, character);
     },
+    onKittenCareResult: result => interactionAssembly.kittenCare.handleResult(result),
     vectorFromArray: values => BABYLON.Vector3.FromArray(values),
     arcadeWorldId: WORLDS.arcade.id,
   });
@@ -2107,6 +2223,7 @@ function createPlayRuntime() {
       getPresentationOwned: () => (
         nativeStoryRuntime.presentationActive
         || inspectableInteractions.busy
+        || telephoneInteractions.busy
         || spatialActionTriggers.active
       ),
       getWorld: () => worldRuntime.activeWorld,
@@ -2191,6 +2308,8 @@ function createPlayRuntime() {
     forkliftEffects.dispose();
     loadingScreen.dispose();
     nativeCutsceneDirector.dispose();
+    window.clearInterval(cassetteSeekTimer);
+    cassettePlayer.dispose();
     musicControls.dispose();
     audioRuntime.disposeActivation();
     ambientDirector.dispose();

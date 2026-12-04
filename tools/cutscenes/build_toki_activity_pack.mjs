@@ -114,10 +114,7 @@ const outputs = [
   byteLength: bytes.length,
   sha256: sha256(bytes),
 }));
-const attachedObjectCues = callbackObjects.attachedObjectCues.filter((cue, index, values) => (
-  values.findLastIndex(value => value.objectTag === cue.objectTag && value.frame === cue.frame)
-    === index
-));
+const attachedObjectCues = callbackObjects.attachedObjectCues;
 const asset = filename => ({
   path: `${outputPrefix}/${filename}`,
   sourcePath: `extracted_files/data/SCENE/01/MODEL/HAND/${filename}`,

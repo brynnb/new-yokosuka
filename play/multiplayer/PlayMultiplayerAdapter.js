@@ -27,6 +27,7 @@ export class PlayMultiplayerAdapter {
     synchronizeWorldTime,
     refreshLoadingDateTime,
     onServerContract = null,
+    onKittenCareResult = null,
     vectorFromArray,
     arcadeWorldId,
     worlds,
@@ -52,6 +53,7 @@ export class PlayMultiplayerAdapter {
       synchronizeWorldTime,
       refreshLoadingDateTime,
       onServerContract,
+      onKittenCareResult,
       vectorFromArray,
       arcadeWorldId,
       worlds,
@@ -114,6 +116,10 @@ export class PlayMultiplayerAdapter {
       onConnected: reconnected => this.onConnected(reconnected),
       onVendingResult: result => this.accountSession.applyPurchase(result),
       onCapsuleResult: result => this.accountSession.applyPurchase(result),
+      onKittenCareResult: result => {
+        this.accountSession.applyKittenCare(result);
+        this.onKittenCareResult?.(result);
+      },
       onSnapshot: (forklifts, cargo, npcs) => {
         this.forkliftAssembly.network.replaceServerSnapshot(forklifts);
         this.forkliftAssembly.cargo.replaceServerSnapshot(cargo);

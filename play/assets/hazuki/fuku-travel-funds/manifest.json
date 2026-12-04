@@ -117,7 +117,13 @@
             37866
           ],
           "callFileOffset": "0x72572",
-          "activityId": "01MON/01MON.AUTH"
+          "activityId": "01MON/01MON.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x72502"
+            }
+          ]
         },
         {
           "objectTag": "PIG_",
@@ -703,6 +709,15 @@
         "PIG_",
         "COIN",
         "PANF"
+      ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 2630,
+          "commandWord": 2720,
+          "bank": 2,
+          "callFileOffset": "0x729ea"
+        }
       ],
       "nativeHandPoseCues": [
         {

@@ -317,7 +317,13 @@
             45513
           ],
           "callFileOffset": "0xeb2",
-          "activityId": "TOKI/SEQDATA2.AUTH"
+          "activityId": "TOKI/SEQDATA2.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0xe42"
+            }
+          ]
         },
         {
           "activitySlot": 0,
@@ -335,7 +341,13 @@
             13473
           ],
           "callFileOffset": "0x102a",
-          "activityId": "TOKI/SEQDATA2.AUTH"
+          "activityId": "TOKI/SEQDATA2.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0xfba"
+            }
+          ]
         },
         {
           "activitySlot": 0,
@@ -353,7 +365,13 @@
             43511
           ],
           "callFileOffset": "0x11a6",
-          "activityId": "TOKI/SEQDATA2.AUTH"
+          "activityId": "TOKI/SEQDATA2.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x1136"
+            }
+          ]
         },
         {
           "activitySlot": 0,
@@ -371,7 +389,13 @@
             55887
           ],
           "callFileOffset": "0x1376",
-          "activityId": "TOKI/SEQDATA2.AUTH"
+          "activityId": "TOKI/SEQDATA2.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x1306"
+            }
+          ]
         },
         {
           "activitySlot": 0,

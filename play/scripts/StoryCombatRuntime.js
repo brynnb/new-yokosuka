@@ -1,6 +1,7 @@
 import catalog from "../data/story-combat.json" with { type: "json" };
 import { CombatInput } from "../combat/CombatInput.js";
 import { CombatEncounterRuntime } from "../combat/CombatEncounterRuntime.js";
+import { createNativeParticleEffectsRuntime } from "../effects/NativeParticleEffects.js";
 import { CombatTargetIndicator } from "../combat/CombatTargetIndicator.js";
 import { CombatTrainingCoach, completedTrainingMove, trainingInstructions } from "../combat/CombatTraining.js";
 import { storyCombatMoveIds } from "../combat/StoryMoveProgression.js";
@@ -146,6 +147,7 @@ export class StoryCombatRuntime {
           targetLeft: this.getBinding("combatTargetLeft"), targetRight: this.getBinding("combatTargetRight"),
         }) });
       owner.indicator = this.createIndicator(() => this.encounter);
+      owner.effects = this.scene ? createNativeParticleEffectsRuntime({ scene: this.scene }) : null;
       this.startWave(owner);
       const controller = this.getController();
       controller.setFirstPerson(false);
@@ -190,7 +192,7 @@ export class StoryCombatRuntime {
       playerOptions: { id: "AKIR", maxHealth: def.actors[0].health, minimumHealth: def.training || def.practiceDurationMs ? 1 : 0,
         allowedMoveIds: owner.playerMoveIds },
       preservePlacement: true, autoRematch: false, allowControlExit: false, waitForFirstAttack: false,
-      maxAttackers: def.maxAttackers, sounds: this.sounds, reactionSequences: PLAYER_COMBAT_CONFIG.reactions,
+      maxAttackers: def.maxAttackers, sounds: this.sounds, effects: owner.effects, reactionSequences: PLAYER_COMBAT_CONFIG.reactions,
       projectTargets: entries => owner.indicator.projectTargets(entries),
       onStateChanged: snapshot => this.onStateChanged(snapshot),
     });
@@ -347,6 +349,7 @@ export class StoryCombatRuntime {
     owner.controller.abort(new DOMException("Combat presentation released", "AbortError"));
     owner.input?.dispose();
     owner.indicator?.dispose();
+    owner.effects?.dispose();
     try {
       owner.encounter?.setActive(false);
       for (const record of owner.records?.values() || []) record.animation.reset();

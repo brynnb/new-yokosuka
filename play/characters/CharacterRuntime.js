@@ -667,6 +667,10 @@ export class CharacterRuntime {
     return this.setOutdoorFootwearState(root, { left: outdoor, right: outdoor });
   }
 
+  hasOutdoorFootwear(root) {
+    return Boolean(root?._mt5OutdoorFootwear);
+  }
+
   isOutdoorFootwear(root) {
     const footwear = root?._mt5OutdoorFootwear;
     if (!footwear) return false;

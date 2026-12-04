@@ -105,7 +105,13 @@
             "evidence": "tools/evidence/djhn-seqdata3-native-callback-ir.json",
             "callbackFunction": "0x891b8"
           },
-          "activityId": "DJHN/SEQDATA3.AUTH"
+          "activityId": "DJHN/SEQDATA3.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x8964a"
+            }
+          ]
         },
         {
           "activitySlot": 22,

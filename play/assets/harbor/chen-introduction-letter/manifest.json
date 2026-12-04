@@ -1027,6 +1027,22 @@
         "KISY",
         "TAIJ"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 121,
+          "commandWord": 12200,
+          "bank": 0,
+          "callFileOffset": "0x584e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 121,
+          "commandWord": 1184,
+          "bank": 3,
+          "callFileOffset": "0x5866"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,
@@ -1506,6 +1522,88 @@
           "callFileOffset": "0x510e"
         }
       ],
+      "nativeFaceRecordParamCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1,
+          "actorTag": "AKIR",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4564"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1,
+          "actorTag": "TAIJ",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4580"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1,
+          "actorTag": "KISY",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x459c"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 118,
+          "actorTag": "TAIJ",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4a4a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 118,
+          "actorTag": "KISY",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4a66"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 583,
+          "actorTag": "TAIJ",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4b76"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 808,
+          "actorTag": "KISY",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4c42"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 808,
+          "actorTag": "TAIJ",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x4c5e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1857,
+          "actorTag": "AKIR",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x553e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1857,
+          "actorTag": "TAIJ",
+          "poseGroup": 0,
+          "durationNativeTicks": 1,
+          "callFileOffset": "0x555a"
+        }
+      ],
       "nativeFaceControllerCues": [
         {
           "activitySlot": 0,
@@ -1778,88 +1876,6 @@
           "motionName": "AKI_AT1_BAG_SHOULDER_WALK_LP",
           "startFrame": 1,
           "endFrame": 36
-        }
-      ],
-      "nativeFaceRecordParamCues": [
-        {
-          "activitySlot": 0,
-          "frame": 1,
-          "actorTag": "AKIR",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4564"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 1,
-          "actorTag": "TAIJ",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4580"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 1,
-          "actorTag": "KISY",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x459c"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 118,
-          "actorTag": "TAIJ",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4a4a"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 118,
-          "actorTag": "KISY",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4a66"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 583,
-          "actorTag": "TAIJ",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4b76"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 808,
-          "actorTag": "KISY",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4c42"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 808,
-          "actorTag": "TAIJ",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x4c5e"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 1857,
-          "actorTag": "AKIR",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x553e"
-        },
-        {
-          "activitySlot": 0,
-          "frame": 1857,
-          "actorTag": "TAIJ",
-          "poseGroup": 0,
-          "durationNativeTicks": 1,
-          "callFileOffset": "0x555a"
         }
       ]
     }

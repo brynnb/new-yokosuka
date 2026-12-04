@@ -84,7 +84,7 @@ const attachedObjects={TUBA:{model:"TUB0210G",browserFilename:"S1_JOMO_TUB0210G.
   // This loose MT5 contains its original TEXD/TEXN texture payload. It is not
   // byte-identical to the Bunkado CHRM and must not reuse that shop's model.
   source:{path:"disc2/SCENE/02/JOMO/TUB0210G.MT5",sha256:assetSources[0][2],ownerFunction:"0x6e62c",requestStringOffset:"0x9a094"},
-  attachments:objects.attachedObjectCues.filter((cue,index,all)=>all.findLastIndex(other=>other.frame===cue.frame)===index),
+  attachments:objects.attachedObjectCues,
   worldTransforms,presentation,
   standalonePoseAdaptation:{kind:"bounded-original-vector-operands-as-absolute-pose",firstFrame:325,lastFrame:395,nativeVectorOperations:nativeVectors,
     reason:"Only frames 325-395 use the original position/rotation operands as an absolute standalone pose; native FIXO-to-world render propagation is not recovered. Other detached intervals remain hidden."},

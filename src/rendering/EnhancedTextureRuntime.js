@@ -54,8 +54,20 @@ export async function loadEnhancedTextureManifest() {
   if (!manifestPromise) {
     manifestPromise = (async () => {
       try {
-        const response = await fetch(ENHANCED_TEXTURE_MANIFEST_URL);
-        if (!isValidResponse(response)) return null;
+        const manifestUrls = (!OFFLINE_MODE && R2_URL)
+          ? [`${R2_URL}/${R2_PREFIX}/textures/hd/manifest.json`, ENHANCED_TEXTURE_MANIFEST_URL]
+          : [ENHANCED_TEXTURE_MANIFEST_URL];
+        let response = null;
+        for (const url of manifestUrls) {
+          try {
+            const candidate = await fetch(url);
+            if (isValidResponse(candidate)) {
+              response = candidate;
+              break;
+            }
+          } catch {}
+        }
+        if (!response) return null;
         const data = await response.json();
         if (
           data?.schema !== ENHANCED_TEXTURE_MANIFEST_SCHEMA

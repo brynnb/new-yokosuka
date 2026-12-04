@@ -561,6 +561,56 @@
       "completedStageFunction": "0x1785c"
     }
   },
+  "lightingOverrides": {
+    "lightPresets": [],
+    "environmentPresets": [],
+    "referencedLightPresetIndices": [],
+    "referencedEnvironmentPresetIndices": [],
+    "operations": [
+      {
+        "functionId": "0x6df4",
+        "blockId": "0x6e2a",
+        "callFileOffset": "0x6e3a",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0x6f0c",
+        "blockId": "0x6f42",
+        "callFileOffset": "0x6f52",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0x71c8",
+        "blockId": "0x71fe",
+        "callFileOffset": "0x720e",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0xf154",
+        "blockId": "0xf18a",
+        "callFileOffset": "0xf19a",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0xf7c8",
+        "blockId": "0xf7c8",
+        "callFileOffset": "0xf7de",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0xf7c8",
+        "blockId": "0xf800",
+        "callFileOffset": "0xf814",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      }
+    ]
+  },
   "compile": {
     "status": "compiled",
     "blockers": []
@@ -91634,8 +91684,7 @@
             "operands": "0xfaac"
           },
           "successors": [
-            "0xfaac",
-            "0xfaa2"
+            "0xfaac"
           ]
         },
         {

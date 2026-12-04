@@ -114,28 +114,27 @@ test("the complete chair mesh enters and exits a seated interaction", () => {
       screenFacingYaw + CINEMA_SEAT_YAW_OFFSET
     )) < 1e-6,
   );
-  assert.equal(runtime.exit(), true);
+  // Switching to another seat while seated moves cleanly without exiting first.
+  assert.equal(runtime.enter(otherEntry), true);
+  assert.ok(actorRoot.position.equalsWithEpsilon(otherEntry.position));
+
+  // Clicking the currently occupied seat stands the player up safely clear of chair bounds.
+  assert.equal(runtime.enter(otherEntry), true);
   assert.equal(controller.movementLocked, false);
-  assert.ok(actorRoot.position.equalsWithEpsilon(referenceEntry.exitPosition));
+  const exitDistFromSeat = BABYLON.Vector3.Distance(
+    new BABYLON.Vector3(
+      otherEntry.surfacePosition.x,
+      0,
+      otherEntry.surfacePosition.z,
+    ),
+    new BABYLON.Vector3(actorRoot.position.x, 0, actorRoot.position.z),
+  );
+  assert.ok(exitDistFromSeat > 1.0, `expected exit outside seat footprint, got ${exitDistFromSeat}`);
   assert.ok(Math.abs(
-    BABYLON.Vector3.Distance(
-      new BABYLON.Vector3(
-        referenceEntry.surfacePosition.x,
-        0,
-        referenceEntry.surfacePosition.z,
-      ),
-      new BABYLON.Vector3(
-        referenceEntry.exitPosition.x,
-        0,
-        referenceEntry.exitPosition.z,
-      ),
-    ) - CINEMA_SEAT_EXIT_DISTANCE
+    actorRoot.position.y - CINEMA_SEAT_EXIT_CLEARANCE
   ) < 1e-6);
-  assert.ok(Math.abs(
-    referenceEntry.exitPosition.y - CINEMA_SEAT_EXIT_CLEARANCE
-  ) < 1e-6);
-  assert.equal(actorRoot.rotation.y, referenceEntry.exitYaw);
-  assert.equal(resetCalls.length, 2);
+  assert.equal(actorRoot.rotation.y, otherEntry.exitYaw);
+  assert.equal(resetCalls.length, 3);
   assert.equal(cleared, 1);
   scene.dispose();
   engine.dispose();

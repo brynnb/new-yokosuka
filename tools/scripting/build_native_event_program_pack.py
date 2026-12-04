@@ -18,6 +18,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tools.cutscenes.native_cutscene_dependencies import operation_013c_archive_pairs
+from tools.cutscenes.native_cutscene_lighting import (
+    extract_cutscene_lighting_overrides,
+    extract_native_particle_cues,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -803,6 +807,26 @@ def direct_entry_state(
     return result
 
 
+def _load_mapinfo_bytes(
+    disc: int,
+    area: str,
+    expected_sha256: str | None = None,
+) -> bytes | None:
+    area_upper = str(area or "").upper()
+    candidates = [
+        PROJECT_ROOT / ".disc-work" / "mapinfo" / f"disc{disc}" / "SCENE" / f"{disc:02d}" / area_upper / "MAPINFO.BIN",
+        PROJECT_ROOT / ("extracted_files" if disc == 1 else f"extracted_disc{disc}_v2") / "data" / "SCENE" / f"{disc:02d}" / area_upper / "MAPINFO.BIN",
+    ]
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+        raw = candidate.read_bytes()
+        if expected_sha256 and hashlib.sha256(raw).hexdigest() != expected_sha256:
+            continue
+        return raw
+    return None
+
+
 def build_pack(
     event_ir: dict[str, Any],
     route_manifest: dict[str, Any],
@@ -881,6 +905,13 @@ def build_pack(
         operation_013c_pairs = operation_013c_static_record_pairs(functions)
         operation_013c_archives = operation_013c_archive_pairs(functions)
         operation_013e_bindings = operation_013e_static_bindings(functions)
+        mapinfo_bytes = _load_mapinfo_bytes(
+            route["disc"],
+            route["area"],
+            source_map.get("mapinfoSha256"),
+        )
+        lighting_overrides = extract_cutscene_lighting_overrides(functions, mapinfo_bytes)
+        particle_cues = extract_native_particle_cues(functions)
         programs.append({
             "id": route_id,
             **({"runtimeScope": runtime_scope} if runtime_scope == "research" else {}),
@@ -918,6 +949,8 @@ def build_pack(
                 if operation_013e_bindings
                 else {}
             ),
+            **({"lightingOverrides": lighting_overrides} if lighting_overrides else {}),
+            **({"nativeParticleCues": particle_cues} if particle_cues else {}),
             "evidence": route.get("evidence", []),
             "summary": {
                 "functionCount": len(functions),

@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {openStoryRoomDoor} from "./story-object-input.js";
 import transitions from "../../play/data/native-map-transitions.json" with {type:"json"};
@@ -74,8 +75,7 @@ export async function verifyBoatTicketJourney(page,testInfo,character,enterInter
   if(!paid.character.storyFlags[collectionFlag]){
     // Reload cannot bypass the four-hour delay. Return through the real door
     // before waiting, then advance the actual personal clock outside the shop.
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
     await page.waitForTimeout(1000);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-boat-ticket-collection"))).toBe(false);
     await page.evaluate(()=>window.storyProbe.lifecycle.travelToWorld("dobuita"));
@@ -91,8 +91,7 @@ export async function verifyBoatTicketJourney(page,testInfo,character,enterInter
     expect((await saved()).character.storyFlags["notebook.s1.jimmy-promise"]).toBe(true);
   }
   const final=await saved();expect(final.inventory).toEqual(initial.inventory);expect(final.character.yen).toBe(initial.character.yen-(initial.character.storyFlags["story.s1.boat-ticket-purchase.completed"]?0:69000));
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.yen).toBe(final.character.yen);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-boat-ticket-collection"))).toBe(false);
   await page.screenshot({path:testInfo.outputPath("boat-journey-saved-reload.png")});
@@ -183,8 +182,7 @@ export async function verifyAgencyQuotesAndFunds(page,testInfo,character,enterIn
   }
   await quote("DAZA","asia-airfare","bargain_flyer");
   const final=await saved();expect(final.character.yen).toBe(initial.character.yen+(initial.character.storyFlags[fundsFlag]?0:39634));
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.yen).toBe(final.character.yen);expect((await saved()).inventory).toEqual(final.inventory);
   expect(await page.evaluate(()=>window.storyProbe.starts.some(id=>["story-s1-global-airfare","story-s1-asia-airfare","story-s1-fuku-travel-funds"].includes(id)))).toBe(false);
@@ -276,8 +274,7 @@ export async function verifyHomeTicketPreparation(page,testInfo,character){
     await expect.poll(async()=>(await saved()).character.storyFlags["story.s1.fuku-travel-advice.completed"],{timeout:95_000,intervals:[1000]}).toBe(true);await idle();
   }
   const final=await saved();expect(final.character.yen).toBe(expectedYen);expect(final.inventory).toEqual(initial.inventory);expect(final.character.storyFlags["notebook.s1.travel-agencies"]).toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   // Reload is a genuine new room entry. Once the required conversation is
   // complete, its overlapping uncollected scroll can legitimately offer next.

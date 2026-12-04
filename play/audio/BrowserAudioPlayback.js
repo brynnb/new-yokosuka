@@ -34,6 +34,7 @@ export class BrowserAudioPlayback {
     this.document = document;
     this.window = window;
     this.disposed = false;
+    this.hasUnlockedOnce = false;
     this.unsubscribeGesture = subscribeGesture(() => this.unlock());
     this.onVisibility = () => {
       if (document?.hidden) {
@@ -52,10 +53,17 @@ export class BrowserAudioPlayback {
     return () => this.stateListeners.delete(listener);
   };
   needsGesture = () => this.blocked.size > 0 || this.blockedContexts.size > 0;
+  needsPrompt = () => !this.hasUnlockedOnce && this.needsGesture();
   registerContext(context) {
     const changed = () => {
-      if (context.state === "running" || context.state === "closed") this.blockedContexts.delete(context);
-      else if (!this.document?.hidden) this.blockedContexts.add(context);
+      if (context.state === "running") {
+        this.hasUnlockedOnce = true;
+        this.blockedContexts.delete(context);
+      } else if (context.state === "closed") {
+        this.blockedContexts.delete(context);
+      } else if (!this.document?.hidden) {
+        this.blockedContexts.add(context);
+      }
       this.publish();
     };
     this.contexts.add(context);
@@ -80,7 +88,10 @@ export class BrowserAudioPlayback {
       // context. Its state is authoritative, not a permanent "unlocked" flag.
       void context.resume().then(() => {
         if (!this.contexts.has(context) || this.disposed) return;
-        if (context.state === "running") this.blockedContexts.delete(context);
+        if (context.state === "running") {
+          this.hasUnlockedOnce = true;
+          this.blockedContexts.delete(context);
+        }
         this.publish();
       }, () => {
         if (!this.contexts.has(context) || this.disposed) return;
@@ -96,8 +107,12 @@ export class BrowserAudioPlayback {
   clearBlocked(clip) { if (this.blocked.delete(clip)) this.publish(); }
   publish() { for (const listener of this.stateListeners) listener(); }
 
-  unlock() {
+  unlock({ fromPrompt = false } = {}) {
     if (this.disposed) return;
+    if (fromPrompt && !this.hasUnlockedOnce) {
+      this.hasUnlockedOnce = true;
+      this.publish();
+    }
     this.resumeContexts();
     // Prime in the actual gesture, not after awaiting a manifest. Later async
     // voices/music change the sources of these already-authorized players.
@@ -115,6 +130,10 @@ export class BrowserAudioPlayback {
         slot.priming = within(result, this.primeTimeoutMs).then(() => {
           slot.audio.pause();
           slot.primed = !this.disposed;
+          if (slot.primed && !this.hasUnlockedOnce) {
+            this.hasUnlockedOnce = true;
+            this.publish();
+          }
           slot.error = null;
         }, error => {
           slot.audio.pause();
@@ -128,9 +147,16 @@ export class BrowserAudioPlayback {
 
   recover() {
     if (this.disposed || this.document?.hidden) return;
+    let clearedTimeline = false;
     for (const clip of [...this.blocked]) {
-      if (clip.recovery === "resume") void clip.play().catch(() => {});
+      if (clip.recovery === "resume") {
+        void clip.play().catch(() => {});
+      } else if (clip.recovery === "timeline") {
+        this.blocked.delete(clip);
+        clearedTimeline = true;
+      }
     }
+    if (clearedTimeline) this.publish();
     for (const listener of this.recoveryListeners) listener();
   }
 
@@ -222,7 +248,7 @@ class PlaybackClip extends EventTarget {
           media.currentTime = Math.min(this.offset, Number.isFinite(media.duration) ? media.duration : this.offset);
         }
       }
-      if (event.type === "pause" && this.wanted && media.paused && !media.ended) {
+      if (event.type === "pause" && this.wanted && !this.playing && !this.acquiring && media.paused && !media.ended) {
         this.suspend();
         if (!this.backend.document?.hidden) this.backend.recover();
         return;
@@ -337,7 +363,11 @@ class PlaybackClip extends EventTarget {
     }, error => {
       if (revision !== this.revision || !this.wanted) throw error;
       if (isAudioPermissionError(error) && this.recovery !== "drop") {
-        this.backend.markBlocked(this);
+        if (this.recovery === "resume" || !this.backend.hasUnlockedOnce) {
+          this.backend.markBlocked(this);
+        } else {
+          this.stop();
+        }
       } else this.stop();
       throw error;
     }).finally(() => { if (this.playing === pending) this.playing = null; });
@@ -403,8 +433,6 @@ class PlaybackClip extends EventTarget {
     for (const type of MEDIA_EVENTS) slot.audio.removeEventListener(type, this.forward);
     this.slot = null;
     slot.audio.pause();
-    slot.audio.removeAttribute("src");
-    slot.audio.load();
     slot.owner = null;
   }
 }

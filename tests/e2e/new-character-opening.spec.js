@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import {
+  createStoryCharacter,
+  openGuestCharacterSelect,
+} from "./story-ui-helpers.js";
 
 for (const [dreamExit, avatar] of [["skip", "ryo"], ["complete", "alternate"]]) {
 test(`opening transitions preserve presentation and reach the bedside after dream ${dreamExit} as ${avatar}`, async ({ page }, testInfo) => {
@@ -15,9 +19,36 @@ test(`opening transitions preserve presentation and reach the bedside after drea
   await page.route("**/api/world-state", route => route.fulfill({ json: {
     serverTimeMs: Date.now(), gameTimeMs: Date.UTC(1986, 10, 29, 10),
   } }));
+  const mockWorldState = () => ({
+    serverTimeMs: Date.now(),
+    gameTimeMs: Date.UTC(1986, 10, 29, 10),
+    dayNumber: 1,
+    dayLengthMs: 5_760_000,
+  });
+  await page.route("**/api/characters/*/play-mode", route => {
+    const body = route.request().postDataJSON?.() || {};
+    if (created) created = { ...created, playMode: body.mode || "story", revision: (created.revision || 1) + 1 };
+    return route.fulfill({ json: { character: created, worldState: mockWorldState() } });
+  });
+  await page.route("**/api/characters/*/opening-complete", route => {
+    if (created) created = { ...created, openingCompleted: true, worldId: "interior" };
+    return route.fulfill({ json: { character: created, worldState: mockWorldState() } });
+  });
+  await page.route("**/api/characters/42/**", route => {
+    if (route.request().url().endsWith("/play-mode")) {
+      const body = route.request().postDataJSON?.() || {};
+      if (created) created = { ...created, playMode: body.mode || "story", revision: (created.revision || 1) + 1 };
+      return route.fulfill({ json: { character: created, worldState: mockWorldState() } });
+    }
+    if (route.request().url().endsWith("/opening-complete")) {
+      if (created) created = { ...created, openingCompleted: true, worldId: "interior" };
+      return route.fulfill({ json: { character: created, worldState: mockWorldState() } });
+    }
+    return route.fulfill({ json: { character: created, worldState: mockWorldState() } });
+  });
   await page.route("**/api/characters", route => {
-    if (route.request().method() !== "POST") return route.fulfill({ json: { characters: [] } });
-    created = { ...route.request().postDataJSON(), id: 42, worldId: "exterior", x: -6.48, y: 0, z: -19.32, yaw: 0 };
+    if (route.request().method() !== "POST") return route.fulfill({ json: { characters: created ? [created] : [] } });
+    created = { ...route.request().postDataJSON(), id: 42, worldId: "exterior", x: -6.48, y: 0, z: -19.32, yaw: 0, revision: 1, openingCompleted: false };
     return route.fulfill({ json: created });
   });
   // Use the real application, account flow, scene loading and renderer. Only
@@ -122,14 +153,14 @@ test(`opening transitions preserve presentation and reach the bedside after drea
     });
   ` }));
   await page.goto("/play/");
-  await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-  await page.locator(".character-slot-button.empty").first().click();
+  await openGuestCharacterSelect(page);
   // Ryo reuses the cinematic model; an alternate avatar exercises restoration
   // of a different model. Both paths need coverage at this ownership boundary.
-  if (avatar === "alternate") await page.locator('[aria-label="Next character model"]').click();
-  await page.locator('.character-create-form input').fill("Openingtester");
-  await page.locator('.character-create-form button[type="submit"]').click();
+  await createStoryCharacter(page, {
+    name: "Openingtester",
+    mode: avatar === "ryo" ? "story" : "free_roam",
+    avatarName: avatar === "alternate" ? "Nozomi" : null,
+  });
   await expect.poll(() => created?.id).toBe(42);
   if (avatar === "ryo") expect(created?.avatarId).toBe("ryo");
   else expect(created?.avatarId).not.toBe("ryo");
@@ -177,7 +208,7 @@ test(`opening transitions preserve presentation and reach the bedside after drea
       await page.keyboard.press('KeyX');
       await expect(page.locator('#loading')).toHaveClass(/covering/);
       await expect(page.locator('.loading-card')).toHaveCSS('visibility', 'hidden');
-      await expect(page.locator('.sidebar')).not.toBeVisible();
+      await expect(page.locator('.ny-hotbar')).not.toBeVisible();
       await page.waitForTimeout(250);
       await page.screenshot({ path: testInfo.outputPath(id + '-fade-to-black.png') });
       continue;

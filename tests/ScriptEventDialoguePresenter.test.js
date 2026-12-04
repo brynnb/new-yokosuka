@@ -122,7 +122,8 @@ test("directional QTEs share keyboard/touch routing and duplicate snapshots do n
   presenter.showChallenge(prompt);
   assert.ok(options.children.some(b=>b.dataset.challengeButton==="Left"));
   presenter.challengeKeyHandler({key:"ArrowLeft",repeat:false,preventDefault(){},stopImmediatePropagation(){}});
-  assert.equal(calls.length,0);assert.match(presenter.dom.sourceText.textContent,/Press A/);
+  assert.equal(calls.length,0);assert.equal(presenter.dom.sourceText.textContent,"● ◉");
+  assert.ok(options.children.some(b=>b.dataset.challengeButton==="A" && !b.hidden && b.textContent==="ENTER"));
   const deadline=presenter.qte.active.deadline;
   presenter.showChallenge(prompt);assert.equal(presenter.qte.active.index,1);assert.equal(presenter.qte.active.deadline,deadline);
   const old=presenter.challengeKeyHandler;presenter.hide();old({key:"ArrowLeft"});

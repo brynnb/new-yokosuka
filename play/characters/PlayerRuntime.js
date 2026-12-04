@@ -430,6 +430,10 @@ export class PlayerRuntime {
     return this.characterRuntime.setOutdoorFootwearState(this.modelRoot, state);
   }
 
+  hasOutdoorFootwear() {
+    return this.characterRuntime.hasOutdoorFootwear(this.modelRoot);
+  }
+
   isOutdoorFootwear() {
     return this.characterRuntime.isOutdoorFootwear(this.modelRoot);
   }

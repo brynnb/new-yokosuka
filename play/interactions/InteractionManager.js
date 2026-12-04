@@ -8,6 +8,7 @@ export class InteractionManager {
     inspectables,
     vending,
     authMovement,
+    telephone = null,
     getActorPosition,
     autoCloseDistance = 5,
   }) {
@@ -17,6 +18,7 @@ export class InteractionManager {
     this.inspectables = inspectables;
     this.vending = vending;
     this.authMovement = authMovement;
+    this.telephone = telephone;
     this.getActorPosition = getActorPosition;
     this.autoCloseDistance = autoCloseDistance;
   }
@@ -28,6 +30,7 @@ export class InteractionManager {
     this.inspectables.clear();
     this.vending.clear();
     this.authMovement.clear();
+    this.telephone?.clear();
   }
 
   update(deltaSeconds) {
@@ -37,6 +40,7 @@ export class InteractionManager {
     this.clocks.update(deltaSeconds);
     this.authMovement.update(deltaSeconds);
     this.inspectables.update(deltaSeconds);
+    this.telephone?.update(deltaSeconds);
   }
 
   autoCloseDistant() {

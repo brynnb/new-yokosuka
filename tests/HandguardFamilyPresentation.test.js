@@ -45,7 +45,8 @@ test("family crest retains the exact callback hand poses and intermediate handgu
   // Retain exact grip vectors as well as the abbreviated ownership timeline.
   const lastByFrame = new Map(props.attachedObjectCues.map(cue => [cue.frame, cue]));
   const attached = manifest.attachedObjects.TUBA.attachments;
-  assert.deepEqual(attached.map(({activityId, ...cue}) => cue), [...lastByFrame.values()]);
+  assert.deepEqual(attached.map(({activityId, switchedFrom, ...cue}) => cue), [...lastByFrame.values()]);
+  assert.deepEqual(attached.filter(cue => cue.switchedFrom).map(cue => cue.frame), [572, 865, 898, 1098]);
   assert.ok(attached.every(cue => cue.activityId === activity.activityId));
   assert.deepEqual(Object.keys(manifest.handAssets).sort(), ["AKIR", "INE_"]);
 });

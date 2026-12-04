@@ -25,6 +25,11 @@ import {
   useInventoryStore,
 } from "./react/inventoryStore.js";
 import {
+  closeCassettePlayer,
+  configureCassettePlayerUi,
+  useCassettePlayerStore,
+} from "./react/cassettePlayerStore.js";
+import {
   closeJournal,
   configureJournalUi,
   openJournal,
@@ -144,6 +149,9 @@ export class PlayInterfaceAssembly {
     }
     if (useInventoryStore.getState().open) {
       return document.getElementById("inventory-overlay");
+    }
+    if (useCassettePlayerStore.getState().open) {
+      return document.getElementById("cassette-player-overlay");
     }
     if (document.body.classList.contains("account-menu-visible")) {
       return document.getElementById("account-ui-root");
@@ -302,6 +310,17 @@ export class PlayInterfaceAssembly {
         this.focusGameSurface();
       },
     });
+    configureCassettePlayerUi({
+      onOpen: () => {
+        this.playUi.openModal("cassette-player");
+        getMenuSounds().move();
+      },
+      onClose: () => {
+        this.playUi.closeModal("cassette-player");
+        getMenuSounds().move();
+        this.focusGameSurface();
+      },
+    });
   }
 
   closeTopMenu() {
@@ -310,6 +329,7 @@ export class PlayInterfaceAssembly {
     else if (useSettingsStore.getState().open) closeSettings();
     else if (useJournalStore.getState().open) closeJournal();
     else if (useInventoryStore.getState().open) closeInventory();
+    else if (useCassettePlayerStore.getState().open) closeCassettePlayer();
     else document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", {
       key: "Escape",
       code: "Escape",

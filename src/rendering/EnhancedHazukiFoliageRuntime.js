@@ -1,5 +1,6 @@
 import * as BABYLON from "@babylonjs/core";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
+import { R2_URL, R2_PREFIX, OFFLINE_MODE } from "../constants.js";
 import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
@@ -16,7 +17,9 @@ const MANIFESTS_BY_WORLD = Object.freeze({
   dobuita: dobuitaManifestData,
 });
 const BATCH_CELL_SIZE = 32;
-const ASSET_BASE_URL = "/assets/enhanced-foliage";
+const ASSET_BASE_URL = (!OFFLINE_MODE && R2_URL)
+  ? `${R2_URL}/${R2_PREFIX}/assets/enhanced-foliage`
+  : "/assets/enhanced-foliage";
 const GLB_URL = `${ASSET_BASE_URL}/hazuki-foliage.glb`;
 const TEXTURE_SPECS = Object.freeze({
   hazuki_leaves: {

@@ -6,6 +6,7 @@ export const CINEMA_SEAT_YAW_OFFSET = -Math.PI / 4;
 export const CINEMA_SEAT_VERTICAL_OFFSET = -0.22;
 export const CINEMA_SEAT_EXIT_DISTANCE = 0.6;
 export const CINEMA_SEAT_EXIT_CLEARANCE = 0.1;
+export const CINEMA_SEAT_COLLIDER_PADDING = 0.36;
 export const CINEMA_SEAT_FACE_IDS = Object.freeze([
   604,
   605,
@@ -122,10 +123,24 @@ export function cinemaSeatEntries(roots) {
       exitPosition.y = minimumWorldY + CINEMA_SEAT_EXIT_CLEARANCE;
     }
     const exitYaw = Math.atan2(forward.x, forward.z);
+    const boundingBox = mesh.getBoundingInfo?.().boundingBox || null;
+    const bounds = boundingBox
+      ? {
+          minX: boundingBox.minimumWorld.x,
+          maxX: boundingBox.maximumWorld.x,
+          minY: boundingBox.minimumWorld.y,
+          maxY: boundingBox.maximumWorld.y,
+          minZ: boundingBox.minimumWorld.z,
+          maxZ: boundingBox.maximumWorld.z,
+        }
+      : null;
     return [{
       root: mesh,
       position,
       surfacePosition,
+      forward,
+      bounds,
+      minimumWorldY,
       exitPosition,
       exitYaw,
     }];
@@ -182,16 +197,122 @@ export class CinemaSeatInteractions {
     return this.entries;
   }
 
+  #isClearOfSeats(position, padding = CINEMA_SEAT_COLLIDER_PADDING) {
+    if (!position) return false;
+    for (const seat of this.entries) {
+      const b = seat.bounds;
+      if (!b) continue;
+      if (
+        position.x >= b.minX - padding
+        && position.x <= b.maxX + padding
+        && position.z >= b.minZ - padding
+        && position.z <= b.maxZ + padding
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  #resolveSafeExit(entry, previous) {
+    const floorY = Number.isFinite(entry.minimumWorldY)
+      ? entry.minimumWorldY + CINEMA_SEAT_EXIT_CLEARANCE
+      : entry.exitPosition.y;
+    const forward = entry.forward?.lengthSquared?.() > 1e-8
+      ? entry.forward
+      : new BABYLON.Vector3(Math.sin(entry.exitYaw), 0, Math.cos(entry.exitYaw));
+    const right = new BABYLON.Vector3(forward.z, 0, -forward.x);
+
+    // 1. Prefer the seat's direct forward exit if it clears all chair colliders.
+    if (this.#isClearOfSeats(entry.exitPosition)) {
+      return { position: entry.exitPosition, yaw: entry.exitYaw };
+    }
+
+    // 2. Step further forward into the row walkway if the default 0.6m overlaps
+    //    the seat's own front edge, before checking the player's pre-sit spot.
+    const candidates = [];
+    for (const dist of [0.85, 1.1, 1.35]) {
+      const pos = entry.surfacePosition.add(forward.scale(dist));
+      pos.y = floorY;
+      candidates.push({ position: pos, yaw: entry.exitYaw });
+    }
+
+    // 3. Check the exact spot where the player walked up from before sitting.
+    if (previous?.position) {
+      const horizDist = Math.hypot(
+        previous.position.x - entry.surfacePosition.x,
+        previous.position.z - entry.surfacePosition.z,
+      );
+      if (horizDist <= 3.5) {
+        candidates.push({
+          position: previous.position.clone(),
+          yaw: entry.exitYaw,
+        });
+      }
+    }
+
+    // 4. Try stepping laterally toward an aisle if tightly boxed between rows.
+    for (const lateral of [0.95, -0.95, 1.6, -1.6]) {
+      for (const dist of [0.85, 0.0, -0.85]) {
+        const pos = entry.surfacePosition
+          .add(forward.scale(dist))
+          .add(right.scale(lateral));
+        pos.y = floorY;
+        candidates.push({ position: pos, yaw: entry.exitYaw });
+      }
+    }
+
+    for (const candidate of candidates) {
+      if (this.#isClearOfSeats(candidate.position)) {
+        return candidate;
+      }
+    }
+
+    // Guaranteed walkable fallback: return to where the player stood before sitting,
+    // or default forward exit if unavailable.
+    if (previous?.position) {
+      const horizDist = Math.hypot(
+        previous.position.x - entry.surfacePosition.x,
+        previous.position.z - entry.surfacePosition.z,
+      );
+      if (horizDist <= 3.5) {
+        return { position: previous.position.clone(), yaw: entry.exitYaw };
+      }
+    }
+    return { position: entry.exitPosition, yaw: entry.exitYaw };
+  }
+
   enter(entry) {
     const controller = this.getController();
     const actorRoot = this.getActorRoot();
-    if (!entry || this.active || !controller || !actorRoot) return false;
+    if (!entry || !controller || !actorRoot) return false;
+
+    // Clicking the same chair while seated cleanly stands back up.
+    if (this.active) {
+      if (this.active.entry === entry) {
+        return this.exit();
+      }
+      // Clicking another chair switches smoothly while keeping the original
+      // safe standing location from before the player sat down.
+      const { previous } = this.active;
+      controller.keys?.clear?.();
+      controller.reset(entry.position, entry.yaw, { snapToTerrain: false });
+      controller.setMovementLocked(true);
+      if (!this.playEmote(this.sitEmote, null, { cinemaSeat: entry })) {
+        return false;
+      }
+      this.active = { entry, previous };
+      this.onPositionChanged();
+      return true;
+    }
+
     const previous = {
       position: actorRoot.position.clone(),
       yaw: actorRoot.rotation.y,
       travelState: controller.captureTravelState(),
       movementLocked: controller.movementLocked,
     };
+    controller.keys?.clear?.();
     controller.reset(entry.position, entry.yaw, { snapToTerrain: false });
     controller.setMovementLocked(true);
     if (!this.playEmote(this.sitEmote, null, { cinemaSeat: entry })) {
@@ -230,8 +351,14 @@ export class CinemaSeatInteractions {
     this.clearEmote();
     const controller = this.getController();
     if (controller) {
+      controller.keys?.clear?.();
       if (restorePosition) {
-        controller.reset(entry.exitPosition, entry.exitYaw);
+        const safeExit = this.#resolveSafeExit(entry, previous);
+        // Keep exact floor height without letting terrain raycasts snap the
+        // player onto a chair cushion or backrest.
+        controller.reset(safeExit.position, safeExit.yaw, {
+          snapToTerrain: false,
+        });
         controller.restoreTravelState(previous.travelState);
       }
       controller.setMovementLocked(previous.movementLocked);

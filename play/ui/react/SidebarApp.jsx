@@ -180,6 +180,19 @@ export function SidebarApp() {
     <>
       <SidebarToggle />
 
+      {/* Mobile Menu Button (opens the ESC center menu on touch/narrow viewports) */}
+      <button
+        id="mobile-menu-button"
+        type="button"
+        className="ny-mobile-menu-btn menu-framed-surface"
+        aria-label="Open menu"
+        aria-expanded={escMenuOpen}
+        onClick={() => setEscMenuOpen((open) => !open)}
+      >
+        <span aria-hidden="true">☰</span>
+        <span>Menu</span>
+      </button>
+
       {/* Bottom Hotbar */}
       <nav
         className="ny-hotbar menu-framed-surface"
@@ -390,6 +403,7 @@ export function SidebarApp() {
                       <button
                         key={worldId}
                         type="button"
+                        role="option"
                         className="ny-panel-option-btn"
                         disabled={modeBusy}
                         onClick={() => {
@@ -474,6 +488,7 @@ export function SidebarApp() {
                 <button
                   key={target.id}
                   type="button"
+                  role="option"
                   className="ny-panel-option-btn"
                   disabled={modeBusy}
                   onClick={() => {
@@ -557,6 +572,110 @@ export function SidebarApp() {
           <header className="ny-esc-header">
             <h2 className="ny-esc-title">New Yokosuka</h2>
           </header>
+
+          <div className="ny-esc-section ny-esc-mobile-nav">
+            <span className="ny-esc-label">Quick Access</span>
+            <div className="ny-esc-mobile-grid">
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                disabled={modeBusy}
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  togglePanel("travel");
+                }}
+              >
+                Travel
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  document.getElementById("journal-button")?.click();
+                }}
+              >
+                Notebook
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  document.getElementById("inventory-button")?.click();
+                }}
+              >
+                Inventory
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  document.getElementById("collection-button")?.click();
+                }}
+              >
+                Collection
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                disabled={animationDisabled}
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  togglePanel("animation");
+                }}
+              >
+                Emotes
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                disabled={characterDisabled || playMode === "story" || modeBusy}
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  setAvatarBrowserOpen(true);
+                }}
+              >
+                Avatar
+              </button>
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                disabled={modeBusy}
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  setCutscenesOpen(true);
+                }}
+              >
+                Cutscenes
+              </button>
+              {playMode === "story" && (
+                <button
+                  type="button"
+                  className="ny-panel-option-btn"
+                  disabled={modeBusy}
+                  onClick={() => {
+                    setEscMenuOpen(false);
+                    togglePanel("wait");
+                  }}
+                >
+                  Wait
+                </button>
+              )}
+              <button
+                type="button"
+                className="ny-panel-option-btn"
+                disabled={!multiplayerConnected}
+                onClick={() => {
+                  setEscMenuOpen(false);
+                  openPlayerDirectory();
+                }}
+              >
+                {multiplayerConnected ? `${playerCount} Online` : "Offline"}
+              </button>
+            </div>
+          </div>
 
           <div className="ny-esc-section">
             <span className="ny-esc-label">Play Mode</span>

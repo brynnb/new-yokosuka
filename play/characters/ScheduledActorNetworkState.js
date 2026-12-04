@@ -1,68 +1,11 @@
 import { GAME_DAY_MS, DEFAULT_DAY_LENGTH_MS } from "../../src/WorldTime.js";
-import { sampleRoute } from "../../src/RouteSampling.js";
 
-const WALKING_CORRECTION_SECONDS = 1;
-
-function routeIndex(definitions) {
-  const routes = new Map();
-  for (const definition of definitions || []) {
-    for (const route of definition.routes || []) {
-      if (route.id && route.points?.length) {
-        routes.set(route.id, route.points);
-        for (const alias of route.aliases || []) {
-          routes.set(alias, route.points);
-        }
-      }
-    }
-    for (const journey of definition.journeys || []) {
-      for (const operation of journey.operations || []) {
-        if (
-          operation.operation === 1
-          && operation.routeId
-          && operation.points?.length
-        ) {
-          routes.set(operation.routeId, operation.points);
-        }
-        if (
-          operation.operation === 0x1c
-          && operation.routeId
-          && operation.secondaryRoute?.points?.length
-        ) {
-          routes.set(operation.routeId, operation.secondaryRoute.points);
-        }
-        if (
-          operation.operation === 0x1c
-          && operation.secondaryHandoff?.routeId
-          && operation.secondaryHandoff.points?.length
-        ) {
-          routes.set(
-            operation.secondaryHandoff.routeId,
-            operation.secondaryHandoff.points,
-          );
-        }
-        const linked = operation.linkedPlacement;
-        if (
-          operation.operation === 0x16
-          && linked?.controllerRouteId
-          && linked.controllerRoutePoints?.length
-        ) {
-          routes.set(
-            linked.controllerRouteId,
-            linked.controllerRoutePoints,
-          );
-        }
-        if (
-          operation.operation === 0x16
-          && linked?.handoffRouteId
-          && linked.handoffRoutePoints?.length
-        ) {
-          routes.set(linked.handoffRouteId, linked.handoffRoutePoints);
-        }
-      }
-    }
-  }
-  return routes;
-}
+const DEFAULT_TICK_MS = 100;
+const MIN_INTERPOLATION_MS = 60;
+const MAX_INTERPOLATION_MS = 600;
+const TELEPORT_SNAP_DISTANCE = 4.0;
+const SPEED_EMA_ALPHA = 0.35;
+const ARRIVAL_EMA_ALPHA = 0.25;
 
 function validState(state) {
   return Boolean(
@@ -79,61 +22,55 @@ function validState(state) {
   );
 }
 
-function moveAvoidanceOffset(state, elapsedRealSeconds) {
-  const currentX = state.avoidanceOffsetX || 0;
-  const currentZ = state.avoidanceOffsetZ || 0;
-  let targetX = currentX;
-  let targetZ = currentZ;
-  if (state.avoidancePhase === "sidestep") {
-    targetX = state.avoidanceTargetX || 0;
-    targetZ = state.avoidanceTargetZ || 0;
-  } else if (state.avoidancePhase === "returning") {
-    targetX = 0;
-    targetZ = 0;
-  } else {
-    return [currentX, currentZ];
-  }
-  const deltaX = targetX - currentX;
-  const deltaZ = targetZ - currentZ;
-  const distance = Math.hypot(deltaX, deltaZ);
-  const maximum = Math.max(0, state.avoidanceSpeed || 0)
-    * elapsedRealSeconds;
-  if (distance === 0 || distance <= maximum) return [targetX, targetZ];
-  const scale = maximum / distance;
-  return [
-    currentX + deltaX * scale,
-    currentZ + deltaZ * scale,
-  ];
+function lerp(start, end, t) {
+  return start + (end - start) * t;
+}
+
+function lerpAngle(start, end, t) {
+  let delta = (end - start) % (Math.PI * 2);
+  if (delta > Math.PI) delta -= Math.PI * 2;
+  if (delta < -Math.PI) delta += Math.PI * 2;
+  return start + delta * t;
+}
+
+function isMovingState(state) {
+  return state.mode === "walking"
+    || state.avoidancePhase === "sidestep"
+    || state.avoidancePhase === "returning";
 }
 
 export class ScheduledActorNetworkState {
   constructor({
     getServerWallTimeMs,
     getDayLengthMs,
-  }) {
+  } = {}) {
     this.getServerWallTimeMs = getServerWallTimeMs;
     this.getDayLengthMs = getDayLengthMs;
     this.states = new Map();
-    this.routes = new Map();
+    this.tracks = new Map();
     this.walkingSpeedMultiplier = 1;
-    this.walkingSpeedAnchors = new Map();
-    this.walkingCorrections = new Map();
-    this.observedRouteSpeeds = new Map();
-    this.movementTimeAnchors = new Map();
+    this.lastNowMs = -Infinity;
   }
 
-  configure(definitions) {
-    this.routes = routeIndex(definitions);
+  nowMs() {
+    const serverTime = this.getServerWallTimeMs?.();
+    const rawNow = Number.isFinite(serverTime)
+      ? serverTime
+      : (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (rawNow > this.lastNowMs) {
+      this.lastNowMs = rawNow;
+    }
+    return this.lastNowMs;
   }
+
+  // Retained for caller compatibility; routes are simulated exclusively on the server.
+  configure() {}
 
   replaceSnapshot(worldId, states) {
     for (const [id, state] of this.states) {
       if (state.worldId === worldId) {
         this.states.delete(id);
-        this.walkingSpeedAnchors.delete(id);
-        this.walkingCorrections.delete(id);
-        this.observedRouteSpeeds.delete(id);
-        this.movementTimeAnchors.delete(id);
+        this.tracks.delete(id);
       }
     }
     for (const state of states || []) this.upsert(state);
@@ -143,55 +80,121 @@ export class ScheduledActorNetworkState {
     if (!validState(state)) return false;
     const previous = this.states.get(state.id);
     if (previous && previous.revision >= state.revision) return false;
-    const preserveWalkingPosition = Boolean(
-      previous
-      && ["walking", "blocked"].includes(previous.mode)
-      && ["walking", "blocked"].includes(state.mode)
-      && previous.routeId
-      && previous.routeId === state.routeId,
-    );
-    const previousVisualDistance = preserveWalkingPosition
-      ? this.stateFor(state.id)?.routeDistance
-      : null;
-    if (preserveWalkingPosition && state.updatedAt > previous.updatedAt) {
-      const elapsedSeconds = (state.updatedAt - previous.updatedAt) / 1000;
-      const observedSpeed = Math.max(
+
+    const frozen = Object.freeze({ ...state });
+    const receivedAt = this.nowMs();
+    const existingTrack = this.tracks.get(state.id);
+
+    const isTeleport = !previous
+      || !existingTrack
+      || previous.worldId !== frozen.worldId
+      || frozen.transitionKind === "teleport"
+      || frozen.transitionKind === "authored-schedule-discontinuity"
+      || Math.hypot(
+        frozen.x - previous.x,
+        frozen.z - previous.z,
+      ) > TELEPORT_SNAP_DISTANCE;
+
+    if (isTeleport) {
+      const dayLengthMs = Number(this.getDayLengthMs?.()) || DEFAULT_DAY_LENGTH_MS;
+      const nominalSpeed = Math.max(
         0,
-        (state.routeDistance - previous.routeDistance) / elapsedSeconds,
+        (Number(frozen.speedPerGameSecond) || 0) * (GAME_DAY_MS / dayLengthMs),
       );
-      this.observedRouteSpeeds.set(state.id, {
-        routeId: state.routeId,
-        metersPerRealSecond: observedSpeed,
+      this.tracks.set(state.id, {
+        fromX: frozen.x,
+        fromY: frozen.y,
+        fromZ: frozen.z,
+        fromYaw: frozen.yaw,
+        fromRouteDistance: Number(frozen.routeDistance) || 0,
+        toX: frozen.x,
+        toY: frozen.y,
+        toZ: frozen.z,
+        toYaw: frozen.yaw,
+        toRouteDistance: Number(frozen.routeDistance) || 0,
+        segmentStartMs: receivedAt,
+        segmentDurationMs: DEFAULT_TICK_MS,
+        avgArrivalMs: DEFAULT_TICK_MS,
+        maxRenderedT: 0,
+        observedSpeed: nominalSpeed,
+        movementElapsedRealSeconds: frozen.avoidancePhase === "sidestep"
+          ? (Number(frozen.avoidanceMotionTime) || 0)
+          : 0,
+        lastSampleMs: receivedAt,
+      });
+    } else {
+      // Start the next interpolation segment from the current rendered pose so
+      // back-to-back server ticks transition smoothly without velocity kinks.
+      const prevT = Math.max(
+        existingTrack.maxRenderedT || 0,
+        Math.min(
+          1,
+          (receivedAt - existingTrack.segmentStartMs)
+            / Math.max(1, existingTrack.segmentDurationMs),
+        ),
+      );
+      const curX = lerp(existingTrack.fromX, existingTrack.toX, prevT);
+      const curY = lerp(existingTrack.fromY, existingTrack.toY, prevT);
+      const curZ = lerp(existingTrack.fromZ, existingTrack.toZ, prevT);
+      const curYaw = lerpAngle(existingTrack.fromYaw, existingTrack.toYaw, prevT);
+      const curRouteDistance = lerp(
+        existingTrack.fromRouteDistance,
+        existingTrack.toRouteDistance,
+        prevT,
+      );
+
+      const serverDtMs = frozen.updatedAt - previous.updatedAt;
+      const arrivalDtMs = Math.max(0, receivedAt - existingTrack.lastSampleMs);
+      const prevAvgArrival = existingTrack.avgArrivalMs || DEFAULT_TICK_MS;
+      const clampedArrival = Math.max(MIN_INTERPOLATION_MS, Math.min(MAX_INTERPOLATION_MS, arrivalDtMs || DEFAULT_TICK_MS));
+      const nextAvgArrival = arrivalDtMs > 0
+        ? lerp(prevAvgArrival, clampedArrival, ARRIVAL_EMA_ALPHA)
+        : prevAvgArrival;
+      const baseDurationMs = serverDtMs > 0 ? serverDtMs : DEFAULT_TICK_MS;
+      const targetDurationMs = Math.max(baseDurationMs, nextAvgArrival);
+      const durationMs = Math.max(MIN_INTERPOLATION_MS, Math.min(MAX_INTERPOLATION_MS, targetDurationMs));
+
+      const dtSec = Math.max(0.02, (serverDtMs > 0 ? serverDtMs : durationMs) / 1000);
+      const displacement = Math.hypot(
+        frozen.x - previous.x,
+        frozen.z - previous.z,
+      );
+      const instantSpeed = displacement / dtSec;
+      const smoothedSpeed = isMovingState(frozen)
+        ? (
+          existingTrack.observedSpeed > 0
+            ? lerp(existingTrack.observedSpeed, instantSpeed, SPEED_EMA_ALPHA)
+            : instantSpeed
+        )
+        : 0;
+
+      const elapsedSinceLast = Math.max(0, arrivalDtMs / 1000);
+      const nextMovementElapsed = isMovingState(frozen)
+        ? existingTrack.movementElapsedRealSeconds + elapsedSinceLast
+        : existingTrack.movementElapsedRealSeconds;
+
+      this.tracks.set(state.id, {
+        fromX: curX,
+        fromY: curY,
+        fromZ: curZ,
+        fromYaw: curYaw,
+        fromRouteDistance: curRouteDistance,
+        toX: frozen.x,
+        toY: frozen.y,
+        toZ: frozen.z,
+        toYaw: frozen.yaw,
+        toRouteDistance: Number(frozen.routeDistance) || 0,
+        segmentStartMs: receivedAt,
+        segmentDurationMs: durationMs,
+        avgArrivalMs: nextAvgArrival,
+        maxRenderedT: 0,
+        observedSpeed: smoothedSpeed,
+        movementElapsedRealSeconds: nextMovementElapsed,
+        lastSampleMs: receivedAt,
       });
     }
-    if (
-      previous
-      && (
-        previous.routeId !== state.routeId
-        || previous.mode !== state.mode
-      )
-    ) {
-      this.walkingSpeedAnchors.delete(state.id);
-      this.walkingCorrections.delete(state.id);
-      if (!preserveWalkingPosition) {
-        this.observedRouteSpeeds.delete(state.id);
-        this.movementTimeAnchors.delete(state.id);
-      }
-    }
-    this.states.set(state.id, Object.freeze({ ...state }));
-    if (Number.isFinite(previousVisualDistance)) {
-      const projectedDistance = this.baseRouteDistance(state).distance;
-      const offset = previousVisualDistance - projectedDistance;
-      if (Math.abs(offset) > 1e-5) {
-        this.walkingCorrections.set(state.id, {
-          routeId: state.routeId,
-          offset,
-          startedAt: this.getServerWallTimeMs(),
-        });
-      } else {
-        this.walkingCorrections.delete(state.id);
-      }
-    }
+
+    this.states.set(state.id, frozen);
     return true;
   }
 
@@ -205,83 +208,19 @@ export class ScheduledActorNetworkState {
       return false;
     }
     this.states.delete(id);
-    this.walkingSpeedAnchors.delete(id);
-    this.walkingCorrections.delete(id);
-    this.observedRouteSpeeds.delete(id);
-    this.movementTimeAnchors.delete(id);
+    this.tracks.delete(id);
     return true;
   }
 
   clear() {
     this.states.clear();
-    this.walkingSpeedAnchors.clear();
-    this.walkingCorrections.clear();
-    this.observedRouteSpeeds.clear();
-    this.movementTimeAnchors.clear();
+    this.tracks.clear();
   }
 
-  baseRouteDistance(state) {
-    const dayLengthMs = Number(this.getDayLengthMs?.())
-      || DEFAULT_DAY_LENGTH_MS;
-    const gameSecondsPerRealSecond = GAME_DAY_MS / dayLengthMs;
-    const elapsedRealSeconds = Math.max(
-      0,
-      (this.getServerWallTimeMs() - state.updatedAt) / 1000,
-    );
-    const elapsedGameSeconds = elapsedRealSeconds * gameSecondsPerRealSecond;
-    const sidestepping = state.avoidancePhase === "sidestep";
-    const routeAdvancing = state.mode === "walking" && !sidestepping;
-    const nominalSpeed = Math.max(
-      0,
-      (Number(state.speedPerGameSecond) || 0) * gameSecondsPerRealSecond,
-    );
-    const observed = this.observedRouteSpeeds.get(state.id);
-    const routeSpeed = observed?.routeId === state.routeId
-      ? Math.min(nominalSpeed, observed.metersPerRealSecond)
-      : nominalSpeed;
-    return {
-      dayLengthMs,
-      elapsedRealSeconds,
-      elapsedGameSeconds,
-      sidestepping,
-      distance: Math.min(
-        state.routeLength,
-        state.routeDistance + (
-          routeAdvancing ? elapsedRealSeconds * routeSpeed : 0
-        ),
-      ),
-      routeSpeed,
-    };
-  }
-
+  // Retained for debug panel compatibility; server controls authoritative walk speed.
   setWalkingSpeedMultiplier(multiplier) {
-    if (
-      !Number.isFinite(multiplier)
-      || multiplier < 0.5
-      || multiplier > 2
-    ) return false;
-    if (multiplier === 1) {
-      // One is the authoritative server projection, not another debug offset.
-      // Discard any lead or lag accumulated while live-tuning so reset really
-      // returns every active route to the server timeline immediately.
-      this.walkingSpeedMultiplier = 1;
-      this.walkingSpeedAnchors.clear();
-      return true;
-    }
-    if (multiplier === this.walkingSpeedMultiplier) return true;
-    const visualDistances = new Map();
-    for (const [id, state] of this.states) {
-      if (state.mode !== "walking" || !state.routeId) continue;
-      visualDistances.set(id, this.stateFor(id)?.routeDistance);
-    }
-    for (const [id, visualDistance] of visualDistances) {
-      const state = this.states.get(id);
-      if (!Number.isFinite(visualDistance) || !state) continue;
-      this.walkingSpeedAnchors.set(id, {
-        routeId: state.routeId,
-        sourceDistance: this.baseRouteDistance(state).distance,
-        visualDistance,
-      });
+    if (!Number.isFinite(multiplier) || multiplier < 0.5 || multiplier > 2) {
+      return false;
     }
     this.walkingSpeedMultiplier = multiplier;
     return true;
@@ -290,110 +229,32 @@ export class ScheduledActorNetworkState {
   stateFor(id) {
     const source = this.states.get(id);
     if (!source) return null;
-    const state = { ...source };
-    if (
-      !["walking", "blocked"].includes(state.mode)
-      || !state.routeId
-    ) return state;
-    const points = this.routes.get(state.routeId);
-    if (!points?.length) return state;
-    const {
-      dayLengthMs,
-      elapsedRealSeconds,
-      elapsedGameSeconds,
-      sidestepping,
-      distance: baseDistance,
-      routeSpeed,
-    } = this.baseRouteDistance(state);
-    let anchor = this.walkingSpeedAnchors.get(state.id);
-    if (anchor?.routeId !== state.routeId) {
-      anchor = {
-        routeId: state.routeId,
-        sourceDistance: state.routeDistance,
-        visualDistance: state.routeDistance,
-      };
-      this.walkingSpeedAnchors.set(state.id, anchor);
-    }
-    let distance = Math.min(
-      state.routeLength,
-      Math.max(
-        0,
-        anchor.visualDistance + (
-          baseDistance - anchor.sourceDistance
-        ) * this.walkingSpeedMultiplier,
+    const track = this.tracks.get(id);
+    if (!track) return { ...source };
+
+    const currentMs = this.nowMs();
+    const rawT = Math.max(
+      0,
+      Math.min(
+        1,
+        (currentMs - track.segmentStartMs) / Math.max(1, track.segmentDurationMs),
       ),
     );
-    const correction = this.walkingCorrections.get(state.id);
-    if (correction?.routeId === state.routeId) {
-      const correctionElapsed = Math.max(
-        0,
-        (this.getServerWallTimeMs() - correction.startedAt) / 1000,
-      );
-      const correctionRemaining = Math.max(
-        0,
-        1 - correctionElapsed / WALKING_CORRECTION_SECONDS,
-      );
-      distance = Math.min(
-        state.routeLength,
-        Math.max(0, distance + correction.offset * correctionRemaining),
-      );
-      if (correctionRemaining === 0) {
-        this.walkingCorrections.delete(state.id);
-      }
-    }
-    const sampled = sampleRoute(points, distance);
-    if (!sampled) return state;
-    let movementTimeAnchor = this.movementTimeAnchors.get(state.id);
-    if (movementTimeAnchor?.routeId !== state.routeId) {
-      const nominalMetersPerRealSecond = Math.max(
-        0,
-        state.speedPerGameSecond * GAME_DAY_MS / dayLengthMs,
-      );
-      movementTimeAnchor = {
-        routeId: state.routeId,
-        elapsedSeconds: nominalMetersPerRealSecond > 0
-          ? state.routeDistance / nominalMetersPerRealSecond
-          : 0,
-        wallTimeMs: state.updatedAt,
-      };
-      this.movementTimeAnchors.set(state.id, movementTimeAnchor);
-    }
-    const movementElapsedRealSeconds = (
-      movementTimeAnchor.elapsedSeconds
-      + Math.max(
-        0,
-        (this.getServerWallTimeMs() - movementTimeAnchor.wallTimeMs) / 1000,
-      )
-    );
-    const [avoidanceOffsetX, avoidanceOffsetZ] = moveAvoidanceOffset(
-      state,
-      elapsedRealSeconds,
-    );
+    const t = Math.max(track.maxRenderedT || 0, rawT);
+    track.maxRenderedT = t;
+    const extraMoveSec = isMovingState(source)
+      ? Math.min(0.25, Math.max(0, (currentMs - track.lastSampleMs) / 1000))
+      : 0;
+
     return {
-      ...state,
-      x: sampled.position[0] + avoidanceOffsetX,
-      y: sampled.position[1],
-      z: sampled.position[2] + avoidanceOffsetZ,
-      yaw: (
-        sidestepping || state.avoidancePhase === "returning"
-          ? state.yaw
-          : sampled.yaw + Math.PI
-      ),
-      routeDistance: distance,
-      routeSegment: sampled.pointIndex,
-      effectiveSecond: state.effectiveSecond + (
-        state.mode === "walking" && !sidestepping ? elapsedGameSeconds : 0
-      ),
-      movementElapsedRealSeconds: (
-        sidestepping
-          ? (state.avoidanceMotionTime || 0) + elapsedRealSeconds
-          : movementElapsedRealSeconds
-      ),
-      movementSpeedMetersPerRealSecond: (
-        sidestepping
-          ? Math.max(0, state.avoidanceSpeed || 0)
-          : routeSpeed
-      ),
+      ...source,
+      x: lerp(track.fromX, track.toX, t),
+      y: lerp(track.fromY, track.toY, t),
+      z: lerp(track.fromZ, track.toZ, t),
+      yaw: lerpAngle(track.fromYaw, track.toYaw, t),
+      routeDistance: lerp(track.fromRouteDistance, track.toRouteDistance, t),
+      movementElapsedRealSeconds: track.movementElapsedRealSeconds + extraMoveSec,
+      movementSpeedMetersPerRealSecond: track.observedSpeed,
       walkingSpeedMultiplier: this.walkingSpeedMultiplier,
     };
   }

@@ -18,6 +18,36 @@ import { parseNativeHandRig } from "../../src/NativeHandRig.js";
 
 const MANIFEST_SCHEMA = "new-yokosuka-aseq-activity-pack-v1";
 
+// Collapse same-frame detach/reattach or hand-to-hand switch sequences in
+// source order to their final effective state for that frame while preserving
+// the prior transition's provenance.
+export function resolveSameFrameAttachmentSwitches(attachments) {
+  if (!Array.isArray(attachments)) return [];
+  const byScopeAndFrame = new Map();
+  const order = [];
+  for (const cue of attachments) {
+    const key = `${cue.activityId ?? cue.activitySlot}:${cue.frame}`;
+    if (!byScopeAndFrame.has(key)) {
+      byScopeAndFrame.set(key, [cue]);
+      order.push(key);
+    } else {
+      byScopeAndFrame.get(key).push(cue);
+    }
+  }
+  return order.map(key => {
+    const group = byScopeAndFrame.get(key);
+    if (group.length === 1) return group[0];
+    const finalCue = group[group.length - 1];
+    const prior = group.slice(0, -1).map(item => ({
+      action: item.action === "detach" ? "detach" : "attach",
+      ...(item.parentActorTag ? { parentActorTag: item.parentActorTag } : {}),
+      ...(Number.isInteger(item.controlId) ? { controlId: item.controlId } : {}),
+      ...(item.callFileOffset ? { callFileOffset: item.callFileOffset } : {}),
+    }));
+    return { ...finalCue, switchedFrom: prior };
+  });
+}
+
 // Native slots are mutable resource handles, not shot identities. Resolve
 // them during generation; the browser only consumes exact activity IDs.
 export function compileNativeAseqAttachedObjects(definitions, activities) {
@@ -25,15 +55,18 @@ export function compileNativeAseqAttachedObjects(definitions, activities) {
     ...definition,
     ...Object.fromEntries(["attachments", "presentation", "nodeTransforms", "worldTransforms"]
       .filter(key => definition[key])
-      .map(key => [key, definition[key].map(cue => {
-        const matches = activities.filter(activity => cue.activityId
-          ? activity.activityId === cue.activityId
-          : activity.slot === cue.activitySlot);
-        if (matches.length !== 1) {
-          throw new Error(`${tag} ${key} requires one exact activity; found ${matches.length}`);
-        }
-        return { ...cue, activityId: matches[0].activityId };
-      })])),
+      .map(key => {
+        const resolved = definition[key].map(cue => {
+          const matches = activities.filter(activity => cue.activityId
+            ? activity.activityId === cue.activityId
+            : activity.slot === cue.activitySlot);
+          if (matches.length !== 1) {
+            throw new Error(`${tag} ${key} requires one exact activity; found ${matches.length}`);
+          }
+          return { ...cue, activityId: matches[0].activityId };
+        });
+        return [key, key === "attachments" ? resolveSameFrameAttachmentSwitches(resolved) : resolved];
+      })),
   }]));
 }
 

@@ -1,3 +1,4 @@
+import { enterStoryWorld } from "./story-ui-helpers.js";
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
@@ -9,9 +10,7 @@ test.skip(
 async function enterWorld(page, characterName) {
   await expect(page.getByLabel("Open the New Yokosuka menu")).toBeVisible({ timeout: 120_000 });
   await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-  await page.locator(".character-slot-button:not(.empty)").filter({ hasText: characterName }).click();
-  await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+  await enterStoryWorld(page, characterName);
 }
 
 async function projectAndClick(page, getTargetPoint) {
@@ -222,6 +221,8 @@ test("everyday world interactions trigger, animate, and persist cleanly", async 
   // 4. Re-enter Hazuki House front door (fade + genkanTakeOffShoes + YKB->YKC)
   await page.evaluate(() => {
     const l = window.worldInteractionProbe.lifecycle;
+    // Walking from the dojo back across the outdoor yard puts shoes back on before entering the house.
+    l.playerRuntime.setOutdoorFootwearState({ left: true, right: true });
     const door = l.doorInteractions.entries.find(e => {
       const t = e.root.metadata?.interactiveMapTransition?.transition
         || e.root.getDescendants(false).find(n => n.metadata?.interactiveMapTransition)?.metadata?.interactiveMapTransition?.transition;

@@ -107,6 +107,140 @@
     }
   ],
   "operation013eStaticBindings": [],
+  "lightingOverrides": {
+    "lightPresets": [
+      {
+        "childIndex": 0,
+        "sourceOffset": 10268,
+        "mode": 1,
+        "scalar": 1.2000000476837158,
+        "globalValues": [
+          0.179931640625,
+          0.179931640625,
+          0.179931640625,
+          0.179931640625
+        ],
+        "ambientColor": [
+          0.179931640625,
+          0.179931640625,
+          0.179931640625
+        ],
+        "sourceRecordCount": 1,
+        "records": [
+          {
+            "slot": 0,
+            "enabled": 1,
+            "nativeType": 2,
+            "lightKind": "directional",
+            "color": [
+              1.0,
+              0.35986328125,
+              0.2099609375
+            ],
+            "intensity": 2.099609375,
+            "scalarA": 2.0,
+            "scalarB": 0.25,
+            "position": [
+              100.0,
+              -98.0,
+              0.0
+            ],
+            "direction": [
+              -0.5595703125,
+              -0.1700439453125,
+              0.9296875
+            ],
+            "angularParameter": 1820,
+            "sourceOffset": 10292
+          }
+        ]
+      },
+      {
+        "childIndex": 1,
+        "sourceOffset": 10324,
+        "mode": 1,
+        "scalar": 1.2000000476837158,
+        "globalValues": [
+          0.449951171875,
+          0.449951171875,
+          0.449951171875,
+          0.449951171875
+        ],
+        "ambientColor": [
+          0.449951171875,
+          0.449951171875,
+          0.449951171875
+        ],
+        "sourceRecordCount": 1,
+        "records": [
+          {
+            "slot": 0,
+            "enabled": 1,
+            "nativeType": 2,
+            "lightKind": "directional",
+            "color": [
+              0.85986328125,
+              0.4091796875,
+              0.329833984375
+            ],
+            "intensity": 0.89892578125,
+            "scalarA": 2.0,
+            "scalarB": 0.25,
+            "position": [
+              100.0,
+              -98.0,
+              0.0
+            ],
+            "direction": [
+              0.0731201171875,
+              -0.059722900390625,
+              1.0
+            ],
+            "angularParameter": 1820,
+            "sourceOffset": 10348
+          }
+        ]
+      }
+    ],
+    "environmentPresets": [],
+    "referencedLightPresetIndices": [
+      0,
+      1
+    ],
+    "referencedEnvironmentPresetIndices": [],
+    "operations": [
+      {
+        "functionId": "0x7c",
+        "blockId": "0x13a4",
+        "callFileOffset": "0x13ae",
+        "operationHex": "0x010f",
+        "semanticId": "native-light-preset-select",
+        "constantArgument0": 1
+      },
+      {
+        "functionId": "0x7c",
+        "blockId": "0x15d2",
+        "callFileOffset": "0x167a",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0x22dc",
+        "blockId": "0x2322",
+        "callFileOffset": "0x2332",
+        "operationHex": "0x0049",
+        "semanticId": "native-fog-table-configuration-write"
+      },
+      {
+        "functionId": "0x22dc",
+        "blockId": "0x2336",
+        "callFileOffset": "0x2342",
+        "operationHex": "0x010f",
+        "semanticId": "native-light-preset-select",
+        "constantArgument0": 0
+      }
+    ]
+  },
   "compile": {
     "status": "compiled",
     "blockers": []

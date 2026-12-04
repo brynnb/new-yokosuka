@@ -92,6 +92,15 @@
         "AKIR",
         "FUKU"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 550,
+          "commandWord": 2720,
+          "bank": 2,
+          "callFileOffset": "0x70c86"
+        }
+      ],
       "nativeHandPoseCues": [],
       "nativeBodyHandPoseCues": [],
       "nativeHandComponentCues": [],

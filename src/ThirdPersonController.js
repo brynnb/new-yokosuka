@@ -1143,7 +1143,25 @@ export class ThirdPersonController {
         targetRelativeBackwardMultiplier = 1,
         inputSnapshot = null,
     } = {}) {
-        const dt = Math.max(0, Math.min(0.05, deltaSeconds));
+        const totalDt = Math.max(0, Math.min(0.25, deltaSeconds));
+        if (totalDt > 0.05) {
+            const substeps = Math.ceil(totalDt / 0.05);
+            const stepDt = totalDt / substeps;
+            let lastResult = null;
+            for (let i = 0; i < substeps; i++) {
+                lastResult = this.update(stepDt, {
+                    lockMovement,
+                    updateCamera: updateCamera && i === substeps - 1,
+                    movementTargetYaw,
+                    actorFacingYaw,
+                    directionalDash,
+                    targetRelativeBackwardMultiplier,
+                    inputSnapshot,
+                });
+            }
+            return lastResult;
+        }
+        const dt = totalDt;
         if (this.approach) {
             if (lockMovement) this.cancelApproach(new Error("The player is busy."));
             else return this.updateApproach(dt, updateCamera);
@@ -1185,6 +1203,7 @@ export class ThirdPersonController {
             && (
                 (
                     touchActive
+                    && this.firstPerson
                     && movementInput.y < -this.options.touchDeadZone
                 )
                 || (

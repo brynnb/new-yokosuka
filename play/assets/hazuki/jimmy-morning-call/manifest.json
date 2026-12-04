@@ -502,6 +502,22 @@
         "FUKU",
         "AKIR"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 700,
+          "commandWord": 18088,
+          "bank": 0,
+          "callFileOffset": "0x75b22"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 700,
+          "commandWord": 1184,
+          "bank": 2,
+          "callFileOffset": "0x75b3a"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

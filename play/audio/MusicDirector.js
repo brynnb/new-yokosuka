@@ -75,6 +75,7 @@ export class PlayMusicDirector {
     this.worldId = null;
     this.unlocked = false;
     this.playbackPaused = false;
+    this.bgmOverrides = new Set();
     this.current = null;
     this.outgoing = null;
     this.fadeHandle = null;
@@ -273,6 +274,24 @@ export class PlayMusicDirector {
     return true;
   }
 
+  setBgmOverride(owner, active) {
+    const key = owner ?? "external";
+    const wasOverridden = this.bgmOverrides.size > 0;
+    if (active) this.bgmOverrides.add(key);
+    else this.bgmOverrides.delete(key);
+    const isOverridden = this.bgmOverrides.size > 0;
+    if (wasOverridden === isOverridden) return false;
+    if (isOverridden) {
+      if (!this.current?.temporary) {
+        this.#stopPlayback();
+      }
+    } else {
+      this.#syncWorld();
+    }
+    this.#emitState();
+    return true;
+  }
+
   getState() {
     const assignment = this.#worldAssignment();
     const trackId = this.current?.trackId || assignment?.track || null;
@@ -291,10 +310,12 @@ export class PlayMusicDirector {
       playing: Boolean(this.current),
       playbackPaused: this.playbackPaused,
       temporary: Boolean(this.current?.temporary),
+      bgmOverridden: this.bgmOverrides.size > 0,
     };
   }
 
   dispose() {
+    this.bgmOverrides.clear();
     this.fadeRevision++;
     if (this.fadeHandle !== null) this.cancelFrame(this.fadeHandle);
     this.fadeHandle = null;
@@ -332,6 +353,12 @@ export class PlayMusicDirector {
     }
     if (!this.unlocked || !this.manifest) return;
     if (this.current?.temporary && !interruptTemporary) return;
+    if (this.bgmOverrides.size > 0) {
+      if (!this.current?.temporary || interruptTemporary) {
+        this.#stopPlayback();
+      }
+      return;
+    }
     const assignment = this.#worldAssignment();
     if (!assignment) {
       this.#stopPlayback();

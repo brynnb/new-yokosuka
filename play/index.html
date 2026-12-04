@@ -38,6 +38,7 @@
     <div id="arcade-results-ui-root"></div>
     <div id="journal-ui-root"></div>
     <div id="inventory-ui-root"></div>
+    <div id="cassette-player-ui-root"></div>
     <div class="app">
       <aside class="sidebar">
         <div id="sidebar-ui-root"></div>
@@ -563,6 +564,24 @@
             Close inspection <kbd id="inspection-close-key">X</kbd>
           </button>
         </section>
+        <section class="dialogue-panel dialogue-panel--controls item-inspection-hud" id="item-inspection-hud" aria-label="Item inspection" aria-live="polite" hidden>
+          <div class="item-inspection-info">
+            <strong class="item-inspection-title" id="item-inspection-title"></strong>
+            <p class="item-inspection-description" id="item-inspection-description" hidden></p>
+            <span class="item-inspection-controls-hint">Drag or Arrows to Rotate · Wheel to Zoom · Esc or Right-Click to Put Back</span>
+          </div>
+          <div class="item-inspection-actions">
+            <button class="dialogue-option dialogue-option--key item-inspection-btn" id="item-inspection-reset" type="button">
+              Reset <kbd>R</kbd>
+            </button>
+            <button class="dialogue-option dialogue-option--key item-inspection-btn item-inspection-btn--take" id="item-inspection-take" type="button" hidden>
+              Take <kbd>Enter</kbd>
+            </button>
+            <button class="dialogue-option dialogue-option--key item-inspection-btn" id="item-inspection-close" type="button">
+              Put Back <kbd id="item-inspection-close-key">Esc</kbd>
+            </button>
+          </div>
+        </section>
         <div
           class="dialogue-overlay"
           id="dialogue-overlay"
@@ -714,8 +733,8 @@
             class="mobile-cutscene-button"
             id="mobile-cutscene-skip"
             type="button"
-            aria-label="Skip cutscene"
-          >Skip scene</button>
+            aria-label="End cutscene"
+          >End scene</button>
         </div>
         <div class="stuck-hint" id="stuck-hint" role="status" hidden>
           <span class="stuck-hint-desktop">

@@ -268,6 +268,30 @@ export const INTERACTION_EMOTES = Object.freeze([
     loop: "AKI_KAIWA_LP_DENWABOX",
     exit: "AKI_DERU_TELBOX_F",
   },
+  {
+    id: "phoneHazuki",
+    label: "Use Hazuki telephone",
+    motionFile: "M_FREE.BIN",
+    entry: "AKI_TORU_DENWA_HADUKIKE",
+    loop: "AKI_KAIWA_LP_DENWA_HADUKIKE",
+    exit: "AKI_OKU_DENWA_HADUKIKE",
+  },
+  {
+    id: "phoneCounter",
+    label: "Use counter payphone",
+    motionFile: "M_FREE.BIN",
+    entry: "AKI_TORU_TEL_90_F",
+    loop: "AKI_SPEAK_TEL_LP_F",
+    exit: "AKI_OKU_TEL_90_F",
+  },
+  {
+    id: "phoneBooth",
+    label: "Use booth payphone",
+    motionFile: "M_FREE.BIN",
+    entry: "AKI_TORU_DENWA_DENWABOX",
+    loop: "AKI_KAIWA_LP_DENWABOX",
+    exit: "AKI_OKU_DENWA_DENWABOX",
+  },
 ]);
 export const RUNTIME_EMOTES = Object.freeze([
   ...EMOTES,

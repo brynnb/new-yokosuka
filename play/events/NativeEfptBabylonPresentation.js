@@ -1,126 +1,165 @@
 import * as BABYLON from "@babylonjs/core";
 
-import { nativeFloat32FromWord } from "./NativeEventNumericRuntime.js";
+import { decodeNativeEfptRecord } from "../effects/NativeParticleCues.js";
+import { createNativeParticleTexture } from "../effects/NativeParticleEffects.js";
 
-const DEFAULT_PARTICLE_COUNT = 24;
-const MAX_PARTICLE_COUNT = 96;
-
-function createSoftParticleTexture(scene) {
-  const size = 32;
-  const data = new Uint8Array(size * size * 4);
-  const half = (size - 1) / 2;
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const dx = (x - half) / half;
-      const dy = (y - half) / half;
-      const dist = Math.min(1, Math.hypot(dx, dy));
-      const alpha = Math.round(Math.pow(1 - dist, 1.8) * 220);
-      const offset = (y * size + x) * 4;
-      data[offset] = 250;
-      data[offset + 1] = 250;
-      data[offset + 2] = 255;
-      data[offset + 3] = alpha;
-    }
-  }
-  const texture = BABYLON.RawTexture.CreateRGBATexture(
-    data,
-    size,
-    size,
-    scene,
-    false,
-    false,
-    BABYLON.Texture.BILINEAR_SAMPLINGMODE,
+function applyDecodedCueToSystem(system, cue) {
+  system.emitter = new BABYLON.Vector3(
+    cue.position.x,
+    cue.position.y,
+    cue.position.z,
   );
-  texture.name = "native-efpt-soft-disc";
-  texture.hasAlpha = true;
-  return texture;
-}
-
-function browserPositionFromWords(words) {
-  if (!Array.isArray(words) || words.length < 3) return BABYLON.Vector3.Zero();
-  const x = nativeFloat32FromWord(words[0]);
-  const y = nativeFloat32FromWord(words[1]);
-  const z = nativeFloat32FromWord(words[2]);
-  if (![x, y, z].every(Number.isFinite)) return BABYLON.Vector3.Zero();
-  // Dreamcast native X is negated in Babylon's left-handed coordinate frame.
-  return new BABYLON.Vector3(-x, y, z);
+  system.minEmitBox = new BABYLON.Vector3(
+    -cue.spread,
+    -cue.spread * 0.5,
+    -cue.spread,
+  );
+  system.maxEmitBox = new BABYLON.Vector3(
+    cue.spread,
+    cue.spread * 0.5,
+    cue.spread,
+  );
+  const vel = new BABYLON.Vector3(
+    cue.velocity.x,
+    cue.velocity.y,
+    cue.velocity.z,
+  );
+  const jitter = Math.max(0.15, cue.speedFactor * 0.35);
+  system.direction1 = vel.add(new BABYLON.Vector3(-jitter, 0.05, -jitter));
+  system.direction2 = vel.add(new BABYLON.Vector3(jitter, 0.25 + jitter * 0.5, jitter));
+  system.gravity = new BABYLON.Vector3(
+    cue.gravity.x,
+    cue.gravity.y,
+    cue.gravity.z,
+  );
+  system.minSize = cue.minSize;
+  system.maxSize = cue.maxSize;
+  system.minLifeTime = Math.max(0.12, cue.lifetimeSeconds * 0.65);
+  system.maxLifeTime = Math.max(system.minLifeTime, cue.lifetimeSeconds * 1.15);
+  system.emitRate = cue.emitRate;
+  system.color1 = new BABYLON.Color4(
+    cue.color.r,
+    cue.color.g,
+    cue.color.b,
+    cue.color.a,
+  );
+  system.color2 = new BABYLON.Color4(
+    cue.color.r * 0.92,
+    cue.color.g * 0.92,
+    cue.color.b * 0.92,
+    cue.color.a * 0.6,
+  );
+  system.colorDead = new BABYLON.Color4(
+    cue.color.r * 0.85,
+    cue.color.g * 0.85,
+    cue.color.b * 0.85,
+    0,
+  );
+  system.blendMode = cue.effectType === "spark"
+    ? BABYLON.ParticleSystem.BLENDMODE_ADD
+    : BABYLON.ParticleSystem.BLENDMODE_STANDARD;
 }
 
 /**
- * Lightweight Babylon.js presentation bridge for NativeEfptControllerState
- * (operations 0x0047 / 0x0100). Synchronizes the eight native EFPT slots into
- * bounded billboard particle emitters and disposes cleanly on scene exit.
+ * Babylon.js presentation bridge for both native Shenmue EFPT controllers:
+ * - Secondary 8-slot EFPT controller (operation 0x0047, selector 2)
+ * - Primary 16-slot EFPT controller (operation 0x0100, selector 0)
+ *
+ * Synchronizes decoded Dreamcast particle parameters (position, velocity, RGB
+ * color, alpha, size, lifetime, active/paused state, and global resets) into
+ * bounded Babylon ParticleSystems and disposes cleanly on cutscene end, skip,
+ * cancel, or world change.
  */
 export class NativeEfptBabylonPresentation {
-  constructor({ scene, readState = () => null } = {}) {
+  constructor({
+    scene,
+    readState = () => null,
+    readPrimaryState = () => null,
+    createParticleSystem = null,
+    createTexture = null,
+  } = {}) {
     this.scene = scene || null;
     this.readState = readState;
+    this.readPrimaryState = readPrimaryState;
+    this.createParticleSystem = createParticleSystem
+      || ((name, capacity, targetScene) => (
+        new BABYLON.ParticleSystem(name, capacity, targetScene)
+      ));
+    this.createTexture = createTexture
+      || ((targetScene, kind) => createNativeParticleTexture(targetScene, kind));
     this.texture = null;
     this.emitters = new Map();
+    this.lastGlobalResetCount = 0;
+  }
+
+  get activeCount() {
+    return this.emitters.size;
   }
 
   #ensureTexture() {
     if (!this.texture && this.scene) {
-      this.texture = createSoftParticleTexture(this.scene);
+      this.texture = this.createTexture(this.scene, "soft");
     }
     return this.texture;
   }
 
-  sync() {
-    if (!this.scene || this.scene.isDisposed) return false;
-    const state = this.readState?.();
+  #syncBank(bank, state, activeKeys) {
     const slots = Array.isArray(state?.slots) ? state.slots : [];
-    const activeHandles = new Set();
-
     for (let handle = 0; handle < slots.length; handle += 1) {
       const record = slots[handle];
       if (!record) continue;
-      activeHandles.add(handle);
-      let entry = this.emitters.get(handle);
+      const cue = decodeNativeEfptRecord(record, { bank, handle });
+      if (!cue) continue;
+      const key = `${bank}:${handle}`;
+      activeKeys.add(key);
+
+      let entry = this.emitters.get(key);
       if (!entry) {
-        const capacity = Math.min(
-          MAX_PARTICLE_COUNT,
-          Math.max(8, (record.countWord & 0xff) || DEFAULT_PARTICLE_COUNT),
-        );
-        const system = new BABYLON.ParticleSystem(
-          `native-efpt-slot-${handle}`,
-          capacity,
+        const system = this.createParticleSystem(
+          `native-efpt-${bank}-${handle}`,
+          cue.capacity,
           this.scene,
         );
         system.particleTexture = this.#ensureTexture();
-        system.emitter = browserPositionFromWords(record.firstVectorWords);
-        const spread = Math.max(
-          0.08,
-          Math.min(2.5, Math.abs(nativeFloat32FromWord(record.scalarWord)) || 0.25),
-        );
-        system.minEmitBox = new BABYLON.Vector3(-spread, -spread * 0.5, -spread);
-        system.maxEmitBox = new BABYLON.Vector3(spread, spread * 0.5, spread);
-        const vel = browserPositionFromWords(record.secondVectorWords);
-        system.direction1 = vel.add(new BABYLON.Vector3(-0.15, 0.05, -0.15));
-        system.direction2 = vel.add(new BABYLON.Vector3(0.15, 0.25, 0.15));
-        system.minSize = 0.04;
-        system.maxSize = Math.min(0.35, 0.08 + spread * 0.1);
-        system.minLifeTime = 0.4;
-        system.maxLifeTime = 1.4;
-        system.emitRate = Math.min(48, Math.max(6, capacity));
-        system.color1 = new BABYLON.Color4(0.92, 0.92, 0.95, 0.45);
-        system.color2 = new BABYLON.Color4(0.85, 0.85, 0.9, 0.25);
-        system.colorDead = new BABYLON.Color4(0.8, 0.8, 0.85, 0);
-        system.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD;
-        system.start();
-        entry = { system, record };
-        this.emitters.set(handle, entry);
+        applyDecodedCueToSystem(system, cue);
+        if (cue.active) system.start();
+        entry = { system, record, cue, running: cue.active };
+        this.emitters.set(key, entry);
       } else {
-        entry.system.emitter = browserPositionFromWords(record.firstVectorWords);
+        applyDecodedCueToSystem(entry.system, cue);
+        if (cue.active && !entry.running) {
+          entry.system.start();
+          entry.running = true;
+        } else if (!cue.active && entry.running) {
+          entry.system.stop();
+          entry.running = false;
+        }
         entry.record = record;
+        entry.cue = cue;
       }
     }
+  }
 
-    for (const [handle, entry] of [...this.emitters.entries()]) {
-      if (!activeHandles.has(handle)) {
+  sync() {
+    if (!this.scene || this.scene.isDisposed) return false;
+    const secondaryState = this.readState?.() || null;
+    const primaryState = this.readPrimaryState?.() || null;
+
+    const resetCount = Number(secondaryState?.globalResetCount) || 0;
+    if (resetCount !== this.lastGlobalResetCount) {
+      this.lastGlobalResetCount = resetCount;
+      this.restore();
+    }
+
+    const activeKeys = new Set();
+    this.#syncBank("secondary", secondaryState, activeKeys);
+    this.#syncBank("primary", primaryState, activeKeys);
+
+    for (const [key, entry] of [...this.emitters.entries()]) {
+      if (!activeKeys.has(key)) {
         entry.system.stop();
         entry.system.dispose(false);
-        this.emitters.delete(handle);
+        this.emitters.delete(key);
       }
     }
     return true;

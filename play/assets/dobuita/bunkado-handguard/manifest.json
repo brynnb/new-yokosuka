@@ -318,7 +318,13 @@
             38263
           ],
           "callFileOffset": "0x19c86",
-          "activityId": "TUBA/SEQDATA1.AUTH"
+          "activityId": "TUBA/SEQDATA1.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x19bf6"
+            }
+          ]
         },
         {
           "objectTag": "TUBA",
@@ -1241,6 +1247,22 @@
         "TOKE",
         "AKIR",
         "OISI"
+      ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 901,
+          "commandWord": 17832,
+          "bank": 0,
+          "callFileOffset": "0x1925a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 901,
+          "commandWord": 1184,
+          "bank": 2,
+          "callFileOffset": "0x19272"
+        }
       ],
       "nativeHandPoseCues": [
         {

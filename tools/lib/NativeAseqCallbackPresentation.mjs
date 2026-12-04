@@ -71,7 +71,7 @@ export function extractNativeAseqTelephonePresentation({
     const [modeArg, object, actor, selectorArg] = operation.arguments;
     const mode = exactConstant(modeArg, "TELM mode");
     const objectTag = actorTag(object, "TELM object");
-    if (objectTag !== "TEL_") throw new Error(`Unsupported telephone object ${objectTag}`);
+    if (!/^[A-Z0-9_]{4}$/.test(objectTag)) throw new Error(`Unsupported telephone object ${objectTag}`);
     if (isNativeAseqTerminalCall(nativeFunction, operation.callFileOffset)) {
       if (mode !== 1) throw new Error("Unsupported telephone terminal operation");
       continue; // Presentation cleanup restores the borrowed receiver.

@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 // Start at the genuinely earned rescue. Every scene acknowledgement, time and
@@ -30,8 +31,7 @@ export async function verifyNozomiHome(page,testInfo,character,{musicResponses})
   const errors=async()=>expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);
   const economy=async()=>{const s=await saved();expect(s.character.yen).toBe(initial.character.yen);expect(s.inventory).toEqual(initial.inventory);expect(s.character.storyFlags["story.s1.final-battle.completed"]).not.toBe(true);await errors();return s;};
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   };
   const choose=async name=>{await page.getByRole("button",{name,exact:true}).click({timeout:90_000});await errors();};

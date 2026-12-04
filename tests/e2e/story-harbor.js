@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {observeFlashlight,verifyFlashlightPresentation,verifyFlashlightEffects} from "./old-district-flashlight-observer.js";
 import {observeFlashlightContinuity,verifyFlashlightContinuity} from "./old-district-flashlight-continuity.js";
 import {expect} from "@playwright/test";
@@ -37,7 +38,7 @@ export async function verifyFirstChenMeeting(page,testInfo,character){
   expect(result.character.storyFlags["story.s1.phoenix-mirror.completed"]).not.toBe(true);expect(result.character.yen).toBe(character.yen);expect(result.character.currentHp).toBe(character.currentHp);
   expect(new Date(result.worldState.gameTimeMs).getUTCHours()).toBe(8);expect(new Date(result.worldState.gameTimeMs).getUTCMinutes()).toBeGreaterThanOrEqual(30);
   await page.screenshot({path:testInfo.outputPath("master-chen-earned-next-morning-home.png")});
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await expect(page.locator("#loading")).toBeHidden({timeout:90_000});await noErrors();
   expect((await saved()).character.worldId).toBe("interior");expect(await page.evaluate(()=>window.storyProbe.starts.some(id=>id.startsWith("story-s1-master-chen")))).toBe(false);await idle();
 }
@@ -104,7 +105,7 @@ export async function verifyOldDistrictStealth(page,testInfo,character){
   await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);
   expect((await saved()).character.storyFlags["story.s1.old-district-stealth.completed"]).not.toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await ready();
   const view=()=>page.evaluate(()=>window.storyProbe.navigation?.active?.view);
   const walk=async(x,z,sprint=false)=>{
@@ -141,7 +142,7 @@ export async function verifyOldDistrictStealth(page,testInfo,character){
   expect(result.storyFlags["story.s1.master-chen.completed"]).not.toBe(true);
   expect(result.yen).toBe(character.yen);expect(result.currentHp).toBe(character.currentHp);
   await page.screenshot({path:testInfo.outputPath("old-district-earned-warehouse-eight-interior.png")});
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await expect(page.locator("#loading")).toBeHidden({timeout:90_000});await errors();
   expect((await saved()).character.worldId).toBe("ms08");
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-old-district-stealth"))).toBe(false);
@@ -274,7 +275,7 @@ export async function verifyOldDistrictEntry(page,testInfo,character){
     await verifyFlashlightContinuity(page,testInfo,false);
     verifyFlashlightEffects(await verifyFlashlightPresentation(page,testInfo),false);
   }
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:90_000});await expect(page.locator("#loading")).toBeHidden({timeout:90_000});await page.waitForTimeout(1_000);await noErrors();
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-old-district-night-entry"))).toBe(false);
   await handoff("old-district-entry-reloaded-handoff");await checkpoint();

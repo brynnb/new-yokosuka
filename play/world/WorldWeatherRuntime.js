@@ -2,6 +2,9 @@ import * as BABYLON from "@babylonjs/core";
 
 import { WORLD_WEATHER_NAMES } from "./WorldClock.js";
 import { prepareNativePrecipitationExclusion, nativePrecipitationExcluded } from "./NativePrecipitationFields.js";
+import { createNativeParticleEffectsRuntime } from "../effects/NativeParticleEffects.js";
+
+const RAIN_SPLASH_MIN_INTERVAL_MS = 45;
 
 const CAMERA_CUT_DISTANCE = 4;
 const PREWARM_STEP_OFFSET = 10;
@@ -178,6 +181,10 @@ export class WorldWeatherRuntime {
     this.surfaceRayTop = 1;
     this.surfaceRayLength = 2;
     this.nativeExclusions = [];
+    this.splashEffects = profile === "world"
+      ? createNativeParticleEffectsRuntime({ scene, maxActiveEffects: 16 })
+      : null;
+    this.lastRainSplashMs = 0;
   }
 
   setNativeExclusions(volumes = []) {
@@ -301,11 +308,22 @@ export class WorldWeatherRuntime {
       updateParticles(liveParticles);
       for (const particle of liveParticles) {
         const surfaceY = this.surfaceHeightAt(particle.position, particle);
-        if (
-          this.excludedByNativeVolume(particle.position)
-          || (Number.isFinite(surfaceY)
-            && particle.position.y <= surfaceY + SURFACE_PADDING)
-        ) {
+        const excluded = this.excludedByNativeVolume(particle.position);
+        const hitSurface = !excluded
+          && Number.isFinite(surfaceY)
+          && particle.position.y <= surfaceY + SURFACE_PADDING;
+        if (excluded || hitSurface) {
+          if (hitSurface && this.weather === "rain" && this.splashEffects) {
+            const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+            if (now - this.lastRainSplashMs >= RAIN_SPLASH_MIN_INTERVAL_MS) {
+              this.lastRainSplashMs = now;
+              this.splashEffects.spawnRainSplash({
+                x: particle.position.x,
+                y: surfaceY + SURFACE_PADDING,
+                z: particle.position.z,
+              });
+            }
+          }
           particle.age = particle.lifeTime;
           particle.color.a = 0;
         }
@@ -412,6 +430,8 @@ export class WorldWeatherRuntime {
     this.particles?.dispose();
     this.texture?.dispose();
     this.emitter?.dispose();
+    this.splashEffects?.clear();
+    this.lastRainSplashMs = 0;
     this.particles = null;
     this.openSkyEmitRate = 0;
     this.texture = null;
@@ -423,6 +443,8 @@ export class WorldWeatherRuntime {
 
   dispose() {
     this.clear();
+    this.splashEffects?.dispose();
+    this.splashEffects = null;
     this.occluders = [];
     this.surfaceCache.clear();
     this.nativeExclusions = [];

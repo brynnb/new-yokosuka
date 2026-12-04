@@ -15,7 +15,9 @@ export class PlaySceneRuntime {
     this.menuBackgroundDisposed = false;
 
     const initialAa = graphicsPreferences.getState().antiAliasing;
-    const nativeAntialias = initialAa === "msaa4" || initialAa === "msaa2";
+    const isMobileTouch = typeof window !== "undefined"
+      && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+    const nativeAntialias = !isMobileTouch && (initialAa === "msaa4" || initialAa === "msaa2");
     // Request hardware MSAA directly on the canvas when MSAA is selected so
     // GraphicsSettingsRuntime can render straight to the back-buffer without
     // a full-resolution offscreen DefaultRenderingPipeline FBO copy. Avoid
@@ -25,7 +27,7 @@ export class PlaySceneRuntime {
       preserveDrawingBuffer: false,
       stencil: true,
       deterministicLockstep: true,
-      lockstepMaxSteps: 3,
+      lockstepMaxSteps: 10,
       timeStep: 1 / 60,
     });
     this.menuBackground = new MenuBackgroundScene({

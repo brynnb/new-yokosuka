@@ -204,7 +204,7 @@
 .account-menu-server [data-state="offline"] { color: #8b2924; }
 .account-menu-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
 .account-menu-card-actions .rt-Button { font-family: var(--menu-font-family); font-weight: 500; }
-.account-menu-notice { margin-top: 8px; color: #ffd199; font-size: 15px; line-height: 1.4; text-align: center; width: 100%; font-weight: bold; }
+.account-menu-notice { margin-top: 8px; color: #ffffff; text-shadow: 0 1px 4px rgb(0 0 0 / 0.85); font-size: 15px; line-height: 1.4; text-align: center; width: 100%; font-weight: bold; }
 @media (max-width: 760px), (max-height: 560px) {
   .account-gate.account-main-menu { gap: 24px; padding: 24px; }
   .account-menu-content { grid-template-columns: 1fr; margin-top: 0; }

@@ -190,6 +190,14 @@ export class AccountSession {
     if (result?.outcome === 'purchased') this.applyWelcome({yen: result.yen}, result.inventory || []);
   }
 
+  applyKittenCare(result) {
+    if (!result?.kitten) return;
+    const nextInventory = Array.isArray(result.inventory)
+      ? result.inventory
+      : this.inventory;
+    this.applyWelcome({ kitten: result.kitten }, nextInventory);
+  }
+
   renderProgression(character) {
     if (!character) return;
     updateGameUi({

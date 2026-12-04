@@ -117,6 +117,7 @@ export class PlayPresentationRuntime {
         && !world.runtime.activeWorld.cutsceneOnly
         && !story.runtime.ownsPlayerPresentation
         && !story.talkCamera?.ownsPlayerCamera
+        && !world.interactions?.inspectables?.ownsPlayerCamera
       ) {
         controller.updateCamera(deltaSeconds);
       }
@@ -202,6 +203,7 @@ export class PlayPresentationRuntime {
       // for an over-the-shoulder or reverse dialogue shot.
       if (
         !story.talkCamera?.ownsPlayerCamera
+        && !world.interactions?.inspectables?.ownsPlayerCamera
         && player.runtime.modelRoot?.isEnabled() === movement.firstPerson
       ) {
         player.runtime.setModelVisible(!movement.firstPerson);

@@ -38,21 +38,25 @@
 
   .mobile-player-time {
     position: absolute;
-    top: 10px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
     left: 50%;
     z-index: 5;
     min-height: 40px;
     max-width: calc(100vw - 216px);
-    padding: 0 12px;
+    padding: 0 14px;
     overflow: hidden;
-    color: #e7eaec;
-    background: rgb(15 17 21 / 0.84);
-    border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 8px;
-    backdrop-filter: blur(9px);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.05em;
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
+    font-family: "Shippori Mincho", Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     line-height: 38px;
     text-overflow: ellipsis;
     text-transform: uppercase;
@@ -62,18 +66,21 @@
 
   .mobile-player-info-button {
     position: absolute;
-    top: 10px;
-    right: 58px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(58px + env(safe-area-inset-right, 0px));
     z-index: 7;
     display: inline-grid;
     width: 40px;
     height: 40px;
     padding: 0;
-    color: #f2f4f5;
-    background: rgb(15 17 21 / 0.84);
-    border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 8px;
-    backdrop-filter: blur(9px);
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
     cursor: pointer;
     place-items: center;
   }
@@ -89,8 +96,9 @@
   }
 
   .mobile-player-info-button[aria-expanded="true"] {
-    background: rgb(19 143 160 / 0.88);
-    border-color: #58c2d1;
+    background: rgb(112 48 39 / 0.94);
+    border-color: #e7c797;
+    color: #fff6e6;
   }
 
   .player-info-overlay:not([hidden]) {
@@ -99,19 +107,21 @@
     z-index: 10020;
     display: grid;
     padding: 18px;
-    background: rgb(4 8 11 / 0.78);
-    backdrop-filter: blur(7px);
+    background: rgb(12 10 8 / 0.78);
+    backdrop-filter: blur(6px);
     place-items: center;
   }
 
   .player-info-panel {
+    --menu-frame-width: 10px;
     width: min(360px, 100%);
     overflow: hidden;
-    color: #eef5f5;
-    background: #171b20;
-    border: 1px solid rgb(75 201 214 / 0.42);
-    border-radius: 10px;
-    box-shadow: 0 24px 80px rgb(0 0 0 / 0.66);
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.96);
+    border: 1px solid rgb(223 197 157 / 0.55);
+    border-radius: 0;
+    box-shadow: 0 24px 72px rgb(0 0 0 / 0.72);
+    font-family: "Shippori Mincho", Georgia, serif;
   }
 
   .player-info-header {
@@ -119,35 +129,40 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 17px 14px;
-    background: linear-gradient(135deg, #123740, #182126);
-    border-bottom: 1px solid rgb(75 201 214 / 0.24);
+    padding: 16px 18px 14px;
+    background: linear-gradient(180deg, rgb(42 33 24 / 0.96), rgb(26 21 16 / 0.96));
+    border-bottom: 1px solid rgb(223 197 157 / 0.34);
   }
 
   .player-info-header h2 {
     margin: 0;
+    color: #f5e7ce;
+    font-family: "Shippori Mincho", Georgia, serif;
     font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .player-info-close {
     width: 32px;
     height: 32px;
     padding: 0;
-    color: #dcebed;
-    background: rgb(255 255 255 / 0.045);
-    border: 1px solid rgb(255 255 255 / 0.13);
-    border-radius: 6px;
+    color: #f5e7ce;
+    background: rgb(14 12 10 / 0.65);
+    border: 1px solid rgb(223 197 157 / 0.42);
+    border-radius: 0;
     cursor: pointer;
-    font: inherit;
-    font-size: 22px;
+    font-family: "Shippori Mincho", Georgia, serif;
+    font-size: 20px;
     line-height: 1;
   }
 
   .player-info-close:hover,
   .player-info-close:focus-visible {
-    color: #fff;
-    background: rgb(75 201 214 / 0.15);
-    border-color: rgb(75 201 214 / 0.45);
+    color: #201b19;
+    background: #dbc39a;
+    border-color: #f2d9ae;
     outline: none;
   }
 
@@ -155,15 +170,16 @@
     display: grid;
     gap: 0;
     margin: 0;
-    padding: 9px 17px 13px;
+    padding: 8px 18px 14px;
   }
 
   .player-info-details > div {
     display: grid;
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
+    align-items: baseline;
     padding: 11px 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid rgb(223 197 157 / 0.18);
   }
 
   .player-info-details > div:last-child {
@@ -171,10 +187,10 @@
   }
 
   .player-info-details dt {
-    color: #8d9ba1;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
+    color: #d8be95;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
@@ -182,14 +198,14 @@
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 750;
+    color: #fff6e6;
+    font-size: 14px;
+    font-weight: 600;
     text-align: right;
   }
 
   .player-info-details .player-info-hp {
-    color: #9de0b8;
+    color: #b7dfa9;
   }
 
   .player-info-details .player-info-yen {
@@ -198,8 +214,8 @@
 
   .mobile-chat-toggle {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
     z-index: 7;
     display: inline-grid;
     width: 40px;
@@ -207,15 +223,18 @@
     align-items: center;
     padding: 0;
     place-items: center;
-    color: #f2f4f5;
-    background: rgb(15 17 21 / 0.84);
-    border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 8px;
-    backdrop-filter: blur(9px);
-    font: inherit;
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
+    font-family: "Shippori Mincho", Georgia, serif;
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -231,8 +250,9 @@
   }
 
   .mobile-chat-toggle[aria-expanded="true"] {
-    background: rgb(19 143 160 / 0.88);
-    border-color: #58c2d1;
+    background: rgb(112 48 39 / 0.94);
+    border-color: #e7c797;
+    color: #fff6e6;
   }
 
   .app:not(.sidebar-collapsed) .mobile-chat-toggle {
@@ -292,22 +312,25 @@
 
   .mobile-stuck-button {
     position: absolute;
-    top: 10px;
-    left: 58px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(96px + env(safe-area-inset-left, 0px));
     z-index: 5;
     display: inline-flex;
     min-height: 40px;
     align-items: center;
     padding: 0 14px;
-    color: #f2f4f5;
-    background: rgb(15 17 21 / 0.84);
-    border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 8px;
-    backdrop-filter: blur(9px);
-    font: inherit;
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
+    font-family: "Shippori Mincho", Georgia, serif;
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     touch-action: manipulation;
     user-select: none;
@@ -320,9 +343,9 @@
   }
 
   .mobile-stuck-button.active {
-    color: #fff;
-    background: rgb(19 143 160 / 0.9);
-    border-color: #58c2d1;
+    color: #fff6e6;
+    background: rgb(112 48 39 / 0.94);
+    border-color: #e7c797;
   }
 
   .app.forklift-mode .mobile-forklift-controls {
@@ -354,16 +377,19 @@
   .mobile-cutscene-button {
     min-width: 66px;
     min-height: 42px;
-    padding: 0 12px;
-    color: #f2f4f5;
-    background: rgb(15 17 21 / 0.84);
-    border: 1px solid rgb(255 255 255 / 0.15);
-    border-radius: 8px;
-    backdrop-filter: blur(9px);
-    font: inherit;
+    padding: 0 14px;
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
+    font-family: "Shippori Mincho", Georgia, serif;
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     touch-action: none;
     user-select: none;
@@ -385,8 +411,9 @@
 
   .mobile-forklift-button:active,
   .mobile-cutscene-button:active {
-    background: rgb(19 143 160 / 0.9);
-    border-color: #58c2d1;
+    background: rgb(112 48 39 / 0.94);
+    border-color: #e7c797;
+    color: #fff6e6;
   }
 
   body:is(.cutscene-active, .cutscene-starting) .app :is(
@@ -405,13 +432,15 @@
     display: none;
   }
 
-  body.cutscene-active:not(.cutscene-starting) .mobile-cutscene-controls {
-    position: absolute;
+  body.cutscene-active:not(.cutscene-starting):not(.world-loading) .mobile-cutscene-controls {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
     right: calc(12px + env(safe-area-inset-right, 0px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 8;
+    bottom: auto;
+    z-index: 60;
     display: flex;
     gap: 8px;
+    pointer-events: auto;
   }
 
   .mobile-cutscene-button {
@@ -434,7 +463,7 @@
   }
 
   .chat-panel {
-    top: 58px;
+    top: calc(58px + env(safe-area-inset-top, 0px));
     right: 10px;
     bottom: auto;
     left: 10px;
@@ -442,7 +471,9 @@
     display: none;
     width: auto;
     height: min(360px, calc(100% - 68px));
-    background: rgb(10 12 16 / 0.9);
+    background: rgb(24 20 15 / 0.94);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
   }
 
   .chat-panel.mobile-open {
@@ -507,5 +538,41 @@
 
   .stuck-hint-mobile {
     display: inline;
+  }
+}
+
+@media (pointer: coarse) {
+  body.cutscene-active:not(.cutscene-starting):not(.world-loading) .mobile-cutscene-controls {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    z-index: 60;
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .mobile-cutscene-button {
+    min-width: 66px;
+    min-height: 44px;
+    padding: 0 14px;
+    color: #f5e7ce;
+    background: rgb(24 20 15 / 0.9);
+    border: 1px solid rgb(223 197 157 / 0.48);
+    border-radius: 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(223 197 157 / 0.14),
+      0 8px 22px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(8px);
+    font-family: "Shippori Mincho", Georgia, serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
   }
 }

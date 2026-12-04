@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {useStoryInspectable} from "./story-object-input.js";
 import mksgPlacements from "../../play/data/mksg-runtime-placements.json" with {type:"json"};
@@ -137,8 +138,7 @@ export async function verifyMirrorReturn(page,testInfo,character){
   await page.screenshot({path:testInfo.outputPath("chen-original-hong-kong-warning.png")});
   await expect.poll(async()=>(await saved()).character.storyFlags["story.s1.master-chen-mirror.completed"],{timeout:150_000,intervals:[1000]}).toBe(true);await idle();await economy();
   expect((await saved()).character.storyFlags["notebook.s1.hong-kong"]).toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await arrived("ms08");await idle();
+  await reloadAndReenterStory(page);await arrived("ms08");await idle();
   expect(await page.evaluate(()=>window.storyProbe.starts.some(id=>id.startsWith("story-s1-mirror-meeting")))).toBe(false);await economy();
   await page.screenshot({path:testInfo.outputPath("mirror-meeting-saved-reload.png")});
 }

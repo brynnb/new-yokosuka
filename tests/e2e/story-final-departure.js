@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import regions from "../../play/data/story-regions.json" with {type:"json"};
 import {performTrainingMove} from "./story-training-input.js";
@@ -48,7 +49,7 @@ export async function verifyShipDeparture(page,testInfo,character,{musicResponse
   const pending=async()=>{const s=await check();expect(s.character.storyFlags).toEqual(initial.character.storyFlags);expect(s.character.worldId).toBe("mend");return s;};
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);};
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=async part=>{await page.waitForFunction(part=>{const p=window.storyProbe,c=p.director?.activeCutscene;return (part==="boarding"?c?.cutscene.id==="story-s1-ship-boarding":c?.cutscene.id==="story-s1-ship-sailing"&&c.packageRuntime.activityRuntime.active?.record.activityId===`ENDAUTH/SEQDATA${({deck:"1",leaving:"7",farewell:"8",horizon:"9"})[part]}.AUTH`)||p.sceneErrors.length;},part,{timeout:100_000});await pending();};
   const cancel=async()=>{await page.evaluate(()=>window.storyProbe.regions.controller.cancel("ship-departure-check"));await idle();await pending();};
   const skip=process.env.NEW_YOKOSUKA_SHIP_SKIP_E2E==="true";
@@ -153,7 +154,7 @@ export async function verifyNozomiAmulet(page,testInfo,character,{musicResponses
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;
   };
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=()=>page.waitForFunction(()=>window.storyProbe.director?.activeCutscene?.cutscene.id==="story-s1-nozomi-amulet"||window.storyProbe.sceneErrors.length,null,{timeout:100_000});
   console.info("Nozomi amulet: original temporary scenery, cancellation, natural farewell and separate saved keepsake");
   await choose("Not yet");await check();await reload();await choose("Remember Nozomi's farewell");await scene();
@@ -212,7 +213,7 @@ export async function verifyIntroductionLetter(page,testInfo,character,{musicRes
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;
   };
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=()=>page.waitForFunction(()=>window.storyProbe.director?.activeCutscene?.cutscene.id==="story-s1-chen-introduction-letter"||window.storyProbe.sceneErrors.length,null,{timeout:100_000});
   console.info("Introduction letter: decline, original injury/farewell cancellation and independent inventory acknowledgement");
   await choose("Not yet");await check();await reload();await choose("Speak with Master Chen");await scene();
@@ -269,7 +270,7 @@ export async function verifyFinalChai(page,testInfo,character,{musicResponses}){
     expect(s.character.storyFlags["story.s1.departure.completed"]).not.toBe(true);expect(s.character.storyFlags["notebook.s1.tao-li-shao"]).not.toBe(true);
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=async id=>{await page.waitForFunction(id=>window.storyProbe.director?.activeCutscene?.cutscene.id===`story-s1-${id}`||window.storyProbe.sceneErrors.length,id,{timeout:100_000});await check();};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await check();};
   const cancel=async()=>{await page.evaluate(()=>window.storyProbe.regions.controller.cancel("final-chai-check"));await idle();};
@@ -347,7 +348,7 @@ export async function verifySwallowFlip(page,testInfo,character,{musicResponses}
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const pending=async()=>{const s=await check();for(const flag of [done,learned,"notebook.s1.swallow-flip"])expect(s.character.storyFlags[flag]).not.toBe(true);};
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=async part=>{await page.waitForFunction(part=>window.storyProbe.director?.activeCutscene?.cutscene.id===`story-s1-swallow-${part}`||window.storyProbe.sceneErrors.length,part,{timeout:120_000});await pending();};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await check();};
   const cancel=async()=>{await page.evaluate(()=>window.storyProbe.regions.controller.cancel("swallow-flip-check"));await idle();await pending();};

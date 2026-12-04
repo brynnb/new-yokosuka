@@ -50,33 +50,53 @@ function createCloudMaterial(scene, starTexture) {
 
         const float TWO_PI = 6.28318530718;
 
-        float hash(vec2 point) {
-          point = fract(point * vec2(123.34, 456.21));
-          point += dot(point, point + 45.32);
-          return fract(point.x * point.y);
+        vec3 permute(vec3 x) {
+          return mod(((x * 34.0) + 1.0) * x, 289.0);
         }
 
-        float noise(vec2 point) {
-          vec2 cell = floor(point);
-          vec2 fraction = fract(point);
-          fraction = fraction * fraction * (3.0 - 2.0 * fraction);
-          return mix(
-            mix(hash(cell), hash(cell + vec2(1.0, 0.0)), fraction.x),
-            mix(
-              hash(cell + vec2(0.0, 1.0)),
-              hash(cell + vec2(1.0, 1.0)),
-              fraction.x
-            ),
-            fraction.y
+        // True 2D Simplex noise (equilateral triangle lattice, radial falloff)
+        // eliminates the square-grid artifacts of axis-aligned value noise.
+        float noise(vec2 v) {
+          const vec4 C = vec4(
+            0.211324865405187,
+            0.366025403784439,
+            -0.577350269189626,
+            0.024390243902439
           );
+          vec2 i = floor(v + dot(v, C.yy));
+          vec2 x0 = v - i + dot(i, C.xx);
+          vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+          vec4 x12 = x0.xyxy + C.xxzz;
+          x12.xy -= i1;
+          i = mod(i, 289.0);
+          vec3 p = permute(
+            permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0)
+          );
+          vec3 m = max(
+            0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)),
+            0.0
+          );
+          m = m * m;
+          m = m * m;
+          vec3 x = 2.0 * fract(p * C.www) - 1.0;
+          vec3 h = abs(x) - 0.5;
+          vec3 ox = floor(x + 0.5);
+          vec3 a0 = x - ox;
+          m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+          vec3 g;
+          g.x = a0.x * x0.x + h.x * x0.y;
+          g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+          return 0.5 + 0.5 * (130.0 * dot(m, g));
         }
+
+        const mat2 FBM_ROTATION = mat2(0.80, -0.60, 0.60, 0.80);
 
         float fbm(vec2 point) {
           float value = 0.0;
           float amplitude = 0.54;
           for (int octave = 0; octave < 5; octave++) {
             value += amplitude * noise(point);
-            point = point * 2.03 + vec2(17.1, 9.2);
+            point = FBM_ROTATION * point * 2.03 + vec2(17.1, 9.2);
             amplitude *= 0.5;
           }
           return value;
@@ -87,14 +107,16 @@ function createCloudMaterial(scene, starTexture) {
           samplePoint.x += time * drift;
           samplePoint.y += sin(time * drift * 0.45 + depth) * 0.08;
           float body = fbm(samplePoint + depth * vec2(7.3, 3.9));
-          float detail = fbm(samplePoint * 2.2 - depth * vec2(2.1, 5.4));
+          float detail = fbm(FBM_ROTATION * samplePoint * 2.2 - depth * vec2(2.1, 5.4));
           return smoothstep(0.50, 0.77, body * 0.82 + detail * 0.28);
         }
 
         void main(void) {
           vec2 centered = vUV - 0.5;
-          vec2 point = centered;
-          point.x *= aspect;
+          // Preserve isotropic cloud scale on both landscape desktop and portrait mobile.
+          vec2 point = aspect >= 1.0
+            ? vec2(centered.x * aspect, centered.y)
+            : vec2(centered.x, centered.y / max(aspect, 0.25));
           point += vec2(13.7, -8.4);
 
           float distant = cloudLayer(point + vec2(0.0, 0.08), 1.45, 0.010, 0.7);
@@ -447,8 +469,12 @@ export class MenuBackgroundScene {
     };
     this.colorSchemeMedia?.addEventListener?.("change", this.onColorSchemeChange);
 
-    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.onResize = () => this.resize();
+    this.resizeObserver = new ResizeObserver(this.onResize);
     this.resizeObserver.observe(canvas.parentElement);
+    this.resizeObserver.observe(canvas);
+    window.addEventListener("resize", this.onResize);
+    window.visualViewport?.addEventListener("resize", this.onResize);
     this.renderLoop = () => this.render();
     this.readinessRevision = 0;
     this.resize();
@@ -640,6 +666,8 @@ export class MenuBackgroundScene {
     document.body.classList.remove("menu-scene-ready");
     this.engine.stopRenderLoop(this.renderLoop);
     this.resizeObserver.disconnect();
+    window.removeEventListener("resize", this.onResize);
+    window.visualViewport?.removeEventListener("resize", this.onResize);
     window.removeEventListener(
       ACCOUNT_MENU_VISIBILITY_EVENT,
       this.onAccountMenuVisibility,

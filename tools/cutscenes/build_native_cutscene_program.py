@@ -28,6 +28,10 @@ from tools.cutscenes.native_cutscene_dependencies import (
     static_strings,
     static_vectors,
 )
+from tools.cutscenes.native_cutscene_lighting import (
+    extract_cutscene_lighting_overrides,
+    extract_native_particle_cues,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -611,6 +615,8 @@ def build_program(
     operation_013e_bindings = operation_013e_static_bindings(functions)
     strings = static_strings(functions, mapinfo) if mapinfo is not None else []
     vectors = static_vectors(functions, mapinfo) if mapinfo is not None else []
+    lighting_overrides = extract_cutscene_lighting_overrides(functions, mapinfo)
+    particle_cues = extract_native_particle_cues(functions)
     return {
         "schema": "new-yokosuka-native-cutscene-program-v1",
         "id": program_id,
@@ -630,6 +636,8 @@ def build_program(
         "operation013cArchivePairs": operation_013c_archives,
         "operation013eStaticBindings": operation_013e_bindings,
         **({"authResourceSelection": auth_selection} if auth_selection else {}),
+        **({"lightingOverrides": lighting_overrides} if lighting_overrides else {}),
+        **({"nativeParticleCues": particle_cues} if particle_cues else {}),
         "compile": {
             "status": "blocked" if blockers else "compiled",
             **(

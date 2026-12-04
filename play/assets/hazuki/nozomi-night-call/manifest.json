@@ -354,6 +354,22 @@
         "INE_",
         "AKIR"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 912,
+          "commandWord": 18088,
+          "bank": 0,
+          "callFileOffset": "0x7c222"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 912,
+          "commandWord": 1184,
+          "bank": 2,
+          "callFileOffset": "0x7c23a"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

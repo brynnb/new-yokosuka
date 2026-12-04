@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {driveObservedDeliveries} from "./story-forklift-training.js";
 import {fightStoryAmbush} from "./story-fight-input.js";
@@ -47,7 +48,7 @@ export async function verifyMarkAfterWork(page,testInfo,character){
     }
     await scene("mark-after-work-aftermath");await check(false);await scene("mark-brother-explanation");await check(false);
   };
-  const reload=async(retry=false)=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").filter({hasText:character.name}).click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(id=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id===id,character.id);if(retry)await scene("mark-after-work-intro");else await idle();};
+  const reload=async(retry=false)=>{await reloadAndReenterStory(page, character.name);await page.waitForFunction(id=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id===id,character.id);if(retry)await scene("mark-after-work-intro");else await idle();};
   if(!initial.character.storyFlags[done]){
     // A previous interrupted check may already have saved the approach inside
     // the trigger. Accept the real automatic restart rather than teleporting
@@ -173,7 +174,7 @@ export async function verifySecondWorkday(page,testInfo,character){
     await collect();await page.getByText("Collected today's wages: 2,400 yen. Look behind Warehouse No. 17 for Mark.",{exact:true}).waitFor({timeout:65_000});await check(false);await page.keyboard.press("Space");await idle();await check(true);
   }
   const before=await check(true);expect(before.character.storyFlags[flag("payday")]).toBe(true);expect(before.character.storyFlags["notebook.s1.second-payday"]).toBe(true);expect(before.character.storyFlags["story.s1.workday-two.completed"]).not.toBe(true);
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").filter({hasText:character.name}).click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(id=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id===id,character.id);await idle();await check(true);
+  await reloadAndReenterStory(page, character.name);await page.waitForFunction(id=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id===id,character.id);await idle();await check(true);
   expect(await page.getByRole("button",{name:"Collect today's wages",exact:true}).isVisible()).toBe(false);await page.screenshot({path:testInfo.outputPath("second-workday-earned-payday-reload.png")});
 }
 
@@ -226,7 +227,7 @@ export async function verifyWorkdayNight(page,testInfo,character,{day="one"}={})
     expect(morningDate.toISOString().slice(0,10)).toBe(new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+1)).toISOString().slice(0,10));expect(morningDate.getUTCHours()).toBe(8);expect(morningDate.getUTCMinutes()).toBeGreaterThanOrEqual(30);expect(morningDate.getUTCMinutes()).toBeLessThan(35);
     expect(after.character.storyFlags[`notebook.s1.${next}-morning`]).toBe(true);expect(after.character.worldId).toBe("mfsy");
     await declineRace();await page.screenshot({path:testInfo.outputPath(`${next}-earned-harbor-arrival.png`)});
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
+    await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
     await declineRace();await economy();expect(await page.evaluate(id=>window.storyProbe.starts.includes(id),`story-s1-${dreamName}`)).toBe(false);
   }else if(!initial.character.storyFlags[`story.s1.${next}-race.completed`]&&await page.evaluate(()=>window.storyProbe.lifecycle.worldRuntime.activeWorld.id==="mfsy"&&window.storyProbe.regions.controller.status!=="idle")){
     await declineRace();await economy();

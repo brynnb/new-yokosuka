@@ -67,6 +67,7 @@ export class CombatEncounterRuntime {
     moves = MARTIAL_ARTS_MOVES,
     enemyAI = new MartialArtsEnemyAI(),
     sounds = null,
+    effects = null,
     reactionSequences = {},
     playerOptions = {},
     autoRematch = true,
@@ -81,6 +82,7 @@ export class CombatEncounterRuntime {
     this.moves = moves;
     this.projectTargets = projectTargets;
     this.sounds = sounds;
+    this.effects = effects;
     this.reactionSequences = reactionSequences;
     Object.assign(this, { autoRematch, allowControlExit, preservePlacement, waitForFirstAttack, maxAttackers });
     this.combat = new MartialArtsCombat({ moves });
@@ -209,7 +211,10 @@ export class CombatEncounterRuntime {
     this.controlsExitRequested = false;
     for (const entry of this.enemies) entry.actor.setEnabled(next);
     if (next) this.resetCombatants();
-    else this.sounds?.reset();
+    else {
+      this.sounds?.reset();
+      this.effects?.clearScope?.("combat");
+    }
     this.player.guardHeld = false;
     for (const entry of this.enemies) entry.combatant.guardHeld = false;
     this.onStateChanged(this.snapshot());
@@ -675,6 +680,26 @@ export class CombatEncounterRuntime {
     }
     if (event.type !== "hit" && event.type !== "guarded") return;
     const defender = this.actors.get(event.defenderId);
+    if (this.effects && defender?.position) {
+      const base = defender.position();
+      if (base && Number.isFinite(base.x) && Number.isFinite(base.y) && Number.isFinite(base.z)) {
+        const hitHeight = Number.isFinite(defender.targetHeight)
+          ? Math.max(0.7, defender.targetHeight * 0.65)
+          : 1.15;
+        const impactPosition = { x: base.x, y: base.y + hitHeight, z: base.z };
+        if (event.type === "guarded") {
+          this.effects.spawnGuardSpark?.(impactPosition, { scope: "combat" });
+        } else {
+          this.effects.spawnImpactSpark?.(impactPosition, { scope: "combat" });
+          if (event.knockdown || event.defeated) {
+            this.effects.spawnKnockdownDust?.(
+              { x: base.x, y: base.y + 0.05, z: base.z },
+              { scope: "combat" },
+            );
+          }
+        }
+      }
+    }
     const move = this.combat.actionDefinition({ moveId: event.moveId });
     // A synchronized follow-up starts its victim clip alongside Ryo's clip.
     // Its later damage frame must not restart that paired animation.

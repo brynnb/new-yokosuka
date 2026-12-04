@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {performTrainingMove} from "./story-training-input.js";
 import regions from "../../play/data/story-regions.json" with {type:"json"};
@@ -14,8 +15,7 @@ export async function verifyFinalDayMorning(page,testInfo,character){
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;
   };
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   };
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:90_000});
@@ -83,7 +83,7 @@ export async function verifyFinalNight(page,testInfo,character,{musicResponses})
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:100_000});
   const scene=async id=>{await page.waitForFunction(id=>window.storyProbe.director?.activeCutscene?.cutscene.id===`story-s1-${id}`||window.storyProbe.sceneErrors.length,id,{timeout:100_000});await check();};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await check();};
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const declinePendingSeventy=async(stage)=>{
     const region=regions.regions.find(region=>region.id==="s1.mfbt.seventy-man");
     expect(region,"Missing published seventy-man region").toBeDefined();
@@ -207,8 +207,7 @@ export async function verifyTomLessonAndFarewell(page,testInfo,character){
   };
 
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   };
   const approach=()=>page.evaluate(async()=>{const l=window.storyProbe.lifecycle;if(l.worldRuntime.activeWorld.id!=="mfsy")await l.travelToWorld("mfsy");l.resetPlayer(l.vectorFromArray([106.778,0,14.119]),0,{persist:true});});

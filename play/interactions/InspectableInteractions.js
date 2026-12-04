@@ -30,6 +30,7 @@ export class InspectableInteractions {
     setMovementLocked = () => {},
     purchase = null,
     inspection = null,
+    itemInspection = null,
   }) {
     this.dom = dom;
     this.signedRenderKey = signedRenderKey;
@@ -44,6 +45,7 @@ export class InspectableInteractions {
     this.setMovementLocked = setMovementLocked;
     this.purchase = purchase;
     this.inspection = inspection;
+    this.itemInspection = itemInspection;
     this.active = null;
     this.entries = [];
     this.ambientAnimations = [];
@@ -139,6 +141,7 @@ export class InspectableInteractions {
 
   update(deltaSeconds) {
     this.inspection?.update(deltaSeconds);
+    this.itemInspection?.update(deltaSeconds);
     for (const animation of this.ambientAnimations) {
       animation.elapsed += deltaSeconds;
       if (animation.kind === "d000-tko-node-spin") {
@@ -209,11 +212,19 @@ export class InspectableInteractions {
   }
 
   get busy() {
-    return this.active !== null;
+    return this.active !== null || Boolean(this.itemInspection?.active);
+  }
+
+  get ownsPlayerCamera() {
+    return Boolean(this.itemInspection?.ownsPlayerCamera);
   }
 
   async inspect(inspectable) {
     if (!inspectable || this.busy) return false;
+    const pose = this.resolvePose(inspectable);
+    if (!pose && this.itemInspection?.canInspect(inspectable)) {
+      return this.itemInspection.open(inspectable);
+    }
     this.showHint(
       inspectable.label === "Examine" && inspectable.objectTag
         ? `Examine · ${inspectable.objectTag}`
@@ -225,7 +236,6 @@ export class InspectableInteractions {
     if (!emote) return false;
     let interaction = null;
     try {
-      const pose = this.resolvePose(inspectable);
       if (!pose) return this.playEmote(emote, null, { inspectable });
       if (emote.id !== inspectable.interactionEmoteId) {
         throw new Error("This interaction's animation is unavailable.");
@@ -278,6 +288,7 @@ export class InspectableInteractions {
   }
 
   release() {
+    this.itemInspection?.close({ immediate: true });
     const interaction = this.active;
     if (!interaction) return;
     this.active = null;

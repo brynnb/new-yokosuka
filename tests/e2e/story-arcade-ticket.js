@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {openStoryRoomDoor} from "./story-object-input.js";
 import transitions from "../../play/data/native-map-transitions.json" with {type:"json"};
@@ -145,7 +146,7 @@ export async function verifyChaiArcade(page,testInfo,character,enterInteriorDoor
   }else{expect(final.character.worldId).toBe("arcade");expect(afterDay.toISOString().slice(0,10)).toBe(beforeDay.toISOString().slice(0,10));}
   await page.locator("button").filter({hasText:/^Notebook$/}).click();for(let i=0;i<120&&await page.locator("#journal-next").isEnabled();i++)await page.locator("#journal-next").click();
   await expect(page.locator("#journal-page-copy")).toContainText("Go back to Asia Travel Company.");await page.screenshot({path:testInfo.outputPath(`chai-${ending}-saved-notebook.png`)});await page.locator("#journal-close").click();
-  await page.reload();await expect(page.getByLabel("Open the New Yokosuka menu")).toBeVisible({timeout:120_000});await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").filter({hasText:character.name}).click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page, character.name);
   await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.storyFlags["story.s1.chai-arcade.completed"]).toBe(true);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-chai-intro"))).toBe(false);
 }
@@ -205,12 +206,7 @@ export async function verifyChaiRecoveryReload(page,character){
   expect(before.character.storyFlags["story.s1.chai-arcade.lost"]).toBe(true);
   expect(before.character.storyFlags["story.s1.chai-recovery.completed"]).toBe(true);
   expect(before.character.storyFlags["story.s1.chai-recovery.pending"]).not.toBe(true);
-  await page.reload();
-  await expect(page.getByLabel("Open the New Yokosuka menu")).toBeVisible({timeout:120_000});
-  await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").filter({hasText:character.name}).click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page, character.name);
   await page.waitForFunction(()=>window.storyProbe?.ready&&window.storyProbe.regions?.getCharacter()?.id,null,{timeout:120_000});
   await page.waitForFunction(()=>window.storyProbe.lifecycle.worldRuntime.ready&&!window.storyProbe.lifecycle.worldRuntime.switching,null,{timeout:120_000});
   await page.waitForTimeout(3000);
@@ -298,8 +294,7 @@ export async function verifyJimmyMorningCall(page,testInfo,character){
   for(let i=0;i<120&&await page.locator("#journal-next").isEnabled();i++)await page.locator("#journal-next").click();
   await expect(page.locator("#journal-page-copy")).toContainText("Meet him at You Arcade in Dobuita at noon.");await page.screenshot({path:testInfo.outputPath("jimmy-arcade-appointment-notebook.png")});
   await page.locator("#journal-close").click();
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.storyFlags[callFlag]).toBe(true);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-jimmy-morning-call"))).toBe(false);
 }

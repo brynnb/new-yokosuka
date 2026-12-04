@@ -112,9 +112,9 @@ const manifest=buildNativeAseqActivityPack({
   ...(p.id==="introduction"?{attachedObjects:{ITEM:{
     browserFilename:`S1_TATQ_${tool.binding.model}.MT5`,assetPath:`${prefix}/${tool.member.name}`,
     textureAssetPath:`${prefix}/qte-textures.bin`,source:tool.binding,
-    // Same-frame detach/rebind has one final visible pose, as in DJHN/TOKI.
+    // Same-frame detach/rebind collapses inside compileNativeAseqAttachedObjects.
     // After the final detach the off-camera parked tool is not reconstructed.
-    attachments:objects.attachedObjectCues.filter((cue,index,cues)=>cues.findLastIndex(c=>c.objectTag===cue.objectTag&&c.frame===cue.frame)===index),
+    attachments:objects.attachedObjectCues,
   }}}:{}),
   packageActors:Object.fromEntries([["HORS","Takashiro","TAT_M","TAT"],["TONY","Tony Abrams","GIJ_M","GIJ"],["SMTH","Smith Bradley","GIB_M","GIB"],["CHRL","Charlie","BIS_L","BIS"]].filter(([tag])=>p.cast.includes(tag)).map(([tag,label,modelCode,texture])=>[tag,{
     label,modelCode,browserFilename:`${modelCode}.CHRM`,assetFormat:"MT5",characterScale:1,

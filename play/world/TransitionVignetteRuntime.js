@@ -74,6 +74,7 @@ export class TransitionVignetteRuntime {
     approach = null,
     setOutdoorFootwear = null,
     isOutdoorFootwear = null,
+    supportsOutdoorFootwear = null,
     onSequenceStart = null,
     onFootwearChanged = null,
     acquireThirdPersonView = null,
@@ -89,6 +90,9 @@ export class TransitionVignetteRuntime {
       : null;
     this.isOutdoorFootwear = typeof isOutdoorFootwear === "function"
       ? isOutdoorFootwear
+      : null;
+    this.supportsOutdoorFootwear = typeof supportsOutdoorFootwear === "function"
+      ? supportsOutdoorFootwear
       : null;
     this.onSequenceStart = typeof onSequenceStart === "function"
       ? onSequenceStart
@@ -111,6 +115,13 @@ export class TransitionVignetteRuntime {
   hasPreDoor(transition) {
     const profile = transitionVignetteProfile(transition);
     if (!profile?.preDoorMotionId) return false;
+    if (
+      typeof profile.preDoorFootwearOutdoor === "boolean"
+      && this.supportsOutdoorFootwear
+      && !this.supportsOutdoorFootwear()
+    ) {
+      return false;
+    }
     if (
       typeof profile.preDoorFootwearOutdoor === "boolean"
       && this.isOutdoorFootwear
@@ -162,8 +173,8 @@ export class TransitionVignetteRuntime {
   }
 
   async runPreDoor(transition) {
+    if (!this.hasPreDoor(transition)) return false;
     const profile = transitionVignetteProfile(transition);
-    if (!profile?.preDoorMotionId) return false;
     this.cancel();
     this.abortController = new AbortController();
     const { signal } = this.abortController;

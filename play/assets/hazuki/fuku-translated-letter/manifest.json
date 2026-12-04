@@ -101,7 +101,13 @@
             31173
           ],
           "callFileOffset": "0x6d8ea",
-          "activityId": "01MEM/01MEM.AUTH"
+          "activityId": "01MEM/01MEM.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x6d87a"
+            }
+          ]
         },
         {
           "objectTag": "MEMO",

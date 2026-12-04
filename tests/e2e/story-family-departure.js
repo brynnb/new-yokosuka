@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import regions from "../../play/data/story-regions.json" with {type:"json"};
 
@@ -12,7 +13,7 @@ export async function verifyFamilyDeparture(page,testInfo,character,{musicRespon
     expect(s.character.storyFlags["story.s1.departure.completed"]).not.toBe(true);expect(s.character.storyFlags["story.s1.final-chai.completed"]).not.toBe(true);
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:90_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=()=>page.waitForFunction(()=>window.storyProbe.director?.activeCutscene?.cutscene.id==="story-s1-family-departure"||window.storyProbe.sceneErrors.length,null,{timeout:90_000});
   const stage=()=>page.evaluate(()=>{const s=window.storyProbe.lifecycle.getController().camera.getScene();return [...s.meshes,...s.transformNodes].filter(n=>/^RM\d\d$/.test(n.metadata?.nativeAseqPersistentSceneObject)&&!n.isDisposed()&&n.isEnabled()).length;});
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await check();};

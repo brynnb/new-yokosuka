@@ -1291,6 +1291,24 @@
           "callFileOffset": "0x230ce"
         }
       ],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1400,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x228be"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2767,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x22d6e"
+        }
+      ],
       "motions": [
         {
           "actorTag": "CATM",
@@ -1675,6 +1693,32 @@
           "selector": 0,
           "durationNativeTicks": 15,
           "callFileOffset": "0x24aba"
+        }
+      ],
+      "nativeFaceGazeCues": [
+        {
+          "activitySlot": 0,
+          "frame": 380,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x248e2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 770,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x2499e"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 2180,
+          "actorTag": "AKIR",
+          "mode": 0,
+          "durationNativeTicks": 16,
+          "callFileOffset": "0x24b56"
         }
       ],
       "motions": [

@@ -1,4 +1,5 @@
 import { StoryExplorationMusic } from "./StoryExplorationMusic.js";
+import { CassettePlayerRuntime } from "./CassettePlayerRuntime.js";
 import { DialogueAudio } from "./DialogueAudio.js";
 import { AmbientDirector } from "./AmbientDirector.js";
 import { CombatSounds } from "./CombatSounds.js";
@@ -60,6 +61,15 @@ export class PlayAudioAssembly {
       canPlayCue: canPlayWorldMusicCue,
       includedWorldIds: ninePmWorldIds,
     });
+    this.cassettePlayer = new CassettePlayerRuntime({
+      musicControls: this.musicControls,
+      masterMuted: this.preferenceState.masterMuted,
+      overallVolume: this.preferenceState.overallVolume,
+    });
+    this.unsubscribeCassettePreferences = audioPreferences.subscribe((state) => {
+      this.cassettePlayer.setMasterMuted(state.masterMuted);
+      this.cassettePlayer.setOverallVolume(state.overallVolume);
+    });
     this.remoteForkliftSounds = null;
   }
 
@@ -75,5 +85,6 @@ export class PlayAudioAssembly {
 
   disposeActivation() {
     this.unsubscribeAmbientActivation();
+    this.unsubscribeCassettePreferences?.();
   }
 }

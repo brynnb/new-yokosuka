@@ -175,7 +175,13 @@
             17649
           ],
           "callFileOffset": "0xa8fe",
-          "activityId": "NZOM/SEQDATA0.AUTH"
+          "activityId": "NZOM/SEQDATA0.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0xa88e"
+            }
+          ]
         }
       ],
       "presentation": [
@@ -860,6 +866,15 @@
       "browserMapVisibility": [],
       "browserIsolatedStage": true,
       "browserLightingPresetIndex": 0,
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 4147,
+          "commandWord": 2720,
+          "bank": 2,
+          "callFileOffset": "0xaa6a"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

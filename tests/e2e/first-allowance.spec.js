@@ -1,3 +1,4 @@
+import { enterStoryWorld as enterStoryWorldViaUi, reloadAndReenterStory, selectAndEnterCharacter } from "./story-ui-helpers.js";
 import {verifyDobuitaDrunkard} from "./story-dobuita-drunkard.js";
 import {verifyMaiAlley} from "./story-mai-alley.js";
 import {verifyHisaka} from "./story-hisaka.js";
@@ -111,11 +112,9 @@ async function finishCharlieConfrontation(page, testInfo, character) {
 }
 
 async function enterStoryWorld(page, characterName) {
-  await expect(page.getByLabel("Open the New Yokosuka menu")).toBeVisible({ timeout: process.env.NEW_YOKOSUKA_FOOTBALL_E2E === "true" ? 30_000 : 120_000 });
-  await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-  await page.locator(".character-slot-button:not(.empty)").filter({hasText:characterName}).click();
-  await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+  await enterStoryWorldViaUi(page, characterName, {
+    timeout: process.env.NEW_YOKOSUKA_FOOTBALL_E2E === "true" ? 30_000 : 120_000,
+  });
 }
 test.afterEach(async({page},info)=>{
   if(info.status===info.expectedStatus)return;
@@ -2326,11 +2325,7 @@ for (const [ending, freshOpening] of variants) test(resumeId ? "investigation co
   // Explicit skip and natural completion must both survive reconnect without
   // replaying the scene or granting a second allowance.
   {
-    await page.reload();
-    await page.keyboard.press("Enter");
-    await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();
-    await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(() => window.storyProbe?.ready || window.storyProbe?.errors.length, null, { timeout: 120_000 });
     await page.waitForFunction(() => window.storyProbe.regions?.getCharacter()?.storyFlags?.["notebook.s1.allowance"]);
     expect(await page.evaluate(() => window.storyProbe.starts)).toEqual([]);
@@ -2490,10 +2485,7 @@ async function continueAfterAllowance(page,testInfo,character,expectedYen,errors
     expect(Math.hypot(...returned.position.map((v, i) => v - returned.borrowed[i]))).toBeLessThan(0.02);
     expect(returned.leases).toBe(0);
     expect(errors).toEqual([]);
-    await page.reload(); await page.keyboard.press("Enter");
-    await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();
-    await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(() => window.storyProbe.ready, null, { timeout: 120_000 });
     expect(await page.evaluate(() => window.storyProbe.starts)).toEqual([]);
     expect((await (await page.request.get(`/api/characters/${character.id}/state`)).json()).character.storyFlags["notebook.s1.men-in-black"]).toBe(true);
@@ -2601,10 +2593,7 @@ async function continueAfterAllowance(page,testInfo,character,expectedYen,errors
       expect(await page.evaluate(food => window.storyProbe.starts.some(id =>
         id === `story-s1-first-kitten-${food === "fish" ? "tofu" : "fish"}`), food)).toBe(false);
       expect(await page.evaluate(() => window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);
-      await page.reload(); await page.keyboard.press("Enter");
-      await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-      await page.locator(".character-slot-button:not(.empty)").first().click();
-      await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+      await reloadAndReenterStory(page);
       await page.waitForFunction(() => window.storyProbe.ready, null, { timeout: 120_000 });
       const reloaded = await (await page.request.get(`/api/characters/${character.id}/state`)).json();
       expect(reloaded.character.storyFlags).toEqual(final.character.storyFlags);
@@ -3626,11 +3615,7 @@ async function verifyCharlieInquiries(page, testInfo, character) {
   await expect(page.getByText(/Charlie was seen around the jacket shop at about 7 p.m./)).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("charlie-evening-notebook.png") });
   await page.locator("#journal-close").click();
-  await page.reload();
-  await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({ hasText: "Quick Play" }).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({ hasText: /^Enter World$/ }).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(() => window.storyProbe.ready, null, { timeout: 120_000 });
   const reloaded = await (await page.request.get(`/api/characters/${character.id}/state`)).json();
   for (const [, , flag] of talks) expect(reloaded.character.storyFlags[flag]).toBe(true);
@@ -3731,10 +3716,7 @@ async function verifySavedAmbush(page,testInfo,character) {
   await page.waitForTimeout(800);await page.keyboard.up("KeyW");await page.waitForTimeout(1500);
   expect(await page.evaluate(()=>window.storyProbe.starts.length)).toBe(starts);
   expect(await page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   const saved=await(await page.request.get(`/api/characters/${character.id}/state`)).json();
   expect(saved.character.storyFlags["notebook.s1.tattoo-parlor"]).toBe(true);
@@ -3815,10 +3797,7 @@ async function verifyTattooFirstVisit(page,testInfo,character) {
   await expect(page.getByText(/Takashiro told me to come back tomorrow/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("tattoo-tomorrow-notebook.png")});
   await page.locator("#journal-close").click();
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1500);
   expect(await page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");
@@ -3910,10 +3889,7 @@ async function verifyCharlieConfrontation(page,testInfo,character) {
   await expect(page.getByText(/Charlie promised to arrange a meeting/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("charlie-cartel-notebook.png")});
   await page.locator("#journal-close").click();
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1500);
   expect(await page.evaluate(()=>window.storyProbe.regions.controller.status)).toBe("idle");
@@ -3993,10 +3969,7 @@ async function verifyNozomiAfterParlor(page,testInfo,character) {
   await expect(page.getByText(/Nozomi came looking for me near Okayama Heights/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("nozomi-concern-notebook.png")});
   await page.locator("#journal-close").click();
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1500);
   expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-nozomi-after-parlor"))).toBe(false);
@@ -4080,10 +4053,7 @@ async function verifyDojoAndChineseLetter(page,testInfo,character) {
   for(let i=0;i<60&&await page.locator("#journal-next").isEnabled();i++)await page.locator("#journal-next").click();
   await expect(page.getByText(/Ine-san gave me a mysterious letter/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("chinese-letter-notebook.png")});await page.locator("#journal-close").click();
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1000);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-chinese-letter"))).toBe(false);
   const saved=await savedState();expect(saved.character.storyFlags["notebook.s1.chinese-letter"]).toBe(true);
@@ -4151,10 +4121,7 @@ async function verifyFukuLetterGate(page,testInfo,character) {
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().firstPerson)).toBe(true);
   const saved=await state();expect(saved.character.yen).toBe(character.yen);expect(saved.character.currentHp).toBe(character.currentHp);
   expect(saved.inventory.filter(i=>i.key==="chinese_letter").map(i=>i.quantity)).toEqual([1]);
-  await page.reload();await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1000);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-fuku-letter-gate"))).toBe(false);
   expect((await state()).character.storyFlags["story.s1.fuku-letter-gate.completed"]).toBe(true);
@@ -4279,9 +4246,7 @@ async function verifyGaoRescue(page,testInfo,character,{earned=false}={}) {
   await page.locator('button').filter({hasText:/^Notebook$/}).click();
   for(let i=0;i<60&&await page.locator('#journal-next').isEnabled();i++)await page.locator('#journal-next').click();
   await expect(page.getByText(/Gao Wen's grandmother, Xia Xiu Yu/)).toBeVisible();await page.screenshot({path:testInfo.outputPath('gao-translator-notebook.png')});
-  await page.locator('#journal-close').click();await page.reload();await page.keyboard.press('Enter');
-  await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(.empty)').first().click();
-  await page.locator('button').filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
+  await page.locator('#journal-close').click();await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   expect((await saved()).character.storyFlags['notebook.s1.russiya-translator']).toBe(true);
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);
 }
@@ -4365,9 +4330,7 @@ async function verifyXiaTranslation(page,testInfo,character,{earned=false}={}) {
   for(let i=0;i<60&&await page.locator('#journal-next').isEnabled();i++)await page.locator('#journal-next').click();
   await expect(page.getByText(/Master Chen: 0468-61-5647/)).toBeVisible();await page.screenshot({path:testInfo.outputPath('xia-password-notebook.png')});
   await page.locator('#journal-previous').click();await expect(page.getByText(/Signed: Zhu Yuan Da/)).toBeVisible();
-  await page.locator('#journal-close').click();await page.reload();await page.keyboard.press('Enter');
-  await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(.empty)').first().click();
-  await page.locator('button').filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
+  await page.locator('#journal-close').click();await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   await page.waitForTimeout(1000);
   expect(await page.evaluate(()=>window.storyProbe.starts.includes('story-s1-xia-letter-translation'))).toBe(false);
   expect((await saved()).character.storyFlags['notebook.s1.translated-letter']).toBe(true);
@@ -4410,7 +4373,7 @@ async function verifyWarehouseEight(page,testInfo,character) {
   expect((await saved()).character.worldId).toBe('ms8s');
   expect((await saved()).character.storyFlags['notebook.s1.old-warehouse-eight']).not.toBe(true);
   await page.evaluate(()=>window.storyProbe.regions.controller.cancel('test-cancel-overheard'));await idle();
-  await page.reload();await page.keyboard.press('Enter');await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(:disabled)').filter({hasText:character.name}).click();await page.locator('button').filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page, character.name);
   await approachWarehouseOffice(page);await noErrors();
   await expect.poll(async()=>(await saved()).character.storyFlags['notebook.s1.old-warehouse-eight'],{timeout:150_000}).toBe(true);
   await idle();const final=await saved();expect(final.character.yen).toBe(character.yen);expect(final.character.currentHp).toBe(character.currentHp);expect(final.character.worldId).toBe('mfsy');
@@ -4466,8 +4429,7 @@ async function verifyFirstGoro(page,testInfo,character) {
   const state=await saved();expect(state.character.yen).toBe(character.yen);expect(state.character.currentHp).toBe(character.currentHp);expect(state.character.worldId).toBe('mfsy');
   await page.locator('button').filter({hasText:/^Notebook$/}).click();for(let i=0;i<80&&await page.locator('#journal-next').isEnabled();i++)await page.locator('#journal-next').click();
   await expect(page.getByText(/Goro gave me directions/)).toBeVisible();await page.screenshot({path:testInfo.outputPath('goro-saved-notebook.png')});await page.locator('#journal-close').click();
-  await page.reload();await page.keyboard.press('Enter');await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(.empty)').first().click();
-  await page.locator('button').filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});await expect(page.locator('#loading')).toHaveClass(/\bhidden\b/);
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});await expect(page.locator('#loading')).toHaveClass(/\bhidden\b/);
   expect((await saved()).character.storyFlags['notebook.s1.goro-directions']).toBe(true);expect(await page.evaluate(()=>window.storyProbe.starts.includes('story-s1-goro-harbor-encounter'))).toBe(false);
 }
 
@@ -4505,9 +4467,7 @@ async function verifyHarborBus(page,testInfo,character) {
   expect(arrival.character.yen).toBe(character.yen);expect(arrival.character.currentHp).toBe(character.currentHp);
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.actorRoot.position.y)).toBeGreaterThan(-1);
-  await page.reload();await page.keyboard.press('Enter');
-  await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(.empty)').first().click();
-  await page.locator('button').filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});
   expect(await page.evaluate(()=>window.storyProbe.lifecycle.worldRuntime.activeWorld.id)).toBe('mfsy');
   await expect(page.locator('#loading')).toHaveClass(/\bhidden\b/);
   expect((await saved()).character.storyFlags['story.s1.harbor-arrival.completed']).toBe(true);
@@ -4608,9 +4568,7 @@ async function verifyMasterChenPhone(page,testInfo,character) {
   await page.locator('button').filter({hasText:/^Notebook$/}).click();
   for(let i=0;i<60&&await page.locator('#journal-next').isEnabled();i++)await page.locator('#journal-next').click();
   await expect(page.getByText(/The man said Warehouse No. 8/)).toBeVisible();await page.screenshot({path:testInfo.outputPath('chen-phone-notebook.png')});
-  await page.locator('#journal-close').click();await page.reload();await page.keyboard.press('Enter');
-  await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();await page.locator('.character-slot-button:not(.empty)').first().click();
-  await page.locator('button').filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});await idle();
+  await page.locator('#journal-close').click();await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});await idle();
   expect((await saved()).character.storyFlags['story.s1.master-chen-phone.completed']).toBe(true);
   await page.evaluate(()=>window.storyProbe.lifecycle.getController().setFirstPerson(true));
   const before=await page.evaluate(()=>window.storyProbe.nativeStarts.length);
@@ -4684,8 +4642,7 @@ async function verifyAmihamaDirectory(page,testInfo,character,{earned=false}={})
   for(let i=0;i<60&&await page.locator('#journal-next').isEnabled();i++)await page.locator('#journal-next').click();
   await expect(page.getByText(/The telephone directory lists the 61 prefix in Amihama/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath('directory-amihama-notebook.png')});await page.locator('#journal-close').click();
-  await page.reload();await page.keyboard.press('Enter');await page.locator('.account-entry-actions button').filter({hasText:'Quick Play'}).click();
-  await page.locator('.character-slot-button:not(.empty)').first().click();await page.locator('button').filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(()=>window.storyProbe.ready,null,{timeout:120_000});await idle();
   const starts=await page.evaluate(()=>window.storyProbe.nativeStarts.length);
   await useStoryInspectable(page,book);await idle();

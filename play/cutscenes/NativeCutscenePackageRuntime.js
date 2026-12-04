@@ -356,6 +356,7 @@ export class NativeCutscenePackageRuntime {
       ? createNativeEfptBabylonPresentation({
           scene,
           readState: () => this.programSceneState?.nativeEfptControllerState || null,
+          readPrimaryState: () => this.programSceneState?.nativeEfptPrimaryControllerState || null,
         })
       : null;
     this.proceduralModelPresentation = scene
@@ -391,6 +392,9 @@ export class NativeCutscenePackageRuntime {
         this.mapLayers?.applyActivity(activity);
         this.stageWeather?.apply(activity.browserStagePrecipitation ?? "clear");
         this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        if (activity.lightingTrack) {
+          this.environmentPresentation?.applyLightingTrackFrame(activity.lightingTrack, 0);
+        }
         const postProcessSpec = activity.browserPostProcess ?? defaultCutscenePostProcessPreset(this.id);
         if (postProcessSpec) this.environmentPresentation?.applyPostProcess(postProcessSpec);
         for (const actorTag of activity.nativeInitialHiddenObjects || []) {
@@ -404,6 +408,9 @@ export class NativeCutscenePackageRuntime {
       },
       onActivityAdvanced: (activity, frame) => {
         this.environmentPresentation?.syncActorContactShadows(this.actors?.active?.actors);
+        if (activity.lightingTrack) {
+          this.environmentPresentation?.applyLightingTrackFrame(activity.lightingTrack, frame);
+        }
         this.efptPresentation?.sync();
         this.proceduralModelPresentation?.sync();
         return (this.sceneObjects?.applyAuthoredOpacity?.(frame) ?? true)
@@ -531,7 +538,7 @@ export class NativeCutscenePackageRuntime {
     if (typeof this.playback.seekBySeconds !== "function") return false;
     const state = this.transportState();
     if (!state.active) return false;
-    const seekStartFrame = this.audio.active?.frame ?? 0;
+    const seekStartFrame = this.audio?.active?.frame ?? 0;
     const seekStartTrackId = this.music.trackId;
     this.music.setPaused(true);
     try {
@@ -539,7 +546,7 @@ export class NativeCutscenePackageRuntime {
       const accepted = this.playback.seekBySeconds(seconds);
       const next = this.transportState();
       if (accepted && Number.isFinite(next.elapsedSeconds)) {
-        if (!this.music.syncSeek(seekStartFrame, seekStartTrackId, this.audio.active?.frame)) {
+        if (!this.music.syncSeek(seekStartFrame, seekStartTrackId, this.audio?.active?.frame)) {
           this.music.controls.seekTemporaryBySeconds?.(next.elapsedSeconds - state.elapsedSeconds);
         }
       }
@@ -654,6 +661,7 @@ export class NativeCutscenePackageRuntime {
         );
       }
       this.programSceneState = sceneState;
+      this.programLightingOverrides = detail?.program?.lightingOverrides || null;
       const facialAssets = this.facialAssets;
       for (const actorTag of this.definition.actorTags) {
         const actorAvailable = Boolean(this.actors.programActor(actorTag));
@@ -864,6 +872,8 @@ export class NativeCutscenePackageRuntime {
       }
       this.programFaceTable.clear();
       this.programSceneState = null;
+      this.programLightingOverrides = null;
+      this.environmentPresentation?.restore();
       if (cleanupErrors.length > 0) {
         throw new AggregateError(
           [error, ...cleanupErrors],
@@ -941,10 +951,12 @@ export class NativeCutscenePackageRuntime {
         this.worldMapLayerState.setScriptState(layer, value);
       }
     }
-    // Project 0x010f dynamic LGHT presets and 0x0049 FogTable state to Babylon.
+    // Project 0x010f dynamic LGHT presets, 0x0128 FOG/BACK presets, and 0x0049/0x004b FogTable state to Babylon.
     this.environmentPresentation?.applyProgramState(this.programSceneState, {
       areaCode: this.definition.areaCode || this.definition.playback?.manifest?.areaCode || this.worldId,
+      lightingOverrides: this.programLightingOverrides || this.definition.lightingOverrides || this.definition.playback?.manifest?.lightingOverrides || null,
     });
+    this.efptPresentation?.sync();
     return true;
   }
 
@@ -1007,6 +1019,7 @@ export class NativeCutscenePackageRuntime {
     this.packageActors?.clear();
     this.scrollSprites?.clear();
     this.stageWeather?.clear();
+    this.efptPresentation?.restore();
     this.environmentPresentation?.restore();
     this.mapLayers?.clear();
   }
@@ -1016,6 +1029,7 @@ export class NativeCutscenePackageRuntime {
     this.clearWorld();
     this.audio.dispose();
     this.stageWeather?.dispose();
+    this.efptPresentation?.dispose();
     this.presentation.faces?.clear();
   }
 
@@ -1172,6 +1186,8 @@ export class NativeCutscenePackageRuntime {
     for (const cleanup of [
       () => this.scrollSprites?.owner === this ? this.scrollSprites.end(this) : true,
       () => completedActivity && this.programLease ? true : this.stageWeather?.clear(),
+      () => completedActivity && this.programLease ? true : this.efptPresentation?.restore(),
+      () => completedActivity && this.programLease ? true : this.environmentPresentation?.restore(),
       // Hold the outgoing stage until the incoming AUTH has its first pose.
       // Restoring the room between subleases produces a one-frame cut flash.
       () => completedActivity && this.programLease ? true : this.mapLayers?.end(),
@@ -1264,6 +1280,7 @@ export class NativeCutscenePackageRuntime {
     }
     this.programLease = null;
     this.programSceneState = null;
+    this.programLightingOverrides = null;
     this.programPaused = false;
     this.programFaceTable.clear();
     if (this.programScreenFadeActive) {

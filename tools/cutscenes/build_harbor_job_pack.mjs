@@ -526,8 +526,8 @@ for(const p of selected){
         nativeFunction:{...cb.function,blocks:cb.function.blocks.map(block=>({...block,actions:block.actions.filter(a=>a.arguments?.[0]?.ascii===tag)}))}});
       const cues=objects.attachedObjectCues.filter(c=>c.objectTag===tag);
       attachedObjects[tag]={browserFilename:filename,assetPath:`${prefix}/${filename}`,textureAssetPath,source:binding,
-        // Native detach/rebind at one frame has one final render pose.
-        attachments:cues.filter((c,i)=>cues.findLastIndex(next=>next.frame===c.frame)===i),
+        // Native detach/rebind at one frame collapses inside compileNativeAseqAttachedObjects.
+        attachments:cues,
         presentation:effects.programPresentationCues.frames.flatMap(({frame,cues})=>cues.map(cue=>({activitySlot:0,frame,visible:cue.presented,source:cue.source}))),
         nodeTransforms:objects.nodeTransformCues.filter(c=>c.objectTag===tag)};
     }

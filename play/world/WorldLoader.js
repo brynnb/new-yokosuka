@@ -269,6 +269,23 @@ export class WorldLoader {
       if (this.state.currentMeshes.length === 0) {
         throw new Error(`${world.label} geometry did not load.`);
       }
+      if (world.backFaceCulling === false) {
+        const visited = new Set();
+        for (const root of this.state.currentMeshes) {
+          const meshes = typeof root.getChildMeshes === "function"
+            ? [root, ...root.getChildMeshes(false)]
+            : [root];
+          for (const mesh of meshes) {
+            const mat = mesh?.material;
+            if (!mat || visited.has(mat)) continue;
+            visited.add(mat);
+            const wasFrozen = mat.isFrozen === true;
+            if (wasFrozen) mat.unfreeze();
+            mat.backFaceCulling = false;
+            if (wasFrozen) mat.freeze();
+          }
+        }
+      }
       if(world.customWorldGeometry){
         // Authored worlds can use a model as their complete terrain, just as
         // imported GLB worlds already do. Decorative filenames do not define

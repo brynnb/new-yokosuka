@@ -115,6 +115,7 @@ export {
 export class ForkliftCargoPhysics {
     static async create(scene, {
         groundY = 0,
+        serverAuthoritative = false,
         onClaim = () => false,
         onUpdate = () => false,
         localPlayerId = () => null,
@@ -123,6 +124,7 @@ export class ForkliftCargoPhysics {
         await ensureForkliftPhysics(scene);
         return new ForkliftCargoPhysics(scene, {
             groundY,
+            serverAuthoritative,
             onClaim,
             onUpdate,
             localPlayerId,
@@ -132,12 +134,14 @@ export class ForkliftCargoPhysics {
 
     constructor(scene, {
         groundY,
+        serverAuthoritative = false,
         onClaim,
         onUpdate,
         localPlayerId,
         pickWithRay,
     }) {
         this.scene = scene;
+        this.serverAuthoritative = Boolean(serverAuthoritative);
         this.onClaim = onClaim;
         this.onUpdate = onUpdate;
         this.localPlayerId = localPlayerId;
@@ -386,7 +390,11 @@ export class ForkliftCargoPhysics {
             bands.upper.extents,
             this.scene,
         );
-        setShapeFilters(upper, COLLISION.cargoUpper, ALL_COLLISIONS);
+        const crateCollideMask = this.serverAuthoritative ? 0 : ALL_COLLISIONS;
+        const lowerCollideMask = this.serverAuthoritative
+            ? 0
+            : (ALL_COLLISIONS & ~COLLISION.forkliftTine);
+        setShapeFilters(upper, COLLISION.cargoUpper, crateCollideMask);
         upper.material = { friction: 0.86, restitution: 0.001 };
         const lower = new BABYLON.PhysicsShapeBox(
             bands.lower.center,
@@ -397,7 +405,7 @@ export class ForkliftCargoPhysics {
         setShapeFilters(
             lower,
             COLLISION.cargoLower,
-            ALL_COLLISIONS & ~COLLISION.forkliftTine,
+            lowerCollideMask,
         );
         lower.material = { friction: 0.86, restitution: 0.001 };
         const container = new BABYLON.PhysicsShapeContainer(this.scene);
@@ -406,7 +414,7 @@ export class ForkliftCargoPhysics {
         setShapeFilters(
             container,
             COLLISION.cargoUpper | COLLISION.cargoLower,
-            ALL_COLLISIONS,
+            crateCollideMask,
         );
         const aggregate = new BABYLON.PhysicsAggregate(
             node,
@@ -527,7 +535,7 @@ export class ForkliftCargoPhysics {
         return applyCargoServerState({
             entry,
             state,
-            localPlayerId: this.localPlayerId(),
+            localPlayerId: this.serverAuthoritative ? "" : this.localPlayerId(),
             groundPosition: (cargo, position) => (
                 this.#groundedCargoPosition(cargo, position)
             ),
@@ -818,9 +826,11 @@ export class ForkliftCargoPhysics {
         if (!physics) return [];
         const body = dynamic.aggregate.body;
         const up = transformedDirection(BABYLON.Axis.Y, pose.orientation);
+        if (!dynamic.wheelHitDistances) dynamic.wheelHitDistances = new Map();
         const contacts = [];
         for (const z of [-FORKLIFT_HALF_WHEELBASE, FORKLIFT_HALF_WHEELBASE]) {
             for (const x of [-FORKLIFT_HALF_TRACK, FORKLIFT_HALF_TRACK]) {
+                const wheelKey = `${x > 0 ? "R" : "L"}${z > 0 ? "F" : "B"}`;
                 const mount = transformedPoint(
                     pose.position,
                     new BABYLON.Vector3(x, tuning.wheelMountHeight, z),
@@ -838,10 +848,20 @@ export class ForkliftCargoPhysics {
                     !hit?.hasHit
                     || this.bodyKinds.get(hit.body) !== "ground"
                 ) {
+                    dynamic.wheelHitDistances.delete(wheelKey);
                     continue;
                 }
                 const point = hit.hitPointWorld.clone();
                 const normal = hit.hitNormalWorld.clone().normalize();
+                // Ignore near-vertical mesh seams/curb edges that would spike suspension
+                if (normal.y < 0.65) {
+                    continue;
+                }
+                const prevDist = dynamic.wheelHitDistances.get(wheelKey);
+                const smoothedDistance = Number.isFinite(prevDist)
+                    ? clamp(hit.hitDistance, prevDist - 0.06, prevDist + 0.06)
+                    : hit.hitDistance;
+                dynamic.wheelHitDistances.set(wheelKey, smoothedDistance);
                 const centerOffset = point.subtract(dynamic.node.position);
                 const pointVelocity = pose.linearVelocity.add(
                     BABYLON.Vector3.Cross(
@@ -854,7 +874,7 @@ export class ForkliftCargoPhysics {
                     normal,
                 );
                 const suspensionForce = forkliftSuspensionForce({
-                    hitDistance: hit.hitDistance,
+                    hitDistance: smoothedDistance,
                     restLength: tuning.suspensionRestLength,
                     normalSpeed,
                     stiffness: tuning.wheelSuspensionStiffness,
@@ -871,7 +891,7 @@ export class ForkliftCargoPhysics {
                     side: Math.sign(x),
                     compression: Math.max(
                         0,
-                        tuning.suspensionRestLength - hit.hitDistance,
+                        tuning.suspensionRestLength - smoothedDistance,
                     ),
                     compressionSpeed: -normalSpeed,
                     suspensionForce,
@@ -919,10 +939,13 @@ export class ForkliftCargoPhysics {
         const proxy = this.forkliftProxies.get(id);
         if (!proxy?.dynamicActive) return null;
         const dynamic = proxy.dynamic;
+        const effectiveSettleUntil = this.serverAuthoritative
+            ? dynamic.settleUntil - (FORKLIFT_ENTRY_SETTLE_SECONDS - 0.15)
+            : dynamic.settleUntil;
         if (
             dynamic.settling
             && forkliftEntryIsSettling(
-                dynamic.settleUntil,
+                effectiveSettleUntil,
                 this.elapsedSeconds,
             )
         ) {
@@ -1030,7 +1053,7 @@ export class ForkliftCargoPhysics {
         );
         const forwardSpeed = BABYLON.Vector3.Dot(linearVelocity, forward);
         const lateralSpeed = BABYLON.Vector3.Dot(linearVelocity, right);
-        const dt = Math.max(1 / 240, Number(deltaSeconds) || 0);
+        const dt = clamp(Number(deltaSeconds) || (1 / 60), 1 / 120, 1 / 30);
         const input = clamp(Number(throttle) || 0, -1, 1);
         const targetSpeed = input >= 0
             ? input * tuning.maximumForwardSpeed
@@ -1600,6 +1623,16 @@ export class ForkliftCargoPhysics {
         if (this.disposed) return;
         const dt = Math.max(0, Math.min(0.05, deltaSeconds));
         this.elapsedSeconds += dt;
+        if (this.serverAuthoritative) {
+            const supportedCargo = this.forkliftActive
+                ? this.#supportedCargoSet()
+                : new Set();
+            for (const entry of this.entries.values()) {
+                entry.forkSupportActive = supportedCargo.has(entry.id);
+                entry.localOwner = false;
+            }
+            return;
+        }
         const localID = this.localPlayerId();
         const activeForkliftProxy = this.forkliftProxies.get(
             this.activeForkliftId,
@@ -1673,12 +1706,23 @@ export class ForkliftCargoPhysics {
     updatePresentation(deltaSeconds) {
         if (this.disposed) return;
         const dt = Math.max(0, Math.min(0.25, deltaSeconds));
-        const alpha = interpolationAlpha(
-            dt,
-            REMOTE_INTERPOLATION_SHARPNESS,
-        );
+        const sharpness = this.serverAuthoritative
+            ? 22
+            : REMOTE_INTERPOLATION_SHARPNESS;
+        const alpha = interpolationAlpha(dt, sharpness);
+        const predictDt = this.serverAuthoritative ? Math.min(dt, 0.045) : 0;
         for (const entry of this.entries.values()) {
             if (entry.localOwner) continue;
+            if (predictDt > 0 && entry.targetLinearVelocity) {
+                const vx = entry.targetLinearVelocity.x;
+                const vy = entry.targetLinearVelocity.y;
+                const vz = entry.targetLinearVelocity.z;
+                if (vx * vx + vy * vy + vz * vz > 0.001) {
+                    entry.targetPosition.x += vx * predictDt;
+                    entry.targetPosition.y += vy * predictDt;
+                    entry.targetPosition.z += vz * predictDt;
+                }
+            }
             BABYLON.Vector3.LerpToRef(
                 entry.node.position,
                 entry.targetPosition,

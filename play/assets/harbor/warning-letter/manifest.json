@@ -225,7 +225,13 @@
             52061
           ],
           "callFileOffset": "0x65f2a",
-          "activityId": "MARU_LET/SEQDATA3.AUTH"
+          "activityId": "MARU_LET/SEQDATA3.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x65eba"
+            }
+          ]
         },
         {
           "objectTag": "KMEM",
@@ -245,7 +251,13 @@
             34406
           ],
           "callFileOffset": "0x6606a",
-          "activityId": "MARU_LET/SEQDATA3.AUTH"
+          "activityId": "MARU_LET/SEQDATA3.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x65ffa"
+            }
+          ]
         },
         {
           "objectTag": "KMEM",
@@ -676,6 +688,29 @@
       ],
       "browserMapVisibility": [],
       "browserIsolatedStage": true,
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 1310,
+          "commandWord": 2720,
+          "bank": 1,
+          "callFileOffset": "0x66272"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1310,
+          "commandWord": 2720,
+          "bank": 2,
+          "callFileOffset": "0x6628a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 1310,
+          "commandWord": 2720,
+          "bank": 3,
+          "callFileOffset": "0x662a2"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {winHarborFight} from "./story-workday-one.js";
 import {fightStoryAmbush} from "./story-fight-input.js";
@@ -16,7 +17,7 @@ export async function verifyHarborBikers(page,testInfo,character){
     expect(s.character.storyFlags["notebook.s1.lan-di-harbor"]===true).toBe(complete);
     expect(new Date(s.character.storyTimeMs).toISOString().slice(0,10)).toBe(new Date(initial.character.storyTimeMs).toISOString().slice(0,10));await noErrors();return s;
   };
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const approach=async()=>{
     // The lounge's north wall stops movement at z=66.51. Approach along the
     // original HANA/DJUN street east of its return doorway, not through that wall.

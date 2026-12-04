@@ -643,3 +643,69 @@ export function extractNativeAseqCallbackObjectPresentation({
     nativeActorLookPointCues: Object.freeze(nativeActorLookPointCues),
   });
 }
+
+/**
+ * Extract normalized per-object prop attachment tracks (including hand-side
+ * metadata and attachment-switch frames) from a native ASEQ callback.
+ */
+export function extractNativePropAttachmentTracks(options = {}) {
+  const { attachedObjectCues, nodeTransformCues } = extractNativeAseqCallbackObjectPresentation(options);
+  const byObject = new Map();
+  for (const cue of attachedObjectCues) {
+    const list = byObject.get(cue.objectTag) || [];
+    list.push(cue);
+    byObject.set(cue.objectTag, list);
+  }
+  const tracks = {};
+  for (const [objectTag, rawCues] of byObject) {
+    const ordered = [...rawCues].sort((left, right) => (
+      left.frame - right.frame
+      || Number.parseInt(left.callFileOffset, 16) - Number.parseInt(right.callFileOffset, 16)
+    ));
+    const collapsed = [];
+    for (const cue of ordered) {
+      const handSide = cue.controlId === 12 ? "left" : cue.controlId === 18 ? "right" : null;
+      const enriched = handSide ? Object.freeze({ ...cue, handSide }) : cue;
+      const prev = collapsed.at(-1);
+      if (prev && prev.frame === enriched.frame) {
+        const switchedFrom = [
+          ...(prev.switchedFrom || []),
+          Object.freeze({
+            action: prev.action,
+            ...(prev.parentActorTag ? { parentActorTag: prev.parentActorTag } : {}),
+            ...(Number.isInteger(prev.controlId) ? { controlId: prev.controlId } : {}),
+            callFileOffset: prev.callFileOffset,
+          }),
+        ];
+        collapsed[collapsed.length - 1] = Object.freeze({ ...enriched, switchedFrom: Object.freeze(switchedFrom) });
+      } else {
+        collapsed.push(enriched);
+      }
+    }
+    const switchFrames = [];
+    for (let i = 1; i < collapsed.length; i += 1) {
+      const prev = collapsed[i - 1];
+      const curr = collapsed[i];
+      if (
+        prev.action === "attach"
+        && curr.action === "attach"
+        && (prev.parentActorTag !== curr.parentActorTag || prev.controlId !== curr.controlId)
+      ) {
+        switchFrames.push(Object.freeze({
+          frame: curr.frame,
+          fromParent: prev.parentActorTag,
+          fromControlId: prev.controlId,
+          toParent: curr.parentActorTag,
+          toControlId: curr.controlId,
+        }));
+      }
+    }
+    tracks[objectTag] = Object.freeze({
+      objectTag,
+      attachments: Object.freeze(collapsed),
+      switchFrames: Object.freeze(switchFrames),
+      nodeTransforms: Object.freeze(nodeTransformCues.filter(item => item.objectTag === objectTag)),
+    });
+  }
+  return Object.freeze(tracks);
+}

@@ -15,6 +15,7 @@ import {
 import {
   createScriptEventController,
 } from "./ScriptEventController.js";
+import { QteSounds } from "../audio/QteSounds.js";
 import {
   createScriptEventDialoguePresenter,
   resolveScriptEventSpeaker,
@@ -283,9 +284,10 @@ export function createScriptEventAssembly({
     onSelect: optionId => controller?.selectOption(optionId),
     onChallengeStart: (id,elapsedSeconds) => sceneStagingRuntime.startChallengeClock(id,elapsedSeconds),
     onChallengeResponse: (action,token,outcome) => controller?.challengeResponse(action,token,outcome),
-    // Existing interface cues provide immediate local feedback. These are an
-    // explicit adaptation, not an identified original Dreamcast QTE sound bank.
-    qteSound: cue => menuSounds?.[{prompt:"move",correct:"confirm",wrong:"blocked"}[cue]](),
+    qteSound: (() => {
+      const qteSounds = new QteSounds();
+      return (cue) => qteSounds.play(cue);
+    })(),
     onCombatAction:action=>combatRuntime.action(action),
     onCombatGuard:guard=>combatRuntime.setGuard(guard),
     onNavigationUse:()=>navigationRuntime.use(),

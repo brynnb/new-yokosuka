@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 // Continue actual earned70-man victory; no progress, date or QTE outcome is
@@ -21,7 +22,7 @@ export async function verifyFinalAftermath(page,testInfo,character,{musicRespons
     expect(s.character.storyFlags[flag("departure")]).not.toBe(true);expect(s.character.storyFlags[flag("final-chai")]).not.toBe(true);
     expect(await page.evaluate(()=>window.storyProbe.sceneErrors)).toEqual([]);return s;};
   const choose=name=>page.getByRole("button",{name,exact:true}).click({timeout:90_000});
-  const reload=async()=>{await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
+  const reload=async()=>{await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);};
   const scene=async id=>{await page.waitForFunction(id=>window.storyProbe.director?.activeCutscene?.cutscene.id===`story-s1-${id}`||window.storyProbe.sceneErrors.length,id,{timeout:90_000});await check();};
   const idle=async()=>{await expect.poll(()=>page.evaluate(()=>window.storyProbe.lifecycle.getController().movementLocked)).toBe(false);await check();};
   const cancel=async()=>{await page.evaluate(()=>window.storyProbe.regions.controller.cancel("final-aftermath-cancel"));await idle();};

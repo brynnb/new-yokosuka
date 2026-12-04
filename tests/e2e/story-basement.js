@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 // Continue the earned descent save through real mouse picks and the normal
@@ -201,10 +202,7 @@ export async function verifyBasementMirrorSearch(page, testInfo, character) {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("mirror-saved-notebook.png")});
   await page.keyboard.press("Escape");
-  await page.reload(); await page.keyboard.press("Enter");
-  await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-  await page.locator(".character-slot-button:not(.empty)").first().click();
-  await page.locator("button").filter({hasText:/^Enter World$/}).click();
+  await reloadAndReenterStory(page);
   await page.waitForFunction(() => window.storyProbe.ready, null, {timeout:90_000});
   const reloaded = await saved(); expect(reloaded.inventory).toEqual(after.inventory);
   expect((await objectState("HOKY")).enabled).toBe(false);

@@ -1,5 +1,6 @@
 import * as BABYLON from "@babylonjs/core";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
+import { R2_URL, R2_PREFIX, OFFLINE_MODE } from "../constants.js";
 import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
@@ -7,7 +8,9 @@ import { freezeStaticMeshBounds } from "./SceneResources.js";
 import manifestData from "../../play/data/enhanced-potted-plants.json";
 
 const BATCH_CELL_SIZE = 24;
-const ASSET_BASE_URL = "/assets/enhanced-plants";
+const ASSET_BASE_URL = (!OFFLINE_MODE && R2_URL)
+  ? `${R2_URL}/${R2_PREFIX}/assets/enhanced-plants`
+  : "/assets/enhanced-plants";
 const GLB_URL = `${ASSET_BASE_URL}/potted-plants.glb`;
 const TEXTURE_SPECS = Object.freeze({
   potted_opaque: {

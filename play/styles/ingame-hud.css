@@ -24,10 +24,48 @@
   display: none !important;
 }
 
-body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-hotbar,
-body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-hotbar-popover,
-body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pending) .ny-esc-overlay {
+body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visible, .account-pending) .ny-hotbar,
+body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visible, .account-pending) .ny-hotbar-popover,
+body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visible, .account-pending) .ny-esc-overlay,
+body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visible, .account-pending) .ny-mobile-menu-btn {
   display: none !important;
+}
+
+.ny-mobile-menu-btn {
+  display: none;
+}
+
+@media (max-width: 850px), (pointer: coarse) {
+  .ny-mobile-menu-btn {
+    --menu-frame-width: 8px;
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    z-index: 28;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid rgb(223 197 157 / 0.45);
+    background: rgb(24 20 15 / 0.9);
+    color: #f5e7ce;
+    font-family: "Shippori Mincho", Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .ny-mobile-menu-btn:active {
+    background: rgb(56 46 34 / 0.96);
+    border-color: #e7c797;
+  }
 }
 
 /* ==========================================================================
@@ -1018,17 +1056,55 @@ body:is(.cutscene-active, .cutscene-starting, .account-menu-visible, .account-pe
   display: none !important;
 }
 
-@media (max-width: 720px) {
+.ny-esc-mobile-nav {
+  display: none;
+}
+
+.ny-collection-cassette-btn {
+  --menu-frame-width: 7px;
+  appearance: none;
+  border: 1px solid rgb(223 197 157 / 0.52);
+  background: rgb(42 34 25 / 0.92);
+  color: #f5e7ce;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+.ny-collection-cassette-btn:hover,
+.ny-collection-cassette-btn:focus-visible {
+  background: #dbc39a url("../assets/account/menu-parchment-paper.png") center / 320px;
+  border-color: #f2d9ae;
+  color: #201b19;
+  outline: none;
+}
+
+@media (max-width: 850px), (pointer: coarse) {
   .ny-hotbar {
-    bottom: max(10px, env(safe-area-inset-bottom, 0px));
-    padding: 5px;
-    gap: 3px;
+    display: none !important;
   }
 
-  .ny-hotbar-btn {
-    padding: 7px 9px;
-    font-size: 11px;
-    min-height: 36px;
+  .ny-esc-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ny-esc-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ny-esc-panel {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

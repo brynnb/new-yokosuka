@@ -6,6 +6,9 @@ import nativeLightCatalog from "../data/shenmue1-native-lights.json" with {
 const FOG_CONFIGURATION_ADDRESS = 0x0c20bc44;
 const FOG_ENABLED_ADDRESS = 0x0c20bc54;
 const GRADE_SHADER_NAME = "cutsceneColorGrade";
+const MAX_CUTSCENE_POINT_LIGHTS = 6;
+
+const DIRECTIONAL_NATIVE_TYPES = new Set([2, 10]);
 
 BABYLON.Effect.ShadersStore[`${GRADE_SHADER_NAME}PixelShader`] ||= `
 varying vec2 vUV;
@@ -76,6 +79,102 @@ function float32FromWord(word) {
   return Number.isFinite(value) ? value : 0;
 }
 
+function nativeVectorToBabylon(values) {
+  return new BABYLON.Vector3(-values[0], values[1], values[2]);
+}
+
+function lerpScalar(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function lerpArray(a, b, t) {
+  const len = Math.min(a.length, b.length);
+  const out = new Array(len);
+  for (let i = 0; i < len; i += 1) {
+    out[i] = lerpScalar(a[i], b[i], t);
+  }
+  return out;
+}
+
+function normalizeVec3(values) {
+  const len = Math.hypot(values[0], values[1], values[2]);
+  if (!(len > 1e-6)) return [0, -1, 0];
+  return [values[0] / len, values[1] / len, values[2] / len];
+}
+
+function isDirectionalRecord(record) {
+  if (!record) return false;
+  if (record.lightKind === "directional") return true;
+  return DIRECTIONAL_NATIVE_TYPES.has(record.nativeType);
+}
+
+/**
+ * Evaluate a keyframed cutscene lighting track at a given timeline frame.
+ * Interpolates ambient color, directional light color/direction/intensity,
+ * fog parameters, tint, exposure, and clearColor between surrounding keyframes.
+ */
+export function evaluateLightingTrack(track, frame) {
+  const keyframes = Array.isArray(track) ? track : track?.keyframes;
+  if (!Array.isArray(keyframes) || keyframes.length === 0) return null;
+  const ordered = keyframes.length <= 1
+    ? keyframes
+    : [...keyframes].sort((a, b) => (a.frame ?? 0) - (b.frame ?? 0));
+  const targetFrame = Number.isFinite(frame) ? frame : 0;
+  if (targetFrame <= (ordered[0].frame ?? 0) || ordered.length === 1) {
+    return { ...ordered[0] };
+  }
+  const last = ordered[ordered.length - 1];
+  if (targetFrame >= (last.frame ?? 0)) {
+    return { ...last };
+  }
+  let left = ordered[0];
+  let right = last;
+  for (let i = 0; i < ordered.length - 1; i += 1) {
+    const a = ordered[i];
+    const b = ordered[i + 1];
+    if (targetFrame >= (a.frame ?? 0) && targetFrame <= (b.frame ?? 0)) {
+      left = a;
+      right = b;
+      break;
+    }
+  }
+  const span = (right.frame ?? 0) - (left.frame ?? 0);
+  const t = span > 0 ? BABYLON.Scalar.Clamp((targetFrame - (left.frame ?? 0)) / span, 0, 1) : 0;
+
+  const interpVec = (key) => {
+    if (Array.isArray(left[key]) && Array.isArray(right[key])) {
+      return lerpArray(left[key], right[key], t);
+    }
+    return left[key] ?? right[key] ?? null;
+  };
+  const interpNum = (key) => {
+    if (Number.isFinite(left[key]) && Number.isFinite(right[key])) {
+      return lerpScalar(left[key], right[key], t);
+    }
+    return left[key] ?? right[key] ?? null;
+  };
+
+  const rawDir = interpVec("directionalDirection");
+  return {
+    frame: targetFrame,
+    ambientColor: interpVec("ambientColor"),
+    directionalColor: interpVec("directionalColor"),
+    directionalDirection: rawDir ? normalizeVec3(rawDir) : null,
+    directionalIntensity: interpNum("directionalIntensity"),
+    fogColor: interpVec("fogColor"),
+    fogStart: interpNum("fogStart"),
+    fogEnd: interpNum("fogEnd"),
+    fogDensity: interpNum("fogDensity"),
+    fogEnabled: left.fogEnabled ?? right.fogEnabled ?? null,
+    tintColor: interpVec("tintColor"),
+    exposure: interpNum("exposure"),
+    clearColor: interpVec("clearColor"),
+    pointLights: t < 0.5
+      ? (left.pointLights ?? right.pointLights ?? null)
+      : (right.pointLights ?? left.pointLights ?? null),
+  };
+}
+
 function createSoftShadowMaterial(scene) {
   const size = 32;
   const pixels = new Uint8Array(size * size * 4);
@@ -125,8 +224,11 @@ export class NativeCutsceneEnvironmentPresentation {
     this.packageId = packageId;
     this.lightSnapshot = null;
     this.lastLightRevision = -1;
+    this.lastEnvironmentRevision = -1;
     this.fogSnapshot = null;
     this.lastFogSignature = null;
+    this.lastTrackSignature = null;
+    this.cutsceneDynamicLights = [];
     this.shadowMaterial = null;
     this.shadowTexture = null;
     this.actorShadows = new Map();
@@ -134,11 +236,82 @@ export class NativeCutsceneEnvironmentPresentation {
     this.postProcessKey = null;
   }
 
+  #ensureLightSnapshot() {
+    if (this.lightSnapshot || !this.scene) return;
+    const ipc = this.scene.imageProcessingConfiguration;
+    this.lightSnapshot = {
+      ambientColor: this.scene.ambientColor ? this.scene.ambientColor.clone() : new BABYLON.Color3(0, 0, 0),
+      clearColor: this.scene.clearColor ? this.scene.clearColor.clone() : null,
+      exposure: ipc && Number.isFinite(ipc.exposure) ? ipc.exposure : null,
+      lights: (this.scene.lights || [])
+        .filter(light => !light.metadata?.cutsceneDynamicLight)
+        .map(light => ({
+          light,
+          enabled: typeof light.isEnabled === "function" ? light.isEnabled() : true,
+          isNativeSceneLight: Boolean(light.metadata?.nativeSceneLight),
+          intensity: light.intensity,
+          diffuse: light.diffuse?.clone?.() || null,
+          specular: light.specular?.clone?.() || null,
+          groundColor: light.groundColor?.clone?.() || null,
+          direction: light.direction?.clone?.() || null,
+          position: light.position?.clone?.() || null,
+          range: Number.isFinite(light.range) ? light.range : null,
+        })),
+    };
+  }
+
+  #ensureFogSnapshot() {
+    if (this.fogSnapshot || !this.scene) return;
+    this.fogSnapshot = {
+      fogMode: this.scene.fogMode,
+      fogColor: this.scene.fogColor?.clone?.() || new BABYLON.Color3(0.5, 0.5, 0.5),
+      fogStart: this.scene.fogStart,
+      fogEnd: this.scene.fogEnd,
+      fogDensity: this.scene.fogDensity,
+      fogEnabled: this.scene.fogEnabled,
+    };
+  }
+
+  #disposeCutsceneDynamicLights() {
+    for (const light of this.cutsceneDynamicLights) {
+      if (!light.isDisposed?.()) light.dispose();
+    }
+    this.cutsceneDynamicLights = [];
+  }
+
+  #restoreResidentLightProperties() {
+    if (!this.lightSnapshot) return;
+    for (const entry of this.lightSnapshot.lights) {
+      if (entry.light.isDisposed?.()) continue;
+      entry.light.setEnabled?.(entry.enabled);
+      entry.light.intensity = entry.intensity;
+      if (entry.diffuse && entry.light.diffuse) {
+        entry.light.diffuse = entry.diffuse.clone();
+      }
+      if (entry.specular && entry.light.specular) {
+        entry.light.specular = entry.specular.clone();
+      }
+      if (entry.groundColor && entry.light.groundColor) {
+        entry.light.groundColor = entry.groundColor.clone();
+      }
+      if (entry.direction && entry.light.direction) {
+        entry.light.direction = entry.direction.clone();
+      }
+      if (entry.position && entry.light.position) {
+        entry.light.position = entry.position.clone();
+      }
+      if (entry.range !== null && "range" in entry.light) {
+        entry.light.range = entry.range;
+      }
+    }
+  }
+
   /**
-   * Project Dreamcast 0x010f (LGHT preset) and 0x0049 (FogTable) state into
-   * the active Babylon scene, snapshotting original scene values for rollback.
+   * Project Dreamcast 0x010f (LGHT preset), 0x0128 (FOG/BACK environment preset),
+   * 0x0049 (FogTable), and 0x004b (FogEnable) state into the active Babylon scene,
+   * snapshotting original scene values for 100% rollback.
    */
-  applyProgramState(sceneState, { areaCode = null } = {}) {
+  applyProgramState(sceneState, { areaCode = null, lightingOverrides = null } = {}) {
     if (!this.scene || !sceneState) return false;
     let applied = false;
 
@@ -148,8 +321,19 @@ export class NativeCutsceneEnvironmentPresentation {
       && Number.isInteger(lightState.selectedIndex)
       && lightState.revision !== this.lastLightRevision
     ) {
-      this.#applyLightPreset(lightState.selectedIndex, areaCode);
+      this.#applyLightPresetByIndex(lightState.selectedIndex, areaCode, lightingOverrides);
       this.lastLightRevision = lightState.revision;
+      applied = true;
+    }
+
+    const envState = sceneState.nativeEnvironmentPresetState?.read?.();
+    if (
+      envState
+      && Number.isInteger(envState.selectedIndex)
+      && envState.revision !== this.lastEnvironmentRevision
+    ) {
+      this.#applyEnvironmentPreset(envState.selectedIndex, lightingOverrides);
+      this.lastEnvironmentRevision = envState.revision;
       applied = true;
     }
 
@@ -171,20 +355,48 @@ export class NativeCutsceneEnvironmentPresentation {
     return applied;
   }
 
-  #applyLightPreset(presetIndex, areaCode) {
-    if (!this.lightSnapshot) {
-      this.lightSnapshot = {
-        ambientColor: this.scene.ambientColor.clone(),
-        lights: (this.scene.lights || []).map(light => ({
-          light,
-          intensity: light.intensity,
-          diffuse: light.diffuse?.clone?.() || null,
-        })),
-      };
-    }
+  #applyLightPresetByIndex(presetIndex, areaCode, lightingOverrides = null) {
+    const embeddedPreset = lightingOverrides?.lightPresets?.[presetIndex] || null;
     const catalogArea = areaCode ? nativeLightCatalog.areas?.[String(areaCode).toUpperCase()] : null;
-    const preset = catalogArea?.presets?.[presetIndex] || null;
-    const records = preset?.records || [];
+    const preset = embeddedPreset || catalogArea?.presets?.[presetIndex] || null;
+    if (!preset) {
+      this.#ensureLightSnapshot();
+      return false;
+    }
+    return this.applyLightPreset(preset);
+  }
+
+  /**
+   * Apply a parsed Shenmue I LGHT preset directly to the scene:
+   * - Ambient color from globalValues (scaled by preset.scalar exposure)
+   * - Directional light color/direction/intensity from nativeType 2/10 records
+   * - Cutscene-owned PointLights from nativeType 3/4/11/12 records (suppressing
+   *   resident nativeSceneLights until restore())
+   */
+  applyLightPreset(preset) {
+    if (!this.scene || !preset) return false;
+    this.#ensureLightSnapshot();
+    this.#disposeCutsceneDynamicLights();
+    this.#restoreResidentLightProperties();
+
+    const exposure = Number.isFinite(preset.scalar) && preset.scalar > 0
+      ? BABYLON.Scalar.Clamp(preset.scalar, 0.25, 2.5)
+      : 1.0;
+    const records = Array.isArray(preset.records) ? preset.records : [];
+    const directionalRecords = records.filter(isDirectionalRecord);
+    const pointRecords = records.filter(rec => !isDirectionalRecord(rec));
+
+    // 1. Ambient color from LGHT globalValues (when present and non-zero).
+    const gv = Array.isArray(preset.ambientColor)
+      ? preset.ambientColor
+      : Array.isArray(preset.globalValues)
+        ? preset.globalValues.slice(0, 3)
+        : null;
+    const hasGlobalAmbient = gv && gv.length >= 3 && (gv[0] > 0 || gv[1] > 0 || gv[2] > 0);
+
+    // Compute aggregate color/scale for fallback ambient & non-directional resident lights.
+    let avgColor = new BABYLON.Color3(1, 1, 1);
+    let scale = 1;
     if (records.length > 0) {
       let r = 0;
       let g = 0;
@@ -197,35 +409,270 @@ export class NativeCutsceneEnvironmentPresentation {
         b += (rec.color?.[2] ?? 1) * w;
         intensitySum += w;
       }
-      const avgColor = new BABYLON.Color3(
+      avgColor = new BABYLON.Color3(
         Math.min(1, r / intensitySum),
         Math.min(1, g / intensitySum),
         Math.min(1, b / intensitySum),
       );
-      const scale = BABYLON.Scalar.Clamp(intensitySum / records.length, 0.35, 1.6);
+      scale = BABYLON.Scalar.Clamp(intensitySum / records.length, 0.35, 1.6);
+    }
+
+    if (hasGlobalAmbient) {
+      this.scene.ambientColor = new BABYLON.Color3(
+        BABYLON.Scalar.Clamp(gv[0] * exposure, 0, 1.5),
+        BABYLON.Scalar.Clamp(gv[1] * exposure, 0, 1.5),
+        BABYLON.Scalar.Clamp(gv[2] * exposure, 0, 1.5),
+      );
+    } else if (records.length > 0) {
       this.scene.ambientColor = this.lightSnapshot.ambientColor.multiply(avgColor);
-      for (const entry of this.lightSnapshot.lights) {
-        if (entry.light.isDisposed?.()) continue;
+    }
+
+    // 2. Apply directional light overrides (nativeType 2 / 10).
+    const residentDirectional = this.lightSnapshot.lights.filter(
+      entry => !entry.light.isDisposed?.()
+        && !entry.isNativeSceneLight
+        && entry.light instanceof BABYLON.DirectionalLight,
+    );
+    if (directionalRecords.length > 0) {
+      const primary = directionalRecords[0];
+      const dirVec = Array.isArray(primary.direction) && primary.direction.length >= 3
+        ? nativeVectorToBabylon(primary.direction).normalize()
+        : new BABYLON.Vector3(0, -1, 0);
+      const col = new BABYLON.Color3(
+        BABYLON.Scalar.Clamp(primary.color?.[0] ?? 1, 0, 2),
+        BABYLON.Scalar.Clamp(primary.color?.[1] ?? 1, 0, 2),
+        BABYLON.Scalar.Clamp(primary.color?.[2] ?? 1, 0, 2),
+      );
+      const dirIntensity = BABYLON.Scalar.Clamp((primary.intensity ?? 1) * exposure, 0, 3);
+      if (residentDirectional.length > 0) {
+        const target = residentDirectional[0].light;
+        target.direction = dirVec;
+        target.diffuse = col;
+        target.intensity = dirIntensity;
+      } else {
+        const spawned = new BABYLON.DirectionalLight(
+          `cutscene_lght_dir_${preset.childIndex ?? 0}`,
+          dirVec,
+          this.scene,
+        );
+        spawned.diffuse = col;
+        spawned.intensity = dirIntensity;
+        spawned.metadata = { cutsceneDynamicLight: true, nativeLightRecord: primary };
+        this.cutsceneDynamicLights.push(spawned);
+      }
+    }
+
+    // 3. Modulate resident non-native lights (when not replaced by directional record).
+    for (const entry of this.lightSnapshot.lights) {
+      if (entry.light.isDisposed?.()) continue;
+      if (entry.isNativeSceneLight) {
+        // Suppress resident world point lights when preset defines its own point lights.
+        if (pointRecords.length > 0) {
+          entry.light.setEnabled?.(false);
+        }
+        continue;
+      }
+      if (directionalRecords.length > 0 && entry.light === residentDirectional[0]?.light) {
+        continue;
+      }
+      if (records.length > 0) {
         entry.light.intensity = entry.intensity * scale;
         if (entry.diffuse && entry.light.diffuse) {
           entry.light.diffuse = entry.diffuse.multiply(avgColor);
         }
       }
     }
+
+    // 4. Spawn cutscene-owned PointLights for nativeType 3/4/11/12 records.
+    if (pointRecords.length > 0) {
+      const selectedPoints = [...pointRecords]
+        .sort((a, b) => (b.intensity ?? 0) - (a.intensity ?? 0))
+        .slice(0, MAX_CUTSCENE_POINT_LIGHTS);
+      for (const rec of selectedPoints) {
+        const pos = Array.isArray(rec.position) && rec.position.length >= 3
+          ? nativeVectorToBabylon(rec.position)
+          : BABYLON.Vector3.Zero();
+        const light = new BABYLON.PointLight(
+          `cutscene_lght_pt_${preset.childIndex ?? 0}_${rec.slot ?? this.cutsceneDynamicLights.length}`,
+          pos,
+          this.scene,
+        );
+        light.diffuse = new BABYLON.Color3(
+          BABYLON.Scalar.Clamp(rec.color?.[0] ?? 1, 0, 2),
+          BABYLON.Scalar.Clamp(rec.color?.[1] ?? 1, 0, 2),
+          BABYLON.Scalar.Clamp(rec.color?.[2] ?? 1, 0, 2),
+        );
+        light.specular = light.diffuse.scale(0.15);
+        light.intensity = Math.max(0, (rec.intensity ?? 1) * exposure);
+        light.range = BABYLON.Scalar.Clamp(rec.scalarA ?? 6, 0.5, 24);
+        light.metadata = { cutsceneDynamicLight: true, nativeLightRecord: rec };
+        this.cutsceneDynamicLights.push(light);
+      }
+    }
+
+    if (this.scene.imageProcessingConfiguration && Number.isFinite(preset.scalar)) {
+      this.scene.imageProcessingConfiguration.exposure = exposure;
+    }
+    return true;
+  }
+
+  #applyEnvironmentPreset(presetIndex, lightingOverrides = null) {
+    const preset = lightingOverrides?.environmentPresets?.[presetIndex] || null;
+    if (!preset) return false;
+    if (preset.fog) {
+      this.#ensureFogSnapshot();
+      if (!preset.fog.enabled) {
+        this.scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
+        this.scene.fogEnabled = false;
+      } else {
+        const [r, g, b] = preset.fog.color || [0.5, 0.5, 0.5];
+        this.scene.fogEnabled = true;
+        this.scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
+        this.scene.fogColor = new BABYLON.Color3(r, g, b);
+        this.scene.fogStart = Math.max(0, preset.fog.near ?? 0);
+        this.scene.fogEnd = (preset.fog.far ?? 100) > (preset.fog.near ?? 0)
+          ? preset.fog.far
+          : Math.max((preset.fog.near ?? 0) + 1, 100);
+        if (Number.isFinite(preset.fog.density)) {
+          this.scene.fogDensity = preset.fog.density;
+        }
+      }
+    }
+    if (preset.background?.valid && Array.isArray(preset.background.color)) {
+      this.#ensureLightSnapshot();
+      const [r, g, b, a = 1] = preset.background.color;
+      this.scene.clearColor = new BABYLON.Color4(r, g, b, a);
+    }
+    return true;
+  }
+
+  /**
+   * Apply a keyframed cutscene lighting track evaluated at `frame`.
+   * Supports smooth transitions of ambient, directional, point lights,
+   * fog, tint, exposure, and clearColor with 100% snapshot rollback.
+   */
+  applyLightingTrackFrame(track, frame) {
+    if (!this.scene || !track) return false;
+    const sample = evaluateLightingTrack(track, frame);
+    if (!sample) return false;
+    const sig = JSON.stringify(sample);
+    if (sig === this.lastTrackSignature) return false;
+    this.lastTrackSignature = sig;
+
+    this.#ensureLightSnapshot();
+    const exposure = Number.isFinite(sample.exposure)
+      ? BABYLON.Scalar.Clamp(sample.exposure, 0.1, 3.0)
+      : 1.0;
+    const tint = Array.isArray(sample.tintColor) && sample.tintColor.length >= 3
+      ? new BABYLON.Color3(sample.tintColor[0], sample.tintColor[1], sample.tintColor[2])
+      : new BABYLON.Color3(1, 1, 1);
+
+    if (Array.isArray(sample.ambientColor) && sample.ambientColor.length >= 3) {
+      this.scene.ambientColor = new BABYLON.Color3(
+        BABYLON.Scalar.Clamp(sample.ambientColor[0] * tint.r * exposure, 0, 2),
+        BABYLON.Scalar.Clamp(sample.ambientColor[1] * tint.g * exposure, 0, 2),
+        BABYLON.Scalar.Clamp(sample.ambientColor[2] * tint.b * exposure, 0, 2),
+      );
+    } else if (sample.tintColor || sample.exposure !== null) {
+      this.scene.ambientColor = this.lightSnapshot.ambientColor.multiply(tint).scale(exposure);
+    }
+
+    if (
+      sample.directionalColor
+      || sample.directionalDirection
+      || sample.directionalIntensity !== null
+    ) {
+      const targetEntry = this.lightSnapshot.lights.find(
+        entry => !entry.light.isDisposed?.()
+          && !entry.isNativeSceneLight
+          && entry.light instanceof BABYLON.DirectionalLight,
+      );
+      if (targetEntry) {
+        if (sample.directionalDirection) {
+          targetEntry.light.direction = nativeVectorToBabylon(sample.directionalDirection).normalize();
+        }
+        if (sample.directionalColor) {
+          targetEntry.light.diffuse = new BABYLON.Color3(
+            sample.directionalColor[0] * tint.r,
+            sample.directionalColor[1] * tint.g,
+            sample.directionalColor[2] * tint.b,
+          );
+        }
+        if (sample.directionalIntensity !== null) {
+          targetEntry.light.intensity = Math.max(0, sample.directionalIntensity * exposure);
+        }
+      }
+    }
+
+    if (Array.isArray(sample.pointLights)) {
+      this.#disposeCutsceneDynamicLights();
+      for (const entry of this.lightSnapshot.lights) {
+        if (entry.isNativeSceneLight && !entry.light.isDisposed?.()) {
+          entry.light.setEnabled?.(false);
+        }
+      }
+      for (let i = 0; i < Math.min(sample.pointLights.length, MAX_CUTSCENE_POINT_LIGHTS); i += 1) {
+        const pt = sample.pointLights[i];
+        const pos = Array.isArray(pt.position) && pt.position.length >= 3
+          ? nativeVectorToBabylon(pt.position)
+          : BABYLON.Vector3.Zero();
+        const light = new BABYLON.PointLight(`cutscene_track_pt_${i}`, pos, this.scene);
+        const col = Array.isArray(pt.color) ? pt.color : [1, 1, 1];
+        light.diffuse = new BABYLON.Color3(col[0] * tint.r, col[1] * tint.g, col[2] * tint.b);
+        light.intensity = Math.max(0, (pt.intensity ?? 1) * exposure);
+        light.range = BABYLON.Scalar.Clamp(pt.range ?? pt.scalarA ?? 6, 0.5, 24);
+        light.metadata = { cutsceneDynamicLight: true };
+        this.cutsceneDynamicLights.push(light);
+      }
+    }
+
+    if (
+      sample.fogColor
+      || sample.fogStart !== null
+      || sample.fogEnd !== null
+      || sample.fogEnabled !== null
+    ) {
+      this.#ensureFogSnapshot();
+      if (sample.fogEnabled === false) {
+        this.scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
+        this.scene.fogEnabled = false;
+      } else {
+        this.scene.fogEnabled = true;
+        this.scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
+        if (Array.isArray(sample.fogColor) && sample.fogColor.length >= 3) {
+          this.scene.fogColor = new BABYLON.Color3(
+            sample.fogColor[0],
+            sample.fogColor[1],
+            sample.fogColor[2],
+          );
+        }
+        if (sample.fogStart !== null) this.scene.fogStart = Math.max(0, sample.fogStart);
+        if (sample.fogEnd !== null) this.scene.fogEnd = Math.max(this.scene.fogStart + 1, sample.fogEnd);
+        if (sample.fogDensity !== null) this.scene.fogDensity = sample.fogDensity;
+      }
+    }
+
+    if (Array.isArray(sample.clearColor) && sample.clearColor.length >= 3) {
+      this.scene.clearColor = new BABYLON.Color4(
+        sample.clearColor[0],
+        sample.clearColor[1],
+        sample.clearColor[2],
+        sample.clearColor[3] ?? 1,
+      );
+    }
+
+    if (this.scene.imageProcessingConfiguration && sample.exposure !== null) {
+      this.scene.imageProcessingConfiguration.exposure = exposure;
+    }
+
+    return true;
   }
 
   #applyFogTable(enabled, words) {
-    if (!this.fogSnapshot) {
-      this.fogSnapshot = {
-        fogMode: this.scene.fogMode,
-        fogColor: this.scene.fogColor?.clone?.() || new BABYLON.Color3(0.5, 0.5, 0.5),
-        fogStart: this.scene.fogStart,
-        fogEnd: this.scene.fogEnd,
-        fogDensity: this.scene.fogDensity,
-      };
-    }
+    this.#ensureFogSnapshot();
     if (!enabled) {
       this.scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
+      this.scene.fogEnabled = false;
       return;
     }
     const start = float32FromWord(words[0]);
@@ -234,6 +681,7 @@ export class NativeCutsceneEnvironmentPresentation {
     const r = ((packed >>> 16) & 0xff) / 255;
     const g = ((packed >>> 8) & 0xff) / 255;
     const b = (packed & 0xff) / 255;
+    this.scene.fogEnabled = true;
     this.scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
     this.scene.fogColor = new BABYLON.Color3(r, g, b);
     this.scene.fogStart = Math.max(0, start);
@@ -326,27 +774,34 @@ export class NativeCutsceneEnvironmentPresentation {
   }
 
   restore() {
+    this.#disposeCutsceneDynamicLights();
     if (this.lightSnapshot && this.scene) {
       this.scene.ambientColor = this.lightSnapshot.ambientColor;
-      for (const entry of this.lightSnapshot.lights) {
-        if (entry.light.isDisposed?.()) continue;
-        entry.light.intensity = entry.intensity;
-        if (entry.diffuse && entry.light.diffuse) {
-          entry.light.diffuse = entry.diffuse;
-        }
+      if (this.lightSnapshot.clearColor) {
+        this.scene.clearColor = this.lightSnapshot.clearColor;
       }
+      if (
+        this.lightSnapshot.exposure !== null
+        && this.scene.imageProcessingConfiguration
+      ) {
+        this.scene.imageProcessingConfiguration.exposure = this.lightSnapshot.exposure;
+      }
+      this.#restoreResidentLightProperties();
       this.lightSnapshot = null;
-      this.lastLightRevision = -1;
     }
+    this.lastLightRevision = -1;
+    this.lastEnvironmentRevision = -1;
+    this.lastTrackSignature = null;
     if (this.fogSnapshot && this.scene) {
       this.scene.fogMode = this.fogSnapshot.fogMode;
       this.scene.fogColor = this.fogSnapshot.fogColor;
       this.scene.fogStart = this.fogSnapshot.fogStart;
       this.scene.fogEnd = this.fogSnapshot.fogEnd;
       this.scene.fogDensity = this.fogSnapshot.fogDensity;
+      this.scene.fogEnabled = this.fogSnapshot.fogEnabled;
       this.fogSnapshot = null;
-      this.lastFogSignature = null;
     }
+    this.lastFogSignature = null;
     for (const disc of this.actorShadows.values()) {
       if (!disc.isDisposed?.()) disc.dispose();
     }

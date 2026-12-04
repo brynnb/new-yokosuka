@@ -294,7 +294,13 @@
             42238
           ],
           "callFileOffset": "0x1a2a6",
-          "activityId": "TATQ_INTRO/INTRO.AUTH"
+          "activityId": "TATQ_INTRO/INTRO.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x1a19e"
+            }
+          ]
         },
         {
           "objectTag": "ITEM",

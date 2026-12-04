@@ -272,6 +272,7 @@ export class MultiplayerSession {
       onArcadeHighScore: game.onArcadeHighScore,
       onVendingResult: game.onVendingResult,
       onCapsuleResult: game.onCapsuleResult,
+      onKittenCareResult: game.onKittenCareResult,
       onScriptEventYield: game.onScriptEventYield,
       onScriptEventCommitted: game.onScriptEventCommitted,
       onScriptEventRejected: game.onScriptEventRejected,

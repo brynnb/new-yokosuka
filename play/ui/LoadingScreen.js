@@ -74,6 +74,7 @@ export class LoadingScreen {
       for (const animation of this.dom.loading.getAnimations()) animation.finish();
     }
     this.phase = phase;
+    this.dom.loading.ownerDocument?.body?.classList?.toggle("world-loading", phase !== "hidden");
     for (const name of ["hidden", "covering", "covered", "revealing"]) {
       this.dom.loading.classList.toggle(name, phase === name);
     }
@@ -276,6 +277,7 @@ export class LoadingScreen {
 
   dispose() {
     this.disposed = true;
+    this.dom.loading.ownerDocument?.body?.classList?.remove("world-loading");
     this.operation?.abort();
     this.clearCutsceneLoading();
     if (this.storyFadeOwner) this.clearStoryOverlay(this.storyFadeOwner);

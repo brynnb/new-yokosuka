@@ -621,6 +621,9 @@ export const WORLDS = Object.freeze({
     skyExposure: "outdoor",
     sceneComposition: "op02-opening",
     loadInactiveEnvironmentVariants: false,
+    // OP02's distant mountain and valley meshes (MAP/MAP01) have strips whose
+    // winding faces away from the cliff shots, exposing sky holes if culled.
+    backFaceCulling: false,
     nativeArea: "OP02",
     assetArea: "OP02",
     prefix: "S1_OP02",

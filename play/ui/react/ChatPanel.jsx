@@ -114,7 +114,25 @@ export function ChatPanel() {
     const list = listRef.current;
     if (!list || !isAtBottomRef.current) return;
     list.scrollTop = list.scrollHeight;
+    const raf = requestAnimationFrame(() => {
+      if (listRef.current && isAtBottomRef.current) {
+        listRef.current.scrollTop = listRef.current.scrollHeight;
+      }
+    });
+    return () => cancelAnimationFrame(raf);
   }, [state.messages]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => {
+      if (list.clientHeight > 0 && isAtBottomRef.current) {
+        list.scrollTop = list.scrollHeight;
+      }
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -374,7 +392,7 @@ export function ChatPanel() {
           maxLength="240"
           autoComplete="off"
           aria-label="Chat message"
-          placeholder={connected ? "Press Enter to chat…" : "Multiplayer offline"}
+          placeholder={connected ? "Press Enter to chat" : "Multiplayer offline"}
           disabled={!connected}
           value={text}
           ref={inputRef}

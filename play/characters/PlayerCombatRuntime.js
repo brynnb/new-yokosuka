@@ -9,6 +9,7 @@ import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
 import { CombatTargetIndicator } from "../combat/CombatTargetIndicator.js";
 import { AnimationStateMachine } from "./AnimationStateMachine.js";
 import { CombatEncounterRuntime } from "../combat/CombatEncounterRuntime.js";
+import { createNativeParticleEffectsRuntime } from "../effects/NativeParticleEffects.js";
 import { CombatInput } from "../combat/CombatInput.js";
 import { createCombatRootMotionApplier } from "../combat/CombatRootMotion.js";
 
@@ -72,6 +73,7 @@ export class PlayerCombatRuntime {
       }
       const scene = this.playerRoot.getScene();
       this.targetIndicator = new CombatTargetIndicator(scene, () => this.encounter);
+      this.effects = createNativeParticleEffectsRuntime({ scene });
       const input = new CombatInput({
         enableToggle: false,
         targetingEnabled: () => this.controlsActive,
@@ -97,6 +99,7 @@ export class PlayerCombatRuntime {
         enemies: this.enemies,
         projectTargets: entries => this.targetIndicator.projectTargets(entries),
         sounds: this.sounds,
+        effects: this.effects,
         reactionSequences: this.combatConfig.reactions,
         onStateChanged: this.onStateChanged,
       });
@@ -232,6 +235,8 @@ export class PlayerCombatRuntime {
   disposeEnemies() {
     this.targetIndicator?.dispose();
     this.targetIndicator = null;
+    this.effects?.dispose();
+    this.effects = null;
     for (const entry of this.enemies) {
       entry.root.setEnabled(false);
       entry.modelRoot.dispose(false, true);

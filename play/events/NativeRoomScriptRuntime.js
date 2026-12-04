@@ -345,8 +345,10 @@ export class NativeRoomScriptRuntime {
     this.transactionAdapters = transaction;
     this.operation013cAdapters = operation013c;
     this.efptControllerState = efptController.state
+      || sceneState?.nativeEfptControllerState
       || createNativeEfptControllerState();
     this.efptPrimaryControllerState = efptPrimaryController.state
+      || sceneState?.nativeEfptPrimaryControllerState
       || createNativeEfptPrimaryControllerState();
     this.fixedFloatExchangeState = fixedFloatExchange.state
       || createNativeFixedFloatExchangeState();

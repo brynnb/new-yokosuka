@@ -11,23 +11,23 @@
   "bundles": {
     "arcade": {
       "manifest": {
-        "sha256": "2f4eee0d88591ef10599ca8ead2d6b06f8c22b6ed58637de784340506299c51c",
-        "size": 872545
+        "sha256": "9a5440ae182608c389266a75f93cad3e99738a3bf0e46a90747aa8d88db15724",
+        "size": 874521
       },
       "binary": {
-        "sha256": "3b17ed00022024078f638e3abc2eab5375c54458630ebe307ab53fc30bd0dfef",
+        "sha256": "545d3f044a0484c12e3bd65f5caed11fbf3db844574818bbc7348353bd111dd9",
         "size": 20691276
       },
       "policyHashes": {}
     },
     "dobuita": {
       "manifest": {
-        "sha256": "6ad0821584191c3eb3514968b8851783a9324e1a004fa39f8f83e28c38567295",
-        "size": 3793831
+        "sha256": "6b25086cd529b30c8b8c0f33b6770a5d9747d8269e382dffb3242cd026889fad",
+        "size": 4003000
       },
       "binary": {
-        "sha256": "e7b7e8631f65db0e4f71162bf34844eed31fb53a6aceb39f998ead881e9e53b9",
-        "size": 32159528
+        "sha256": "ca6896fbd131230a99235916263604e59f2b29350c1152fc1811538fe4f7ebeb",
+        "size": 32200800
       },
       "policyHashes": {
         "play/data/d000-runtime-placements.json": "ba53b2d708cdff940e0038b5535d87ba729e1cd4a10c93a88cf0e834374153e2",
@@ -37,99 +37,99 @@
     },
     "exterior": {
       "manifest": {
-        "sha256": "6822c3728a092b99b4e1cf34bedba8f4ec2486a9056f915c3bf912cfd98f0a9f",
-        "size": 1323744
+        "sha256": "354200f5fa207e3ed6fa71777fff39b16b55ff0c38eea3a3444cc629bdb2a47a",
+        "size": 1325304
       },
       "binary": {
-        "sha256": "d097d473ad8ab7a858ddaa99afec1261e9ea589fa121ca94de5811a11f9f8234",
+        "sha256": "763e4017a5b39051d9b644120feaec91d1fcf46b720cf2bd5d2b9fc216515389",
         "size": 21496216
       },
       "policyHashes": {}
     },
     "interior": {
       "manifest": {
-        "sha256": "420d37c81b73fb7dbec74923498294ac7e2844757092721528bf4c525ecc1d0f",
-        "size": 761951
+        "sha256": "db6a8e2f076df13db106e86e3377770dbc7deb29de5d903012c2bb891763c1a2",
+        "size": 869306
       },
       "binary": {
-        "sha256": "e0c1e14659ef7f8522879d854984aa09cc554bd69b5db89c36b2de79357014bc",
-        "size": 11197208
+        "sha256": "a99e9739862509ab0ec06571e8d01429e0a490729e473a4a69b3e761031b1377",
+        "size": 11226128
       },
       "policyHashes": {}
     },
     "ma00race": {
       "manifest": {
-        "sha256": "c84061a0a706de7b5a8f2993bc2fe6dec86223544207b0c6a493daa680e07d6d",
-        "size": 3516810
+        "sha256": "63112aebbbe89714740daacfb36e9505b62147c7c7be53ac2446a34881a234e8",
+        "size": 3519991
       },
       "binary": {
-        "sha256": "ef1b839b64acdc740abea5c7880b96e172c6cef56bc83861c5c93a347ab2305d",
+        "sha256": "048157e735acfc3e6b7e0aa5ba51492456acf38a7e539ed12747d492ed46099d",
         "size": 25943784
       },
       "policyHashes": {}
     },
     "mfbt": {
       "manifest": {
-        "sha256": "4535ed079e1123ea6f8fbeece79fde3cd3caf23701bd25094ea9f5dbe17f9282",
+        "sha256": "9fce0c9251dafc036d87776ceb60872e064c370f3652cc49e28e457d1345f9a9",
         "size": 777338
       },
       "binary": {
-        "sha256": "80ad158976952e93a4070b857de89b3362ede903d0071d9fd8a02be9447bcf16",
+        "sha256": "aee8ea0bdde3684a50ebbbad6aa914abee83c244e72d26fe2bb07bd94721fc6b",
         "size": 22218448
       },
       "policyHashes": {}
     },
     "mfsy": {
       "manifest": {
-        "sha256": "33399984918911dba72d5284afcf85906966a42b50c310c4aba126ea7de8d686",
-        "size": 3408832
+        "sha256": "96075ed4034cf16e4353a44a454466af800acc36cf61f258b6b38e6d81d0aba5",
+        "size": 3410383
       },
       "binary": {
-        "sha256": "d12c192b6175d113b62888fea92fc47176425dbbbcda6a4f0c6d63f913ea4e5b",
+        "sha256": "38f2e4b0859b32ec67c11944b1e78157dddb2eeeaf6cf1fea34bc99ae7ffc2e6",
         "size": 29689512
       },
       "policyHashes": {}
     },
     "mksg": {
       "manifest": {
-        "sha256": "24bfb345740005bb13e5a5e365e6332e4e03084a44ce60e3cf30b91cddea2b73",
-        "size": 1387770
+        "sha256": "17d5f97c83938c08b0a4c85a4c7bdf7c77b42132074e6be451957a67ad69ecba",
+        "size": 1387628
       },
       "binary": {
-        "sha256": "d62898909f2ec35290b87de398d3d4fb2c0ebdac1285d506b4fd5dcb3d5ea5f8",
-        "size": 13382400
+        "sha256": "376db55d93ed249c6cf2f4e9fb7e5d66fcf6202ca56052bafc35aced594ca5af",
+        "size": 13382208
       },
       "policyHashes": {}
     },
     "ms08": {
       "manifest": {
-        "sha256": "46a51655ee23ef6212d7d37a08e6d31ad9fd3884d046f14b7512c1254a250797",
-        "size": 554316
+        "sha256": "5507bcca29248148d3ce89f34767054d20512f9a39923c8d325beb17a37a2950",
+        "size": 414697
       },
       "binary": {
-        "sha256": "8a7ac998cbdb89d8227f7788b07829951592e418909d56eebbc95b4c520ded39",
-        "size": 9438792
+        "sha256": "28abc05b994e57d82470b27ea1c0332db2a07d067d410bb7c3cf34b33ee92dba",
+        "size": 7972352
       },
       "policyHashes": {}
     },
     "op00": {
       "manifest": {
-        "sha256": "34e7df8f0b8953cc27a3a43e272fd9d19ca802d0eb0c43813b2d9d85ce9a57b0",
-        "size": 1444425
+        "sha256": "9c905bbb2487ca97d0850fb9a130652c97775b83694e25cec7bd56798e625470",
+        "size": 1445508
       },
       "binary": {
-        "sha256": "9be28df1829455e4bab9178283e3dcd557e496e884eb3c99ffbeb90ff15e78a0",
+        "sha256": "027ad96b6556605ee5296d2bf6c30435a93d7099d965f37493fb4a3a4c556e88",
         "size": 32767676
       },
       "policyHashes": {}
     },
     "op02": {
       "manifest": {
-        "sha256": "3b941c31f896a9503b28159712e02c6a35b521a3d40a7f5aa033916a1cb61ff3",
-        "size": 413157
+        "sha256": "029489ea8c6080c682b89f76a2dd55073adda49a45037bd93b1ed06152b37c03",
+        "size": 413164
       },
       "binary": {
-        "sha256": "1344be87e72566b557dd8ccddf0c726dd9093b8b79c76dd788b1280df5da23f2",
+        "sha256": "f232d305d21dda4c0f12165cfb0b3f5599c28bd439133cb57cd421c75b423a6f",
         "size": 10600384
       },
       "policyHashes": {}
@@ -1610,22 +1610,22 @@
     },
     "sakuragaoka": {
       "manifest": {
-        "sha256": "8fa21239712380580f99676de02266f3d02c2d163dfb21248ee7f6e1d25a1e7f",
-        "size": 2078484
+        "sha256": "98568f80e51758a3d58a7a3d9d6a345cce448cc21e3aaaa6afc08cc7a6f978c8",
+        "size": 2166594
       },
       "binary": {
-        "sha256": "4b27789b11db07df81a21c0f19b17a2f67dbfdee380a5393d16a2b7a07faacbd",
-        "size": 32203172
+        "sha256": "dd9654c1f8446b450fbfed3feb18259818271f50efb5756a684c4c2983e3c3ef",
+        "size": 32238876
       },
       "policyHashes": {}
     },
     "yamanose": {
       "manifest": {
-        "sha256": "576ae8677f4cfe820d209c6559ef3bebc3cb24981232d06ccba79b84412a0fd3",
+        "sha256": "d937d2d24b5b29c6301fdbbb05a11b38eeb5d9ba2990fe6966d1dc2fccd8683c",
         "size": 1268929
       },
       "binary": {
-        "sha256": "e3b9192f6416f5c6096775542e816dc368129b7045f45e944f02011fcd3ad71d",
+        "sha256": "cde0a5dde83425859eff0d8c1339169c57ea64aff1e828b871c680a47c818f71",
         "size": 23762668
       },
       "policyHashes": {}

@@ -95,6 +95,11 @@ export class MusicControls {
     return this.director.setPlaybackPaused(paused);
   }
 
+  setBgmOverride(owner, active) {
+    if (this.disposed) return false;
+    return this.director.setBgmOverride(owner, active);
+  }
+
   seekTemporaryBySeconds(seconds) {
     return !this.disposed && this.director.seekTemporaryBySeconds(seconds);
   }

@@ -6,6 +6,29 @@ import storyChallenges from "../data/story-challenges.json" with { type: "json" 
 // The original X is a punch, not our physical X-to-cancel shortcut. J matches
 // ordinary combat's punch control. Keep keyboard and touch on the same code.
 const CHALLENGE_KEYS = Object.freeze({A:"Enter",B:"Shift",X:"J",Left:"ArrowLeft",Right:"ArrowRight",Up:"ArrowUp",Down:"ArrowDown"});
+const CHALLENGE_KEY_ALIASES = Object.freeze({
+  enter: "A",
+  shift: "B",
+  j: "X",
+  arrowleft: "Left",
+  a: "Left",
+  arrowright: "Right",
+  d: "Right",
+  arrowup: "Up",
+  w: "Up",
+  arrowdown: "Down",
+  s: "Down",
+});
+const CHALLENGE_DISPLAY_LABELS = Object.freeze({
+  A: "ENTER",
+  B: "SHIFT",
+  X: "J",
+  Left: "←",
+  Right: "→",
+  Up: "↑",
+  Down: "↓",
+});
+const CHALLENGE_DIRECTION_CODES = new Set(["Left", "Right", "Up", "Down"]);
 if(storyChallenges.buttonCodes.some(code=>!CHALLENGE_KEYS[code]))throw new Error("Unmapped story challenge button");
 import {
   createNativeDialogueVoiceManifest,
@@ -306,7 +329,29 @@ export class ScriptEventDialoguePresenter {
     this.dom.root.setAttribute("data-presentation","combat");this.dom.root.hidden=false;this.dom.root.setAttribute("aria-hidden","false");
     this.dom.speaker.textContent=prompt.label;
     const view=prompt.delivery;
-    this.dom.sourceText.textContent=prompt.ready?`${view.delivered} / ${view.required} crates delivered · ${Math.ceil(view.remainingMs/1000)}s\n${view.cargoId?'Lift a crate, carry it to the green area, then lower the forks and leave it upright.':'Return to the starting position for the next crate.'}`:"Preparing your forklift and crates…";
+    if(!prompt.ready){
+      this.dom.sourceText.textContent="Preparing your forklift and crates…";
+    }else{
+      const isRed=view.crateStyle==="red-marked";
+      const from=view.pickupLabel||"Cargo Yard";
+      const to=view.dropLabel||"the green area";
+      const routePrefix=view.dropLabel?` · ${isRed?"RED CRATE: ":""}${from} → ${to}`:"";
+      let guidance;
+      if(view.crateInZone&&(view.crateSettlingMs||0)>0){
+        guidance="Crate in position — holding steady to confirm delivery…";
+      }else if(view.crateInZone&&view.crateCarrying){
+        guidance=`Inside ${to} — lower the forks and leave the crate upright.`;
+      }else if(view.cargoId&&view.crateCarrying){
+        guidance=`Deliver to ${to} (marked green on the harbor map). Press M to expand map.`;
+      }else if(view.cargoId){
+        guidance=isRed
+          ?`Pick up the red-marked crate at ${from} and deliver it to ${to}. Press M to expand map.`
+          :`Lift the crate at ${from}, carry it to ${to}, then lower the forks and leave it upright. Press M to expand map.`;
+      }else{
+        guidance=`Drive to ${from} for the next crate. Press M to expand map.`;
+      }
+      this.dom.sourceText.textContent=`${view.delivered} / ${view.required} crates delivered · ${Math.ceil(view.remainingMs/1000)}s${routePrefix}\n${guidance}`;
+    }
     this.dom.japaneseText.hidden=true;this.dom.options.hidden=true;this.onActiveChanged(true);return true;
   }
 
@@ -382,31 +427,67 @@ export class ScriptEventDialoguePresenter {
     this.dom.japaneseText.hidden=true;
     this.onActiveChanged(true);
     const buttons=[];
-    this.qte=new StoryQteRuntime({...this.qteOptions, sound:this.qteSound,
+    const flashState = (kind) => {
+      const root = this.dom.root;
+      if (!root?.setAttribute) return;
+      root.setAttribute("data-qte-flash", kind);
+      clearTimeout(this.qteFlashTimer);
+      this.qteFlashTimer = setTimeout(() => {
+        if (this.dom.root?.getAttribute?.("data-qte-flash") === kind) {
+          this.dom.root.removeAttribute?.("data-qte-flash");
+        }
+      }, 240);
+    };
+    const triggerPop = (windowMs) => {
+      const optionsEl = this.dom.options;
+      if (!optionsEl) return;
+      optionsEl.style?.setProperty?.("--qte-window-ms", `${Math.max(120, Math.round(windowMs))}ms`);
+      optionsEl.removeAttribute?.("data-qte-pop");
+      void optionsEl.offsetWidth;
+      optionsEl.setAttribute?.("data-qte-pop", String(++this.qtePopSeq));
+    };
+    this.qtePopSeq = this.qtePopSeq || 0;
+    this.dom.root.removeAttribute?.("data-qte-flash");
+    this.dom.root.removeAttribute?.("data-qte-outcome");
+    this.qte=new StoryQteRuntime({...this.qteOptions,
+      sound: cue => {
+        if (cue === "correct") flashState("hit");
+        else if (cue === "wrong") flashState("miss");
+        this.qteSound(cue);
+      },
       present:step=>{
         if (step.index === 0 && !this.qte.active.recovering) {
           const qte = this.qte;
           const openedAt = qte.active.deadline - step.windowMs;
           this.onChallengeStart(prompt.id, () => Math.max(0,(qte.now()-openedAt)/1000));
         }
-        this.dom.sourceText.textContent=`Press ${step.buttons.map(b=>`${b} (${CHALLENGE_KEYS[b]})`).join(" + ")} · ${step.index+1} / ${step.count}`;
+        const pips = step.count > 1
+          ? Array.from({ length: step.count }, (_, idx) => (idx < step.index ? "●" : idx === step.index ? "◉" : "○")).join(" ")
+          : "";
+        this.dom.sourceText.textContent = pips || "";
         // A QTE is a cue, not a dialogue-choice menu. Retain the same touch
         // nodes (and pointer capture) across steps, showing only this cue.
         // Keyboard routing still accepts every code during the open window.
         for(const button of buttons)button.hidden=!step.buttons.includes(button.dataset.challengeButton);
         this.dom.options.hidden=false;
+        triggerPop(step.windowMs);
       },
       finish:outcome=>{
         if(!current())return;
-        this.dom.sourceText.textContent=outcome==="success"?"Correct!":outcome==="partial"?"Race finished.":definition.scoring?"Race finished.":"Missed — try again.";
+        if (outcome === "success") this.qteSound("success");
+        this.dom.root.setAttribute?.("data-qte-outcome", outcome);
+        flashState(outcome === "failure" ? "miss" : "hit");
+        this.dom.sourceText.textContent=outcome==="success"?"":outcome==="partial"?"FINISH":definition.scoring?"FINISH":"MISS";
         this.dom.options.hidden=true;
         this.onChallengeResponse("challenge_result",prompt.token,outcome);
       }});
     const document=this.dom.options.ownerDocument;
     for(const buttonCode of storyChallenges.buttonCodes) {
-      const button=document.createElement("button");button.type="button";button.className="dialogue-option";
+      const button=document.createElement("button");button.type="button";button.className="dialogue-option qte-key-cue";
       button.hidden=true;
-      button.textContent=`${buttonCode} · ${CHALLENGE_KEYS[buttonCode]}`;button.dataset.challengeButton=buttonCode;
+      button.textContent=CHALLENGE_DISPLAY_LABELS[buttonCode] || CHALLENGE_KEYS[buttonCode];
+      button.dataset.challengeButton=buttonCode;
+      button.dataset.qteKind=CHALLENGE_DIRECTION_CODES.has(buttonCode) ? "direction" : "action";
       button.addEventListener("pointerdown",event=>{if(current()){event.preventDefault();button.setPointerCapture?.(event.pointerId);this.qte.press(buttonCode);}});
       for(const name of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(name,()=>{if(current())this.qte.release(buttonCode);});
       // Keyboard/screen-reader activation has no pointerdown.
@@ -415,12 +496,17 @@ export class ScriptEventDialoguePresenter {
       buttons.push(button);
     }
     this.dom.options.hidden=true;
+    const resolveKeyCode = (key) => {
+      const lower = key?.toLowerCase?.();
+      if (!lower) return null;
+      return CHALLENGE_KEY_ALIASES[lower] || null;
+    };
     this.challengeKeyHandler=event=>{
-      const code=storyChallenges.buttonCodes.find(code=>CHALLENGE_KEYS[code].toLowerCase()===event.key?.toLowerCase());
+      const code=resolveKeyCode(event.key);
       if(!code||event.repeat||!current())return;
       event.preventDefault();event.stopImmediatePropagation();this.qte.press(code);
     };
-    this.challengeKeyUpHandler=event=>{const code=storyChallenges.buttonCodes.find(c=>CHALLENGE_KEYS[c].toLowerCase()===event.key?.toLowerCase());if(code&&current())this.qte.release(code);};
+    this.challengeKeyUpHandler=event=>{const code=resolveKeyCode(event.key);if(code&&current())this.qte.release(code);};
     // The challenge owns these keys before ordinary document-level shortcuts
     // such as Enter-to-chat. Release this capture with the prompt's lifetime.
     this.challengeKeyTarget=document.defaultView || document;
@@ -447,6 +533,10 @@ export class ScriptEventDialoguePresenter {
     this.navigationToken=null;this.onNavigationHide(false);this.onNavigationDirection(0,0);
     this.drivingToken=null;for(const name of ["throttle","brake","left","right"])this.onDrivingControl(name,false);
     this.dom.root.setAttribute("data-presentation","dialogue");
+    clearTimeout(this.qteFlashTimer);
+    this.dom.root.removeAttribute?.("data-qte-flash");
+    this.dom.root.removeAttribute?.("data-qte-outcome");
+    this.dom.options?.removeAttribute?.("data-qte-pop");
     this.qte?.stop();this.qte=null;this.qteToken=null;this.qteId=null;
     if(this.challengeKeyHandler)this.challengeKeyTarget.removeEventListener("keydown",this.challengeKeyHandler,true);
     if(this.challengeKeyUpHandler)this.challengeKeyTarget.removeEventListener("keyup",this.challengeKeyUpHandler,true);

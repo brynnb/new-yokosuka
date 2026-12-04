@@ -910,6 +910,9 @@ export class MultiplayerClient {
       case "script_event_rejected":
         this.callbacks.onScriptEventRejected?.(message);
         break;
+      case "kitten_care_result":
+        this.callbacks.onKittenCareResult?.(message);
+        break;
       default:
         break;
     }

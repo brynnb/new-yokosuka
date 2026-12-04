@@ -156,6 +156,7 @@ export class PlaySimulationRuntime {
           {
             yawRadians: actorYaw,
             moving: Boolean(movement?.moving),
+            movementVector: movement?.movement || null,
           },
         )
         : null;

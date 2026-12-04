@@ -262,23 +262,30 @@ export class ForkliftModeRuntime {
       deltaSeconds,
       this.physicsTuning,
     );
-    const pose = this.getCargo().physics.stepDynamicForklift(
-      this.activeId,
-      {
-        throttle: canDrive ? controls.throttle : 0,
-        steeringAngle: articulated.steeringAngle,
-        forkLift: articulated.lift,
-        carriedLoad: carriedCargo.offGround
-          ? Math.min(1, carriedCargo.count)
-          : 0,
-        loadHeightFraction: (
-          carriedCargo.lift / DEFAULT_FORKLIFT_OPTIONS.maximumLift
-        ),
-        tuning: this.physicsTuning,
-      },
-      deltaSeconds,
-    );
-    if (!pose) return null;
+    const stepInput = {
+      throttle: canDrive ? controls.throttle : 0,
+      steeringAngle: articulated.steeringAngle,
+      forkLift: articulated.lift,
+      carriedLoad: carriedCargo.offGround
+        ? Math.min(1, carriedCargo.count)
+        : 0,
+      loadHeightFraction: (
+        carriedCargo.lift / DEFAULT_FORKLIFT_OPTIONS.maximumLift
+      ),
+      tuning: this.physicsTuning,
+    };
+    const clampedFrameDt = Math.max(0, Math.min(deltaSeconds, 1 / 15));
+    const substeps = Math.max(1, Math.min(4, Math.ceil(clampedFrameDt * 60)));
+    const substepDt = clampedFrameDt / substeps;
+    let pose = null;
+    for (let step = 0; step < substeps; step += 1) {
+      pose = this.getCargo().physics.stepDynamicForklift(
+        this.activeId,
+        stepInput,
+        substepDt,
+      );
+      if (!pose) return null;
+    }
     this.physicsOrientation = pose.orientation.clone();
     const matrix = BABYLON.Matrix.FromQuaternionToRef(
       pose.orientation,

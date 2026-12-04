@@ -371,19 +371,19 @@ export class ReactAccountFlow {
           avatarId: playMode === "story" ? "ryo" : avatar.id,
         }),
       });
-      if (character?.id && character.playMode && character.playMode !== playMode) {
+      if (character?.id && character.playMode !== playMode) {
         try {
           const updated = await this.request(`/api/characters/${character.id}/play-mode`, {
             method: "POST",
             body: JSON.stringify({
               mode: playMode,
-              revision: character.modeRevision,
+              revision: character.modeRevision ?? 0,
             }),
           });
           if (updated?.character) character = updated.character;
           else character = { ...character, playMode };
         } catch {
-          // Proceed with created character if play-mode endpoint is unavailable.
+          character = { ...character, playMode };
         }
       }
       const characters = [...state.characters, character];

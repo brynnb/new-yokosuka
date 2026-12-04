@@ -904,19 +904,33 @@
   margin-top: 24px;
 }
 
+.ny-mobile-next-step {
+  display: none;
+}
+
 /* Mobile / narrow screens */
 @media (max-width: 860px) {
   .ny-character-screen {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(220px, 34dvh) minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
+    align-content: start;
     gap: 12px;
-    padding: 16px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .ny-character-stage {
     grid-column: 1;
     grid-row: 2;
+    height: clamp(160px, 24dvh, 220px);
+    min-height: 160px;
+  }
+
+  .ny-character-screen[data-mobile-step="location"] .ny-character-stage {
+    height: clamp(110px, 16dvh, 150px);
+    min-height: 110px;
   }
 
   .ny-character-stage .character-preview {
@@ -929,14 +943,91 @@
   .ny-creation-avatars {
     grid-column: 1;
     grid-row: 3;
+    overflow: visible;
   }
 
-  .ny-character-details-panel {
+  .ny-character-card-empty {
     display: none;
   }
 
+  .ny-mobile-next-step {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .ny-character-details-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    grid-column: 1;
+    grid-row: 3;
+    container-type: normal;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+    gap: 12px;
+  }
+
+  /* Two-step flow on mobile: Step 1 shows Character Roster; Step 2 shows Locations */
+  .ny-character-screen[data-mobile-step="character"] .ny-character-details-panel {
+    display: none;
+  }
+
+  .ny-character-screen[data-mobile-step="location"] .ny-character-roster,
+  .ny-character-screen[data-mobile-step="location"] .ny-character-management,
+  .ny-character-screen[data-mobile-step="location"] .ny-mobile-next-step {
+    display: none;
+  }
+
+  .ny-character-journey-card {
+    order: -1;
+    flex: none;
+    height: auto;
+  }
+
+  .ny-location-cards {
+    flex: none;
+    height: auto;
+    min-height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 84px;
+    overflow: visible;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .ny-location-card.account-menu-card-welcome {
+    --menu-frame-width: 10px;
+    height: 84px;
+    min-height: 84px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+  }
+
+  .ny-location-card.account-menu-card-welcome:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .ny-location-card-title {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .ny-character-launch {
+    grid-column: 1;
+    grid-row: 6;
+  }
+
+  .ny-character-management {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
   .ny-character-creator-screen {
-    grid-template-rows: auto minmax(180px, 26dvh) auto minmax(260px, 1fr) auto auto;
+    grid-template-rows: auto;
+    grid-auto-rows: auto;
   }
 
   .ny-character-creator-screen .ny-creation-lore {
@@ -964,24 +1055,14 @@
     grid-row: 6;
   }
 
-  .ny-character-management {
-    grid-column: 1;
-    grid-row: 4;
-  }
-
-  .ny-character-launch {
-    grid-column: 1;
-    grid-row: 5;
-  }
-
   .ny-creation-cancel {
     grid-column: 1;
-    grid-row: 5;
+    grid-row: 6;
   }
 
   .ny-creation-submit {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 5;
   }
 
   .ny-character-primary-btn.menu-panel-button.rt-Button {
@@ -1640,4 +1721,37 @@
   color: #f6d5a8;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+/* Guest Notice & status period panels (Connecting, Session Ended) */
+.ny-auth-header-spacer {
+  display: block;
+}
+
+.ny-guest-notice-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ny-guest-notice-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ny-char-gold);
+}
+
+.ny-guest-notice-copy {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ny-char-ivory);
+}
+
+.ny-guest-notice-subcopy {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d7c7ad;
 }

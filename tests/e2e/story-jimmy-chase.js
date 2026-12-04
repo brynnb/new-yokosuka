@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 // Continue an actually earned Chai save. Only approach positioning is bounded;
@@ -18,10 +19,7 @@ export async function verifyJimmyChase(page,testInfo,character){
     return s;
   };
   const reload=async()=>{
-    await page.reload();await page.keyboard.press("Enter");
-    await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();
-    await page.locator(".character-slot-button:not(.empty)").first().click();
-    await page.locator("button").filter({hasText:/^Enter World$/}).click();
+    await reloadAndReenterStory(page);
     await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);
   };
   if(!initial.character.storyFlags[capture]){

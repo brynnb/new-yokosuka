@@ -355,6 +355,15 @@
         "INE_",
         "FUKU"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 2437,
+          "commandWord": 2720,
+          "bank": 2,
+          "callFileOffset": "0x735ce"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

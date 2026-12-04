@@ -242,6 +242,36 @@
         "TEL_",
         "AKIR"
       ],
+      "nativeSoundCommandCues": [
+        {
+          "activitySlot": 0,
+          "frame": 30,
+          "commandWord": 329131,
+          "bank": 0,
+          "callFileOffset": "0x6e0b2"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 30,
+          "commandWord": 67243,
+          "bank": 0,
+          "callFileOffset": "0x6e0ca"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 112,
+          "commandWord": 19112,
+          "bank": 0,
+          "callFileOffset": "0x6e26a"
+        },
+        {
+          "activitySlot": 0,
+          "frame": 112,
+          "commandWord": 1184,
+          "bank": 2,
+          "callFileOffset": "0x6e282"
+        }
+      ],
       "nativeHandPoseCues": [
         {
           "activitySlot": 0,

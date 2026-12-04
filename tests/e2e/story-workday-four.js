@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {verifyWorkdayNight} from "./story-workday-two.js";
 import {verifyMorningRace} from "./story-morning-race.js";
@@ -49,7 +50,7 @@ export async function verifyFourthLunch(page,testInfo,character){
   }
   const final=await check();expect(final.character.storyFlags["notebook.s1.harbor-spying"]).toBe(true);expect(final.character.worldId).toBe("mfsy");
   expect(new Date(final.character.storyTimeMs).toISOString().slice(0,10)).toBe(new Date(initial.character.storyTimeMs).toISOString().slice(0,10));
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();
   expect(await page.evaluate(()=>window.storyProbe.authoredScene?.active?.scene.id)).not.toBe("s1.mfsy.workday-four-spying");
   await page.screenshot({path:testInfo.outputPath("fourth-lunch-earned-warning-reload.png")});
 }
@@ -140,6 +141,6 @@ export async function verifyFourthAfternoon(page,testInfo,character){
     await mark();await expect.poll(async()=>(await saved()).character.storyFlags[chapter],{timeout:95_000,intervals:[1000]}).toBe(true);await idle();
   }
   const final=await check();expect(final.character.storyFlags["notebook.s1.long-zha"]).toBe(true);expect(final.character.storyFlags["story.s1.mark-long-zha.completed"]).toBe(true);expect(final.character.worldId).toBe("mfsy");
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-mark-long-zha"))).toBe(false);
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();await check();expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-mark-long-zha"))).toBe(false);
   await page.screenshot({path:testInfo.outputPath("fourth-workday-earned-long-zha-reload.png")});
 }

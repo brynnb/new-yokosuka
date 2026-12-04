@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 import {readFileSync} from "node:fs";
 
@@ -29,7 +30,7 @@ export async function verifyForkliftTraining(page,testInfo,character){
   expect(new Date(final.character.storyTimeMs).getUTCHours()).toBe(17);expect(final.character.yen).toBe(initial.character.yen);expect(final.inventory).toEqual(initial.inventory);
   expect(await page.evaluate(()=>window.storyProbe.delivery.getForklifts().mode.driving)).toBe(false);
   await page.screenshot({path:testInfo.outputPath("forklift-training-earned-completion.png")});
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.storyFlags[completed]).toBe(true);
 }
 

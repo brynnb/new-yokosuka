@@ -161,7 +161,13 @@
             23483
           ],
           "callFileOffset": "0x6fc86",
-          "activityId": "01136/CREST.AUTH"
+          "activityId": "01136/CREST.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x6fb7a"
+            }
+          ]
         },
         {
           "objectTag": "TUBA",
@@ -181,7 +187,13 @@
             28216
           ],
           "callFileOffset": "0x6ff62",
-          "activityId": "01136/CREST.AUTH"
+          "activityId": "01136/CREST.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x6fede"
+            }
+          ]
         },
         {
           "objectTag": "TUBA",
@@ -201,7 +213,13 @@
             52976
           ],
           "callFileOffset": "0x700f2",
-          "activityId": "01136/CREST.AUTH"
+          "activityId": "01136/CREST.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x70082"
+            }
+          ]
         },
         {
           "objectTag": "TUBA",
@@ -221,7 +239,13 @@
             39009
           ],
           "callFileOffset": "0x70292",
-          "activityId": "01136/CREST.AUTH"
+          "activityId": "01136/CREST.AUTH",
+          "switchedFrom": [
+            {
+              "action": "detach",
+              "callFileOffset": "0x70222"
+            }
+          ]
         },
         {
           "objectTag": "TUBA",

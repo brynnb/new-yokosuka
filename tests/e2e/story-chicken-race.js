@@ -1,3 +1,4 @@
+import { reloadAndReenterStory } from "./story-ui-helpers.js";
 import {expect} from "@playwright/test";
 
 export async function verifyChickenRace(page,testInfo,character){
@@ -54,7 +55,7 @@ export async function verifyChickenRace(page,testInfo,character){
     const result=await saved();expect(result.character.storyFlags[`story.s1.chicken-race.${requested}`]).toBe(true);
     expect(result.character.storyFlags[`notebook.s1.chicken-race.${requested}`]).toBe(true);expect(result.character.storyFlags["notebook.s1.chicken-race"]).not.toBe(true);
     expect(result.character.yen).toBe(initial.character.yen);expect(result.inventory).toEqual(initial.inventory);
-    await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.lifecycle.worldRuntime.ready,null,{timeout:120_000});
+    await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.lifecycle.worldRuntime.ready,null,{timeout:120_000});
     const reloaded=await saved();expect(reloaded.character.storyFlags[`story.s1.chicken-race.${requested}`]).toBe(true);expect(reloaded.character.storyFlags[`notebook.s1.chicken-race.${requested}`]).toBe(true);
     await page.locator("button").filter({hasText:/^Notebook$/}).click();
     for(let i=0;i<130&&await page.locator("#journal-next").isEnabled();i++)await page.locator("#journal-next").click();
@@ -97,6 +98,6 @@ export async function verifyChickenRace(page,testInfo,character){
   const after=await pose();expect(Math.hypot(...after.position.map((v,i)=>v-before.position[i]))).toBeLessThan(.1);
   expect(after.firstPerson).toBe(before.firstPerson);expect(after.cameraYaw).toBeCloseTo(before.cameraYaw,3);expect(after.cameraPitch).toBeCloseTo(before.cameraPitch,3);
   await page.screenshot({path:testInfo.outputPath("chicken-race-earned-return.png")});
-  await page.reload();await page.keyboard.press("Enter");await page.locator(".account-entry-actions button").filter({hasText:"Quick Play"}).click();await page.locator(".character-slot-button:not(.empty)").first().click();await page.locator("button").filter({hasText:/^Enter World$/}).click();await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
+  await reloadAndReenterStory(page);await page.waitForFunction(()=>window.storyProbe.ready&&window.storyProbe.regions?.getCharacter()?.id);await idle();
   expect((await saved()).character.storyFlags[done]).toBe(true);expect(await page.evaluate(()=>window.storyProbe.starts.includes("story-s1-chicken-race-intro"))).toBe(false);
 }

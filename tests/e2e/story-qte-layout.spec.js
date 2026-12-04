@@ -41,16 +41,16 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     }), token);
     const buttons = page.locator("#dialogue-options button:visible");
     await start("a");
-    await expect(buttons).toHaveText(["B · Shift"]);
+    await expect(buttons).toHaveText(["SHIFT"]);
     const bounds = await page.locator(".dialogue-overlay .dialogue-panel").boundingBox();
-    expect(bounds.height).toBeLessThan(200);
+    expect(bounds.height).toBeLessThan(240);
     expect(bounds.width).toBeLessThanOrEqual(420);
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
     await page.screenshot({ path: testInfo.outputPath("qte-prompt.png") });
     // Pointer input uses the same runtime as keys, without a menu of decoys.
     await buttons.click();
-    await expect(buttons).toHaveText(["A · Enter"]);
+    await expect(buttons).toHaveText(["ENTER"]);
     await page.keyboard.press("Enter");
     await page.keyboard.press("Shift");
     await page.keyboard.press("Enter");

@@ -446,27 +446,74 @@ function CutsceneSelectionScreen() {
 
 function GuestWarningScreen() {
   const controller = useAccountStore((state) => state.controller);
+  const isExiting = useAccountStore(
+    (state) => state.characterScreenTransition === "leaving",
+  );
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      controller.showEntry();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [controller]);
+
   return (
-    <AccountShell
-      title="Guest Notice"
-      copy="Guest characters are tied to this browser. Clearing browser data, using a private window, or changing browsers can make them unavailable. Guest accounts can later be converted to regular accounts if you change your mind."
-      className="account-shell-entry"
+    <section
+      className={`ny-auth-screen ny-guest-notice-screen${isExiting ? " is-exiting" : ""}`}
+      aria-label="Guest Notice"
     >
-      <div className="account-entry-actions">
-        <AccountButton
-          className="ny-button-primary account-button-big"
-          onClick={() => controller.quickPlay({ confirmed: true })}
-        >
-          Continue as Guest
-        </AccountButton>
-        <AccountButton
-          className="ny-button-light account-button-big"
+      <header className="ny-auth-header">
+        <button
+          type="button"
+          className="ny-character-back account-control"
           onClick={() => controller.showEntry()}
         >
-          Back
-        </AccountButton>
+          ← Back
+        </button>
+        <h1 className="ny-auth-title">Guest Notice</h1>
+        <div
+          className="ny-auth-logo"
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage: `url("${logoUrl}")`,
+            maskImage: `url("${logoUrl}")`,
+          }}
+        />
+      </header>
+      <div className="ny-auth-body">
+        <div className="ny-auth-card-wrap">
+          <div className="ny-auth-panel menu-framed-surface ny-guest-notice-panel">
+            <span className="ny-guest-notice-kicker">Browser-Saved Progress</span>
+            <p className="ny-guest-notice-copy">
+              Guest characters are tied to this browser. Clearing browser data, using a private
+              window, or changing browsers can make them unavailable.
+            </p>
+            <p className="ny-guest-notice-subcopy">
+              Guest accounts can later be converted to regular accounts if you change your mind.
+            </p>
+            <div className="ny-auth-actions">
+              <PeriodPanelButton
+                tone="burgundy"
+                className="ny-auth-submit"
+                onClick={() => controller.quickPlay({ confirmed: true })}
+              >
+                Continue as Guest
+              </PeriodPanelButton>
+              <PeriodPanelButton
+                tone="olive"
+                className="ny-auth-cancel"
+                onClick={() => controller.showEntry()}
+              >
+                Back
+              </PeriodPanelButton>
+            </div>
+          </div>
+        </div>
       </div>
-    </AccountShell>
+    </section>
   );
 }
 
@@ -610,11 +657,34 @@ function CredentialsScreen() {
 function ConnectingScreen() {
   const copy = useAccountStore((state) => state.connectingCopy);
   return (
-    <AccountShell
-      title="Connecting..."
-      copy={copy || "Retrieving your characters from the server."}
-      className="account-shell-entry account-shell-connecting"
-    />
+    <section
+      className="ny-auth-screen ny-status-screen"
+      aria-label="Connecting"
+      aria-live="polite"
+    >
+      <header className="ny-auth-header">
+        <span className="ny-auth-header-spacer" aria-hidden="true" />
+        <h1 className="ny-auth-title">Connecting</h1>
+        <div
+          className="ny-auth-logo"
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage: `url("${logoUrl}")`,
+            maskImage: `url("${logoUrl}")`,
+          }}
+        />
+      </header>
+      <div className="ny-auth-body">
+        <div className="ny-auth-card-wrap">
+          <div className="ny-auth-panel menu-framed-surface ny-guest-notice-panel">
+            <span className="ny-guest-notice-kicker">Please Wait</span>
+            <p className="ny-guest-notice-copy">
+              {copy || "Retrieving your characters from the server."}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -724,6 +794,14 @@ function CharacterSelectScreen() {
     return () => list.removeEventListener("wheel", onWheel);
   }, []);
 
+  const [mobileStep, setMobileStep] = useState("character");
+
+  useEffect(() => {
+    if (!selected && mobileStep !== "character") {
+      setMobileStep("character");
+    }
+  }, [selected, mobileStep]);
+
   useEffect(() => {
     const host = selectionRef.current;
     if (!host) return undefined;
@@ -741,6 +819,7 @@ function CharacterSelectScreen() {
     <section
       ref={selectionRef}
       className={`ny-character-screen${isExiting ? " is-exiting" : ""}`}
+      data-mobile-step={mobileStep}
       aria-label="Character Select"
       onClick={(event) => {
         if (event.target.closest("button:not(:disabled)")) {
@@ -752,6 +831,10 @@ function CharacterSelectScreen() {
         event.preventDefault();
         event.stopPropagation();
         controller?.sounds?.confirm();
+        if (mobileStep === "location") {
+          setMobileStep("character");
+          return;
+        }
         controller?.returnToMainMenu();
       }}
     >
@@ -759,11 +842,19 @@ function CharacterSelectScreen() {
         <button
           type="button"
           className="ny-character-back account-control"
-          onClick={() => controller.returnToMainMenu()}
+          onClick={() => {
+            if (mobileStep === "location") {
+              setMobileStep("character");
+              return;
+            }
+            controller.returnToMainMenu();
+          }}
         >
-          ‹ Go Back
+          {mobileStep === "location" ? "‹ Characters" : "‹ Go Back"}
         </button>
-        <h1 className="ny-character-title">Character Select</h1>
+        <h1 className="ny-character-title">
+          {mobileStep === "location" ? "Choose Location" : "Character Select"}
+        </h1>
       </header>
 
       <section className="ny-character-stage" aria-label="Selected character preview">
@@ -816,6 +907,17 @@ function CharacterSelectScreen() {
           )}
         </div>
       </aside>
+
+      <div className="ny-mobile-next-step">
+        <PeriodPanelButton
+          tone="burgundy"
+          className="ny-character-primary-btn"
+          disabled={!selected}
+          onClick={() => setMobileStep("location")}
+        >
+          Choose Location →
+        </PeriodPanelButton>
+      </div>
 
       <div className="ny-character-management">
         <PeriodPanelButton
@@ -1368,22 +1470,44 @@ function DeleteCharacterScreen() {
 function SessionEndedScreen() {
   const message = useAccountStore((state) => state.sessionEndedMessage);
   return (
-    <AccountShell
-      title="Session Ended"
-      copy={message}
-      className="account-shell-entry"
+    <section
+      className="ny-auth-screen ny-status-screen"
+      aria-label="Session Ended"
     >
-      <div className="account-entry-actions">
-        <AccountButton
-          className="ny-button-primary"
-          onClick={() => {
-            location.href = "/";
+      <header className="ny-auth-header">
+        <span className="ny-auth-header-spacer" aria-hidden="true" />
+        <h1 className="ny-auth-title">Session Ended</h1>
+        <div
+          className="ny-auth-logo"
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage: `url("${logoUrl}")`,
+            maskImage: `url("${logoUrl}")`,
           }}
-        >
-          Back to Homepage
-        </AccountButton>
+        />
+      </header>
+      <div className="ny-auth-body">
+        <div className="ny-auth-card-wrap">
+          <div className="ny-auth-panel menu-framed-surface ny-guest-notice-panel">
+            <span className="ny-guest-notice-kicker">Connection Closed</span>
+            <p className="ny-guest-notice-copy">
+              {message || "Your session has ended."}
+            </p>
+            <div className="ny-auth-actions">
+              <PeriodPanelButton
+                tone="burgundy"
+                className="ny-auth-submit"
+                onClick={() => {
+                  location.href = "/";
+                }}
+              >
+                Back to Homepage
+              </PeriodPanelButton>
+            </div>
+          </div>
+        </div>
       </div>
-    </AccountShell>
+    </section>
   );
 }
 

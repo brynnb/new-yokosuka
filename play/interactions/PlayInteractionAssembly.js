@@ -7,11 +7,15 @@ import { DoorInteractions } from "./DoorInteractions.js";
 import { DrawerInteractions } from "./DrawerInteractions.js";
 import { InspectableInteractions } from "./InspectableInteractions.js";
 import { CapsuleToyInspection } from './CapsuleToyInspection.js';
+import { WorldItemInspection } from "./WorldItemInspection.js";
 import { InteractionManager } from "./InteractionManager.js";
+import { KittenCareInteractions } from "./KittenCareInteractions.js";
 import { ScriptedInteractionRuntime } from "./ScriptedInteractionRuntime.js";
+import { TelephoneInteractions } from "./TelephoneInteractions.js";
 import { VendingDrinkProp } from "./VendingDrinkProp.js";
 import { VendingInteractions, vendingInteractionPose } from "./VendingInteractions.js";
 import { WorldInteractionDispatcher } from "./WorldInteractionDispatcher.js";
+import { createTelephoneReceiverBabylonAdapter } from "../scripts/TelephoneReceiverBabylonAdapter.js";
 import { applyNativeDoorCollisionStates } from "../world/NativeWorldCollision.js";
 import { PlacementRuntime } from "../world/PlacementRuntime.js";
 import { gachaMachineTagForInspectable } from '../../src/DobuitaGachaInteraction.js';
@@ -35,8 +39,10 @@ export class PlayInteractionAssembly {
     dialogueAudio,
     getBinding,
     getController,
+    getCamera = () => null,
     worldSounds,
     getMultiplayerClient,
+    getAccountSession = () => null,
     publishPresence,
     playEmote,
     runtimeEmotes,
@@ -48,6 +54,9 @@ export class PlayInteractionAssembly {
     getPoolRuntime,
     transientNotice,
     onVendingPurchaseComplete = null,
+    onTelephoneActiveChanged = () => {},
+    onItemInspectionActiveChanged = () => {},
+    setPlayerModelVisible = () => {},
     localDebug,
   }) {
     this.clock = new ClockInteractions({ signedRenderKey });
@@ -63,6 +72,16 @@ export class PlayInteractionAssembly {
       onCollisionStatesChanged: doors => {
         applyNativeDoorCollisionStates(sceneState.currentMeshes, doors);
       },
+    });
+    this.itemInspection = new WorldItemInspection({
+      scene,
+      dom,
+      getController,
+      getCamera,
+      getActorRoot,
+      setPlayerModelVisible,
+      getBinding,
+      onActiveChanged: onItemInspectionActiveChanged,
     });
     this.inspectable = new InspectableInteractions({
       dom,
@@ -84,6 +103,7 @@ export class PlayInteractionAssembly {
       },
       inspection: new CapsuleToyInspection({scene, dom, getController, getCharacterRoot,
         getCharacterRuntime, getAnimation, audioSettings: dialogueAudio, getBinding}),
+      itemInspection: this.itemInspection,
       approach: (pose, signal) => {
         getAnimation().clearEmote();
         return getController().approachTo(pose.position, pose.yaw, { signal });
@@ -125,6 +145,54 @@ export class PlayInteractionAssembly {
         return getController().approachTo(position, yaw, {signal});
       },
     });
+    const resolveTelephoneRoot = objectTag => {
+      const matches = (sceneState.currentMeshes || []).filter(root => (
+        root?._runtimePlacement === true
+        && root._runtimePlacementRecord?.runtime?.objectTag === objectTag
+        && !root.isDisposed?.()
+      ));
+      return matches.length === 1 ? matches[0] : null;
+    };
+    const telephoneReceiver = createTelephoneReceiverBabylonAdapter({
+      resolveObjectRoot: resolveTelephoneRoot,
+      resolveActorControl: ({ actorCode, renderKey }) => {
+        const anim = getAnimation?.();
+        const charRuntime = getCharacterRuntime?.();
+        if (
+          actorCode !== "AKIR"
+          || !anim?.ready
+          || !charRuntime?.renderMatrixByKey?.has(renderKey)
+        ) return null;
+        const matrix = charRuntime.retarget(
+          anim.currentRoutes(anim.accumulator).routedMatrices,
+        ).get(renderKey);
+        return matrix ? { root: modelOffset, matrix } : null;
+      },
+    });
+    this.telephone = new TelephoneInteractions({
+      getController,
+      getCamera,
+      getActorRoot,
+      resolveTelephoneRoot,
+      receiverAdapter: telephoneReceiver,
+      playEmote,
+      clearEmote: () => getAnimation?.()?.clearEmote(),
+      runtimeEmotes,
+      playSound: cue => {
+        if (!cue?.commandHex) return false;
+        worldSounds.playCommand(cue.commandHex, {
+          bank: cue.bank,
+          extension: cue.extension,
+        });
+        return true;
+      },
+      showHint: text => this.inspectable.showHint(text),
+      approach: (pose, signal) => {
+        getAnimation().clearEmote();
+        return getController().approachTo(pose.position, pose.yaw, { signal });
+      },
+      onActiveChanged: onTelephoneActiveChanged,
+    });
     this.manager = new InteractionManager({
       drawers: this.drawer,
       doors: this.door,
@@ -132,6 +200,7 @@ export class PlayInteractionAssembly {
       inspectables: this.inspectable,
       vending: this.vending,
       authMovement: this.authMovement,
+      telephone: this.telephone,
       getActorPosition: () => getActorRoot().getAbsolutePosition(),
       autoCloseDistance: 5,
     });
@@ -170,6 +239,18 @@ export class PlayInteractionAssembly {
       localDebug,
     });
     this.cinemaSeat = null;
+    this.kittenCare = new KittenCareInteractions({
+      sendMessage: payload => {
+        const client = getMultiplayerClient();
+        if (!client) return false;
+        publishPresence(true);
+        return client.send(payload);
+      },
+      getCharacter: () => getAccountSession()?.character || null,
+      getInventory: () => getAccountSession()?.inventory || [],
+      showHint: text => this.inspectable.showHint(text),
+      onStateUpdated: result => getAccountSession()?.applyKittenCare?.(result),
+    });
     this.scripted = null;
     this.dispatcher = null;
   }
@@ -199,6 +280,8 @@ export class PlayInteractionAssembly {
         door: this.door,
         drawer: this.drawer,
         inspectable: this.inspectable,
+        kittenCare: this.kittenCare,
+        telephone: this.telephone,
         vending: this.vending,
       },
       scriptedInteractions: this.scripted,

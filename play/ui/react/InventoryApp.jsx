@@ -19,6 +19,8 @@ import {
 } from "./inventoryStore.js";
 import { inventoryArtworkFor } from "./inventoryItems.js";
 import { CollectionPreviews } from './CollectionPreview.jsx';
+import { isCassetteTapeKey } from "../../../src/CassetteCatalog.js";
+import { openCassettePlayer } from "./cassettePlayerStore.js";
 
 export function InventoryApp() {
   const {open, view, items, status, error, readingKey, readError} = useInventoryStore();
@@ -53,17 +55,31 @@ export function InventoryApp() {
           >
             {title}
           </Dialog.Title>
-          <Dialog.Close>
-            <IconButton
-              ref={closeRef}
-              type="button"
-              color="gray"
-              variant="soft"
-              aria-label={`Close ${title.toLowerCase()}`}
-            >
-              ×
-            </IconButton>
-          </Dialog.Close>
+          <Flex align="center" gap="2">
+            {collection && (
+              <button
+                type="button"
+                className="ny-collection-cassette-btn menu-framed-surface"
+                onClick={() => {
+                  closeInventory();
+                  openCassettePlayer();
+                }}
+              >
+                Cassette Player
+              </button>
+            )}
+            <Dialog.Close>
+              <IconButton
+                ref={closeRef}
+                type="button"
+                color="gray"
+                variant="soft"
+                aria-label={`Close ${title.toLowerCase()}`}
+              >
+                ×
+              </IconButton>
+            </Dialog.Close>
+          </Flex>
         </Flex>
         <>
           {collection && (
@@ -118,6 +134,9 @@ export function InventoryApp() {
               {item.quantity > 1 && <Text as="div" size="1" color="gray" align="center">×{item.quantity}</Text>}
               {item.scrollReadable && <Button type="button" size="1" variant="soft" mt="2"
                 disabled={Boolean(readingKey)} onClick={()=>void readInventoryScroll(item.key)} aria-label={`Read ${item.name}`}>Read</Button>}
+              {isCassetteTapeKey(item.key) && <Button type="button" size="1" variant="soft" color="teal" mt="2"
+                onClick={()=>{ closeInventory(); openCassettePlayer({ tapeKey: item.key, autoPlay: true }); }}
+                aria-label={`Play ${item.name}`}>Play</Button>}
               {item.scrollLearned ? <Text as="div" size="1" align="center" color="gray">Learned</Text> :
                 item.scrollReadReason && <Text as="div" size="1" align="center" color="gray">{item.scrollReadReason}</Text>}
             </Box>

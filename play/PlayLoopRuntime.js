@@ -91,9 +91,14 @@ export class PlayLoopRuntime {
     this.fixedDeltaSeconds = fixedDeltaSeconds;
     this.shouldAdaptResolution = shouldAdaptResolution;
     this.adaptiveResolutionEnabled = Boolean(adaptiveResolutionEnabled);
+    const isMobileTouch = typeof window !== "undefined"
+      && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+    const effectiveMaxPixelRatio = isMobileTouch
+      ? Math.min(maximumRenderPixelRatio, 1.25)
+      : maximumRenderPixelRatio;
     this.adaptiveResolution = new AdaptiveResolutionController({
       devicePixelRatio: window.devicePixelRatio,
-      maximumPixelRatio: maximumRenderPixelRatio,
+      maximumPixelRatio: effectiveMaxPixelRatio,
     });
     this.resizeFrame = null;
     this.started = false;

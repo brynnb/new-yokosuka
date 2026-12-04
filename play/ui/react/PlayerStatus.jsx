@@ -155,7 +155,7 @@ export function PlayerStatus() {
         }}
       >
         <section
-          className="player-info-panel"
+          className="player-info-panel menu-framed-surface"
           role="dialog"
           aria-modal="true"
           aria-labelledby="player-info-title"
@@ -188,10 +188,6 @@ export function PlayerStatus() {
                   ? health.current
                   : `${health.current} / ${health.maximum}`}
               </dd>
-            </div>
-            <div>
-              <dt>Level</dt>
-              <dd>{level}</dd>
             </div>
             <div>
               <dt>Money</dt>

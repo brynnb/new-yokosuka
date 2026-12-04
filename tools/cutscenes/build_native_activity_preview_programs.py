@@ -14,6 +14,9 @@ from typing import Any
 from tools.cutscenes.native_cutscene_dependencies import (
     activity_start_slot, ordered_control_flow_calls,
 )
+from tools.cutscenes.native_cutscene_lighting import (
+    extract_cutscene_lighting_overrides,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -547,13 +550,31 @@ def build(routes: dict[str, Any]) -> dict[str, Any]:
         action_kinds = Counter(
             action["kind"] for block in function["blocks"] for action in block["actions"]
         )
+        disc_num = manifest.get("source", {}).get("disc", 1)
+        area_code = require_text(route.get("area"), f"{cutscene_id} area").upper()
+        lighting_overrides = None
+        if owner_relative := route.get("ownerSequence"):
+            owner_prog = json.loads((PROJECT_ROOT / owner_relative).read_text())
+            lighting_overrides = owner_prog.get("lightingOverrides")
+        elif stages := route.get("originalStages"):
+            owner_prog = json.loads((PROJECT_ROOT / stages["program"]).read_text())
+            lighting_overrides = owner_prog.get("lightingOverrides")
+        if lighting_overrides is None:
+            for candidate in (
+                PROJECT_ROOT / ".disc-work" / "mapinfo" / f"disc{disc_num}" / "SCENE" / f"{disc_num:02d}" / area_code / "MAPINFO.BIN",
+                PROJECT_ROOT / ("extracted_files" if disc_num == 1 else f"extracted_disc{disc_num}_v2") / "data" / "SCENE" / f"{disc_num:02d}" / area_code / "MAPINFO.BIN",
+            ):
+                if candidate.is_file():
+                    lighting_overrides = extract_cutscene_lighting_overrides([function], candidate.read_bytes())
+                    break
         programs.append({
             "id": program_id,
-            "disc": manifest.get("source", {}).get("disc", 1),
-            "area": require_text(route.get("area"), f"{cutscene_id} area").upper(),
+            "disc": disc_num,
+            "area": area_code,
             "entryFunction": entry_function,
             "functions": [function],
             **({"staticStrings": static_strings} if static_strings else {}),
+            **({"lightingOverrides": lighting_overrides} if lighting_overrides else {}),
             "scriptedInteractions": [],
             "operation013eStaticBindings": [{
                 "slot": slot,

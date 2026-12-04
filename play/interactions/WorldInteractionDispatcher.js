@@ -263,6 +263,8 @@ export class WorldInteractionDispatcher {
       if (horizontalDistance(actorPosition, targets.cinemaSeat.position)
         <= INTERACTION_DISTANCE) {
         this.interactions.cinemaSeat.enter(targets.cinemaSeat);
+      } else {
+        this.interactions.inspectable?.showHint?.("Move closer to sit.");
       }
       return true;
     }
@@ -404,13 +406,29 @@ export class WorldInteractionDispatcher {
           inspectable,
           objectTag,
         )) {
+          if (this.interactions.telephone?.canHandle(inspectable)) {
+            void this.interactions.telephone.enter(inspectable);
+            return;
+          }
+          if (this.interactions.kittenCare?.canHandle(inspectable, this.getWorld?.())) {
+            this.interactions.kittenCare.interact(inspectable);
+            return;
+          }
           const area = this.getWorld?.()?.nativeArea;
-          const result = this.worldActionVignettes?.triggerForTarget(area, {
+          const targetInfo = {
             objectTag,
             model: inspectable.root?._filename || "",
             root: inspectable.root,
             label: inspectable.label || inspectable.hint || "",
-          });
+          };
+          const matchedVignette = this.worldActionVignettes?.resolve?.(area, targetInfo);
+          const prefers3DInspection = (
+            matchedVignette?.id === "jomo-pickup-low"
+            && Boolean(this.interactions.inspectable?.itemInspection?.canInspect?.(inspectable))
+          );
+          const result = prefers3DInspection
+            ? { played: false }
+            : this.worldActionVignettes?.triggerForTarget(area, targetInfo);
           if (!result?.played) {
             this.interactions.inspectable.inspect(inspectable);
           }

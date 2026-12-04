@@ -10,6 +10,11 @@ import {
   mt5BrowserRotation,
   setSourceOrderRotation,
 } from "../../src/Mt5InteractionRotation.js";
+import {
+  composeNativePropAttachmentMatrix,
+  nativeControllerIdForHandSide,
+  resolveActorAttachmentParentMatrix,
+} from "../../src/NativePropAttachmentBindings.js";
 
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
 
@@ -220,10 +225,38 @@ export class NativeAseqAttachedObjectRuntime {
           throw new TypeError(`${actorTag} attachment frame must be non-negative`);
         }
         const action = attachment.action === "detach" ? "detach" : "attach";
-        if (
-          action === "attach"
-          && (!Number.isSafeInteger(attachment?.controlId) || attachment.controlId < 0)
-        ) throw new TypeError(`${actorTag} attachment control must be non-negative`);
+        const hasControlId = Number.isSafeInteger(attachment?.controlId) && attachment.controlId >= 0;
+        const hasRenderKey = Number.isInteger(attachment?.renderKey);
+        const hasHandBoneId = Number.isInteger(attachment?.handBoneId)
+          && attachment.handBoneId >= 0 && attachment.handBoneId < 71;
+        const handSide = attachment?.handSide === "left" || attachment?.handSide === "right"
+          ? attachment.handSide
+          : null;
+        if (action === "attach") {
+          if (attachment?.controlId !== undefined && !hasControlId) {
+            throw new TypeError(`${actorTag} attachment control must be non-negative`);
+          }
+          if (attachment?.handBoneId !== undefined && (!hasHandBoneId || (!handSide && !hasControlId))) {
+            throw new TypeError(`${actorTag} attachment hand bone requires a valid bone ID and side`);
+          }
+          if (!hasControlId && !hasRenderKey && !hasHandBoneId) {
+            throw new TypeError(`${actorTag} attachment control must be non-negative`);
+          }
+        }
+        const resolvedControlId = hasControlId
+          ? attachment.controlId
+          : (hasHandBoneId && handSide ? nativeControllerIdForHandSide(handSide) : null);
+        const handCorrection = action === "attach" && attachment?.handCorrection
+          ? Object.freeze({
+              ...attachment.handCorrection,
+              ...(attachment.handCorrection.translation
+                ? { translation: requireVector(attachment.handCorrection.translation, `${actorTag} hand correction translation`) }
+                : {}),
+              ...(attachment.handCorrection.rotationRaw
+                ? { rotationRaw: requireFixedTurnVector(attachment.handCorrection.rotationRaw, `${actorTag} hand correction rotation`) }
+                : {}),
+            })
+          : null;
         const binding = Object.freeze({
           actorTag,
           action,
@@ -233,7 +266,11 @@ export class NativeAseqAttachedObjectRuntime {
             attachment.parentActorTag,
             `${actorTag} attachment parent`,
           ) : null,
-          controlId: action === "attach" ? attachment.controlId : null,
+          controlId: action === "attach" ? resolvedControlId : null,
+          renderKey: action === "attach" && hasRenderKey ? attachment.renderKey : null,
+          handBoneId: action === "attach" && hasHandBoneId ? attachment.handBoneId : null,
+          handSide: action === "attach" ? handSide : null,
+          handCorrection,
           translation: action === "attach" ? requireVector(
             attachment.translation,
             `${actorTag} attachment translation`,
@@ -460,26 +497,26 @@ export class NativeAseqAttachedObjectRuntime {
       const record = this.objects.get(binding.actorTag);
       const authDriven = record?.sceneObject && this.active.authoredActors.has(binding.actorTag);
       if (binding.action === "detach") {
-        if (!authDriven && !worldPosesByActor.has(binding.actorTag)) record?.root.setEnabled(false);
+        if (!authDriven && !worldPosesByActor.has(binding.actorTag)) {
+          if (record && !record.sceneObject) record.root.parent = record.snapshot.parent;
+          record?.root.setEnabled(false);
+        }
         if (record) applied += 1;
         continue;
       }
       const parent = this.resolveActor(binding.parentActorTag);
-      const nodes = parent?.model?.latestControllerFamily?.nodes?.filter(
-        node => node.type === binding.controlId,
-      ) || [];
-      const parentMatrix = nodes.length === 1
-        ? parent.model.latestControllerMatrices?.[nodes[0].index]
-        : null;
+      const parentMatrix = resolveActorAttachmentParentMatrix(parent, binding);
       const parentRenderRoot = parent?.model?.renderRoot;
-      if (!record || !parentRenderRoot || !(Array.isArray(parentMatrix)||ArrayBuffer.isView(parentMatrix)) || parentMatrix.length !== 16) {
+      if (!record || !parentRenderRoot || !parentMatrix) {
         record?.root.setEnabled(false);
         continue;
       }
-      const sourceMatrix = Mt5Loader.rowMultiply(
-        localAttachmentMatrix(binding),
+      const sourceMatrix = composeNativePropAttachmentMatrix({
         parentMatrix,
-      );
+        translation: binding.translation,
+        rotationRaw: binding.rotationRaw,
+        handCorrection: binding.handCorrection,
+      });
       const wasVisible = record.root.isEnabled();
       // Controllers are source-model-local, not actor-local. The shared X
       // conversion puts them in the mirrored character's render-root space;
