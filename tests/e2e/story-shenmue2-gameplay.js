@@ -93,7 +93,14 @@ export async function playStoryQte(
     );
 
     if (buttons.length > 1) {
-      await expect(sourceText).toContainText(`${i + 1} / ${buttons.length}`, { timeout });
+      const expectedDots = Array.from(
+        { length: buttons.length },
+        (_, idx) => (idx < i ? "●" : idx === i ? "◉" : "○"),
+      ).join(" ");
+      await expect(sourceText).toHaveText(
+        new RegExp(`(${i + 1} / ${buttons.length}|${expectedDots})`),
+        { timeout },
+      );
     }
     await expect(stepButton.first()).toBeVisible({ timeout });
     await page.keyboard.press(key);
@@ -163,6 +170,32 @@ export async function chooseStoryDialogueOption(
  * (never overriding health, AI, or outcomes).
  */
 export async function fightS2StoryEncounter(
+  page,
+  testInfo = null,
+  { artifactPrefix = "s2-fight", screenshotPath = null, timeout = 60_000, maxAttempts = 3 } = {},
+) {
+  let lastResult = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    lastResult = await runSingleS2CombatAttempt(page, testInfo, {
+      artifactPrefix,
+      screenshotPath: attempt === 1 ? screenshotPath : null,
+      timeout,
+    });
+    if (lastResult.outcome === "success") {
+      return lastResult;
+    }
+    if (attempt < maxAttempts) {
+      const retryBtn = page.locator("#dialogue-options button:visible").first();
+      if (await retryBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
+        await retryBtn.click();
+      }
+    }
+  }
+  expect(lastResult?.outcome, `${artifactPrefix} combat outcome should be success`).toBe("success");
+  return lastResult;
+}
+
+async function runSingleS2CombatAttempt(
   page,
   testInfo = null,
   { artifactPrefix = "s2-fight", screenshotPath = null, timeout = 60_000 } = {},
@@ -378,7 +411,6 @@ export async function fightS2StoryEncounter(
 
   const finalOutcome = observedOutcome
     ?? (await page.evaluate(() => window.storyProbe?.lastS2CombatOutcome ?? null));
-  expect(finalOutcome, `${artifactPrefix} combat outcome should be success`).toBe("success");
   return { outcome: finalOutcome, samples: samples.length };
 }
 

@@ -2150,6 +2150,7 @@ function createPlayRuntime() {
         animateShoeTurn: false,
       });
       spatialActionTriggers.reset(world?.id ?? null, position ?? null);
+      travelTransitions.resetBoundary(world?.id ?? null, position ?? null);
     },
     setInteractionMetadata: (...args) => interactionAssembly.setMetadata(...args),
     poolRuntime,

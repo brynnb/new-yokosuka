@@ -412,10 +412,11 @@ function createShenmue2MeshCollision({
       `native_fldd_${definition.area}_${definition.fieldId}_${group.behavior}`,
       scene,
     );
+    const isTerrain = group.behavior === "terrain-surface";
     applyCpuOnlyCollisionGeometry(mesh, scene, positions, indices);
     mesh.isVisible = false;
     mesh.visibility = 0;
-    mesh.isPickable = false;
+    mesh.isPickable = isTerrain;
     mesh.checkCollisions = nativeCollisionBehaviorBlocksPlayer(group.behavior);
     mesh.computeWorldMatrix(true);
     mesh.freezeWorldMatrix();
@@ -438,10 +439,10 @@ function createShenmue2MeshCollision({
       nativeCollisionSegmentYRanges: group.segmentYRanges,
       nativeCollisionSegmentFaceIndices: group.segmentFaceIndices,
       sourceModel: `${definition.area}/MAPINFO.BIN FLDD`,
-      // Match S1: visual MAP geometry supplies walkable terrain height while
-      // native collision supplies blocking semantics. Stair/elevation handoff
-      // faces remain available to debugging without becoming physical walls.
-      terrain: false,
+      // Expose Shenmue II FLDD terrain faces as walkable terrain support so
+      // visual MAP tile seams (e.g., South Carmain Quarter) never drop players
+      // into the void while keeping blocking/stair semantics intact.
+      terrain: isTerrain,
       cameraBlocker: false,
     };
     currentMeshes.push(mesh);

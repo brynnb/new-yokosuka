@@ -19,7 +19,7 @@ import { prepareDevYarnCompiler } from "./dev-yarn-compiler.mjs";
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const serverRepoRoot = resolve(
-  process.env.NEW_YOKOSUKA_S2_SERVER_REPO || "/home/brynn/Code/new-yokosuka-server-shenmue2",
+  process.env.NEW_YOKOSUKA_S2_SERVER_REPO || join(projectRoot, "..", "new-yokosuka-server"),
 );
 const serverBinary = resolve(
   process.env.NEW_YOKOSUKA_S2_SERVER_BINARY || join(serverRepoRoot, ".build", "new-yokosuka-server"),
