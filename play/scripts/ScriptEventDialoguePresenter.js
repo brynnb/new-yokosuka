@@ -548,6 +548,10 @@ export class ScriptEventDialoguePresenter {
     this.requestId += 1;
     this.releaseAudio();
     this.clearOptions();
+    this.dom.speaker.textContent = "";
+    this.dom.sourceText.textContent = "";
+    this.dom.japaneseText.textContent = "";
+    this.dom.japaneseText.hidden = true;
     this.dom.root.hidden = true;
     this.dom.root.setAttribute("aria-hidden", "true");
     if (!keepTalkCamera) this.onHide();

@@ -228,14 +228,26 @@ export class NativeAseqAudioPresentation {
     for (const record of [...this.active.elements]) record.release();
     this.active.cues.clear();
     this.active = null;
-    if (this.voicePresentation?.end(owner) !== true && this.voicePresentation) {
-      return false;
+    if (this.voicePresentation) {
+      if (this.voicePresentation.end(owner) !== true) {
+        this.voicePresentation.hide?.();
+        return false;
+      }
     }
+    return true;
+  }
+
+  reset() {
+    if (this.active) this.end(this.active.owner);
+    this.voicePresentation?.reset?.();
+    if (!this.voicePresentation?.reset) this.voicePresentation?.hide?.();
     return true;
   }
 
   dispose() {
     if (this.active) this.end(this.active.owner);
+    if (this.voicePresentation?.reset) this.voicePresentation.reset();
+    else this.voicePresentation?.hide?.();
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.unsubscribeRecovery?.();

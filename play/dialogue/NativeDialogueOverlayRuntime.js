@@ -199,6 +199,10 @@ export class NativeDialogueOverlayRuntime {
   }
 
   hideOverlay() {
+    this.dom.speaker.textContent = "";
+    this.dom.sourceText.textContent = "";
+    this.dom.japaneseText.textContent = "";
+    this.dom.japaneseText.hidden = true;
     this.dom.root.hidden = true;
     this.dom.root.setAttribute("aria-hidden", "true");
   }

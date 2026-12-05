@@ -261,6 +261,59 @@ const jomoHawkMotionUrl = runtimeAssetUrl("play/assets/introduction/op02/M_TORI.
 import op00AudioManifest from "../../public/audio/world/op00/manifest.json";
 import op02ActivityManifest from "../assets/introduction/op02/manifest.json";
 import op02AudioManifest from "../../public/audio/world/op02/manifest.json";
+import shenmue2OpeningArrivalManifest from "../assets/shenmue2/opening-arrival/manifest.json";
+import shenmue2OpeningArrivalAudio from "../../public/audio/world/shenmue2-opening-arrival/manifest.json";
+import shenmue2BagTheftManifest from "../assets/shenmue2/bag-theft/manifest.json";
+import shenmue2BagTheftAudio from "../../public/audio/world/shenmue2-bag-theft/manifest.json";
+import shenmue2WongChaseManifest from "../assets/shenmue2/wong-chase/manifest.json";
+import shenmue2WongChaseAudio from "../../public/audio/world/shenmue2-wong-chase/manifest.json";
+import shenmue2GuestHouseManifest from "../assets/shenmue2/guest-house/manifest.json";
+import shenmue2GuestHouseAudio from "../../public/audio/world/shenmue2-guest-house/manifest.json";
+import shenmue2YanTinManifest from "../assets/shenmue2/yan-tin/manifest.json";
+import shenmue2YanTinAudio from "../../public/audio/world/shenmue2-yan-tin/manifest.json";
+import shenmue2ManMoTempleManifest from "../assets/shenmue2/man-mo-temple/manifest.json";
+import shenmue2ManMoTempleAudio from "../../public/audio/world/shenmue2-man-mo-temple/manifest.json";
+import shenmue2DaYuanManifest from "../assets/shenmue2/da-yuan/manifest.json";
+import shenmue2DaYuanAudio from "../../public/audio/world/shenmue2-da-yuan/manifest.json";
+import shenmue2WudeJianminManifest from "../assets/shenmue2/wude-jianmin/manifest.json";
+import shenmue2WudeJianminAudio from "../../public/audio/world/shenmue2-wude-jianmin/manifest.json";
+import shenmue2WudeZhangyuManifest from "../assets/shenmue2/wude-zhangyu/manifest.json";
+import shenmue2WudeZhangyuAudio from "../../public/audio/world/shenmue2-wude-zhangyu/manifest.json";
+import shenmue2WudeZhoushanManifest from "../assets/shenmue2/wude-zhoushan/manifest.json";
+import shenmue2WudeZhoushanAudio from "../../public/audio/world/shenmue2-wude-zhoushan/manifest.json";
+import shenmue2WudeGuixiangManifest from "../assets/shenmue2/wude-guixiang/manifest.json";
+import shenmue2WudeGuixiangAudio from "../../public/audio/world/shenmue2-wude-guixiang/manifest.json";
+import shenmue2ManMoChoresManifest from "../assets/shenmue2/man-mo-chores/manifest.json";
+import shenmue2ManMoChoresAudio from "../../public/audio/world/shenmue2-man-mo-chores/manifest.json";
+import shenmue2DaYuanEndingManifest from "../assets/shenmue2/da-yuan-ending/manifest.json";
+import shenmue2DaYuanEndingAudio from "../../public/audio/world/shenmue2-da-yuan-ending/manifest.json";
+import shenmue2ChawanSignManifest from "../assets/shenmue2/chawan-sign/manifest.json";
+import shenmue2ChawanSignAudio from "../../public/audio/world/shenmue2-chawan-sign/manifest.json";
+import shenmue2AiringBooksManifest from "../assets/shenmue2/airing-books/manifest.json";
+import shenmue2AiringBooksAudio from "../../public/audio/world/shenmue2-airing-books/manifest.json";
+import shenmue2ManMoBistroManifest from "../assets/shenmue2/man-mo-bistro/manifest.json";
+import shenmue2ManMoBistroAudio from "../../public/audio/world/shenmue2-man-mo-bistro/manifest.json";
+import shenmue2BeverlyHillsWharfManifest from "../assets/shenmue2/beverly-hills-wharf/manifest.json";
+import shenmue2BeverlyHillsWharfAudio from "../../public/audio/world/shenmue2-beverly-hills-wharf/manifest.json";
+import shenmue2RenOfTheHeavensManifest from "../assets/shenmue2/ren-of-the-heavens/manifest.json";
+import shenmue2RenOfTheHeavensAudio from "../../public/audio/world/shenmue2-ren-of-the-heavens/manifest.json";
+import shenmue2KowloonArrivalManifest from "../assets/shenmue2/kowloon-arrival/manifest.json";
+import shenmue2KowloonArrivalAudio from "../../public/audio/world/shenmue2-kowloon-arrival/manifest.json";
+import shenmue2KowloonRensHideoutManifest from "../assets/shenmue2/kowloon-rens-hideout/manifest.json";
+import shenmue2KowloonRensHideoutAudio from "../../public/audio/world/shenmue2-kowloon-rens-hideout/manifest.json";
+import shenmue2KowloonYuansRoomManifest from "../assets/shenmue2/kowloon-yuans-room/manifest.json";
+import shenmue2KowloonYuansRoomAudio from "../../public/audio/world/shenmue2-kowloon-yuans-room/manifest.json";
+import shenmue2KowloonYuandaZhuManifest from "../assets/shenmue2/kowloon-yuanda-zhu/manifest.json";
+import shenmue2KowloonYuandaZhuAudio from "../../public/audio/world/shenmue2-kowloon-yuanda-zhu/manifest.json";
+import shenmue2KowloonYellowHeadRooftopManifest from "../assets/shenmue2/kowloon-yellow-head-rooftop/manifest.json";
+import shenmue2KowloonYellowHeadRooftopAudio from "../../public/audio/world/shenmue2-kowloon-yellow-head-rooftop/manifest.json";
+import shenmue2GuilinLanghuishanManifest from "../assets/shenmue2/guilin-langhuishan/manifest.json";
+import shenmue2GuilinLanghuishanAudio from "../../public/audio/world/shenmue2-guilin-langhuishan/manifest.json";
+import shenmue2GuilinPathToBailuManifest from "../assets/shenmue2/guilin-path-to-bailu/manifest.json";
+import shenmue2GuilinPathToBailuAudio from "../../public/audio/world/shenmue2-guilin-path-to-bailu/manifest.json";
+import shenmue2GuilinShenhuasHouseManifest from "../assets/shenmue2/guilin-shenhuas-house/manifest.json";
+import shenmue2GuilinShenhuasHouseAudio from "../../public/audio/world/shenmue2-guilin-shenhuas-house/manifest.json";
+import shenmue2PropsAndHandsIndex from "../assets/shenmue2/props-and-hands-index.json";
 import {
   createNativeActivityActorCatalog,
 } from "../events/NativeActivityActorCatalog.js";
@@ -1674,10 +1727,540 @@ const EVERYDAY_CUTSCENE_PACKAGES = Object.freeze([
   }),
 ]);
 
+function shenmue2LocalMt7Actor({
+  label,
+  modelCode,
+  modelFile,
+  textureFile = null,
+}) {
+  return Object.freeze({
+    label,
+    modelCode,
+    assetPath: `shenmue2/models/${modelFile}`,
+    ...(textureFile ? { textureAssetPath: `shenmue2/textures/${textureFile}` } : {}),
+    browserFilename: modelFile,
+    assetFormat: "MT7",
+    characterScale: 1,
+  });
+}
+
+function shenmue2RuntimeMt7Actor({
+  label,
+  modelCode,
+  assetPath,
+  textureAssetPath = null,
+}) {
+  return Object.freeze({
+    label,
+    modelCode,
+    assetPath,
+    ...(textureAssetPath ? { textureAssetPath } : {}),
+    browserFilename: assetPath.split("/").pop(),
+    assetFormat: "MT7",
+    characterScale: 1,
+  });
+}
+
+const SHENMUE2_ACTOR_RYO = shenmue2LocalMt7Actor({
+  label: "Ryo Hazuki",
+  modelCode: "RYO_M",
+  modelFile: "S2DC_D1_AK00_MFW0_RYO_M.MT7",
+  textureFile: "S2DC_D1_AK00_MFW0_textures.bin",
+});
+
+const SHENMUE2_ACTOR_SHENHUA = shenmue2LocalMt7Actor({
+  label: "Shenhua Ling",
+  modelCode: "SIN_W",
+  modelFile: "S2DC_D1_GLOBAL_SCENE_01_MODEL_CHARA_SIN_W.MT7",
+});
+
+const SHENMUE2_ACTOR_HAWK = shenmue2LocalMt7Actor({
+  label: "Hawk",
+  modelCode: "TAKA2HIT",
+  modelFile: "S2DC_D1_OP02_MPK00_TAKA2HIT.MT7",
+  textureFile: "S2DC_D1_OP02_MPK00_textures.bin",
+});
+
+const SHENMUE2_ACTOR_JOY = shenmue2RuntimeMt7Actor({
+  label: "Joy",
+  modelCode: "JOY_M",
+  assetPath: "play/assets/shenmue2-characters/JOY_M.CHRM",
+  textureAssetPath: "play/assets/shenmue2-characters/JOY_M_textures.bin",
+});
+
+const SHENMUE2_ACTOR_WONG = shenmue2RuntimeMt7Actor({
+  label: "Wong",
+  modelCode: "WON_M",
+  assetPath: "play/assets/shenmue2-characters/WON_M.CHRM",
+  textureAssetPath: "play/assets/shenmue2-characters/WON_M_textures.bin",
+});
+
+function shenmue2AssetUrl(assetPath) {
+  if (assetPath.startsWith("shenmue2/")) return `/${assetPath}`;
+  if (assetPath.startsWith("play/assets/shenmue2/")) return `/${assetPath}`;
+  return runtimeAssetUrl(assetPath);
+}
+
+function shenmue2StoryCutscenePackage({
+  id,
+  packKey,
+  worldId,
+  manifest,
+  audioManifest,
+  packageActors,
+}) {
+  const indexedPack = shenmue2PropsAndHandsIndex?.packs?.[packKey] || {};
+  const mergedPackageActors = {
+    ...(indexedPack.packageActors || {}),
+    ...packageActors,
+  };
+  const normalizedPackageActors = Object.freeze(
+    Object.fromEntries(
+      Object.entries(mergedPackageActors).map(([tag, actor]) => [tag.toUpperCase(), actor]),
+    ),
+  );
+  const normalizedSceneObjects = Object.freeze(
+    Object.fromEntries(
+      Object.entries(indexedPack.sceneObjects || {}).map(([tag, obj]) => [
+        tag.toUpperCase(),
+        Object.freeze({
+          model: obj.model,
+          assetPath: obj.assetPath,
+          ...(obj.textureAssetPath ? { textureAssetPath: obj.textureAssetPath } : {}),
+          browserFilename: obj.browserFilename,
+          assetFormat: obj.assetFormat || "MT7",
+        }),
+      ]),
+    ),
+  );
+  const normalizedHandAssets = Object.freeze(
+    Object.fromEntries(
+      Object.entries(indexedPack.handAssets || {}).map(([tag, hand]) => [
+        tag.toUpperCase(),
+        Object.freeze({
+          ...hand,
+          assetFormat: hand.assetFormat || "MT7",
+        }),
+      ]),
+    ),
+  );
+  const ownedTags = new Set([
+    ...Object.keys(normalizedPackageActors),
+    ...Object.keys(normalizedSceneObjects),
+  ]);
+  const ignoredActorTags = Object.freeze(
+    (manifest.actorTags || [])
+      .map(tag => String(tag || "").toUpperCase())
+      .filter(tag => tag && !ownedTags.has(tag)),
+  );
+  const assetEntries = new Map();
+  const addAsset = (path) => {
+    if (typeof path === "string" && path.trim() && !assetEntries.has(path)) {
+      assetEntries.set(path, shenmue2AssetUrl(path));
+    }
+  };
+  for (const output of manifest.outputs || []) addAsset(output?.path);
+  for (const bank of manifest.motionBanks || []) addAsset(bank?.path);
+  for (const actor of Object.values(normalizedPackageActors)) {
+    addAsset(actor.assetPath);
+    addAsset(actor.textureAssetPath);
+  }
+  for (const obj of Object.values(normalizedSceneObjects)) {
+    addAsset(obj.assetPath);
+    addAsset(obj.textureAssetPath);
+  }
+  for (const hand of Object.values(normalizedHandAssets)) {
+    addAsset(hand.textureAssetPath);
+    addAsset(typeof hand.left === "string" ? hand.left : hand.left?.assetPath);
+    addAsset(typeof hand.right === "string" ? hand.right : hand.right?.assetPath);
+  }
+  const normalizedManifest = Object.freeze({
+    ...manifest,
+    game: "s2",
+    motionFormat: "s2-mot",
+    activities: Object.freeze(
+      (manifest.scenes || []).map(scene => Object.freeze({
+        ...scene,
+        primaryPointer: 0,
+        secondaryPointer: 0,
+        binding: Object.freeze({
+          primaryPointer: 0,
+          secondaryPointer: 0,
+        }),
+      })),
+    ),
+  });
+  return Object.freeze({
+    id,
+    worldId,
+    game: "s2",
+    motionFormat: "s2-mot",
+    actorDefinitions: Object.freeze([]),
+    actorTags: Object.freeze(manifest.actorTags),
+    actors: Object.freeze({
+      playerActorCode: null,
+      requirePlayer: false,
+      preservePlayerOnComplete: false,
+      ignoredActorTags,
+    }),
+    assets: Object.freeze(Object.fromEntries(assetEntries)),
+    environment: Object.freeze({
+      packageActors: normalizedPackageActors,
+      ...(Object.keys(normalizedSceneObjects).length > 0
+        ? { sceneObjects: normalizedSceneObjects }
+        : {}),
+    }),
+    ...(Object.keys(normalizedHandAssets).length > 0
+      ? { presentation: Object.freeze({ handAssets: normalizedHandAssets }) }
+      : {}),
+    playback: Object.freeze({
+      game: "s2",
+      motionFormat: "s2-mot",
+      manifest: normalizedManifest,
+      ...(audioManifest ? { audioManifest } : {}),
+    }),
+  });
+}
+
+const SHENMUE2_STORY_CUTSCENE_PACKAGES = Object.freeze([
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/opening-arrival",
+    packKey: "opening-arrival",
+    worldId: "s2ar01",
+    manifest: shenmue2OpeningArrivalManifest,
+    audioManifest: shenmue2OpeningArrivalAudio,
+    packageActors: {
+      SIN_: SHENMUE2_ACTOR_SHENHUA,
+      A350: SHENMUE2_ACTOR_HAWK,
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/bag-theft",
+    packKey: "bag-theft",
+    worldId: "s2ar02",
+    manifest: shenmue2BagTheftManifest,
+    audioManifest: shenmue2BagTheftAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+      JOP_: SHENMUE2_ACTOR_JOY,
+      WON_: SHENMUE2_ACTOR_WONG,
+      HTK_: shenmue2LocalMt7Actor({
+        label: "Heavens Thug",
+        modelCode: "PG1_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_901_PG1_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_901_textures.bin",
+      }),
+      GOI_: shenmue2LocalMt7Actor({
+        label: "Heavens Thug",
+        modelCode: "PG2_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_902_PG2_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_902_textures.bin",
+      }),
+      UNH_: shenmue2LocalMt7Actor({
+        label: "Heavens Thug",
+        modelCode: "PG3_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_903_PG3_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_903_textures.bin",
+      }),
+      SHI_: shenmue2LocalMt7Actor({
+        label: "Heavens Thug",
+        modelCode: "PG4_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_904_PG4_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_904_textures.bin",
+      }),
+      CLJ_: shenmue2LocalMt7Actor({
+        label: "Cool Z",
+        modelCode: "MM2_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_912_MM2_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_912_textures.bin",
+      }),
+      LLY_: shenmue2LocalMt7Actor({
+        label: "Larry",
+        modelCode: "MM3_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_913_MM3_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_913_textures.bin",
+      }),
+      SAM_: shenmue2LocalMt7Actor({
+        label: "Sam",
+        modelCode: "MM4_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_914_MM4_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_914_textures.bin",
+      }),
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/wong-chase",
+    packKey: "wong-chase",
+    worldId: "s2ar02",
+    manifest: shenmue2WongChaseManifest,
+    audioManifest: shenmue2WongChaseAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+      WON_: SHENMUE2_ACTOR_WONG,
+      CLJ_: shenmue2LocalMt7Actor({
+        label: "Cool Z",
+        modelCode: "MM2_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_912_MM2_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_912_textures.bin",
+      }),
+      LLY_: shenmue2LocalMt7Actor({
+        label: "Larry",
+        modelCode: "MM3_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_913_MM3_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_913_textures.bin",
+      }),
+      SAM_: shenmue2LocalMt7Actor({
+        label: "Sam",
+        modelCode: "MM4_L",
+        modelFile: "S2DC_D1_PACK_GACHA_GACH_914_MM4_L.MT7",
+        textureFile: "S2DC_D1_PACK_GACHA_GACH_914_textures.bin",
+      }),
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/guest-house",
+    packKey: "guest-house",
+    worldId: "s2wsy0",
+    manifest: shenmue2GuestHouseManifest,
+    audioManifest: shenmue2GuestHouseAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+      JOP_: SHENMUE2_ACTOR_JOY,
+      TNZ_: shenmue2LocalMt7Actor({
+        label: "Guest House Clerk",
+        modelCode: "YAN_L",
+        modelFile: "S2DC_D1_PACK_SUISYO_YAN_L.MT7",
+        textureFile: "S2DC_D1_PACK_SUISYO_textures.bin",
+      }),
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/yan-tin",
+    packKey: "yan-tin",
+    worldId: "s2wka0",
+    manifest: shenmue2YanTinManifest,
+    audioManifest: shenmue2YanTinAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/man-mo-temple",
+    packKey: "man-mo-temple",
+    worldId: "s2wb01",
+    manifest: shenmue2ManMoTempleManifest,
+    audioManifest: shenmue2ManMoTempleAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/da-yuan",
+    packKey: "da-yuan",
+    worldId: "s2wta0",
+    manifest: shenmue2DaYuanManifest,
+    audioManifest: shenmue2DaYuanAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/wude-jianmin",
+    packKey: "wude-jianmin",
+    worldId: "s2wk00",
+    manifest: shenmue2WudeJianminManifest,
+    audioManifest: shenmue2WudeJianminAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/wude-zhangyu",
+    packKey: "wude-zhangyu",
+    worldId: "s2wn00",
+    manifest: shenmue2WudeZhangyuManifest,
+    audioManifest: shenmue2WudeZhangyuAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/wude-zhoushan",
+    packKey: "wude-zhoushan",
+    worldId: "s2wesm",
+    manifest: shenmue2WudeZhoushanManifest,
+    audioManifest: shenmue2WudeZhoushanAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/wude-guixiang",
+    packKey: "wude-guixiang",
+    worldId: "s2wk00",
+    manifest: shenmue2WudeGuixiangManifest,
+    audioManifest: shenmue2WudeGuixiangAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/man-mo-chores",
+    packKey: "man-mo-chores",
+    worldId: "s2wb01",
+    manifest: shenmue2ManMoChoresManifest,
+    audioManifest: shenmue2ManMoChoresAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/da-yuan-ending",
+    packKey: "da-yuan-ending",
+    worldId: "s2wta0",
+    manifest: shenmue2DaYuanEndingManifest,
+    audioManifest: shenmue2DaYuanEndingAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/chawan-sign",
+    packKey: "chawan-sign",
+    worldId: "s2wt00",
+    manifest: shenmue2ChawanSignManifest,
+    audioManifest: shenmue2ChawanSignAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/airing-books",
+    packKey: "airing-books",
+    worldId: "s2d2wbbk",
+    manifest: shenmue2AiringBooksManifest,
+    audioManifest: shenmue2AiringBooksAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/man-mo-bistro",
+    packKey: "man-mo-bistro",
+    worldId: "s2d2tofb",
+    manifest: shenmue2ManMoBistroManifest,
+    audioManifest: shenmue2ManMoBistroAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/beverly-hills-wharf",
+    packKey: "beverly-hills-wharf",
+    worldId: "s2d2ab00",
+    manifest: shenmue2BeverlyHillsWharfManifest,
+    audioManifest: shenmue2BeverlyHillsWharfAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/ren-of-the-heavens",
+    packKey: "ren-of-the-heavens",
+    worldId: "s2d2ak00",
+    manifest: shenmue2RenOfTheHeavensManifest,
+    audioManifest: shenmue2RenOfTheHeavensAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/kowloon-arrival",
+    packKey: "kowloon-arrival",
+    worldId: "s2d3q100",
+    manifest: shenmue2KowloonArrivalManifest,
+    audioManifest: shenmue2KowloonArrivalAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/kowloon-rens-hideout",
+    packKey: "kowloon-rens-hideout",
+    worldId: "s2d3qrr0",
+    manifest: shenmue2KowloonRensHideoutManifest,
+    audioManifest: shenmue2KowloonRensHideoutAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/kowloon-yuans-room",
+    packKey: "kowloon-yuans-room",
+    worldId: "s2d3qedj",
+    manifest: shenmue2KowloonYuansRoomManifest,
+    audioManifest: shenmue2KowloonYuansRoomAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/kowloon-yuanda-zhu",
+    packKey: "kowloon-yuanda-zhu",
+    worldId: "s2d3qdkj",
+    manifest: shenmue2KowloonYuandaZhuManifest,
+    audioManifest: shenmue2KowloonYuandaZhuAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/kowloon-yellow-head-rooftop",
+    packKey: "kowloon-yellow-head-rooftop",
+    worldId: "s2d3qfrr",
+    manifest: shenmue2KowloonYellowHeadRooftopManifest,
+    audioManifest: shenmue2KowloonYellowHeadRooftopAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/guilin-langhuishan",
+    packKey: "guilin-langhuishan",
+    worldId: "s2d4krh1",
+    manifest: shenmue2GuilinLanghuishanManifest,
+    audioManifest: shenmue2GuilinLanghuishanAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/guilin-path-to-bailu",
+    packKey: "guilin-path-to-bailu",
+    worldId: "s2d4kww1",
+    manifest: shenmue2GuilinPathToBailuManifest,
+    audioManifest: shenmue2GuilinPathToBailuAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+  shenmue2StoryCutscenePackage({
+    id: "shenmue2/guilin-shenhuas-house",
+    packKey: "guilin-shenhuas-house",
+    worldId: "s2d4ksh1",
+    manifest: shenmue2GuilinShenhuasHouseManifest,
+    audioManifest: shenmue2GuilinShenhuasHouseAudio,
+    packageActors: {
+      RYO_: SHENMUE2_ACTOR_RYO,
+    },
+  }),
+]);
+
 // Keep the original MSKA preview untouched. Story mode adds the preceding
 // SA1116 conversation uses the room director's camera sequence in Story.
 const firstDojoBase = SOURCE_CUTSCENE_PACKAGES.find(definition => definition.id === "mska");
-export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAGES, ...EVERYDAY_CUTSCENE_PACKAGES, Object.freeze({
+export const NATIVE_CUTSCENE_PACKAGES = Object.freeze([...SOURCE_CUTSCENE_PACKAGES, ...EVERYDAY_CUTSCENE_PACKAGES, ...SHENMUE2_STORY_CUTSCENE_PACKAGES, Object.freeze({
   // YQ14 uses Dobuita's original global coordinates. Story encounters reuse
   // this package in the live street; the isolated viewer preview stays intact.
   ...SOURCE_CUTSCENE_PACKAGES.find(definition=>definition.id==="yq14"),

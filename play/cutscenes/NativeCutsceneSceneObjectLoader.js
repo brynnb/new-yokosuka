@@ -1,5 +1,6 @@
 import { getStandaloneTexturePack, getTexturePack } from "../../src/assetLoader.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
+import { Mt7Loader } from "../../src/Mt7Loader.js";
 import { Color3, Constants, TransformNode } from "@babylonjs/core";
 import { configureMt5TexturePack } from "../assets/configureMt5TexturePack.js";
 
@@ -29,7 +30,16 @@ export function createNativeCutsceneSceneObjectLoader({ scene, loadAsset } = {})
   if (!scene || typeof loadAsset !== "function") {
     throw new TypeError("cutscene scene-object loader dependencies are incomplete");
   }
-  return async ({ actorTag, referenceOnly, assetPath, browserFilename, textureAssetPath, includeUntexturedGeometry, visualStyle }) => {
+  return async ({
+    actorTag,
+    referenceOnly,
+    assetPath,
+    browserFilename,
+    textureAssetPath,
+    includeUntexturedGeometry,
+    visualStyle,
+    assetFormat,
+  }) => {
     // Explicit non-rendered references still need owned transforms for AUTH
     // movement/camera cues. This is an authored choice, never a missing-asset fallback.
     if (referenceOnly) {
@@ -41,6 +51,19 @@ export function createNativeCutsceneSceneObjectLoader({ scene, loadAsset } = {})
       loadAsset(assetPath),
       textureAssetPath ? loadAsset(textureAssetPath) : Promise.resolve(null),
     ]);
+    if (assetFormat === "MT7") {
+      const loader = new Mt7Loader(scene);
+      const roots = loader.load(modelBuffer, configuredTexturePack || null, {
+        sourceFilename: browserFilename,
+        assetKind: "PROP",
+      });
+      configureNativeSceneObjectEffect(roots, visualStyle);
+      for (const root of roots) {
+        root._filename = browserFilename;
+        root._mt7Loader = loader;
+      }
+      return roots;
+    }
     const texturePack = configuredTexturePack || await getStandaloneTexturePack(
       browserFilename,
       modelBuffer,

@@ -122,21 +122,91 @@ test("Pigeon Cafe binds one native pivot to both rendered panel pieces", () => {
 });
 
 test("every extracted S2 door has a statically classified motion", () => {
+  const disc1Doors = catalog.transitions
+    .filter(({ source }) => !source.worldId.startsWith("s2d") && source.nativeDoor)
+    .map(({ source }) => source.nativeDoor);
+  assert.equal(disc1Doors.length, 39);
+  assert.equal(
+    disc1Doors.filter(({ motion }) => motion.type === "paired-sliding").length,
+    9,
+  );
+  assert.equal(
+    disc1Doors.filter(({ motion }) => motion.type === "hinged").length,
+    30,
+  );
   const doors = catalog.transitions
     .map(({ source }) => source.nativeDoor)
     .filter(Boolean);
-  assert.equal(doors.length, 17);
-  assert.equal(
-    doors.filter(({ motion }) => motion.type === "paired-sliding").length,
-    6,
-  );
-  assert.equal(
-    doors.filter(({ motion }) => motion.type === "hinged").length,
-    11,
-  );
+  assert.ok(doors.length >= 39);
   assert.ok(doors.every(({ motion }) => (
-    motion.sourceDirections.every((direction) => Math.abs(direction) === 1)
+    (motion.type === "paired-sliding" || motion.type === "hinged")
+    && motion.sourceDirections.every((direction) => Math.abs(direction) === 1)
   )));
+  const uniqueGroups = new Set(
+    catalog.transitions
+      .filter(({ source }) => source.nativeDoor)
+      .map(({ source }) => `${source.worldId}:${source.nativeDoor.groupNodeOffset}`),
+  );
+  assert.equal(uniqueGroups.size, doors.length);
+});
+
+test("expanded Disc 1 bindings cover single-leaf, DOORDAT-verified, paired-return, and timed-hour doors", () => {
+  const byId = new Map(catalog.transitions.map((t) => [t.id, t]));
+
+  // Single loose top-level interior door leaf
+  const akt0Exit = byId.get("s2-akt0-areatbl-1-to-ak00-93");
+  assert.equal(akt0Exit.source.nativeDoor.groupNodeOffset, "0x9c");
+  assert.deepEqual(akt0Exit.source.nativeDoor.panelNodeOffsets, ["0x9c"]);
+  assert.equal(akt0Exit.source.nativeDoor.motion.type, "hinged");
+
+  // Cross-map differing local door IDs resolved via DOORDAT1
+  const aky0Enter = byId.get("s2-ak00-areatbl-90-to-aky0-1");
+  const aky0Exit = byId.get("s2-aky0-areatbl-1-to-ak00-90");
+  assert.equal(aky0Enter.source.nativeDoor.binding, "doordat-door-nodes-to-prop-door");
+  assert.equal(aky0Enter.source.nativeDoor.controllerNodePairs[0].nodeId, "R124");
+  assert.equal(aky0Exit.source.nativeDoor.binding, "doordat-door-nodes-to-prop-door");
+  assert.equal(aky0Exit.source.nativeDoor.controllerNodePairs[0].nodeId, "R101");
+  assert.equal(aky0Enter.doorSchedule.closingTime, 2400);
+  assert.equal(aky0Enter.doorSchedule.lockConditions[0].flagId, 820);
+
+  // Newly bound paired-sliding doors
+  const wes1Enter = byId.get("s2-we00-areatbl-79-to-wes1-1");
+  const wes1Exit = byId.get("s2-wes1-areatbl-1-to-we00-79");
+  assert.equal(wes1Enter.source.nativeDoor.motion.type, "paired-sliding");
+  assert.equal(wes1Exit.source.nativeDoor.motion.type, "paired-sliding");
+  assert.deepEqual(
+    wes1Enter.source.nativeDoor.controllerNodePairs.map(({ nodeId }) => nodeId),
+    ["R725"],
+  );
+
+  // Generated return paired to exact exterior door position (Yan Tin Apartments)
+  const wka0Exit = byId.get("s2-wka0-areatbl-1-to-wk00-97-generated-return");
+  assert.equal(wka0Exit.source.nativeDoor.groupNodeOffset, "0x6f0");
+  assert.ok(wka0Exit.source.nativeDoor.matchDistance < 0.01);
+
+  // Come Over Guest House binds canonical reciprocal route cleanly with R214/R215
+  const wsy0Enter = byId.get("s2-ws00-areatbl-79-to-wsy0-1");
+  assert.equal(wsy0Enter.source.nativeDoor.groupNodeOffset, "0x234");
+  assert.deepEqual(
+    wsy0Enter.source.nativeDoor.controllerNodePairs.map(({ nodeId }) => nodeId).sort(),
+    ["R214", "R215"],
+  );
+  assert.equal(wsy0Enter.doorSchedule.closingTimeFormatted, "24:00");
+
+  // Preserved closing-hour metadata from DOORTBL1
+  assert.equal(byId.get("s2-ak00-areatbl-98-to-aks0-1").doorSchedule.closingTimeFormatted, "22:00");
+  assert.equal(byId.get("s2-ar02-areatbl-90-to-arm0-1").doorSchedule.closingTimeFormatted, "20:00");
+  assert.equal(byId.get("s2-we00-areatbl-77-to-wesm-1").doorSchedule.closingTimeFormatted, "20:00");
+  assert.equal(byId.get("s2-wt00-areatbl-80-to-wta0-1").doorSchedule.lockConditions[0].flagId, 148);
+
+  const disc1Scheduled = catalog.transitions.filter(
+    (t) => !t.source.worldId.startsWith("s2d") && t.doorSchedule,
+  );
+  assert.equal(disc1Scheduled.length, 45);
+  assert.equal(
+    disc1Scheduled.filter((t) => t.doorSchedule.closingTime !== null).length,
+    43,
+  );
 });
 
 test("native S2 binding makes only the authored door panels clickable", () => {

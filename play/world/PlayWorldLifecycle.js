@@ -244,17 +244,47 @@ export class PlayWorldLifecycle {
       this.worldRuntime.water,
       this.worldEnvironment.lightingState(this.worldRuntime.activeWorld).blend,
     );
-    bindShenmue2NativeDoors({
+    const boundNativeDoors = bindShenmue2NativeDoors({
       currentMeshes: this.sceneState.currentMeshes,
       transitions: OUTDOOR_BOUNDARY_TRANSITIONS,
       worldId: world.id,
       doorInteractions: this.doorInteractions,
       setMetadata: this.setInteractionMetadata,
     });
+    const boundNativeTransitionIds = new Set(
+      boundNativeDoors
+        .map((door) => door?.transition?.id)
+        .filter(Boolean),
+    );
+    const shenmue2InteractionAnchors = world.id.startsWith("s2")
+      ? OUTDOOR_BOUNDARY_TRANSITIONS
+        .filter((transition) => (
+          transition.source.worldId === world.id
+          && transition.activation === "interaction"
+          && !boundNativeTransitionIds.has(transition.id)
+          && transition.source.shape?.kind === "directional-portal"
+        ))
+        .map((transition) => {
+          const { left, right } = transition.source.shape;
+          return {
+            id: transition.id,
+            position: [
+              (left[0] + right[0]) / 2,
+              (left[1] + right[1]) / 2 + 1.2,
+              (left[2] + right[2]) / 2,
+            ],
+            size: [2.6, 2.4, 2.6],
+            transition,
+          };
+        })
+      : [];
     createMapTransitionInteractionAnchors({
       scene: this.scene,
       currentMeshes: this.sceneState.currentMeshes,
-      interactions: world.transitionInteractions,
+      interactions: [
+        ...(world.transitionInteractions || []),
+        ...shenmue2InteractionAnchors,
+      ],
     });
     createArcadeInteractionAnchors({
       scene: this.scene,

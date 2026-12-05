@@ -1,0 +1,552 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0539",
+      "path": "xbox/Shenmue II/scene/04/stream/0539.afs",
+      "sha256": "b21b10db555ebb5077a4fb893be7295becb1abf3959cf4a7e2c80c9c8a00106c"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0547",
+        "path": "xbox/Shenmue II/scene/04/stream/0547.afs",
+        "sha256": "b9f6a4953615c700d81e65db15217057cf383ce2d21c0eb75cd8fd3777cb79df"
+      }
+    ],
+    "soundBank": {
+      "disc": 4,
+      "path": "disc4/data/SCENE/04/SOUND/0517A000.SND",
+      "sha256": "a4fe08bcd88ec8056f4b970717eb87021d8babc9e5e63ae7403b2054fbfd4157"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 4,
+        "path": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+        "sha256": "0a54a92342ec56eaeaac6b58080687e1a33168ba4cdf77483287c148bf05e40d"
+      },
+      {
+        "disc": 4,
+        "path": "disc4/data/SCENE/04/SOUND/0547A000.SND",
+        "sha256": "5b4fe4759e700f9f2854f265f44a1dc7e39dde5b6aa5220b3c52a91c68a0cb24"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/guilin-path-to-bailu/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0539A001",
+      "sourcePath": "VOICE/0539/0539A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/04/stream/0539.afs",
+      "nativeMember": "0539A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 5117,
+      "nativeSha256": "39316b8f4d19a9e2ad57aa22257c7e22e062ac22256fe7a66992ba6ef664761a",
+      "speakerId": "RYO_",
+      "sourceText": "What's this tree?",
+      "displayText": "What's this tree?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/voice/0539A001.wav",
+      "byteLength": 27692,
+      "sha256": "094c21d92a7505a231c28ee26510db1792464307aedd59e514eb4e999d8a75be"
+    },
+    {
+      "voiceId": "0539A002",
+      "sourcePath": "VOICE/0539/0539A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/04/stream/0539.afs",
+      "nativeMember": "0539A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 2965,
+      "nativeSha256": "f0d270bfb8082e93aef02e6882cc3fbeee79af2e93708fc1cb474cf1ea3aa3e6",
+      "speakerId": "RYO_",
+      "sourceText": "Oh=@",
+      "displayText": "Oh...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/voice/0539A002.wav",
+      "byteLength": 16172,
+      "sha256": "bbeac954cbd4b05dbf9d80894e471932fbe8a7d07006525de94d5585c7202cac"
+    },
+    {
+      "voiceId": "0539B001",
+      "sourcePath": "VOICE/0539/0539B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/04/stream/0539.afs",
+      "nativeMember": "0539B001.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 7140,
+      "nativeSha256": "f13869beda29f0950b5cf5323d2a255c359e64b375e552956c55490fd9f1518a",
+      "speakerId": "SIN_",
+      "sourceText": "A fragrant olive tree.",
+      "displayText": "A fragrant olive tree.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/voice/0539B001.wav",
+      "byteLength": 39212,
+      "sha256": "dcf667b4a6e9a8502ed06cdcf4760c95549a1976321ab706e106707f330fabef"
+    },
+    {
+      "voiceId": "0539B002",
+      "sourcePath": "VOICE/0539/0539B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/04/stream/0539.afs",
+      "nativeMember": "0539B002.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 9195,
+      "nativeSha256": "c8313aa16013187977b6d10590643209ad97df433b75fcb6cde4be74ba76d343",
+      "speakerId": "SIN_",
+      "sourceText": "They are in bloom up ahead, too.",
+      "displayText": "They are in bloom up ahead, too.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/voice/0539B002.wav",
+      "byteLength": 50732,
+      "sha256": "947dd0cac01da0d78441cc4422e618e528a3756581e9011f2756791607abf1ad"
+    },
+    {
+      "voiceId": "0547A001",
+      "sourcePath": "VOICE/0547/0547A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/04/stream/0547.afs",
+      "nativeMember": "0547A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 8004,
+      "nativeSha256": "d4066dccb69110bc756706a26c581746242fa5b3ffc2555d9100f22b93ab6fa4",
+      "speakerId": "RYO_",
+      "sourceText": "So many butterflies=@",
+      "displayText": "So many butterflies...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 34
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/voice/0547A001.wav",
+      "byteLength": 43820,
+      "sha256": "275eb4b51fc2d755625187c48ed89f472f58b97042d5ba2de317dde474735bd5"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "14070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi11.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0547A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/14070000.wav",
+      "byteLength": 9612,
+      "sha256": "aea63f1f41018cb62cf0285b086e2cc7fef26a94a29717748f0aa324e7294d3d"
+    },
+    {
+      "commandHex": "6c0c0000",
+      "sourcePath": "SE/murata_SE/m_sneker01.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/6c0c0000.wav",
+      "byteLength": 10548,
+      "sha256": "d6e759396fe098df9de0b0727f54b894d36d966ab24e0e1d611baeda9371cc4e"
+    },
+    {
+      "commandHex": "6f0c0000",
+      "sourcePath": "SE/murata_SE/m_stuchi01.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/6f0c0000.wav",
+      "byteLength": 3812,
+      "sha256": "ab53b3a4a9733504ac72ece0bcd58a02284ce92bdff1e1c2c90c3f376c42dd70"
+    },
+    {
+      "commandHex": "700c0000",
+      "sourcePath": "SE/murata_SE/m_stuchi02.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/700c0000.wav",
+      "byteLength": 10844,
+      "sha256": "41f0f3d767203c119808c5b9d6c32d34cffaeafbbcf5512c1699c77a3338c82e"
+    },
+    {
+      "commandHex": "710c0000",
+      "sourcePath": "SE/murata_SE/m_stuchi03.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/710c0000.wav",
+      "byteLength": 12052,
+      "sha256": "16670bd8dba7ae9c3b8383ca96e55715bb0fe775f1485be3038e4317061d57c8"
+    },
+    {
+      "commandHex": "720c0000",
+      "sourcePath": "SE/murata_SE/m_stuchi04.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/720c0000.wav",
+      "byteLength": 8732,
+      "sha256": "9f52e4b59d0763e02b5d09b6369b903b7d00395895c9978b92e522c095e7d26f"
+    },
+    {
+      "commandHex": "730c0000",
+      "sourcePath": "SE/murata_SE/m_stuchi05.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/730c0000.wav",
+      "byteLength": 10852,
+      "sha256": "f45cf5812158251a41722c8911da5943e7963f33d85f1d5d51b0623c72ce117d"
+    },
+    {
+      "commandHex": "74070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi10.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0547A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/74070000.wav",
+      "byteLength": 9476,
+      "sha256": "3a8315ca90ed1953ec3f691c54cd99d6e64b91bbf968432866fca344410849df"
+    },
+    {
+      "commandHex": "89050000",
+      "sourcePath": "SE/New_Auth_Nature/m_wleaf.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/89050000.wav",
+      "byteLength": 90148,
+      "sha256": "fcdbe84eec894075f37b6613a2b4471280b7505d33cc8e92d30ed75aa07a1306"
+    },
+    {
+      "commandHex": "d4030000",
+      "sourcePath": "SE/New_Auth_Nature/l_wind.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0517A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 1,
+      "sampleRate": 12000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/d4030000.wav",
+      "byteLength": 72364,
+      "sha256": "44b3b55603eb604c98f5f99f1864a2a59d20ed4fa1ffec539728c095a53b983e"
+    },
+    {
+      "commandHex": "d5030000",
+      "sourcePath": "SE/New_Auth_Nature/softwind.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/d5030000.wav",
+      "byteLength": 102476,
+      "sha256": "5b04fd89e44864b13f58855aa58c3f3df98e5db028e2966f873e7cb26da0de2a"
+    },
+    {
+      "commandHex": "ed050000",
+      "sourcePath": "SE/nitta_SE/n_sikaf1.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0547A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/ed050000.wav",
+      "byteLength": 8252,
+      "sha256": "21945016d9b1bf1a1983a9a9949cf1de653b3a78b269ba3703cc4b68813d10fb"
+    },
+    {
+      "commandHex": "ee050000",
+      "sourcePath": "SE/nitta_SE/n_sikaf2.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0547A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/ee050000.wav",
+      "byteLength": 5196,
+      "sha256": "ea76b9ec7d1690ea10c692be02dac33fc41c82eba2b67fa55634da687800b686"
+    },
+    {
+      "commandHex": "f1060000",
+      "sourcePath": "SE/New_Auth_Hato/n_okitori1.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/f1060000.wav",
+      "byteLength": 63660,
+      "sha256": "e9acfc91d54f4a8f08086d1442e5a91d3a41f821b94e89a5638801c18ef8432e"
+    },
+    {
+      "commandHex": "f2060000",
+      "sourcePath": "SE/New_Auth_Hato/n_okitori2.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0539A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-path-to-bailu/sfx/f2060000.wav",
+      "byteLength": 85052,
+      "sha256": "c2cfa4c09bd4682628837e290f5e9f3e1bf7e193e8e5e38ee5e6cbe04ab7e79e"
+    }
+  ]
+}

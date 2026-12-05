@@ -1,0 +1,4933 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0035",
+      "path": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "sha256": "d0139b4788462081ee2249df01201afb8808f874f5dcae33fd3dd5e1c039aec6"
+    },
+    "soundBank": {
+      "disc": 2,
+      "path": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "sha256": "dd07e937f94c68d669296de8e6e265e69b118246505bb3fb0a7e9f965310448b"
+    },
+    "authManifest": "play/assets/shenmue2/airing-books/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0035A001",
+      "sourcePath": "VOICE/0035/0035A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 3429,
+      "nativeSha256": "d573cbd03ae6d5dcb3be01a3a3844729a24eb0d886af1b34a88d45f96e8258aa",
+      "speakerId": "RYO_",
+      "sourceText": "Good morning.",
+      "displayText": "Good morning.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A001.wav",
+      "byteLength": 18476,
+      "sha256": "ba5b166b96337c8defcb52d659a2d94f14b1e96411707d175b2eca4fd9396e88"
+    },
+    {
+      "voiceId": "0035A002",
+      "sourcePath": "VOICE/0035/0035A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7034,
+      "nativeSha256": "264f90a9ed657519dc11f03566e98d76c6f9ad37d46ef7288452410f14baac18",
+      "speakerId": "RYO_",
+      "sourceText": "Where are you going?",
+      "displayText": "Where are you going?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A002.wav",
+      "byteLength": 39212,
+      "sha256": "8b9be46fd204c63f7ce4f2a270e80ce68e61886ec77736fcafa93ea1632c4604"
+    },
+    {
+      "voiceId": "0035A003",
+      "sourcePath": "VOICE/0035/0035A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3018,
+      "nativeSha256": "c7576bc2c23ad38cb34eaae4c59e5a3823400ce5e58174e0ad567d0a8131ab76",
+      "speakerId": "RYO_",
+      "sourceText": "Yes. ",
+      "displayText": "Yes. ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A003.wav",
+      "byteLength": 16172,
+      "sha256": "ec31d31b96fcecea07872dc07aedd22e96084f3ee7c612470684a1d6f4756b84"
+    },
+    {
+      "voiceId": "0035A004",
+      "sourcePath": "VOICE/0035/0035A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 9631,
+      "nativeSha256": "9ebd1fed311dbd24bffc29bd2c58601412a9541dc7b47a2279fa505889433f2e",
+      "speakerId": "RYO_",
+      "sourceText": "Air out the books?＆Me?",
+      "displayText": "Air out the books?\nMe?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 33
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A004.wav",
+      "byteLength": 53036,
+      "sha256": "01f727a134456a64d74f56d6b06c7209ba4e320f98337dc1f5b7adf10e7680a4"
+    },
+    {
+      "voiceId": "0035A005",
+      "sourcePath": "VOICE/0035/0035A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 12544,
+      "nativeSha256": "0de3c119a9e8baef027e6889de3bc54a7aca16a7e27d5b8a80c11a3ce07a0c07",
+      "speakerId": "RYO_",
+      "sourceText": "I thought you were going to＆tell me about Yuanda Zhu.",
+      "displayText": "I thought you were going to\ntell me about Yuanda Zhu.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A005.wav",
+      "byteLength": 69164,
+      "sha256": "ff1cb94153f10bef23f40408b9fbc87d564a363659e1497bc9d3b71d540e9b6b"
+    },
+    {
+      "voiceId": "0035A006",
+      "sourcePath": "VOICE/0035/0035A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 14844,
+      "nativeSha256": "30430e99bdf3d1393cee6a1048866e97cac90e172f35b40081279299a4dc2e48",
+      "speakerId": "RYO_",
+      "sourceText": "All right.＆I guess I have to=@",
+      "displayText": "All right.\nI guess I have to...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 42
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A006.wav",
+      "byteLength": 82988,
+      "sha256": "bdc2fd90c1a51d4d14bc95e4724814b56a8e5c7aa2032822c63c99ea10392423"
+    },
+    {
+      "voiceId": "0035A007",
+      "sourcePath": "VOICE/0035/0035A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 4199,
+      "nativeSha256": "6ec833db87e5af9f176890570cb149149d8cecf0f8dab092df272723e6759175",
+      "speakerId": "RYO_",
+      "sourceText": "N-no=@",
+      "displayText": "N-no...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A007.wav",
+      "byteLength": 23084,
+      "sha256": "f72c4643df6ae67cd1abbf4d612e46298ec53df97d72dea78168a38d59a3fce8"
+    },
+    {
+      "voiceId": "0035A009",
+      "sourcePath": "VOICE/0035/0035A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 2143,
+      "nativeSha256": "c47fc4c8344a25114cf4b72dd6fb65183892c8449d63b7bd645a07bd918fc9bf",
+      "speakerId": "RYO_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A009.wav",
+      "byteLength": 11564,
+      "sha256": "b46c1d9d002078cd519f09de1c6f76b308d66fe9444579e0243f7017fe9d75e0"
+    },
+    {
+      "voiceId": "0035A011",
+      "sourcePath": "VOICE/0035/0035A011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A011.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 7029,
+      "nativeSha256": "2aaf3308cc19d1363be98f9aca6ed5b31cd9bcf392e94a318074b6215d340447",
+      "speakerId": "RYO_",
+      "sourceText": "But I=@",
+      "displayText": "But I...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 47
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A011.wav",
+      "byteLength": 39212,
+      "sha256": "279b76b68497e8317bf9a934d8d4e8a7bcefb55ffefb86e54b524b38a2d451ce"
+    },
+    {
+      "voiceId": "0035A012",
+      "sourcePath": "VOICE/0035/0035A012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A012.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 7091,
+      "nativeSha256": "993b421d1b47d7cfcc035819a050c893b082366f1779c96bdd5416a8ef008757",
+      "speakerId": "RYO_",
+      "sourceText": "Regain my calm=@",
+      "displayText": "Regain my calm...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 50
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A012.wav",
+      "byteLength": 39212,
+      "sha256": "32029750176ca91e3523490f999dae5238665c283b7fb6d84d471b3400890d0e"
+    },
+    {
+      "voiceId": "0035A013",
+      "sourcePath": "VOICE/0035/0035A013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A013.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 5413,
+      "nativeSha256": "4684a1777be2d3212abd8421487b4ebfc578947343aaa16fabd0f7a866d69515",
+      "speakerId": "RYO_",
+      "sourceText": "Doing okay.",
+      "displayText": "Doing okay.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A013.wav",
+      "byteLength": 29996,
+      "sha256": "e7f0e4fd44abbafb1c4fe44ff31a816caa4c0333cf492f7842e73418db5828c7"
+    },
+    {
+      "voiceId": "0035A014",
+      "sourcePath": "VOICE/0035/0035A014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A014.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 3817,
+      "nativeSha256": "dc794a494ab54e02957f6b77377719e1996fa556a17021c9207a819a6050283a",
+      "speakerId": "RYO_",
+      "sourceText": "Xiuying=@",
+      "displayText": "Xiuying...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A014.wav",
+      "byteLength": 20780,
+      "sha256": "4e91e34d4a2bd7515ac2210baccd43cc941ba6870e824d787bf6b67621c16524"
+    },
+    {
+      "voiceId": "0035A015",
+      "sourcePath": "VOICE/0035/0035A015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A015.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 10062,
+      "nativeSha256": "d542d0735095e1230f6dd336e7b662ea4422c18fc153ee60929dc4155ee74f8b",
+      "speakerId": "RYO_",
+      "sourceText": "Please tell me about Yuanda Zhu.",
+      "displayText": "Please tell me about Yuanda Zhu.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A015.wav",
+      "byteLength": 55340,
+      "sha256": "d9f52b362a669fd465af4499864b27ee61dc9e643ec5826510ef64ce8954bfc8"
+    },
+    {
+      "voiceId": "0035A016",
+      "sourcePath": "VOICE/0035/0035A016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A016.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 2056,
+      "nativeSha256": "f997862c7c75e23e3b73fa21fba99125385239f7aae0366afd4bb7e43d5a9c3d",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A016.wav",
+      "byteLength": 11564,
+      "sha256": "6f339aea1fd884d27dd12f9475c727b84e0fc283fce9dd0ea84b36c5bbb9066e"
+    },
+    {
+      "voiceId": "0035A017",
+      "sourcePath": "VOICE/0035/0035A017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A017.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 2177,
+      "nativeSha256": "36177622adbb1dcf7f80eb68157d83e78e7a5c4133b78226a4e607eb1f6f6351",
+      "speakerId": "RYO_",
+      "sourceText": "Huh? ",
+      "displayText": "Huh? ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A017.wav",
+      "byteLength": 11564,
+      "sha256": "4bda9002876ee6d393476c2b70fe9f6cc98ba0819da2fb03971e500298ff4d34"
+    },
+    {
+      "voiceId": "0035A018",
+      "sourcePath": "VOICE/0035/0035A018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A018.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 3015,
+      "nativeSha256": "0e9b408c06ecf762944122a0887bf4d6fedf06875a39fe2e0c78f94c735f7e6d",
+      "speakerId": "RYO_",
+      "sourceText": "Thanks.",
+      "displayText": "Thanks.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A018.wav",
+      "byteLength": 16172,
+      "sha256": "9ef37bc1f7fdb52c9bb5f38dbdd0e90eb35a1ab2554bb100b836d83e656d10d0"
+    },
+    {
+      "voiceId": "0035A019",
+      "sourcePath": "VOICE/0035/0035A019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A019.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 4239,
+      "nativeSha256": "a68dbfacac3fd926eb5b48dfb15e62fc0054e5941f8fdc8fff066c0fde114268",
+      "speakerId": "RYO_",
+      "sourceText": "It's good.",
+      "displayText": "It's good.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A019.wav",
+      "byteLength": 23084,
+      "sha256": "24d7616f334f8618fc20453d7983622b464d8074e203697ce5175145b8953869"
+    },
+    {
+      "voiceId": "0035A020",
+      "sourcePath": "VOICE/0035/0035A020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A020.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 8450,
+      "nativeSha256": "5f4db8d8f3164378a83a9b12a26503ed9c9aa23bcfd427e910c1032c1e767275",
+      "speakerId": "RYO_",
+      "sourceText": "No, it's okay.＆Thank you.",
+      "displayText": "No, it's okay.\nThank you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A020.wav",
+      "byteLength": 46124,
+      "sha256": "bc298c75eff5f6122fd2eb2662ba7b0cd5a7d9f659e66bb73851b929d0942676"
+    },
+    {
+      "voiceId": "0035A021",
+      "sourcePath": "VOICE/0035/0035A021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A021.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 8338,
+      "nativeSha256": "0941f7197b97ae8eee0a12142f9fac112a5704e1ba8614528591b7359cccc0fd",
+      "speakerId": "RYO_",
+      "sourceText": "Well=@just one more.",
+      "displayText": "Well...just one more.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A021.wav",
+      "byteLength": 46124,
+      "sha256": "6d935edf8a0c4e84025e3f1df48350524363bd8cf70903c9d7b425e3fcf6c625"
+    },
+    {
+      "voiceId": "0035A022",
+      "sourcePath": "VOICE/0035/0035A022.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A022.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 2563,
+      "nativeSha256": "a73ec2d6a6024c6839277bf1b34d963068c7472726fd0b3bb3478232e384cd5e",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A022.wav",
+      "byteLength": 13868,
+      "sha256": "c87e677c2bd3ed9aae79a18bf1c5e90240029d8726a7e74fda2fa90aee85e305"
+    },
+    {
+      "voiceId": "0035A023",
+      "sourcePath": "VOICE/0035/0035A023.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A023.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 11722,
+      "nativeSha256": "136e2cca6346b22368f4fa202441a47ad59be42208194bc9619211def8242ecb",
+      "speakerId": "RYO_",
+      "sourceText": "No. I thought you looked a lot like=@",
+      "displayText": "No. I thought you looked a lot like...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A023.wav",
+      "byteLength": 64556,
+      "sha256": "70b1f289cb47660e2531f2073d705c572c241f6aead547870749dc1e245bf5f6"
+    },
+    {
+      "voiceId": "0035A024",
+      "sourcePath": "VOICE/0035/0035A024.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A024.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 1746,
+      "nativeSha256": "3ed61efa83989d446653c3438d09780a27024a37cbbc43c00c88d645c4ee3958",
+      "speakerId": "RYO_",
+      "sourceText": "=@",
+      "displayText": "...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A024.wav",
+      "byteLength": 9260,
+      "sha256": "7a49071d0873f28fe31c662c24d882fdf4db4420f6b84d087149867dc4763559"
+    },
+    {
+      "voiceId": "0035A025",
+      "sourcePath": "VOICE/0035/0035A025.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A025.ahx",
+      "nativeIndex": 23,
+      "nativeByteLength": 3833,
+      "nativeSha256": "696071ac4f22ad0f05c1b9d9f05e17aabb4e70554701a14b883904fce99ef491",
+      "speakerId": "RYO_",
+      "sourceText": "A cat.",
+      "displayText": "A cat.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A025.wav",
+      "byteLength": 20780,
+      "sha256": "81c0bf1dd271df1ee300e7bc4760f94dc2655f8403250c47f3dd12a0d229512a"
+    },
+    {
+      "voiceId": "0035A026",
+      "sourcePath": "VOICE/0035/0035A026.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A026.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 7953,
+      "nativeSha256": "5ef08d412a80d5f24f5b735a6160e4b977fd0f71c389ff37f545a14381c7772c",
+      "speakerId": "RYO_",
+      "sourceText": "There was a cat near my house=@",
+      "displayText": "There was a cat near my house...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A026.wav",
+      "byteLength": 43820,
+      "sha256": "5bea172b49945d516a5cb5ccaa3b79eff7dd9db6817d125c662152571e412391"
+    },
+    {
+      "voiceId": "0035A027",
+      "sourcePath": "VOICE/0035/0035A027.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A027.ahx",
+      "nativeIndex": 25,
+      "nativeByteLength": 12068,
+      "nativeSha256": "8cd66c4c1eed4f973204f798b818a7aa717c21ae01fc1cb0771c538abc162a02",
+      "speakerId": "RYO_",
+      "sourceText": "Well,＆no=@just your eyes=@",
+      "displayText": "Well,\nno...just your eyes...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A027.wav",
+      "byteLength": 66860,
+      "sha256": "f23b70b3870a668d6b4d4493016a2ae09944b71594140fb6c5b2418adad08bc1"
+    },
+    {
+      "voiceId": "0035A028",
+      "sourcePath": "VOICE/0035/0035A028.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A028.ahx",
+      "nativeIndex": 26,
+      "nativeByteLength": 4646,
+      "nativeSha256": "d718b457ac94b2311245a103dfe9e8a94990d3a9af7495b317bbc52bc874daf4",
+      "speakerId": "RYO_",
+      "sourceText": "H-Hey=@",
+      "displayText": "H-Hey...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A028.wav",
+      "byteLength": 25388,
+      "sha256": "1dc914c6233dbd2c8e97b6feb33eece618be242927c107ad4641efa48e118ebb"
+    },
+    {
+      "voiceId": "0035A045",
+      "sourcePath": "VOICE/0035/0035A045.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A045.ahx",
+      "nativeIndex": 43,
+      "nativeByteLength": 2968,
+      "nativeSha256": "808c8bfaf3dd6420f43b0d9187167fbc04c7de6c02fcb2a0da743a700fa7749d",
+      "speakerId": "RYO_",
+      "sourceText": "Huh? ",
+      "displayText": "Huh? ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A045.wav",
+      "byteLength": 16172,
+      "sha256": "88c93edf19470e9412d3829289f44a4445a2e6a7c9e3394f6b163365c04dec78"
+    },
+    {
+      "voiceId": "0035A046",
+      "sourcePath": "VOICE/0035/0035A046.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A046.ahx",
+      "nativeIndex": 44,
+      "nativeByteLength": 5430,
+      "nativeSha256": "64c160823079e3fec2b378c86de2731b8d15a4266a69e89fa757c051cf8b99e2",
+      "speakerId": "RYO_",
+      "sourceText": "Wulinshu!",
+      "displayText": "Wulinshu!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 53
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A046.wav",
+      "byteLength": 29996,
+      "sha256": "4fa4928e5891c0b38553c2f4b35d06533823d198a5a4f4c71a068cc0f069c76b"
+    },
+    {
+      "voiceId": "0035A047",
+      "sourcePath": "VOICE/0035/0035A047.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A047.ahx",
+      "nativeIndex": 45,
+      "nativeByteLength": 4637,
+      "nativeSha256": "77072f6bbe698a0a8aa01d3a8f953d814461a0c034440e7a77dda9471e5cf6fc",
+      "speakerId": "RYO_",
+      "sourceText": "This is Zhu's=@",
+      "displayText": "This is Zhu's...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 49
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A047.wav",
+      "byteLength": 25388,
+      "sha256": "f319da8f5bcc63b927816193885a6e97ae583cb58674f5113272565140cd31aa"
+    },
+    {
+      "voiceId": "0035A048",
+      "sourcePath": "VOICE/0035/0035A048.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A048.ahx",
+      "nativeIndex": 46,
+      "nativeByteLength": 4303,
+      "nativeSha256": "1af9877142bea8778e89eec11adf55be87d61fb5da5ab1e79eaf0c2098db7646",
+      "speakerId": "RYO_",
+      "sourceText": "It's locked.",
+      "displayText": "It's locked.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A048.wav",
+      "byteLength": 23084,
+      "sha256": "f81b6eaf83be8b899c2d9a9f1d1a38f9d8d2ccdd99c80a3fc0613de1719c81ea"
+    },
+    {
+      "voiceId": "0035A049",
+      "sourcePath": "VOICE/0035/0035A049.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035A049.ahx",
+      "nativeIndex": 47,
+      "nativeByteLength": 7218,
+      "nativeSha256": "b71f3c891dcea0b6ae15bc16a72481e574a385746c9f6bebe1dca4b8a79a0958",
+      "speakerId": "RYO_",
+      "sourceText": "I should ask Xiuying about this.",
+      "displayText": "I should ask Xiuying about this.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 29
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035A049.wav",
+      "byteLength": 39212,
+      "sha256": "eda69273e3c283a8b54ba0d31592a72d9c1348c7c92b73bffaf18bff0130b934"
+    },
+    {
+      "voiceId": "0035B001",
+      "sourcePath": "VOICE/0035/0035B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B001.ahx",
+      "nativeIndex": 57,
+      "nativeByteLength": 3819,
+      "nativeSha256": "a04be1afa0ec8e19a212516a64d903654a8e25c387cb7b476590c4ae4072105f",
+      "speakerId": "SYE_",
+      "sourceText": "You're here.",
+      "displayText": "You're here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B001.wav",
+      "byteLength": 20780,
+      "sha256": "09ae7a150e2f8f57e0b1fc7fecbe933e7313c8bbc8558d0378441680b8476946"
+    },
+    {
+      "voiceId": "0035B002",
+      "sourcePath": "VOICE/0035/0035B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B002.ahx",
+      "nativeIndex": 58,
+      "nativeByteLength": 3821,
+      "nativeSha256": "112e36be310388e0ab8dec66223756af94c8c779b59a01b873b059b38f5ad752",
+      "speakerId": "SYE_",
+      "sourceText": "Good morning.",
+      "displayText": "Good morning.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 28
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B002.wav",
+      "byteLength": 20780,
+      "sha256": "6b21069cfdc93c9b09f06d2155f430a9f7e6d5b7a420a8683666547459e44091"
+    },
+    {
+      "voiceId": "0035B003",
+      "sourcePath": "VOICE/0035/0035B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B003.ahx",
+      "nativeIndex": 59,
+      "nativeByteLength": 5462,
+      "nativeSha256": "3c30e53437c1e12731a7949c028ad993acc6000655729db064d2dd8b750d7a04",
+      "speakerId": "SYE_",
+      "sourceText": "Just follow me.",
+      "displayText": "Just follow me.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B003.wav",
+      "byteLength": 29996,
+      "sha256": "994a6cca7ce97aa5e011b3c23744d878234b8cd252a668396158dbe7d5a79a15"
+    },
+    {
+      "voiceId": "0035B004",
+      "sourcePath": "VOICE/0035/0035B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B004.ahx",
+      "nativeIndex": 60,
+      "nativeByteLength": 10916,
+      "nativeSha256": "9a23744e1016ac61d22f4be30346a246433d2981aeff113978cd747224024b7f",
+      "speakerId": "SYE_",
+      "sourceText": "I want you to air out these books.",
+      "displayText": "I want you to air out these books.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B004.wav",
+      "byteLength": 59948,
+      "sha256": "1ba0dace515e9a93ee804bc1f37dea6d50fa0cc8655175a74ffc482d6b65136c"
+    },
+    {
+      "voiceId": "0035B005",
+      "sourcePath": "VOICE/0035/0035B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B005.ahx",
+      "nativeIndex": 61,
+      "nativeByteLength": 4242,
+      "nativeSha256": "b89b11bdc635d7a9297f7739311cb784b52c77f98652c2fff8960e724e77621c",
+      "speakerId": "SYE_",
+      "sourceText": "Who else?",
+      "displayText": "Who else?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B005.wav",
+      "byteLength": 23084,
+      "sha256": "aaa017cae75d494b04f11a8fa41fd8d44f223d7b57ce2680441272f2349eae9f"
+    },
+    {
+      "voiceId": "0035B006",
+      "sourcePath": "VOICE/0035/0035B006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B006.ahx",
+      "nativeIndex": 62,
+      "nativeByteLength": 8910,
+      "nativeSha256": "b73e696b9473d26468ad6a012f9e40df4448b8e02e5ccb568be3811212b0154c",
+      "speakerId": "SYE_",
+      "sourceText": "I put you up for the night, didn't I?",
+      "displayText": "I put you up for the night, didn't I?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B006.wav",
+      "byteLength": 48428,
+      "sha256": "1f9dcd055ea9959f64254837c85f344639fbe04dc5bc1762af0ee109ffb0c826"
+    },
+    {
+      "voiceId": "0035B007",
+      "sourcePath": "VOICE/0035/0035B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B007.ahx",
+      "nativeIndex": 63,
+      "nativeByteLength": 5108,
+      "nativeSha256": "fe9d21a48ff60aac1789056ac2b749497d469209b5372dbea22e2219f06c97a8",
+      "speakerId": "SYE_",
+      "sourceText": "Did I hear something?",
+      "displayText": "Did I hear something?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B007.wav",
+      "byteLength": 27692,
+      "sha256": "6fab711de18f17b434bc5c2bdc302b3a62f90ff87450c0ef66fdc8d72fcdf8bb"
+    },
+    {
+      "voiceId": "0035B008",
+      "sourcePath": "VOICE/0035/0035B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B008.ahx",
+      "nativeIndex": 64,
+      "nativeByteLength": 6764,
+      "nativeSha256": "0bc0352c51bb00b802f403388c97581ef0c17c289b8176588395a0dc9940036d",
+      "speakerId": "SYE_",
+      "sourceText": "Well, get to it then.",
+      "displayText": "Well, get to it then.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B008.wav",
+      "byteLength": 36908,
+      "sha256": "6f4c095de56e91a44599a8ba2221d50afe3bee03610192f90ffd439a16c2f838"
+    },
+    {
+      "voiceId": "0035B009",
+      "sourcePath": "VOICE/0035/0035B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B009.ahx",
+      "nativeIndex": 65,
+      "nativeByteLength": 5061,
+      "nativeSha256": "94795b03b6b943d16e549a23d84263e261d2de2737f649cac43f248ddfd6d58d",
+      "speakerId": "SYE_",
+      "sourceText": "How are you doing?",
+      "displayText": "How are you doing?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B009.wav",
+      "byteLength": 27692,
+      "sha256": "b878e8c5d1049f0cb8c7c6b34e606d70c3434c39e5f6c01c0bbad13794b01090"
+    },
+    {
+      "voiceId": "0035B010",
+      "sourcePath": "VOICE/0035/0035B010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B010.ahx",
+      "nativeIndex": 66,
+      "nativeByteLength": 8062,
+      "nativeSha256": "43b0ef8528537b01429420b04a8be25815cbfa2c3c701df767c9371e109b070a",
+      "speakerId": "SYE_",
+      "sourceText": "Looks like you're doing a good job.",
+      "displayText": "Looks like you're doing a good job.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B010.wav",
+      "byteLength": 43820,
+      "sha256": "86a81b095c324f2e241dc22603d42563ac6dbcfd5b2b1c596249b7529e37257a"
+    },
+    {
+      "voiceId": "0035B011",
+      "sourcePath": "VOICE/0035/0035B011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B011.ahx",
+      "nativeIndex": 67,
+      "nativeByteLength": 9239,
+      "nativeSha256": "2c325cfdbff2ae2c3a459111650a57432b012c1cb192398fb52f2fec1f3e625a",
+      "speakerId": "SYE_",
+      "sourceText": "Keep it up.＆And tomorrow too.",
+      "displayText": "Keep it up.\nAnd tomorrow too.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B011.wav",
+      "byteLength": 50732,
+      "sha256": "9969f2dc1c67d15631f9b17e42276cf717d40e5b07faf0898710dea1496edbf9"
+    },
+    {
+      "voiceId": "0035B012",
+      "sourcePath": "VOICE/0035/0035B012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B012.ahx",
+      "nativeIndex": 68,
+      "nativeByteLength": 4658,
+      "nativeSha256": "04a863616b6152292ecab0da56be1e4ee7aefd96c625a22e603a72b0a24caeb7",
+      "speakerId": "SYE_",
+      "sourceText": "I'll think about it.",
+      "displayText": "I'll think about it.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B012.wav",
+      "byteLength": 25388,
+      "sha256": "2fc543971b13b2b74ca8d953266ff44c48e2d76a1be70edf828e7d4f07f1b660"
+    },
+    {
+      "voiceId": "0035B013",
+      "sourcePath": "VOICE/0035/0035B013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035B013.ahx",
+      "nativeIndex": 69,
+      "nativeByteLength": 11734,
+      "nativeSha256": "98c72c540fee25b73597ebc27c422e834aa54dbc959ccf699ae602923f13bb19",
+      "speakerId": "SYE_",
+      "sourceText": "Until then, concentrate on this task.",
+      "displayText": "Until then, concentrate on this task.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035B013.wav",
+      "byteLength": 64556,
+      "sha256": "13b761164b75ce3125cd5bbcc7a2657286f07e0f7968a0927f53af3f9a94b59c"
+    },
+    {
+      "voiceId": "0035C001",
+      "sourcePath": "VOICE/0035/0035C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C001.ahx",
+      "nativeIndex": 70,
+      "nativeByteLength": 7205,
+      "nativeSha256": "64bd5b60f39666647ae7dcbabe26b60f739dff49ec376c373c1323a1a68da571",
+      "speakerId": "KNK_",
+      "sourceText": "Looks like you're done.",
+      "displayText": "Looks like you're done.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C001.wav",
+      "byteLength": 39212,
+      "sha256": "8f37eb6961625653e71666ced2ccc5a2aca00fe29444bcc1b0ce6f51beb8c0d9"
+    },
+    {
+      "voiceId": "0035C002",
+      "sourcePath": "VOICE/0035/0035C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C002.ahx",
+      "nativeIndex": 71,
+      "nativeByteLength": 21785,
+      "nativeSha256": "2fc719d22388aa5b457c963031788bea5bdbe0b22847091f94d25fea89fbe909",
+      "speakerId": "KNK_",
+      "sourceText": "The temple has accumulated＆many books since it was founded.",
+      "displayText": "The temple has accumulated\nmany books since it was founded.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C002.wav",
+      "byteLength": 119852,
+      "sha256": "d6ac82090e5aa3d25012e92f1f771128c70f8373cdf29175f414744af684763e"
+    },
+    {
+      "voiceId": "0035C003",
+      "sourcePath": "VOICE/0035/0035C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C003.ahx",
+      "nativeIndex": 72,
+      "nativeByteLength": 19409,
+      "nativeSha256": "1ff85099010e7f229efb70d23de047cfd77f7bb328d9fe730e00d683f2b271f9",
+      "speakerId": "KNK_",
+      "sourceText": "The books are aired out＆to protect them from humidity.",
+      "displayText": "The books are aired out\nto protect them from humidity.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C003.wav",
+      "byteLength": 106028,
+      "sha256": "70775176e4d2bb09d608b02e9d78478b0251f5baa063808cd3db02c96fd53936"
+    },
+    {
+      "voiceId": "0035C004",
+      "sourcePath": "VOICE/0035/0035C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C004.ahx",
+      "nativeIndex": 73,
+      "nativeByteLength": 6362,
+      "nativeSha256": "134d16a191561b0208f1f83c5b718dd07828a54e6e1693b2624ce7690687ecaa",
+      "speakerId": "KNK_",
+      "sourceText": "Do you know what that means?",
+      "displayText": "Do you know what that means?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C004.wav",
+      "byteLength": 34604,
+      "sha256": "64e05c20eea423eafb2a5d410f529a3b4d80598eea496e27b44c8362b2ddad45"
+    },
+    {
+      "voiceId": "0035C005",
+      "sourcePath": "VOICE/0035/0035C005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C005.ahx",
+      "nativeIndex": 74,
+      "nativeByteLength": 18035,
+      "nativeSha256": "200839851bf92dcb1680e44f3df75916af0e11b4a64ce468be2f3e2ec45646e1",
+      "speakerId": "KNK_",
+      "sourceText": "Lishao Tao has given you time to think.",
+      "displayText": "Lishao Tao has given you time to think.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C005.wav",
+      "byteLength": 99116,
+      "sha256": "f5ba34965891490f2b90960fdd9a8bd61fb283b10fdf7171671345951094db79"
+    },
+    {
+      "voiceId": "0035C006",
+      "sourcePath": "VOICE/0035/0035C006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C006.ahx",
+      "nativeIndex": 75,
+      "nativeByteLength": 23811,
+      "nativeSha256": "da057158be93d719f750f87509f39088af943f1708f089a415d19efe1b758f93",
+      "speakerId": "KNK_",
+      "sourceText": "The master is worried about you losing＆yourself in your obsession with revenge.",
+      "displayText": "The master is worried about you losing\nyourself in your obsession with revenge.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 28
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C006.wav",
+      "byteLength": 131372,
+      "sha256": "a7ad4066179877a24afd5252528d33c974e9d4fd0041c4e8992bf12685b20608"
+    },
+    {
+      "voiceId": "0035C007",
+      "sourcePath": "VOICE/0035/0035C007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C007.ahx",
+      "nativeIndex": 76,
+      "nativeByteLength": 18414,
+      "nativeSha256": "c3921fa704813e44cc7a20d6486b65e5fae4ea7c72d6bbcacd2960948053d7bc",
+      "speakerId": "KNK_",
+      "sourceText": "Use the time to concentrate＆and regain your calm.",
+      "displayText": "Use the time to concentrate\nand regain your calm.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C007.wav",
+      "byteLength": 101420,
+      "sha256": "132376973ae024475afd33568345cb544e39a479248eda6e136c0a9d1ee0db55"
+    },
+    {
+      "voiceId": "0035C009",
+      "sourcePath": "VOICE/0035/0035C009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C009.ahx",
+      "nativeIndex": 77,
+      "nativeByteLength": 8831,
+      "nativeSha256": "11dd415677c7156bde6617d3b4309e0be3e0d4f61aa368febdd928e1432a14e3",
+      "speakerId": "KNK_",
+      "sourceText": "When the flames of revenge=@",
+      "displayText": "When the flames of revenge...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C009.wav",
+      "byteLength": 48428,
+      "sha256": "94cc8f4c7c2a7772b84da02abc6f3b07914437772537edea41e35f8729d293da"
+    },
+    {
+      "voiceId": "0035C010",
+      "sourcePath": "VOICE/0035/0035C010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035C010.ahx",
+      "nativeIndex": 78,
+      "nativeByteLength": 18067,
+      "nativeSha256": "e145db4b578b33e035abf899fcedaff525cfff0104c996c42be4877414753935",
+      "speakerId": "KNK_",
+      "sourceText": "are under control Master Tao shall tell you＆about Yuanda Zhu.",
+      "displayText": "are under control Master Tao shall tell you\nabout Yuanda Zhu.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035C010.wav",
+      "byteLength": 99116,
+      "sha256": "9b4fd8950e46d0f6c210f729604055d287dc0b53d089159ffb7e92109b1ab454"
+    },
+    {
+      "voiceId": "0035D001",
+      "sourcePath": "VOICE/0035/0035D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D001.ahx",
+      "nativeIndex": 84,
+      "nativeByteLength": 7198,
+      "nativeSha256": "2b13361f078e8bc22415f3a6f993d36f5fdf812b4fd23823ef406116f4ad2e4f",
+      "speakerId": "KUN_",
+      "sourceText": "You must be tired!",
+      "displayText": "You must be tired!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D001.wav",
+      "byteLength": 39212,
+      "sha256": "07ca895cd5ff766613954a0eac5b5aa2d526624147fc9c38c22fc2fa77c90493"
+    },
+    {
+      "voiceId": "0035D002",
+      "sourcePath": "VOICE/0035/0035D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D002.ahx",
+      "nativeIndex": 85,
+      "nativeByteLength": 5558,
+      "nativeSha256": "1696f031fc9d98de675b7c847e92d98b7e50acc82ce93042da5d00ea79f97bd4",
+      "speakerId": "KUN_",
+      "sourceText": "How about some tea?",
+      "displayText": "How about some tea?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D002.wav",
+      "byteLength": 29996,
+      "sha256": "b5d258532e3e14d25446687eea239dc293b9cb2088b90b6d67f652cc79d816e4"
+    },
+    {
+      "voiceId": "0035D003",
+      "sourcePath": "VOICE/0035/0035D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D003.ahx",
+      "nativeIndex": 86,
+      "nativeByteLength": 5496,
+      "nativeSha256": "28c1a66e01ecc975b9c3aedb9470b0d617b96a3074410b7d0ddd31f9692e8b3d",
+      "speakerId": "KUN_",
+      "sourceText": "How do you like it?",
+      "displayText": "How do you like it?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D003.wav",
+      "byteLength": 29996,
+      "sha256": "321991bb64fc72d3121c0da0a0d35414a89c5a3ac4dcc7cdebe0efb37fe1b04a"
+    },
+    {
+      "voiceId": "0035D004",
+      "sourcePath": "VOICE/0035/0035D004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D004.ahx",
+      "nativeIndex": 87,
+      "nativeByteLength": 3404,
+      "nativeSha256": "a64db4732bc9fdfdf47d00179499783fabbe75d022f1f5f426f5dc5073cd067e",
+      "speakerId": "KUN_",
+      "sourceText": "Good!",
+      "displayText": "Good!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D004.wav",
+      "byteLength": 18476,
+      "sha256": "ad1310bd8cfc1f79e6225ece13ba6b9c297063f401e4def763bf683c25c1de3c"
+    },
+    {
+      "voiceId": "0035D005",
+      "sourcePath": "VOICE/0035/0035D005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D005.ahx",
+      "nativeIndex": 88,
+      "nativeByteLength": 7182,
+      "nativeSha256": "491c7cd75edb47dc7d868d86196e4bc6bdaf0fc1032c10b46849d17a44d4c60b",
+      "speakerId": "KUN_",
+      "sourceText": "How about another cup?",
+      "displayText": "How about another cup?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D005.wav",
+      "byteLength": 39212,
+      "sha256": "f1c25fb880b210dbaa47acb36d0980880ba82a701577574aa791382f3a9a66a0"
+    },
+    {
+      "voiceId": "0035D006",
+      "sourcePath": "VOICE/0035/0035D006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D006.ahx",
+      "nativeIndex": 89,
+      "nativeByteLength": 3818,
+      "nativeSha256": "6dd70f3a85c4338d332b5a5604aa32795bebd1574b4cd9098e1c9709ffcb1bf7",
+      "speakerId": "KUN_",
+      "sourceText": "Sure!",
+      "displayText": "Sure!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D006.wav",
+      "byteLength": 20780,
+      "sha256": "63e16036d349984874c5552fbca960e81abb11165bfb973bd430241c99e0765d"
+    },
+    {
+      "voiceId": "0035D007",
+      "sourcePath": "VOICE/0035/0035D007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D007.ahx",
+      "nativeIndex": 90,
+      "nativeByteLength": 12834,
+      "nativeSha256": "f98469f192b4c0723b868bb666afdb717e6d6f8376e8d575484c714a17a73d27",
+      "speakerId": "KUN_",
+      "sourceText": "I-Is something wrong?",
+      "displayText": "I-Is something wrong?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 52
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D007.wav",
+      "byteLength": 71468,
+      "sha256": "3dff3e07994e5ef528766e92c1ed3b77d473c6ae7057b8f5ceb6dcbb38c11b2a"
+    },
+    {
+      "voiceId": "0035D008",
+      "sourcePath": "VOICE/0035/0035D008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D008.ahx",
+      "nativeIndex": 91,
+      "nativeByteLength": 7216,
+      "nativeSha256": "434bf8f768c6890f5b6c0f46f862d5a43619681e2b91bbfd4be26e653aaef974",
+      "speakerId": "KUN_",
+      "sourceText": "I look like someone?",
+      "displayText": "I look like someone?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D008.wav",
+      "byteLength": 39212,
+      "sha256": "abfd71024e593ff9680bd3d6d3aeaf9acf5fb81cbd75f1818a015b93c3cc3946"
+    },
+    {
+      "voiceId": "0035D009",
+      "sourcePath": "VOICE/0035/0035D009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D009.ahx",
+      "nativeIndex": 92,
+      "nativeByteLength": 3455,
+      "nativeSha256": "2682571977b445ca39e0eec1ee529d0d3713964b792bf375d11dda88b64d7f73",
+      "speakerId": "KUN_",
+      "sourceText": "Who?",
+      "displayText": "Who?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D009.wav",
+      "byteLength": 18476,
+      "sha256": "3a53f71ad96d6676c0c9959300176cc82caac22b96664d71a3fdbc58515702f7"
+    },
+    {
+      "voiceId": "0035D010",
+      "sourcePath": "VOICE/0035/0035D010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D010.ahx",
+      "nativeIndex": 93,
+      "nativeByteLength": 4706,
+      "nativeSha256": "d007a62b9b02f902c60ed5e893cb19a57e545bcd2baae433a52a741699bec1f8",
+      "speakerId": "KUN_",
+      "sourceText": "A=@cat=@",
+      "displayText": "A...cat...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D010.wav",
+      "byteLength": 25388,
+      "sha256": "0c8965ab35b81b20c0c1ac27bf19e4622868c2a0cf7791bcfe2a278a1f467c59"
+    },
+    {
+      "voiceId": "0035D011",
+      "sourcePath": "VOICE/0035/0035D011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D011.ahx",
+      "nativeIndex": 94,
+      "nativeByteLength": 14295,
+      "nativeSha256": "74bb9ba3f9fc37b3b3dc839e755a3f8b08e0f3325898eede1d57811630dda864",
+      "speakerId": "KUN_",
+      "sourceText": "You!＆You're saying that I look like a cat!",
+      "displayText": "You!\nYou're saying that I look like a cat!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D011.wav",
+      "byteLength": 78380,
+      "sha256": "5e57f79b63330d4cb2d0f922201790c7ab756932620099ed6297e98ea2441b44"
+    },
+    {
+      "voiceId": "0035D012",
+      "sourcePath": "VOICE/0035/0035D012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D012.ahx",
+      "nativeIndex": 95,
+      "nativeByteLength": 13389,
+      "nativeSha256": "5bffc4729f1208aa9b3459860799a40932db8d6c34e62efd6057e3aeabfab4e4",
+      "speakerId": "KUN_",
+      "sourceText": "Same thing.＆Thanks a lot!",
+      "displayText": "Same thing.\nThanks a lot!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D012.wav",
+      "byteLength": 73772,
+      "sha256": "e490262c84b703482e671a8b725c6f5d56e01ce206883fc8df66d54f07fdd039"
+    },
+    {
+      "voiceId": "0035D013",
+      "sourcePath": "VOICE/0035/0035D013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0035.afs",
+      "nativeMember": "0035D013.ahx",
+      "nativeIndex": 96,
+      "nativeByteLength": 12699,
+      "nativeSha256": "e51798cd965ea1aac29fec264a0363def8bb2f66501791ffe97e5c705b213b0f",
+      "speakerId": "KUN_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 83
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-airing-books/voice/0035D013.wav",
+      "byteLength": 71468,
+      "sha256": "7e364c84061f2e7a80b2d2fe8f1c95b3202c1ad2310646ba93ab8d0fbaadd0a5"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "0b070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi6.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/0b070000.wav",
+      "byteLength": 27340,
+      "sha256": "58f8d502335d21562d3703cb77862f2432949ede793cb7aea184b6a0a652e3f6"
+    },
+    {
+      "commandHex": "0c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi7.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/0c070000.wav",
+      "byteLength": 11748,
+      "sha256": "ae63970d3b51369b497cf27a98bc3a24b0be536b45348607753df8c245d514e7"
+    },
+    {
+      "commandHex": "16070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi9.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/16070000.wav",
+      "byteLength": 14708,
+      "sha256": "a744bf995faf750508851dc4ef535330c57fe4c0f6179273969500e4ecd31f03"
+    },
+    {
+      "commandHex": "23050000",
+      "sourcePath": "SE/nitta_SE/n_fstuc3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/23050000.wav",
+      "byteLength": 10844,
+      "sha256": "68b02196aaa202040b80a3f7f654976f9614d78b37229923335f2b5c42b90c8a"
+    },
+    {
+      "commandHex": "24050000",
+      "sourcePath": "SE/nitta_SE/n_fstuc5.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/24050000.wav",
+      "byteLength": 8156,
+      "sha256": "8ae9d4693d618c7138632d08e5f7b4b45fb8212ea485a9061a8cd14ec1d71c73"
+    },
+    {
+      "commandHex": "24070000",
+      "sourcePath": "SE/nitta_SE/n_fstuc1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/24070000.wav",
+      "byteLength": 3812,
+      "sha256": "d15a0bda5fbe563341915d2c21954d236587baffe9d68d330e37377e750a4389"
+    },
+    {
+      "commandHex": "26050000",
+      "sourcePath": "SE/nitta_SE/n_tfoot2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/26050000.wav",
+      "byteLength": 7772,
+      "sha256": "d0b452586cca9b99fcffbef2662d481c5170db2697828c0aa5e7ce44304516f2"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "b11da6255e3db8c2b175ed69e2dcf88aaab168019bf60cc4d3d34d43e4bc733f"
+    },
+    {
+      "commandHex": "33050000",
+      "sourcePath": "SE/nitta_SE/n_clo15.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2600",
+      "playbackId": 38,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/33050000.wav",
+      "byteLength": 20916,
+      "sha256": "3ad423b767b228f68c06f65efc3e8d7c46f71bbea1f2fd73c45f6812e7fede09"
+    },
+    {
+      "commandHex": "34050000",
+      "sourcePath": "SE/nitta_SE/n_fkanf3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/34050000.wav",
+      "byteLength": 5924,
+      "sha256": "8087d5675321d591a75ce8b251d2ee28f60d53e0e694d3fe95609705b6e538c6"
+    },
+    {
+      "commandHex": "39060000",
+      "sourcePath": "SE/nitta_SE/n_fstuc4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/39060000.wav",
+      "byteLength": 12052,
+      "sha256": "3c383465642f2130b8f710beb4cefa883d535e6bf2b36c129d6b9ae7b3cda333"
+    },
+    {
+      "commandHex": "3e070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi14.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/3e070000.wav",
+      "byteLength": 11196,
+      "sha256": "d84e993514bae0426fe839317051714965d269b1e1b4e385e8a985a2a9217623"
+    },
+    {
+      "commandHex": "69010000",
+      "sourcePath": "SE/otsuka_SE/cloth02.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/69010000.wav",
+      "byteLength": 16156,
+      "sha256": "1e88cdd9871151a82fd2d693d29c9fd0b1ef51a3851333dddcf5e59547bbeb4f"
+    },
+    {
+      "commandHex": "7e070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot8.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2400",
+      "playbackId": 36,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/7e070000.wav",
+      "byteLength": 14564,
+      "sha256": "fb888455562bcf80a73447097e4a83f46f68a97ad727969828193fa4f47e2a4c"
+    },
+    {
+      "commandHex": "8a040000",
+      "sourcePath": "SE/nitta_SE/n_clo13.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/8a040000.wav",
+      "byteLength": 73036,
+      "sha256": "ce17f7f2e1be8b0672965f0d1b397268f966a12a4fe1a85107679b7119c068de"
+    },
+    {
+      "commandHex": "8b040000",
+      "sourcePath": "SE/nitta_SE/n_clo14.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/8b040000.wav",
+      "byteLength": 33660,
+      "sha256": "702f63dcee2fed61813a2433b3b233e646c3dfc0222b1df33aaf4ea5193156ff"
+    },
+    {
+      "commandHex": "8e040000",
+      "sourcePath": "SE/nitta_SE/n_tfoot1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/8e040000.wav",
+      "byteLength": 6924,
+      "sha256": "0c8d8cbba218fd7ce9ec5604834d72cb948bc933db7658e4d1fc582c970f5b01"
+    },
+    {
+      "commandHex": "8f040000",
+      "sourcePath": "SE/nitta_SE/n_tfoot3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/8f040000.wav",
+      "byteLength": 6180,
+      "sha256": "2c897e0eb20b7c37b1808c7d4a5f80e85ec1b17cf222430e99079d9d6136ddf2"
+    },
+    {
+      "commandHex": "93030000",
+      "sourcePath": "SE/New_Auth_small_object/n_sosog1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 30,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/93030000.wav",
+      "byteLength": 92580,
+      "sha256": "4245ba72d4b015b7ed9c4b729f7f0f8f88dc43d58cbb207d17f9750bae0e78e7"
+    },
+    {
+      "commandHex": "98060000",
+      "sourcePath": "SE/nitta_SE/n_fstuc2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/98060000.wav",
+      "byteLength": 14884,
+      "sha256": "982bdda76f0a5477e01980385c465534532c67ae317bab64ce866b158c76a2ef"
+    },
+    {
+      "commandHex": "99060000",
+      "sourcePath": "SE/nitta_SE/n_fstuc6.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/99060000.wav",
+      "byteLength": 10852,
+      "sha256": "b75644b8383cfe143872d5d08466ca03ab1e5822b4f6f11632c41bcd9977d8d6"
+    },
+    {
+      "commandHex": "ae040000",
+      "sourcePath": "SE/nitta_SE/n_fkanf1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/ae040000.wav",
+      "byteLength": 4356,
+      "sha256": "436bb54874a65695e60377561df2ec7f4a8047ff27584d64c81c228284219cec"
+    },
+    {
+      "commandHex": "af040000",
+      "sourcePath": "SE/nitta_SE/n_fkanf2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/af040000.wav",
+      "byteLength": 3548,
+      "sha256": "f27c69d64e013fbac9a6687d6089ddb46c4ee44cf30752f98fdb53d7f99e1e1a"
+    },
+    {
+      "commandHex": "b9050000",
+      "sourcePath": "SE/New_Auth_small_object/f_sosogu2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/b9050000.wav",
+      "byteLength": 94476,
+      "sha256": "b92df80f0ea7c67053e63b39439de2a4cb6c0e009e28c25d95a113496abe888a"
+    },
+    {
+      "commandHex": "bb060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/bb060000.wav",
+      "byteLength": 17684,
+      "sha256": "9f0860a70beefecb8f4d3678662688445414ff72bfbad53dd8e7c1e1b23f8bbc"
+    },
+    {
+      "commandHex": "bc060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 35,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/bc060000.wav",
+      "byteLength": 14988,
+      "sha256": "15e19028bcc4d74122b94721f2c2f50a65f2a31c92898e0217f1b82b53fae4ad"
+    },
+    {
+      "commandHex": "ec060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi12.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/ec060000.wav",
+      "byteLength": 8492,
+      "sha256": "98be4fe656a1a4f81e0693f3f055fb984a19b48350e0e12890d95b3705cb1ad1"
+    },
+    {
+      "commandHex": "f4040000",
+      "sourcePath": "SE/New_Auth_door/wknobo.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2500",
+      "playbackId": 37,
+      "sampleId": 39,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/f4040000.wav",
+      "byteLength": 19964,
+      "sha256": "082beec2d58ef60a72f7bbaffa71cdb3755121722585e5e4af68b44661a3c147"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e2700",
+      "playbackId": 39,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "9724bd91760057eb3c8e903514b60074a959c999faae60852c0a7a6b8cab70a8"
+    },
+    {
+      "commandHex": "f9060000",
+      "sourcePath": "SE/otsuka_SE/o_nomu01.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0035A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 27,
+      "sampleId": 34,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-airing-books/sfx/f9060000.wav",
+      "byteLength": 66372,
+      "sha256": "6f9a3ddb0e0fb482e79f5b09477c691ff4bc45fe9dbb5f8a912631a3ecebc2e2"
+    }
+  ]
+}

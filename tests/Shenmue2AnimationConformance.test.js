@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
@@ -43,6 +44,30 @@ const ryoTerrainFixture = JSON.parse(fs.readFileSync(new URL(
   "./fixtures/shenmue2-animation/f002-ryo_m-native.json",
   import.meta.url,
 ), "utf8"));
+const reducedFixture = JSON.parse(fs.readFileSync(new URL(
+  "./fixtures/shenmue2-animation/80eb-a06_e-native.json",
+  import.meta.url,
+), "utf8"));
+const xhoFixture = JSON.parse(fs.readFileSync(new URL(
+  "./fixtures/shenmue2-animation/e381-xho-native.json",
+  import.meta.url,
+), "utf8"));
+
+function missingConformanceAsset(...fixtures) {
+  for (const item of fixtures) {
+    const assetPaths = [
+      item.modelFile,
+      item.motionFile,
+      ...Object.values(item.motionBanks || {}),
+    ].filter(Boolean);
+    for (const relativePath of assetPaths) {
+      if (!fs.existsSync(path.resolve(repositoryRoot, relativePath))) {
+        return `requires locally staged asset ${relativePath}`;
+      }
+    }
+  }
+  return false;
+}
 
 test("S2 native root/pelvis ownership is stable across actors and motions", () => {
   assert.equal(
@@ -105,11 +130,9 @@ test("S2 native fixture retains all five solver slots and 19 matrices", () => {
   }
 });
 
-test("reduced S2 renderer fixtures retain native intermediate arm matrices", () => {
-  const reducedFixture = JSON.parse(fs.readFileSync(new URL(
-    "./fixtures/shenmue2-animation/80eb-a06_e-native.json",
-    import.meta.url,
-  ), "utf8"));
+test("reduced S2 renderer fixtures retain native intermediate arm matrices", {
+  skip: missingConformanceAsset(reducedFixture),
+}, () => {
   validateShenmue2AnimationFixture(reducedFixture);
   assert.equal(reducedFixture.actorScale, 1);
   assert.equal(reducedFixture.motionTranslationScale, 1);
@@ -143,11 +166,9 @@ test("reduced S2 renderer fixtures retain native intermediate arm matrices", () 
   assert.ok(report.summary.maximumOrientationErrorDegrees < 0.007);
 });
 
-test("S2 foundation comparison removes only native slot-zero X/Z residue", () => {
-  const xhoFixture = JSON.parse(fs.readFileSync(new URL(
-    "./fixtures/shenmue2-animation/e381-xho-native.json",
-    import.meta.url,
-  ), "utf8"));
+test("S2 foundation comparison removes only native slot-zero X/Z residue", {
+  skip: missingConformanceAsset(xhoFixture),
+}, () => {
   const report = runShenmue2AnimationConformance(xhoFixture, {
     repositoryRoot,
   });
@@ -175,7 +196,9 @@ test("S2 foundation comparison removes only native slot-zero X/Z residue", () =>
   );
 });
 
-test("S2 conformance runs the browser pose implementation at native frames", () => {
+test("S2 conformance runs the browser pose implementation at native frames", {
+  skip: missingConformanceAsset(fixture),
+}, () => {
   const report = runShenmue2AnimationConformance(fixture, {
     repositoryRoot,
   });
@@ -250,7 +273,9 @@ test("S2 conformance runs the browser pose implementation at native frames", () 
   assert.deepEqual(conformanceFailures(report), []);
 });
 
-test("S2 conformance applies the exact captured SYB rest-rig binding", () => {
+test("S2 conformance applies the exact captured SYB rest-rig binding", {
+  skip: missingConformanceAsset(shortRigFixture),
+}, () => {
   validateShenmue2AnimationFixture(shortRigFixture);
   const report = runShenmue2AnimationConformance(shortRigFixture, {
     repositoryRoot,
@@ -297,7 +322,9 @@ test("S2 conformance applies the exact captured SYB rest-rig binding", () => {
   assert.deepEqual(conformanceFailures(report), []);
 });
 
-test("S2 conformance rejects mixed-phase KMN callback captures", () => {
+test("S2 conformance rejects mixed-phase KMN callback captures", {
+  skip: missingConformanceAsset(kmnFixture),
+}, () => {
   assert.equal(kmnFixture.provenance.modelBinding.restProfile, "KMN");
   assert.equal(
     kmnFixture.provenance.modelBinding.exactRenderedModelIdentity,
@@ -325,7 +352,9 @@ test("S2 conformance rejects mixed-phase KMN callback captures", () => {
   assert.deepEqual(conformanceFailures(report), []);
 });
 
-test("S2 conformance covers an exact LLY native action with live curve state", () => {
+test("S2 conformance covers an exact LLY native action with live curve state", {
+  skip: missingConformanceAsset(llyActionFixture),
+}, () => {
   assert.equal(llyActionFixture.provenance.modelBinding.actorCode, "07E_");
   assert.equal(llyActionFixture.provenance.modelBinding.modelCode, "OM2_L");
   assert.equal(llyActionFixture.provenance.modelBinding.restProfile, "LLY");
@@ -342,7 +371,14 @@ test("S2 conformance covers an exact LLY native action with live curve state", (
   assert.deepEqual(conformanceFailures(report), []);
 });
 
-test("S2 raw MOT decoding independently reproduces captured curve evaluation", () => {
+test("S2 raw MOT decoding independently reproduces captured curve evaluation", {
+  skip: missingConformanceAsset(
+    fixture,
+    llyActionFixture,
+    blendedSeiFixture,
+    blendedAriFixture,
+  ),
+}, () => {
   for (const nativeFixture of [
     fixture,
     llyActionFixture,
@@ -368,7 +404,9 @@ test("S2 raw MOT decoding independently reproduces captured curve evaluation", (
   }
 });
 
-test("S2 pelvis callback evidence proves production controller 0", () => {
+test("S2 pelvis callback evidence proves production controller 0", {
+  skip: missingConformanceAsset(blendedAriFixture),
+}, () => {
   assert.equal(blendedAriFixture.status, "strict-native");
   assert.equal(
     blendedAriFixture.provenance.callbackPhaseCoherence.rejectedFrameCount,
@@ -451,7 +489,9 @@ test("S2 mode-one pelvis fixtures require the complete native direction pair", (
   validateShenmue2AnimationFixture(candidate);
 });
 
-test("S2 Ryo conformance consumes native terrain-adjusted foot targets", () => {
+test("S2 Ryo conformance consumes native terrain-adjusted foot targets", {
+  skip: missingConformanceAsset(ryoTerrainFixture),
+}, () => {
   assert.ok(ryoTerrainFixture.frames.some((frame) => (
     frame.nativeSolverInputs.terrainAdjustedLegTargets?.length === 2
   )));

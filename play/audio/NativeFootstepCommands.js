@@ -30,6 +30,15 @@ export const NATIVE_FOOTSTEP_SURFACE_COMMANDS = Object.freeze([
 // surface-zero pavement family proven for Ryo in MFSY.
 export const DEFAULT_FOOTSTEP_SURFACE_INDEX = 0;
 
+// Fully packaged native surface families (all four AB03 variants 0..3 present
+// in public/audio/world/manifest.json) used for Shenmue II surface mapping.
+export const FOOTSTEP_SURFACE_INDICES = Object.freeze({
+  concrete: 0,
+  wood: 1,
+  dirt: 9,
+  stone: 11,
+});
+
 // These native AB03 tracks are joined, delayed multi-playback compositions.
 // The browser packager deliberately leaves them unavailable until that timing
 // format is decoded exactly instead of flattening them into a guessed mix.

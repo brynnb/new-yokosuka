@@ -1,0 +1,312 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": null,
+    "soundBank": {
+      "disc": 4,
+      "path": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "sha256": "04b135ceb0380d3a28d105c3eb0b4540d5b9eeb365d1e8ccee6441a881413a11"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 4,
+        "path": "disc4/data/SCENE/04/SOUND/0514A000.SND",
+        "sha256": "1bccf4e8ab4e33470259857919135b3c62b35e70a4994659ad68499757509023"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/guilin-langhuishan/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [],
+  "sounds": [
+    {
+      "commandHex": "27050000",
+      "sourcePath": "SE/New_Auth_ryo_foot/san_l.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/27050000.wav",
+      "byteLength": 12140,
+      "sha256": "f976abab49eb74a28be1621f43d333090cee305570130eb28cee1c72749abeff"
+    },
+    {
+      "commandHex": "28050000",
+      "sourcePath": "SE/New_Auth_ryo_foot/san_r.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/28050000.wav",
+      "byteLength": 7268,
+      "sha256": "5ae5bc6d3222c0fc943cd01a71436c9c0b17bf0b4c1860d00d7daadcef09e172"
+    },
+    {
+      "commandHex": "29050000",
+      "sourcePath": "SE/New_Auth_ryo_foot/wata_l.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/29050000.wav",
+      "byteLength": 16844,
+      "sha256": "0549e172bd266c6cf59c75bc546e30dd2f783054d00b8e9e18287b653eb42490"
+    },
+    {
+      "commandHex": "2a050000",
+      "sourcePath": "SE/New_Auth_ryo_foot/wata_r.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/2a050000.wav",
+      "byteLength": 21220,
+      "sha256": "18c2d2f5532930dd158d5630757bcd3015f13eaff19e358e11d189a019e03176"
+    },
+    {
+      "commandHex": "2b050000",
+      "sourcePath": "SE/New_Auth_door/m_creak1.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/2b050000.wav",
+      "byteLength": 49636,
+      "sha256": "e3d71c946344dad5effd5fd59c491f5a3dc1aaab9a6fabf3efeec9bb1e28531a"
+    },
+    {
+      "commandHex": "2c050000",
+      "sourcePath": "SE/New_Auth_op_kiteki/s_horn1.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 22,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/2c050000.wav",
+      "byteLength": 50996,
+      "sha256": "963889d50abef7fff94005460c321a5c4ca5d6254cd3ce1e225058fa888a14de"
+    },
+    {
+      "commandHex": "33080000",
+      "sourcePath": "SE/murata_SE/m_river.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/33080000.wav",
+      "byteLength": 96068,
+      "sha256": "e206eca4f2716feb9902f077f0e450f3f74a40087bd56c807be6421795041a2f"
+    },
+    {
+      "commandHex": "46050000",
+      "sourcePath": "SE/New_Auth_op_kiteki/jyabon.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 4,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/46050000.wav",
+      "byteLength": 72740,
+      "sha256": "013f7e1ba120a4c016a24baf730c29f92d0118f445e379d0e7c37202d6fb7089"
+    },
+    {
+      "commandHex": "48050000",
+      "sourcePath": "SE/New_Auth_voice/m_child1.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/48050000.wav",
+      "byteLength": 22788,
+      "sha256": "278e0713430cb9dbacda19b225ad240ad5eb2c7a3c2c8c7a09fa3561e3d30de7"
+    },
+    {
+      "commandHex": "49050000",
+      "sourcePath": "SE/New_Auth_voice/m_child2.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/49050000.wav",
+      "byteLength": 55100,
+      "sha256": "2e7351ef1027c1891d24b6cc8f0b394c6ae28343f412ac516a50ce83ca75ae91"
+    },
+    {
+      "commandHex": "4a050000",
+      "sourcePath": "SE/New_Auth_voice/m_child3.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/4a050000.wav",
+      "byteLength": 27772,
+      "sha256": "f92f480663a856f200200e7950e5a705871c265a02db2b8f90244ec4dda9ca2c"
+    },
+    {
+      "commandHex": "4b050000",
+      "sourcePath": "SE/New_Auth_voice/m_child4.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/4b050000.wav",
+      "byteLength": 35244,
+      "sha256": "ce6ab8abd72d93e94389a63e5441c3fe1817def1b33d3b48320c6b602f166b52"
+    },
+    {
+      "commandHex": "4c050000",
+      "sourcePath": "SE/New_Auth_voice/m_child5.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/4c050000.wav",
+      "byteLength": 51668,
+      "sha256": "32b1c7bc21a3cf71a0b8f96969768163ac208f35f6bf43fee9b7f00d4934d734"
+    },
+    {
+      "commandHex": "91040000",
+      "sourcePath": "SE/murata_SE/boat_en.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/91040000.wav",
+      "byteLength": 64068,
+      "sha256": "6c947990357c771415c741fd9d99c8893eb866e8db46dcc02814ad68565ed064"
+    },
+    {
+      "commandHex": "92040000",
+      "sourcePath": "SE/New_Auth_Nature/silence.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0514A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/92040000.wav",
+      "byteLength": 236,
+      "sha256": "692b7b4756c8485e1c4860890a15902722b9624b6c2b0f77587f90d9e973adee"
+    },
+    {
+      "commandHex": "a00c0000",
+      "sourcePath": "SE/murata_SE/m_gaya001.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 12,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a00c0000.wav",
+      "byteLength": 94348,
+      "sha256": "00eb446885155da6e402304ed8e773488f9f477e5048aae7c85ab479a67fee73"
+    },
+    {
+      "commandHex": "a10c0000",
+      "sourcePath": "SE/murata_SE/m_gaya002.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 13,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a10c0000.wav",
+      "byteLength": 99628,
+      "sha256": "645f20ae2b65203614723a9ea81070203201845170d6567fc5441f8067a6ce5b"
+    },
+    {
+      "commandHex": "a20c0000",
+      "sourcePath": "SE/murata_SE/m_gaya003.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 14,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a20c0000.wav",
+      "byteLength": 89556,
+      "sha256": "798d87ce4d58240b7b5f0f17b3257a1d5aa6014f48d378364f64729652120ad5"
+    },
+    {
+      "commandHex": "a30c0000",
+      "sourcePath": "SE/murata_SE/m_gaya004.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 15,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a30c0000.wav",
+      "byteLength": 78820,
+      "sha256": "ff2342271c476105cfbb98d26d24e615a750f1de5e715894b2060f3806991226"
+    },
+    {
+      "commandHex": "a40c0000",
+      "sourcePath": "SE/murata_SE/m_gaya005.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 16,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a40c0000.wav",
+      "byteLength": 89556,
+      "sha256": "bf9c47fd2565be601b34ef6b6804810d2fe175ec9221b87149751d1b3daef260"
+    },
+    {
+      "commandHex": "a50c0000",
+      "sourcePath": "SE/murata_SE/m_gaya006.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 17,
+      "sampleRate": 10500,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a50c0000.wav",
+      "byteLength": 99516,
+      "sha256": "f2a717d084d58137acb75681d7abb6fb6be51185cf66289741cbcb9dc94b133b"
+    },
+    {
+      "commandHex": "a60c0000",
+      "sourcePath": "SE/murata_SE/boat_enFO.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a60c0000.wav",
+      "byteLength": 90644,
+      "sha256": "65de9c68cfff45fd1cb3862a27197a560ae65bc62b484d17dde9f79c04784c07"
+    },
+    {
+      "commandHex": "a70c0000",
+      "sourcePath": "SE/murata_SE/m_riverFO.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a70c0000.wav",
+      "byteLength": 96124,
+      "sha256": "f8689971fe6dfc3521a143beff6dc462f8bd259e7bd0282d1e4e2d032a2effeb"
+    },
+    {
+      "commandHex": "a80c0000",
+      "sourcePath": "SE/murata_SE/boat_enLOW.aiff",
+      "sourceBank": "disc4/data/SCENE/04/SOUND/0502A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-guilin-langhuishan/sfx/a80c0000.wav",
+      "byteLength": 107716,
+      "sha256": "888b2948e535641f33c9af0106fbfeb1d95b059dd80827b3f0f8bf270990828a"
+    }
+  ]
+}

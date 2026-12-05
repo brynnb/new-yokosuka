@@ -11,6 +11,7 @@ import { parseShenmue2AreaTable } from "../lib/shenmue2-area-table.mjs";
 import {
   parseShenmue2WorldCollisions,
 } from "../lib/shenmue2-world-collisions.mjs";
+import { buildDisc2To4Transitions } from "../lib/shenmue2-disc2-4-transitions.mjs";
 import { parseMt7 } from "../../src/Mt7Parser.js";
 
 const PORTAL_HALF_WIDTH = 6;
@@ -20,14 +21,23 @@ const DOOR_PORTAL_VERTICAL_TOLERANCE = 2.5;
 const PORTAL_OFFSET = 2;
 const FULL_TURN = Math.PI * 2;
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const defaultDisc1Candidates = [
+  process.env.SHENMUE2_DISC1_EXTRACTED_ROOT,
+  process.env.SHENMUE2_DISC_DATA_ROOT
+    ? path.join(process.env.SHENMUE2_DISC_DATA_ROOT, "shenmue2-disc1-extracted")
+    : null,
+  path.join(repoRoot, ".disc-work/shenmue2-disc1-extracted"),
+  "/mnt/data6tb/Projects/New Yokosuka/shenmue2-disc-data/shenmue2-disc1-extracted",
+].filter(Boolean);
 const sourceRoot = path.resolve(
-  process.env.SHENMUE2_DISC1_EXTRACTED_ROOT
+  defaultDisc1Candidates.find((candidate) => existsSync(candidate))
     || path.join(repoRoot, ".disc-work/shenmue2-disc1-extracted"),
 );
 const outputPath = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.join(repoRoot, "play/data/shenmue2-boundary-transitions.json");
 const areaTablePath = path.join(sourceRoot, "data/MISC/AREATBL1.BIN");
+const doorsEvidencePath = path.join(repoRoot, "tools/evidence/shenmue2-disc1-doors.json");
 const sceneRoot = path.join(sourceRoot, "data/SCENE/01");
 const stagedModelRoot = path.resolve(
   process.env.SHENMUE2_STAGED_MODEL_ROOT
@@ -50,6 +60,8 @@ const OUTDOOR_GROUP_OFFSETS = Object.freeze({
   // AR02 and AR03 are two field maps inside the same Aberdeen AREATBL group.
   AR03: 0x1470,
 });
+
+const OUTDOOR_TRAVERSABLE_AREAS = new Set(["AR01"]);
 
 const AREA_LABELS = Object.freeze({
   AKA3: "Fortune's Pier Free Stay Lodge",
@@ -370,9 +382,7 @@ function nativeNodePosition(node, nodesByOffset) {
   return position;
 }
 
-function nativeDoorGroups(area) {
-  const filename = `S2DC_D1_${area}_MPK00_PROP.MT7`;
-  const modelPath = path.join(stagedModelRoot, filename);
+function nativeDoorGroupsForModel(modelPath, filename) {
   if (!existsSync(modelPath)) return [];
   const model = parseMt7(readFileSync(modelPath));
   const nodesByOffset = new Map(model.nodes.map((node) => [node.offset, node]));
@@ -413,6 +423,7 @@ function nativeDoorGroups(area) {
   // that native topology as one logical door when their edge pivots form the
   // standard 1.8-metre pair.
   const loosePanels = topLevelNodes.filter(isStandardDoorPanel);
+  const pairedLooseOffsets = new Set();
   for (let left = 0; left < loosePanels.length; left += 1) {
     for (let right = left + 1; right < loosePanels.length; right += 1) {
       const first = loosePanels[left];
@@ -423,6 +434,8 @@ function nativeDoorGroups(area) {
         first.position[2] - second.position[2],
       );
       if (Math.abs(separation - 1.8) > 0.1) continue;
+      pairedLooseOffsets.add(first.offset);
+      pairedLooseOffsets.add(second.offset);
       candidates.push(doorCandidate(
         first,
         [first, second],
@@ -431,114 +444,308 @@ function nativeDoorGroups(area) {
       ));
     }
   }
+
+  // Single-leaf interior doors (such as Fortune's Pier warehouses, lodges, and
+  // apartments) are often authored directly under the PROP root without an
+  // intermediate group node. Include unpaired top-level door leaves as
+  // single-panel candidates.
+  for (const panel of loosePanels) {
+    if (pairedLooseOffsets.has(panel.offset)) continue;
+    candidates.push(doorCandidate(panel, [panel], filename, true));
+  }
   return candidates;
 }
 
+function nativeDoorGroups(area) {
+  const filename = `S2DC_D1_${area}_MPK00_PROP.MT7`;
+  return nativeDoorGroupsForModel(path.join(stagedModelRoot, filename), filename);
+}
+
+function doorNodeIdNumber(nodeId) {
+  const match = /^R\d(\d\d)$/.exec(nodeId || "");
+  return match ? Number.parseInt(match[1], 10) : null;
+}
+
+function loadDoorsEvidence() {
+  if (!existsSync(doorsEvidencePath)) {
+    return {
+      doorDatByArea: new Map(),
+      doorTblByArea: new Map(),
+    };
+  }
+  const evidence = JSON.parse(readFileSync(doorsEvidencePath, "utf8"));
+  const doorDatByArea = new Map(
+    (evidence.doorDat?.areas || []).map((area) => [area.areaCode, area.records]),
+  );
+  const doorTblByArea = new Map(
+    (evidence.doorTbl?.areas || []).map((area) => [
+      area.areaCode,
+      new Map(area.records.map((record) => [record.doorId, record])),
+    ]),
+  );
+  return { doorDatByArea, doorTblByArea };
+}
+
+function findDoorDatRecord(doorDatByArea, sourceArea, transition) {
+  const records = doorDatByArea.get(sourceArea) || [];
+  const destinationArea = transition.destination.area;
+  return (
+    records.find((record) => (
+      record.sourceEntry === transition.source.entry
+      && record.destinationArea === destinationArea
+      && record.doorIds.length > 0
+    ))
+    || records.find((record) => (
+      record.destinationArea === destinationArea
+      && record.destinationEntry === transition.destination.entry
+      && record.doorIds.length > 0
+    ))
+    || records.find((record) => (
+      record.destinationArea === destinationArea
+      && record.doorIds.length > 0
+    ))
+    || records.find((record) => (
+      record.sourceEntry === transition.source.entry
+      && record.destinationArea === destinationArea
+    ))
+    || records.find((record) => (
+      record.destinationArea === destinationArea
+      && record.destinationEntry === transition.destination.entry
+    ))
+    || null
+  );
+}
+
+function buildDoorSchedule(doorDatRecord, doorTblByArea, sourceArea) {
+  if (!doorDatRecord) return null;
+  const tblMap = doorTblByArea.get(sourceArea) || new Map();
+  const records = doorDatRecord.doorIds
+    .map((doorId) => tblMap.get(doorId))
+    .filter(Boolean)
+    .map((record) => ({
+      doorId: record.doorId,
+      doorTblFileOffset: record.fileOffset,
+      doorSubFlags: record.doorSubFlags,
+      closingTime: record.closingTime,
+      closingTimeFormatted: record.closingTimeFormatted,
+      openMode: record.openMode,
+      lockFlag: record.lockFlag,
+      lockCondition: record.lockCondition
+        ? { ...record.lockCondition }
+        : null,
+    }));
+  const positiveClosingTimes = records
+    .map((record) => record.closingTime)
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const earliestClosingTime = positiveClosingTimes.length > 0
+    ? Math.min(...positiveClosingTimes)
+    : null;
+  const earliestClosingFormatted = earliestClosingTime !== null
+    ? records.find((record) => record.closingTime === earliestClosingTime)
+      ?.closingTimeFormatted || null
+    : null;
+  const openModes = [...new Set(records.map((record) => record.openMode))];
+  const lockFlags = [...new Set(records.map((record) => record.lockFlag))];
+  const lockConditions = [];
+  const seenConditionOffsets = new Set();
+  for (const record of records) {
+    if (
+      record.lockCondition
+      && !seenConditionOffsets.has(record.lockCondition.fileOffset)
+    ) {
+      seenConditionOffsets.add(record.lockCondition.fileOffset);
+      lockConditions.push(record.lockCondition);
+    }
+  }
+  return {
+    doorDatFileOffset: doorDatRecord.fileOffset,
+    doorDatEnabled: doorDatRecord.enabled,
+    doorIds: [...doorDatRecord.doorIds],
+    closingTime: earliestClosingTime,
+    closingTimeFormatted: earliestClosingFormatted,
+    openModes,
+    lockFlags,
+    lockConditions,
+    records,
+  };
+}
+
 function attachNativeDoorBindings() {
+  const { doorDatByArea, doorTblByArea } = loadDoorsEvidence();
   const routesByArea = new Map();
   for (const transition of transitions) {
     if (transition.activation !== "interaction") continue;
     const area = transition.source.worldId.slice(2).toUpperCase();
+    const doorDatRecord = findDoorDatRecord(doorDatByArea, area, transition);
+    const doorSchedule = buildDoorSchedule(doorDatRecord, doorTblByArea, area);
+    if (doorSchedule) transition.doorSchedule = doorSchedule;
     const routes = routesByArea.get(area) || [];
-    routes.push(transition);
+    routes.push({ transition, doorDatRecord });
     routesByArea.set(area, routes);
   }
 
-  for (const [area, routes] of routesByArea) {
-    const groups = nativeDoorGroups(area);
-    if (groups.length === 0) continue;
-    const field = collisionForArea(area).fields.find(({ id }) => id === "0000")
-      || collisionForArea(area).fields[0];
-    for (const transition of routes) {
-      const control = field?.controls.find((candidate) => (
-        candidate.type === -2
-        && candidate.value === 29
-        && candidate.id === transition.source.entry
-        && candidate.position
-      ));
-      // Prefer the native FLDD entrance controller. Story-gated doors may not
-      // expose one in the default field state; those require matching DOOR
-      // node IDs on both maps before the AREATBL threshold can participate.
-      const destinationArea = transition.destination.area;
-      const destinationField = destinationArea
-        ? collisionForArea(destinationArea).fields.find(({ id }) => id === "0000")
-          || collisionForArea(destinationArea).fields[0]
-        : null;
-      const destinationDoorNodeIds = new Set((destinationField?.controls || [])
-        .filter(({ type }) => type === -7)
-        .map(({ doorNodeId }) => doorNodeId));
-      const doorNodePairs = field.controls
-        .filter(({ type }) => type === -7)
-        .map(({ doorNodeId, doorParentNodeId, fileOffset }) => ({
-          nodeId: doorNodeId,
-          parentNodeId: doorParentNodeId,
-          sourceFileOffset: `0x${fileOffset.toString(16)}`,
-        }))
-        .filter(({ nodeId, parentNodeId }) => (
+  // Track matched door positions by (sourceArea -> destinationArea) so that
+  // generated return portals (whose synthetic facing flips the portal offset
+  // away from the door) can still locate the exact shared physical door.
+  const matchedDoorPositionByRoute = new Map();
+
+  const bindAreaRoutes = (includeGeneratedReturns) => {
+    for (const [area, routeEntries] of routesByArea) {
+      const groups = nativeDoorGroups(area);
+      if (groups.length === 0) continue;
+      const field = collisionForArea(area).fields.find(({ id }) => id === "0000")
+        || collisionForArea(area).fields[0];
+      const claimedGroupOffsets = new Set(
+        routeEntries
+          .map(({ transition }) => transition.source.nativeDoor?.groupNodeOffset)
+          .filter(Boolean),
+      );
+      // Prioritize canonical reciprocal and FLDD-backed routes before one-way
+      // story variants so each physical PROP door mesh is bound once.
+      const orderedEntries = [...routeEntries].sort((left, right) => {
+        const score = ({ transition }) => {
+          if (transition.evidence.kind === "shenmue2-areatbl-door-pair") return 0;
+          if (transition.evidence.kind === "shenmue2-areatbl-event-entrance") return 1;
+          return 2;
+        };
+        return score(left) - score(right)
+          || left.transition.id.localeCompare(right.transition.id);
+      });
+
+      for (const { transition, doorDatRecord } of orderedEntries) {
+        if (transition.source.nativeDoor) continue;
+        const isGeneratedReturn = (
+          transition.evidence.kind === "shenmue2-areatbl-event-return"
+        );
+        if (isGeneratedReturn !== includeGeneratedReturns) continue;
+
+        const control = field?.controls.find((candidate) => (
+          candidate.type === -2
+          && candidate.value === 29
+          && candidate.id === transition.source.entry
+          && candidate.position
+        ));
+        const destinationArea = transition.destination.area;
+        const destinationField = destinationArea
+          ? collisionForArea(destinationArea).fields.find(({ id }) => id === "0000")
+            || collisionForArea(destinationArea).fields[0]
+          : null;
+        const destinationDoorNodeIds = new Set((destinationField?.controls || [])
+          .filter(({ type }) => type === -7)
+          .map(({ doorNodeId }) => doorNodeId));
+        const sourceDoorControls = (field?.controls || [])
+          .filter(({ type }) => type === -7)
+          .map(({ doorNodeId, doorParentNodeId, fileOffset }) => ({
+            nodeId: doorNodeId,
+            parentNodeId: doorParentNodeId,
+            sourceFileOffset: `0x${fileOffset.toString(16)}`,
+          }));
+
+        let doorNodePairs = sourceDoorControls.filter(({ nodeId }) => (
           destinationDoorNodeIds.has(nodeId)
         ));
-      // The same native DOOR node hierarchy must exist on both sides of the
-      // route. This distinguishes a real shared door object from unrelated
-      // PROP geometry near an entrance controller.
-      if (doorNodePairs.length === 0) continue;
-      if (!control && doorNodePairs.length > 2) continue;
-      const shape = transition.source.shape;
-      const pose = control?.position || [
-        -(shape.left[0] + shape.right[0]) / 2,
-        (shape.left[1] + shape.right[1]) / 2,
-        (shape.left[2] + shape.right[2]) / 2,
-      ];
-      const exactLeafCount = groups.filter(
-        ({ panels }) => panels.length === doorNodePairs.length,
-      );
-      if (!control && exactLeafCount.length === 0) continue;
-      const eligibleGroups = exactLeafCount.length > 0
-        ? exactLeafCount
-        : groups;
-      const ranked = eligibleGroups.map((group) => ({
-        ...group,
-        distance: Math.hypot(
-          group.position[0] - pose[0],
-          group.position[1] - pose[1],
-          group.position[2] - pose[2],
-        ),
-      })).sort((left, right) => left.distance - right.distance);
-      const match = ranked[0];
-      const runnerUpDistance = ranked[1]?.distance ?? Number.POSITIVE_INFINITY;
-      const maximumMatchDistance = control ? 1 : 2.25;
-      if (
-        !match
-        // The FLDD controller overlaps its door group. A story-gated AREATBL
-        // threshold receives the width of one two-metre doorway, but only
-        // after the cross-map DOOR-node and leaf-count checks above.
-        || match.distance > maximumMatchDistance
-        || runnerUpDistance <= maximumMatchDistance
-      ) continue;
-      transition.source.nativeDoor = {
-        model: match.filename,
-        groupNodeOffset: `0x${match.node.offset.toString(16)}`,
-        panelNodeOffsets: match.panels.map(
-          (panel) => `0x${panel.offset.toString(16)}`,
-        ),
-        pickNodeOffsets: match.pickPanels.map(
-          (panel) => `0x${panel.offset.toString(16)}`,
-        ),
-        panelDirections: match.panelDirections,
-        motion: nativeDoorMotion(match),
-        binding: control
-          ? "fldd-entry-to-prop-door"
-          : "areatbl-door-nodes-to-prop-door",
-        poseSourceFileOffset: control
-          ? `0x${control.fileOffset.toString(16)}`
-          : transition.evidence.routeRecordFileOffset,
-        controllerNodePairs: doorNodePairs,
-        matchDistance: match.distance,
-        runnerUpDistance: Number.isFinite(runnerUpDistance)
-          ? runnerUpDistance
-          : null,
-      };
+        let resolvedViaDoorDat = false;
+
+        // When multiple DOOR nodes are shared across two areas (for example
+        // WS00 <-> WSY0 or WE00 <-> WES1), narrow them to the exact door IDs
+        // declared in DOORDAT1.BIN for this transition.
+        const datDoorIds = doorDatRecord?.doorIds || [];
+        if (datDoorIds.length > 0) {
+          const datIdSet = new Set(datDoorIds);
+          if (doorNodePairs.length > 2) {
+            const narrowed = doorNodePairs.filter(({ nodeId }) => (
+              datIdSet.has(doorNodeIdNumber(nodeId))
+            ));
+            if (narrowed.length > 0) doorNodePairs = narrowed;
+          } else if (doorNodePairs.length === 0) {
+            // Some exterior/interior pairs assign different local door IDs on
+            // each side (for example AK00 door 24 <-> AKY0 door 1). Use the
+            // DOORDAT1-verified source DOOR node(s) in that case.
+            const sourceMatched = sourceDoorControls.filter(({ nodeId }) => (
+              datIdSet.has(doorNodeIdNumber(nodeId))
+            ));
+            if (sourceMatched.length > 0) {
+              doorNodePairs = sourceMatched;
+              resolvedViaDoorDat = true;
+            }
+          }
+        }
+
+        if (doorNodePairs.length === 0) continue;
+        if (!control && doorNodePairs.length > 2) continue;
+
+        const shape = transition.source.shape;
+        const pairedForwardPosition = isGeneratedReturn
+          ? matchedDoorPositionByRoute.get(`${destinationArea}->${area}`)
+          : null;
+        const pose = control?.position
+          || pairedForwardPosition
+          || [
+            -(shape.left[0] + shape.right[0]) / 2,
+            (shape.left[1] + shape.right[1]) / 2,
+            (shape.left[2] + shape.right[2]) / 2,
+          ];
+        const exactLeafCount = groups.filter(
+          ({ panels }) => panels.length === doorNodePairs.length,
+        );
+        if (!control && exactLeafCount.length === 0) continue;
+        const eligibleGroups = exactLeafCount.length > 0
+          ? exactLeafCount
+          : groups;
+        const ranked = eligibleGroups.map((group) => ({
+          ...group,
+          distance: Math.hypot(
+            group.position[0] - pose[0],
+            group.position[1] - pose[1],
+            group.position[2] - pose[2],
+          ),
+        })).sort((left, right) => left.distance - right.distance);
+        const match = ranked[0];
+        const runnerUpDistance = ranked[1]?.distance ?? Number.POSITIVE_INFINITY;
+        // Both FLDD entrance triggers and AREATBL thresholds sit within one
+        // two-metre doorway span of their physical PROP door hierarchy.
+        const maximumMatchDistance = 2.25;
+        if (
+          !match
+          || match.distance > maximumMatchDistance
+          || runnerUpDistance <= maximumMatchDistance
+        ) continue;
+        const groupOffsetHex = `0x${match.node.offset.toString(16)}`;
+        if (claimedGroupOffsets.has(groupOffsetHex)) continue;
+        claimedGroupOffsets.add(groupOffsetHex);
+        matchedDoorPositionByRoute.set(`${area}->${destinationArea}`, match.position);
+
+        transition.source.nativeDoor = {
+          model: match.filename,
+          groupNodeOffset: groupOffsetHex,
+          panelNodeOffsets: match.panels.map(
+            (panel) => `0x${panel.offset.toString(16)}`,
+          ),
+          pickNodeOffsets: match.pickPanels.map(
+            (panel) => `0x${panel.offset.toString(16)}`,
+          ),
+          panelDirections: match.panelDirections,
+          motion: nativeDoorMotion(match),
+          binding: control
+            ? "fldd-entry-to-prop-door"
+            : (resolvedViaDoorDat
+              ? "doordat-door-nodes-to-prop-door"
+              : "areatbl-door-nodes-to-prop-door"),
+          poseSourceFileOffset: control
+            ? `0x${control.fileOffset.toString(16)}`
+            : transition.evidence.routeRecordFileOffset,
+          controllerNodePairs: doorNodePairs,
+          matchDistance: match.distance,
+          runnerUpDistance: Number.isFinite(runnerUpDistance)
+            ? runnerUpDistance
+            : null,
+        };
+      }
     }
-  }
+  };
+
+  bindAreaRoutes(false);
+  bindAreaRoutes(true);
 }
 
 const recordFor = (area, offset) => {
@@ -696,15 +903,24 @@ if ([...rooftopControls.values()].every(Boolean)) {
 }
 
 attachNativeDoorBindings();
+const disc2To4Transitions = buildDisc2To4Transitions({
+  repoRoot,
+  nativeDoorGroupsForModel,
+  nativeDoorMotion,
+});
+transitions.push(...disc2To4Transitions);
 transitions.sort((left, right) => left.id.localeCompare(right.id));
 const worlds = Object.entries(AREA_LABELS).map(([area, label]) => {
-  const inbound = transitions.find((transition) => transition.destination.area === area);
+  const inbound = transitions.find((transition) => (
+    !transition.source.worldId.startsWith("s2d")
+    && transition.destination.area === area
+  ));
   if (!inbound) throw new Error(`No generated inbound transition for ${area}`);
   return {
     id: `s2${area.toLowerCase()}`,
     area,
     label,
-    interior: true,
+    interior: !OUTDOOR_TRAVERSABLE_AREAS.has(area),
     prefix: `S2DC_D1_${area}_MPK00`,
     spawn: inbound.destination.browserSpawn,
   };
@@ -713,11 +929,16 @@ mkdirSync(path.dirname(outputPath), { recursive: true });
 writeFileSync(outputPath, `${JSON.stringify({
   format: "new-yokosuka-shenmue2-boundary-transitions-v1",
   generatedFrom: [
-    "Shenmue II MAPINFO.BIN/FLDD type -2 value 29 exit controls",
-    "Shenmue II MISC/AREATBL1.BIN destination records",
-    "Shenmue II MPK00/PROP.PROP MT7 physical door hierarchies",
+    "Shenmue II MAPINFO.BIN/FLDD type -2 value 29 exit controls (Discs 1-4)",
+    "Shenmue II MISC/AREATBL1-4.BIN destination records",
+    "Shenmue II MPK00/PROP.PROP MT7 physical door hierarchies (Discs 1-4)",
+    "Shenmue II MISC/DOORDAT and DOORTBL door routing and hours (Discs 1-4)",
   ],
   worlds,
   transitions,
 }, null, 2)}\n`);
-console.log(`Wrote ${transitions.length} Shenmue II boundary transitions to ${outputPath}`);
+console.log(
+  `Wrote ${transitions.length} Shenmue II boundary transitions`
+  + ` (${transitions.length - disc2To4Transitions.length} Disc 1,`
+  + ` ${disc2To4Transitions.length} Discs 2-4) to ${outputPath}`,
+);

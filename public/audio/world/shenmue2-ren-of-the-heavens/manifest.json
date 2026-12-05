@@ -1,0 +1,578 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0080",
+      "path": "xbox/Shenmue II/scene/02/stream/0080.afs",
+      "sha256": "6f3d614290ea1f03ae5d4540a6ddb52726227d63642b893b583950cacb990ab3"
+    },
+    "soundBank": {
+      "disc": 2,
+      "path": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "sha256": "068e0561a97addae7ef78ec54875984612cd2e4067114bd742a6312375360378"
+    },
+    "authManifest": "play/assets/shenmue2/ren-of-the-heavens/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0080A001",
+      "sourcePath": "VOICE/0080/0080A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0080.afs",
+      "nativeMember": "0080A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 6703,
+      "nativeSha256": "0257587a4b81c87e2baea82e84c3b47f405059aa94532088bb034235e7562445",
+      "speakerId": "RYO_",
+      "sourceText": "Where is Yuanda Zhu?",
+      "displayText": "Where is Yuanda Zhu?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/voice/0080A001.wav",
+      "byteLength": 36908,
+      "sha256": "901ebd278fdc08b565a90faf906159c691c3faf0da24aeee20ef5f8fe882b8b5"
+    },
+    {
+      "voiceId": "0080B001",
+      "sourcePath": "VOICE/0080/0080B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0080.afs",
+      "nativeMember": "0080B001.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7622,
+      "nativeSha256": "c6f0232786f67a35bfd9212414f79662ac2ff8d37714bfef959028e0bd22e28d",
+      "speakerId": "REN_",
+      "sourceText": "It's about time you came.",
+      "displayText": "It's about time you came.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/voice/0080B001.wav",
+      "byteLength": 41516,
+      "sha256": "20daa8e6542b52949e40562f37e32786e8e1ca6d5782c8091e4f788e81b8135f"
+    },
+    {
+      "voiceId": "0080B002",
+      "sourcePath": "VOICE/0080/0080B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0080.afs",
+      "nativeMember": "0080B002.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 13439,
+      "nativeSha256": "d38caf492d5da5e44a49a3ee19e8af93d48452b024238ebd0448c6d62f699241",
+      "speakerId": "REN_",
+      "sourceText": "Follow me.",
+      "displayText": "Follow me.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 89
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/voice/0080B002.wav",
+      "byteLength": 76076,
+      "sha256": "8f1df285b42d1517b3dabdc773482818c690e8112ef39de21af01dd89cfc88b5"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "05080000",
+      "sourcePath": "SE/nitta_SE/n_tutiryorun1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/05080000.wav",
+      "byteLength": 10564,
+      "sha256": "22e207067e6c7fdecb386c3aa954ff660ee2ec13aca2eed73731b874f7781ee2"
+    },
+    {
+      "commandHex": "06080000",
+      "sourcePath": "SE/nitta_SE/n_tutiryorun2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/06080000.wav",
+      "byteLength": 10804,
+      "sha256": "825dcef758fa403878e8156dae0ffb5175aa1b51310351aa65b509596e9e23e9"
+    },
+    {
+      "commandHex": "07080000",
+      "sourcePath": "SE/nitta_SE/n_tutiryorun3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/07080000.wav",
+      "byteLength": 10724,
+      "sha256": "50fcd9e4334c775fb89091ca27973c9212aea276102ff87aedfc02e67fbccdda"
+    },
+    {
+      "commandHex": "08080000",
+      "sourcePath": "SE/nitta_SE/n_tutiryorun4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/08080000.wav",
+      "byteLength": 8660,
+      "sha256": "7134eaed875390fbe1ac369ca26f5efd5a7e7c5dea6ff7fe6b09354861008cec"
+    },
+    {
+      "commandHex": "49090000",
+      "sourcePath": "SE/nitta_SE/n_renboot3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/49090000.wav",
+      "byteLength": 25532,
+      "sha256": "ffb296cc6e725bf807a6f8fd1f9c0db7a115c34ae78cba0cd9322f0a3060ca5c"
+    },
+    {
+      "commandHex": "4a090000",
+      "sourcePath": "SE/nitta_SE/n_renboot5.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/4a090000.wav",
+      "byteLength": 18092,
+      "sha256": "f7b6a92475af6efdb5cb8433ee8c56d3618413ccbf1ccd8fa478e0383c8f351f"
+    },
+    {
+      "commandHex": "4b090000",
+      "sourcePath": "SE/nitta_SE/n_renboot6.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/4b090000.wav",
+      "byteLength": 17708,
+      "sha256": "e6e420cbc7c116b1ef8329cd652ff82a1b7a9fc024f171aba2f8ac3b085352e8"
+    },
+    {
+      "commandHex": "67090000",
+      "sourcePath": "SE/nitta_SE/n_zyariclothashi2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/67090000.wav",
+      "byteLength": 16556,
+      "sha256": "e07acf57798032065919f5c2d28652a1de92d707172cceae7c0c046ea60568e1"
+    },
+    {
+      "commandHex": "670c0000",
+      "sourcePath": "SE/nitta_SE/n_doorkee2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/670c0000.wav",
+      "byteLength": 17612,
+      "sha256": "4fe29f2299f8e92f3ba9dc825b41a6db4bb48a63914fd6afa50c74f8fa08f58f"
+    },
+    {
+      "commandHex": "73070000",
+      "sourcePath": "SE/nitta_SE/n_renboot7.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/73070000.wav",
+      "byteLength": 18404,
+      "sha256": "440cc13e882c17676950b269ddf20e614c281a8263a629d0e18e44d2a014be03"
+    },
+    {
+      "commandHex": "80070000",
+      "sourcePath": "SE/nitta_SE/n_renboot1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/80070000.wav",
+      "byteLength": 7828,
+      "sha256": "529bcc6f2291efd0568ed1b343d8cd5cb4b29822ea537fc6d3ec07b0bbe48bb8"
+    },
+    {
+      "commandHex": "81070000",
+      "sourcePath": "SE/nitta_SE/n_renboot2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/81070000.wav",
+      "byteLength": 14740,
+      "sha256": "70cd23452377b41d9cfe249091e813e639402a7e53f66e8579d12124416947bd"
+    },
+    {
+      "commandHex": "82070000",
+      "sourcePath": "SE/nitta_SE/n_renboot4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/82070000.wav",
+      "byteLength": 9908,
+      "sha256": "401c700bdad0b704cca449727109612cb3324eeabff2aba2246e03823746f8e8"
+    },
+    {
+      "commandHex": "84080000",
+      "sourcePath": "SE/nitta_SE/n_zyariashi1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/84080000.wav",
+      "byteLength": 19188,
+      "sha256": "f05c85aaf2f2f44a0bd9d5964ad841c0d8b87f1f210a42e947143d732fd30fb3"
+    },
+    {
+      "commandHex": "85080000",
+      "sourcePath": "SE/nitta_SE/n_zyariashi2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/85080000.wav",
+      "byteLength": 19692,
+      "sha256": "80fe0e5897a9354d948a5d1a2c821384d8e18dfb46b2b5c2ad3caa60306e5cd3"
+    },
+    {
+      "commandHex": "86080000",
+      "sourcePath": "SE/nitta_SE/n_zyariashi3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 27,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/86080000.wav",
+      "byteLength": 17036,
+      "sha256": "5ebaac2feb8cc330424c9ff356b02a62f624a40bbc28396e0f22cb963156e0df"
+    },
+    {
+      "commandHex": "87080000",
+      "sourcePath": "SE/nitta_SE/n_zyariashi4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/87080000.wav",
+      "byteLength": 20116,
+      "sha256": "7123ad7c04112a41ea74f203c08f25230db30a484b169e6d18176f455ec527c6"
+    },
+    {
+      "commandHex": "88080000",
+      "sourcePath": "SE/nitta_SE/n_zyariclothashi1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 30,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/88080000.wav",
+      "byteLength": 19172,
+      "sha256": "3843e6f7885426992a6dc8803d7248d66a6c52f8a891e43100aa6ff1733403c0"
+    },
+    {
+      "commandHex": "a5070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot6.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/a5070000.wav",
+      "byteLength": 14876,
+      "sha256": "42cefbde00b4e639764e5e8f539e9cc806f4f397952889ba80261e2436b24555"
+    },
+    {
+      "commandHex": "c1060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/c1060000.wav",
+      "byteLength": 20700,
+      "sha256": "578641d6adcbb2aa3905e74423ccb959617bb96c0459d323ff5e25b6a8512fc1"
+    },
+    {
+      "commandHex": "c2060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/c2060000.wav",
+      "byteLength": 20020,
+      "sha256": "d0d3cbf11349bef986f17f6a214ec0f6caf7888685196176928eb4666b45c3f5"
+    },
+    {
+      "commandHex": "c3060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/c3060000.wav",
+      "byteLength": 23844,
+      "sha256": "9617a7ae9a9bbbb55c8b7438216ffe04da96257054681c92b9d73d025474497d"
+    },
+    {
+      "commandHex": "c4060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/c4060000.wav",
+      "byteLength": 23628,
+      "sha256": "0ad92c0b40fad708d72719d0db49180196c03d3963b91918f002e512bb94a64f"
+    },
+    {
+      "commandHex": "da040000",
+      "sourcePath": "SE/New_Auth_door/iknobo.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 0,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/da040000.wav",
+      "byteLength": 23700,
+      "sha256": "e0ea743f95f604725e0b4002e63fa88a8dc0181206cbb74affaff85455c8d8b9"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/f3060000.wav",
+      "byteLength": 17380,
+      "sha256": "cb2ee258633e4cf4a6a48cc3990918d9255072bf9095a9da13b2d82cd90a73bc"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/f4060000.wav",
+      "byteLength": 17524,
+      "sha256": "f214ae9c0a624bbd7ca4b457e4ec71493cbfa5bf903cbf69d6228d6be4eef10d"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki3.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "9724bd91760057eb3c8e903514b60074a959c999faae60852c0a7a6b8cab70a8"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/f6060000.wav",
+      "byteLength": 14228,
+      "sha256": "8e793b40cc30d296e9cac1244686fc86e764bdafdb51efb1c665bb7a5e389169"
+    },
+    {
+      "commandHex": "f7060000",
+      "sourcePath": "SE/nitta_SE/n_renboot8.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0080A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-ren-of-the-heavens/sfx/f7060000.wav",
+      "byteLength": 9436,
+      "sha256": "78c1f4c2f76f34ae840dfc034415503e482f5da75dac59465d93310f3ed3114b"
+    }
+  ]
+}

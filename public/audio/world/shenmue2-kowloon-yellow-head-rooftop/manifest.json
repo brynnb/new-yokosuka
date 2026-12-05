@@ -1,0 +1,6258 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0274",
+      "path": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "sha256": "b3fc4386d22d0d0e68d8dee00ea445365274b332c29fa1f1d86ede914239e778"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0275",
+        "path": "xbox/Shenmue II/scene/03/stream/0275.afs",
+        "sha256": "7210e22d6de491605c5b480674bf08d2540d5a20baccc37089c78c05a89c9d79"
+      }
+    ],
+    "soundBank": {
+      "disc": 3,
+      "path": "disc3/data/SCENE/03/SOUND/0008A000.SND",
+      "sha256": "fad5db844da20505dc0562fc4c8dc0664a971204f0a277ce4af801fc4d7f6c71"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+        "sha256": "acfa90dab00dc98b80c5548ecbfe53d55101dc10beee75cc25852818c4a3b5cf"
+      },
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+        "sha256": "b99cfda7e20411c3439ba463de9bef43786ab68d7091c15b95054fd44caf793c"
+      },
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0282E000.SND",
+        "sha256": "1fe5fe42b44390f1780e326fdc10ac232da4e9ffb92512946a6ea72efd06416a"
+      },
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0284A000.SND",
+        "sha256": "c2fb77338668bfa670cd647c447ac1544cf32c3b8ba80bc6ff99178f335025db"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/kowloon-yellow-head-rooftop/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0274A001",
+      "sourcePath": "VOICE/0274/0274A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 2957,
+      "nativeSha256": "fcf11d15f663634e2974c39760bc181d17484085d7f28049501747600a998d10",
+      "speakerId": "RYO_",
+      "sourceText": "Damn!",
+      "displayText": "Damn!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A001.wav",
+      "byteLength": 16172,
+      "sha256": "d12399f824e3d5538188982d02b8eb9adb1a4cb4811054b78ad08f358ed82eb3"
+    },
+    {
+      "voiceId": "0274A002",
+      "sourcePath": "VOICE/0274/0274A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 5883,
+      "nativeSha256": "1a0f96215017f495e6613276fdd6a00ec607f331d5d50cb7507e7649194424ec",
+      "speakerId": "RYO_",
+      "sourceText": "Lan Di!",
+      "displayText": "Lan Di!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 25
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A002.wav",
+      "byteLength": 32300,
+      "sha256": "4eac17c6f2082e5212a367d12316c1a43829402b771a7b8257f51073b783a3df"
+    },
+    {
+      "voiceId": "0274A003",
+      "sourcePath": "VOICE/0274/0274A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3802,
+      "nativeSha256": "1c9111cd7b953c696a00d4d6bff6a794b005f51c619cb29bd7a8847f8e0f3d92",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A003.wav",
+      "byteLength": 20780,
+      "sha256": "41457daea0b65e70a9f0d8bc6e87500192c07cd834f8f210abd8434886ddc697"
+    },
+    {
+      "voiceId": "0274A004",
+      "sourcePath": "VOICE/0274/0274A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 3006,
+      "nativeSha256": "76c6c38b9fe0d85ed71f934a6b583c59f4146be38ce4b66fdff89385e02334a5",
+      "speakerId": "RYO_",
+      "sourceText": "Wong!",
+      "displayText": "Wong!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A004.wav",
+      "byteLength": 16172,
+      "sha256": "8ec388028dda1be480491f256bd03ad3628a67408740f647e38741ee8a3216cc"
+    },
+    {
+      "voiceId": "0274A006",
+      "sourcePath": "VOICE/0274/0274A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A006.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 7591,
+      "nativeSha256": "dfa8a2d645028c0e9df6fc206b86a7c2eb4cc90c3bf96b173ab51032774002ab",
+      "speakerId": "RYO_",
+      "sourceText": "Wait!＆Lan Di!",
+      "displayText": "Wait!\nLan Di!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A006.wav",
+      "byteLength": 41516,
+      "sha256": "6ad4ce0cee43dd1a89dc50d0482a271d5c54b1cdd17391d3e1a41323ab9f471e"
+    },
+    {
+      "voiceId": "0274A008",
+      "sourcePath": "VOICE/0274/0274A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A008.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 13238,
+      "nativeSha256": "9ba7a998b0ace6426fe843f032bbedd08beb45a9ae181b4ac196eb468a5738db",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 35
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A008.wav",
+      "byteLength": 73772,
+      "sha256": "2aefb8d3b73a9071324ae3c61fd6ae1b867b272122d760bff10a0b3a82dc1d91"
+    },
+    {
+      "voiceId": "0274A009",
+      "sourcePath": "VOICE/0274/0274A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A009.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 2056,
+      "nativeSha256": "f997862c7c75e23e3b73fa21fba99125385239f7aae0366afd4bb7e43d5a9c3d",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A009.wav",
+      "byteLength": 11564,
+      "sha256": "6f339aea1fd884d27dd12f9475c727b84e0fc283fce9dd0ea84b36c5bbb9066e"
+    },
+    {
+      "voiceId": "0274A011",
+      "sourcePath": "VOICE/0274/0274A011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A011.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 2056,
+      "nativeSha256": "f997862c7c75e23e3b73fa21fba99125385239f7aae0366afd4bb7e43d5a9c3d",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A011.wav",
+      "byteLength": 11564,
+      "sha256": "6f339aea1fd884d27dd12f9475c727b84e0fc283fce9dd0ea84b36c5bbb9066e"
+    },
+    {
+      "voiceId": "0274A012",
+      "sourcePath": "VOICE/0274/0274A012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274A012.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 5386,
+      "nativeSha256": "68df74820b050f9a0fb256904d9dc7b1aa884f888afaab5fc824d3d78942a764",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 23
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274A012.wav",
+      "byteLength": 29996,
+      "sha256": "125a0b1fa675d0f02ea807753038dc3928814e09b46348a9f3f394ebe05727e4"
+    },
+    {
+      "voiceId": "0274B001",
+      "sourcePath": "VOICE/0274/0274B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274B001.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 10395,
+      "nativeSha256": "6a7b2a5b5ce095c72733d8a6739b8054957ee09945e00f6d8c410e127d8514d8",
+      "speakerId": "SGT_",
+      "sourceText": "Let go of me!",
+      "displayText": "Let go of me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274B001.wav",
+      "byteLength": 57644,
+      "sha256": "aeaaf0058053a0072a9f76790809cbc5058754fa24bf10c3f1c042802eafa80d"
+    },
+    {
+      "voiceId": "0274C001",
+      "sourcePath": "VOICE/0274/0274C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274C001.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 8739,
+      "nativeSha256": "ca9fbe315497032757579b21c99e3aff20c564caf8eb88d70632c969f6b7adfd",
+      "speakerId": "KRE_",
+      "sourceText": "Shut up, old man!",
+      "displayText": "Shut up, old man!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274C001.wav",
+      "byteLength": 48428,
+      "sha256": "668ecdbf60d07ffb7a0a878afc9a706d027a9c8491185f23c998fb1ce6971d50"
+    },
+    {
+      "voiceId": "0274C002",
+      "sourcePath": "VOICE/0274/0274C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274C002.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 2170,
+      "nativeSha256": "6af78105b49bd9e1dffc2f562819b635802236bae305cc1e1c6eb517a04ab9ab",
+      "speakerId": "KRE_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274C002.wav",
+      "byteLength": 11564,
+      "sha256": "5aedf6b053e386d1b45ab6381b3042b2f135bd124bec2e0d8a7f0d299cbd041d"
+    },
+    {
+      "voiceId": "0274C003",
+      "sourcePath": "VOICE/0274/0274C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274C003.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 4601,
+      "nativeSha256": "c8a6f8237207b4f790bc4cfffb38323454b05b63d5055ddafe3b4348a272ab4e",
+      "speakerId": "KRE_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 34
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274C003.wav",
+      "byteLength": 25388,
+      "sha256": "d87b8c2e22fb3a192f2ae768af9a0e1329d3eded17b2e2f2cc62e21d9d55c3d7"
+    },
+    {
+      "voiceId": "0274D001",
+      "sourcePath": "VOICE/0274/0274D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274D001.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 5471,
+      "nativeSha256": "70979a5018df9ea248f320189cf452d3f894e6d4076e6701ad9312998e3c0779",
+      "speakerId": "JOP_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274D001.wav",
+      "byteLength": 29996,
+      "sha256": "32c2828e237b149ac4b42f617f4e873f6db776d43bd16f240441e747efcded09"
+    },
+    {
+      "voiceId": "0274D002",
+      "sourcePath": "VOICE/0274/0274D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274D002.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 3414,
+      "nativeSha256": "3dcddc3c1bbc87a2a71ccb64b9f4e39f7fac829035a6620b584255d8cada1b8d",
+      "speakerId": "JOP_",
+      "sourceText": "Wong!",
+      "displayText": "Wong!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274D002.wav",
+      "byteLength": 18476,
+      "sha256": "7299fa156aa77d03299da14a137d8d81a00d8707a19feb233e65037caf67085a"
+    },
+    {
+      "voiceId": "0274D003",
+      "sourcePath": "VOICE/0274/0274D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274D003.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 3837,
+      "nativeSha256": "3677d1058ca717442a73cd30f6d68cde7fe9f5ab798132ae74c8887f3c847161",
+      "speakerId": "JOP_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274D003.wav",
+      "byteLength": 20780,
+      "sha256": "25155b3ff2b42067e3d7ff6f35745e0a6f045f51ac7320e7ef621d1e1d15a0ce"
+    },
+    {
+      "voiceId": "0274D004",
+      "sourcePath": "VOICE/0274/0274D004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274D004.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 2056,
+      "nativeSha256": "f997862c7c75e23e3b73fa21fba99125385239f7aae0366afd4bb7e43d5a9c3d",
+      "speakerId": "JOP_",
+      "sourceText": "Yeah!",
+      "displayText": "Yeah!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274D004.wav",
+      "byteLength": 11564,
+      "sha256": "6f339aea1fd884d27dd12f9475c727b84e0fc283fce9dd0ea84b36c5bbb9066e"
+    },
+    {
+      "voiceId": "0274D005",
+      "sourcePath": "VOICE/0274/0274D005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274D005.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 14565,
+      "nativeSha256": "83a441dce80a67efbdc253d6dbce279d17a6141877c913165d56dc8cd4a51d35",
+      "speakerId": "JOP_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274D005.wav",
+      "byteLength": 80684,
+      "sha256": "8cf1371f8fa1f471d8f9980939239ecd25450d738f0a42f288057487c16c9923"
+    },
+    {
+      "voiceId": "0274E001",
+      "sourcePath": "VOICE/0274/0274E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E001.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 7995,
+      "nativeSha256": "09a4141ba5b0dc70648d28520a4d6c8f592664aa431beb9c3523a074cc777d93",
+      "speakerId": "REN_",
+      "sourceText": "Huh?＆What the hell!",
+      "displayText": "Huh?\nWhat the hell!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E001.wav",
+      "byteLength": 43820,
+      "sha256": "968a785f74fb7951f1bfce3736c7657c8ff4960ddc0078ba245fcb1ca8cd2845"
+    },
+    {
+      "voiceId": "0274E002",
+      "sourcePath": "VOICE/0274/0274E002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E002.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 2200,
+      "nativeSha256": "a01a8c2914fefaf7707f65e2d9351be57ee58e23975b0ae846650c5218782f88",
+      "speakerId": "REN_",
+      "sourceText": "Joy!",
+      "displayText": "Joy!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E002.wav",
+      "byteLength": 11564,
+      "sha256": "903c1792d5f4cd118cee83a7c6c2043651b7281bf34e08c8e05f48bcc3f20c54"
+    },
+    {
+      "voiceId": "0274E004",
+      "sourcePath": "VOICE/0274/0274E004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E004.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 5503,
+      "nativeSha256": "a244af6a217ea63e7d8ca6761892d0dd9df9993e488522582c2febe5d1392ae9",
+      "speakerId": "REN_",
+      "sourceText": "Leave the rest to me!",
+      "displayText": "Leave the rest to me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E004.wav",
+      "byteLength": 29996,
+      "sha256": "e8c86c3750558a35a0d782891629734a73bb7c3e2b0484e63b711438307c7b17"
+    },
+    {
+      "voiceId": "0274E005",
+      "sourcePath": "VOICE/0274/0274E005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E005.ahx",
+      "nativeIndex": 23,
+      "nativeByteLength": 2572,
+      "nativeSha256": "712a9246638613cbcefe4d34233762c8f7a444526673318667a643c54738c5a3",
+      "speakerId": "REN_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E005.wav",
+      "byteLength": 13868,
+      "sha256": "25ce0d0e2b6bc160d1ca1b279c0d6ccb1d576a4f3a06060a16628581db062265"
+    },
+    {
+      "voiceId": "0274E006",
+      "sourcePath": "VOICE/0274/0274E006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E006.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 6190,
+      "nativeSha256": "6703801f2947514ab76b2ecdd6e527609a6570a33e073bfecead13cf0584c00c",
+      "speakerId": "REN_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 48
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E006.wav",
+      "byteLength": 34604,
+      "sha256": "65680531fe0d27152203fbab5eb79708413e97c33f8984ae08469066f3c66923"
+    },
+    {
+      "voiceId": "0274E007",
+      "sourcePath": "VOICE/0274/0274E007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E007.ahx",
+      "nativeIndex": 25,
+      "nativeByteLength": 5965,
+      "nativeSha256": "7dc49cd134446a53d8f66d537e9a979e4a5a8662f0de606ebbc66f03b3b10380",
+      "speakerId": "REN_",
+      "sourceText": "Come and get me!",
+      "displayText": "Come and get me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E007.wav",
+      "byteLength": 32300,
+      "sha256": "6001a972e8293b4027a6707b812e8da28633d5d6635688bbc999ff11d579588f"
+    },
+    {
+      "voiceId": "0274E008",
+      "sourcePath": "VOICE/0274/0274E008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E008.ahx",
+      "nativeIndex": 26,
+      "nativeByteLength": 2056,
+      "nativeSha256": "f997862c7c75e23e3b73fa21fba99125385239f7aae0366afd4bb7e43d5a9c3d",
+      "speakerId": "REN_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E008.wav",
+      "byteLength": 11564,
+      "sha256": "6f339aea1fd884d27dd12f9475c727b84e0fc283fce9dd0ea84b36c5bbb9066e"
+    },
+    {
+      "voiceId": "0274E009",
+      "sourcePath": "VOICE/0274/0274E009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274E009.ahx",
+      "nativeIndex": 27,
+      "nativeByteLength": 6190,
+      "nativeSha256": "6703801f2947514ab76b2ecdd6e527609a6570a33e073bfecead13cf0584c00c",
+      "speakerId": "REN_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 48
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274E009.wav",
+      "byteLength": 34604,
+      "sha256": "65680531fe0d27152203fbab5eb79708413e97c33f8984ae08469066f3c66923"
+    },
+    {
+      "voiceId": "0274F001",
+      "sourcePath": "VOICE/0274/0274F001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F001.ahx",
+      "nativeIndex": 28,
+      "nativeByteLength": 15980,
+      "nativeSha256": "64c89c9f015a85b36c86f092437101f8dd2b9b371bcfd81f95d2581ccacc9677",
+      "speakerId": "TGY_",
+      "sourceText": "Freeze!",
+      "displayText": "Freeze!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 86
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F001.wav",
+      "byteLength": 89900,
+      "sha256": "efab10a8ebc90b8a07417f64eb3ea5e20fbef2375ce9567c54a2c66a02f182a3"
+    },
+    {
+      "voiceId": "0274F002",
+      "sourcePath": "VOICE/0274/0274F002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F002.ahx",
+      "nativeIndex": 29,
+      "nativeByteLength": 17400,
+      "nativeSha256": "9a7da16b56f2b156628eff566b7369aebee27c53cf11a657a1ef10ffc7af91aa",
+      "speakerId": "TGY_",
+      "sourceText": "Or we'll see if this kid can fly=@",
+      "displayText": "Or we'll see if this kid can fly...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 30
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F002.wav",
+      "byteLength": 96812,
+      "sha256": "2a89ae778258860fac915c0f2c6b63eac7614a966e4e76b888e878b247aa6ba2"
+    },
+    {
+      "voiceId": "0274F003",
+      "sourcePath": "VOICE/0274/0274F003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F003.ahx",
+      "nativeIndex": 30,
+      "nativeByteLength": 26554,
+      "nativeSha256": "4c5a3480b32092e6f8b5427d771b4520b9ce2ae4e9b2031bb21ef8f8aee7032c",
+      "speakerId": "TGY_",
+      "sourceText": "If you want the kid to live,＆stay nice and calm.",
+      "displayText": "If you want the kid to live,\nstay nice and calm.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 29
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 31
+          },
+          {
+            "shape": 4,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F003.wav",
+      "byteLength": 147500,
+      "sha256": "86d04e5b78beca3d5807ae9428fe2a477d0c5fb5b193ffdb49a71444c9f06d3c"
+    },
+    {
+      "voiceId": "0274F004",
+      "sourcePath": "VOICE/0274/0274F004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F004.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 13338,
+      "nativeSha256": "1aa35a8f7015e06814ac62b59bb24179d5fd32dabc040750bb51eeee66627632",
+      "speakerId": "TGY_",
+      "sourceText": "Ha ha ha ha!＆Look!",
+      "displayText": "Ha ha ha ha!\nLook!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 73
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F004.wav",
+      "byteLength": 73772,
+      "sha256": "7dc1dee4f9fa6d531fa704d505c397c28f69d9d27b461d6a400806236ecbabc2"
+    },
+    {
+      "voiceId": "0274F005",
+      "sourcePath": "VOICE/0274/0274F005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F005.ahx",
+      "nativeIndex": 32,
+      "nativeByteLength": 22759,
+      "nativeSha256": "b3dde2a8757974dcee49debd1bfcf68d4559b979e720f1093d5065349c56341c",
+      "speakerId": "TGY_",
+      "sourceText": "I've earned the right＆to serve Master Lan Di!",
+      "displayText": "I've earned the right\nto serve Master Lan Di!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 16
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F005.wav",
+      "byteLength": 126764,
+      "sha256": "0576b49b186770b21641ed2c0cfc0ec08c8e8484ed838774b81619ad50a7aec4"
+    },
+    {
+      "voiceId": "0274F006",
+      "sourcePath": "VOICE/0274/0274F006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F006.ahx",
+      "nativeIndex": 33,
+      "nativeByteLength": 7052,
+      "nativeSha256": "ed6e17770d111f9c3b0d52d36df0bb046d8e5607b60ab74dc99fb55b65a8d3b3",
+      "speakerId": "TGY_",
+      "sourceText": "And=@",
+      "displayText": "And...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 32
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F006.wav",
+      "byteLength": 39212,
+      "sha256": "2bfd789e33924acec65b8ae50c027fcf84421a38da0c11d6d55191f1174a0812"
+    },
+    {
+      "voiceId": "0274F007",
+      "sourcePath": "VOICE/0274/0274F007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F007.ahx",
+      "nativeIndex": 34,
+      "nativeByteLength": 25646,
+      "nativeSha256": "fba993cb76e725d573079285d4fe19580ad98420088fcbe05b3b2bc8dbe81aeb",
+      "speakerId": "TGY_",
+      "sourceText": "This whole city will belong to me!",
+      "displayText": "This whole city will belong to me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 25
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 40
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 35
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 44
+          },
+          {
+            "shape": 4,
+            "durationTicks": 42
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F007.wav",
+      "byteLength": 142892,
+      "sha256": "f9fdb2247e197dc14949149921dabeb59a8fe7b17ef347a6ef3ea912fd8ab2d2"
+    },
+    {
+      "voiceId": "0274F008",
+      "sourcePath": "VOICE/0274/0274F008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F008.ahx",
+      "nativeIndex": 35,
+      "nativeByteLength": 28312,
+      "nativeSha256": "049f84118b0c928c9a61aa11c8a8e7ffa9eedfbac7e814bb78da3173570d532c",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 33
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 48
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F008.wav",
+      "byteLength": 156716,
+      "sha256": "39dd0a89092469a0e7f5fa63aa8d793c99e1585b1cbf3c6ffd08bbf287258021"
+    },
+    {
+      "voiceId": "0274F009",
+      "sourcePath": "VOICE/0274/0274F009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F009.ahx",
+      "nativeIndex": 36,
+      "nativeByteLength": 2576,
+      "nativeSha256": "20f7a5c34959a025e138f2c6ca90f1912f8a833057effb24854357e2dd4c4694",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F009.wav",
+      "byteLength": 13868,
+      "sha256": "39b35eaa85069d97ddd3bb69e451d16eec6d238c7516cf3c454834caae5fa7fd"
+    },
+    {
+      "voiceId": "0274F010",
+      "sourcePath": "VOICE/0274/0274F010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F010.ahx",
+      "nativeIndex": 37,
+      "nativeByteLength": 25637,
+      "nativeSha256": "82d262827576a2973e3f0b1473b43b451fc86f523a28f6cb821f6059c8504c17",
+      "speakerId": "TGY_",
+      "sourceText": "Ow!",
+      "displayText": "Ow!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 63
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 58
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 72
+          },
+          {
+            "shape": 4,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F010.wav",
+      "byteLength": 145196,
+      "sha256": "2faeb11a0e0d851ab85f858ca6fd48010ffdabae31d2de42870a6420fd0c3707"
+    },
+    {
+      "voiceId": "0274F012",
+      "sourcePath": "VOICE/0274/0274F012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F012.ahx",
+      "nativeIndex": 38,
+      "nativeByteLength": 12682,
+      "nativeSha256": "18e371c9cf40b40afab8e0f7f985acce3aff40e482aa1ac8d2f4cbe2e8c7cffe",
+      "speakerId": "TGY_",
+      "sourceText": "You rats!",
+      "displayText": "You rats!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F012.wav",
+      "byteLength": 71468,
+      "sha256": "f194dfcc0efd958eb52b2907ef92f7682cdc80d871554e87fc097598d96b48cf"
+    },
+    {
+      "voiceId": "0274F013",
+      "sourcePath": "VOICE/0274/0274F013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F013.ahx",
+      "nativeIndex": 39,
+      "nativeByteLength": 18565,
+      "nativeSha256": "cba3218dffba889ffc56209164efcf1bf8750bb191c4de8cfa7f8ce6f8ada5e2",
+      "speakerId": "TGY_",
+      "sourceText": "Master Lan Di!",
+      "displayText": "Master Lan Di!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 27
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 47
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F013.wav",
+      "byteLength": 103724,
+      "sha256": "1d555ea16de5246be7ab270c36b474b8f705a1d016e07f82b11a5c074a18c295"
+    },
+    {
+      "voiceId": "0274F014",
+      "sourcePath": "VOICE/0274/0274F014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F014.ahx",
+      "nativeIndex": 40,
+      "nativeByteLength": 19158,
+      "nativeSha256": "11cfc57436e933d51bd3c5b5e010b97a7ae26d56cf7df697f4e8fdbc8826d78a",
+      "speakerId": "TGY_",
+      "sourceText": "Damn!",
+      "displayText": "Damn!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 38
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 41
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F014.wav",
+      "byteLength": 108332,
+      "sha256": "4ec4707aeb732b7e1de80730fb30984c78f23ebfa7da673536df955d5b4b70b3"
+    },
+    {
+      "voiceId": "0274F015",
+      "sourcePath": "VOICE/0274/0274F015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F015.ahx",
+      "nativeIndex": 41,
+      "nativeByteLength": 7954,
+      "nativeSha256": "4e85924a4a24e07d38e25124b2111156f1237a182dfbd9af6a08aeb59103cf72",
+      "speakerId": "TGY_",
+      "sourceText": "Bunch of rats!",
+      "displayText": "Bunch of rats!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 28
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F015.wav",
+      "byteLength": 43820,
+      "sha256": "40968ebbf137b2f8597f83ba54d355fdff5571b3593ca36ad1d5ebc1cce62e05"
+    },
+    {
+      "voiceId": "0274F016",
+      "sourcePath": "VOICE/0274/0274F016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F016.ahx",
+      "nativeIndex": 42,
+      "nativeByteLength": 17368,
+      "nativeSha256": "ab2a682ff313ef1bdbbe997b17f76ec67442ea577a24d6ea7d60f8787b5c150e",
+      "speakerId": "TGY_",
+      "sourceText": "I'll smash you into pieces!",
+      "displayText": "I'll smash you into pieces!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F016.wav",
+      "byteLength": 96812,
+      "sha256": "59c40110dc59a6e5950a50eec8e0eb2eb8aefe3991534ebf17eb4bac975721bb"
+    },
+    {
+      "voiceId": "0274F017",
+      "sourcePath": "VOICE/0274/0274F017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F017.ahx",
+      "nativeIndex": 43,
+      "nativeByteLength": 27031,
+      "nativeSha256": "a0836e0bc4befb9e5d442fb9074fcee4f50418336954246681eb7bb913c04e29",
+      "speakerId": "TGY_",
+      "sourceText": "You better be ready for this!",
+      "displayText": "You better be ready for this!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 27
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 45
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 61
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F017.wav",
+      "byteLength": 152108,
+      "sha256": "c99637dc5e7980cd00612d0dd34c06815e29d28220207ccc7087bd4d62ecaf70"
+    },
+    {
+      "voiceId": "0274F018",
+      "sourcePath": "VOICE/0274/0274F018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F018.ahx",
+      "nativeIndex": 44,
+      "nativeByteLength": 15464,
+      "nativeSha256": "9231e1f54ed7cea69be7e27992a38ddd14c0f34bc30cb31934f1e31a018a02e3",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 48
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 24
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F018.wav",
+      "byteLength": 87596,
+      "sha256": "6f7362645f70f86d896c5cf681141fc850314b6e2b89ce9a11ccd17687951f4d"
+    },
+    {
+      "voiceId": "0274F020",
+      "sourcePath": "VOICE/0274/0274F020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274F020.ahx",
+      "nativeIndex": 46,
+      "nativeByteLength": 3799,
+      "nativeSha256": "0ca5e830c2e7c66c95ed0288268fbb0ae45bc0ace11268690f6f02724c5cbb3d",
+      "speakerId": "TGY_",
+      "sourceText": "You'll regret that!",
+      "displayText": "You'll regret that!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 37
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274F020.wav",
+      "byteLength": 20780,
+      "sha256": "742e0b3155fe741f751ee3e176139b41525fe2e5f66cc331bd3c45edeb78bbe9"
+    },
+    {
+      "voiceId": "0274G001",
+      "sourcePath": "VOICE/0274/0274G001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274G001.ahx",
+      "nativeIndex": 47,
+      "nativeByteLength": 8730,
+      "nativeSha256": "5d995746a4f284353ab64c3d59915f651dc27caaef108e2d1cc3bf8e43efcbe9",
+      "speakerId": "WON_",
+      "sourceText": "Ryo!",
+      "displayText": "Ryo!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274G001.wav",
+      "byteLength": 48428,
+      "sha256": "14454c35cbd9a35586d17ad247ce86c7b03e819b3469f20537992b93374c4a9f"
+    },
+    {
+      "voiceId": "0274G002",
+      "sourcePath": "VOICE/0274/0274G002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274G002.ahx",
+      "nativeIndex": 48,
+      "nativeByteLength": 12096,
+      "nativeSha256": "eeeef3521fb5b8deaca80b0048229a6923070ef10b6a47080ec7dac83330b0d3",
+      "speakerId": "WON_",
+      "sourceText": "Let me go!＆Let me go!",
+      "displayText": "Let me go!\nLet me go!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 28
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274G002.wav",
+      "byteLength": 66860,
+      "sha256": "3936baca9f385b7f1253ef3df4e7b8e7d727e6dab7ccfb15aa609e067e0c2bf0"
+    },
+    {
+      "voiceId": "0274G004",
+      "sourcePath": "VOICE/0274/0274G004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274G004.ahx",
+      "nativeIndex": 50,
+      "nativeByteLength": 5750,
+      "nativeSha256": "c72bf87e3a24b005823e1c59a3d14d14bf2efb5d07b4053f3a8e4b0afd867751",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274G004.wav",
+      "byteLength": 32300,
+      "sha256": "a1db593b95ee4c92c29dbdab945341105816e2d916e5912b81f7d33c8f955703"
+    },
+    {
+      "voiceId": "0274G005",
+      "sourcePath": "VOICE/0274/0274G005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274G005.ahx",
+      "nativeIndex": 51,
+      "nativeByteLength": 3373,
+      "nativeSha256": "6eadeba8e51cb5cc9256bdb0c3d6280056338a84f8570e72d62d13fa0578f282",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274G005.wav",
+      "byteLength": 18476,
+      "sha256": "352dffe4e4b3c886ead01c60ab9a1bb35289fba70c202ea9dfd6e2cee610c16c"
+    },
+    {
+      "voiceId": "0274G007",
+      "sourcePath": "VOICE/0274/0274G007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274G007.ahx",
+      "nativeIndex": 53,
+      "nativeByteLength": 2169,
+      "nativeSha256": "0c5680fa42f4ad578209f0044d58f0ccc3fb91b231786e1a03f8750943117be7",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274G007.wav",
+      "byteLength": 11564,
+      "sha256": "e255b93ae6c538558ad85971644f3d83924199bafb9b6cd38dae05ebc65426fa"
+    },
+    {
+      "voiceId": "0274H001",
+      "sourcePath": "VOICE/0274/0274H001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274H001.ahx",
+      "nativeIndex": 55,
+      "nativeByteLength": 5789,
+      "nativeSha256": "a566fc72d08331774cab4ddebe2b5383fd45194be3e1fd40dce9b151caa25d19",
+      "speakerId": "buk1",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274H001.wav",
+      "byteLength": 32300,
+      "sha256": "47041943da9a82cebd4d53b8090d7d23a0261f625fc94afab2be0a66bcc1d347"
+    },
+    {
+      "voiceId": "0274I001",
+      "sourcePath": "VOICE/0274/0274I001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274I001.ahx",
+      "nativeIndex": 56,
+      "nativeByteLength": 4171,
+      "nativeSha256": "42a480b48296c736f5e969f6d9399b36fbc40699b90c77ed6fc7f667f6e9e5dc",
+      "speakerId": "buk2",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274I001.wav",
+      "byteLength": 23084,
+      "sha256": "3799c913f50d1a9a5cc69acf3837f6e4a9ba0fa145ffc2e1145274d55ac7f7da"
+    },
+    {
+      "voiceId": "0274I002",
+      "sourcePath": "VOICE/0274/0274I002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0274.afs",
+      "nativeMember": "0274I002.ahx",
+      "nativeIndex": 57,
+      "nativeByteLength": 4240,
+      "nativeSha256": "6b54c60a922e8e1628fece2aa722000c7f939ee88a777622b143dfc1409c8df0",
+      "speakerId": "buk2",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0274I002.wav",
+      "byteLength": 23084,
+      "sha256": "2580b9e16b595a00b6074b72c08278c73bd7f679104f23136cfa2fbbba4e538a"
+    },
+    {
+      "voiceId": "0275A001",
+      "sourcePath": "VOICE/0275/0275A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 3327,
+      "nativeSha256": "9bebdff7d2e1433f4f4772704d714ecf82992c872c60619a3e9072c1c37fc947",
+      "speakerId": "RYO_",
+      "sourceText": "Damn!",
+      "displayText": "Damn!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A001.wav",
+      "byteLength": 18476,
+      "sha256": "305f7defc2c4d7d2c6904d2cf8df3c269cf8c48489d25f501d54f2b335cbd34d"
+    },
+    {
+      "voiceId": "0275A002",
+      "sourcePath": "VOICE/0275/0275A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 5420,
+      "nativeSha256": "8905a4310d230eeec6c0743c663a351fa9411c0d2e4be9cc1db700de306a3b2c",
+      "speakerId": "RYO_",
+      "sourceText": "Lan Di=@",
+      "displayText": "Lan Di...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 25
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A002.wav",
+      "byteLength": 29996,
+      "sha256": "3502677223921c735bf0bba01c76e192dcc7742d9268dbcb5a61ad151f1a7f44"
+    },
+    {
+      "voiceId": "0275A006",
+      "sourcePath": "VOICE/0275/0275A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A006.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 24778,
+      "nativeSha256": "db1b3d97a2d2ef0a8cda9e72ab69b344613d2efe4b5e15775a0029dffd14bb18",
+      "speakerId": "RYO_",
+      "sourceText": "Damn=@ what should I do?",
+      "displayText": "Damn... what should I do?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 48
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 71
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 26
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 28
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A006.wav",
+      "byteLength": 138284,
+      "sha256": "13345b4c2e735b29b37bd1a72568c14409f7602316cda1d9ef89bdbf24da2be5"
+    },
+    {
+      "voiceId": "0275A007",
+      "sourcePath": "VOICE/0275/0275A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A007.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 29542,
+      "nativeSha256": "7b9916e33f0ed626361541bbe25d2c5b632d7b56825c985851f4baa0c5d14090",
+      "speakerId": "RYO_",
+      "sourceText": "Like a polished mirror=@",
+      "displayText": "Like a polished mirror...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 0,
+            "durationTicks": 50
+          },
+          {
+            "shape": 2,
+            "durationTicks": 26
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 46
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A007.wav",
+      "byteLength": 165932,
+      "sha256": "46d93eee19cb4a76cc2663630151781b3abde4788f736b501b752b4331445a69"
+    },
+    {
+      "voiceId": "0275A008",
+      "sourcePath": "VOICE/0275/0275A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A008.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 13301,
+      "nativeSha256": "8bd585f544e408a2b21ed4fd83a268da65925fbfd4b634467e2e155378099b79",
+      "speakerId": "RYO_",
+      "sourceText": "Concentrate only on your mind=@",
+      "displayText": "Concentrate only on your mind...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 33
+          },
+          {
+            "shape": 0,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 55
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A008.wav",
+      "byteLength": 73772,
+      "sha256": "3c7a67de7a2468772616c41ccb81a7eb96488852f1c6ff87dd187d4004eb1009"
+    },
+    {
+      "voiceId": "0275A009",
+      "sourcePath": "VOICE/0275/0275A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A009.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 1785,
+      "nativeSha256": "630b9cbd8bc30c32ea408a471285521c15b242e74a8ec6478338438a69947c3f",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A009.wav",
+      "byteLength": 9260,
+      "sha256": "fac7462e27c961f20ebe9b802111a12450facf5d00e8e4c4884571afc87951da"
+    },
+    {
+      "voiceId": "0275A010",
+      "sourcePath": "VOICE/0275/0275A010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A010.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 5929,
+      "nativeSha256": "dfae326f2915d63b4220d333843681beaaea82499b55499d7f17dfb3bd84efb8",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A010.wav",
+      "byteLength": 32300,
+      "sha256": "077ef25cb931bc013cf2da78896598100622c9d462e787dcf777d7b6642dba8d"
+    },
+    {
+      "voiceId": "0275A011",
+      "sourcePath": "VOICE/0275/0275A011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A011.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 1783,
+      "nativeSha256": "d0010426b19ea4a81811e2acf1c3943a83a558f3d3413060fb7634028789d227",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A011.wav",
+      "byteLength": 9260,
+      "sha256": "90ec2e25721f788a3cbe097f12584bad03d4d5ed2a06deaf2ced1f43ea5f45f5"
+    },
+    {
+      "voiceId": "0275A013",
+      "sourcePath": "VOICE/0275/0275A013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A013.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 2597,
+      "nativeSha256": "552a945fcdad07f3f8ed8f4c3efaa8bf7aabe47be9d8d91463a70229fa34c16b",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A013.wav",
+      "byteLength": 13868,
+      "sha256": "ce8bebb3c7291c4882e82c42f7897d2dd2352bee028e1014aa447b3daf8fa68d"
+    },
+    {
+      "voiceId": "0275A017",
+      "sourcePath": "VOICE/0275/0275A017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275A017.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 5859,
+      "nativeSha256": "5385652a18131e156beb7af7d1e8a6546d29298669c571006a2cf8c67e2df98e",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275A017.wav",
+      "byteLength": 32300,
+      "sha256": "c3f0a34304b7a59fb72a1e3817567496a61460446ccd89e223928d2cf6a418ab"
+    },
+    {
+      "voiceId": "0275B001",
+      "sourcePath": "VOICE/0275/0275B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275B001.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 5865,
+      "nativeSha256": "b051d7de1b53612ca92263d4342c164dd2b37a0502457ad69e64db1a61da522b",
+      "speakerId": "SGT_",
+      "sourceText": "He's gone.",
+      "displayText": "He's gone.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275B001.wav",
+      "byteLength": 32300,
+      "sha256": "86ad98847d802afebe3cd2b4f181b55182f41bfa607f2f4dfe3fd0462baecaaf"
+    },
+    {
+      "voiceId": "0275C001",
+      "sourcePath": "VOICE/0275/0275C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275C001.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 2964,
+      "nativeSha256": "603e8efe09b317278c19a729c1aaa5d698dba49abca4743c2cff3868b40a2d05",
+      "speakerId": "WON_",
+      "sourceText": "Ryo!",
+      "displayText": "Ryo!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275C001.wav",
+      "byteLength": 16172,
+      "sha256": "6e17d7ea1b33692826772654b7e389f475c22d21c929cfd0c52339a9c230a164"
+    },
+    {
+      "voiceId": "0275C002",
+      "sourcePath": "VOICE/0275/0275C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275C002.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 2551,
+      "nativeSha256": "0c3228876effb98b46f6c5f2a7c51627904e7aaacab143dd772e55e15a446880",
+      "speakerId": "WON_",
+      "sourceText": "Ryo=@",
+      "displayText": "Ryo...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275C002.wav",
+      "byteLength": 13868,
+      "sha256": "4d44ca929386b1c496ccaf92c4f1e0fac87916349fbd995efbd0a935ff9b9582"
+    },
+    {
+      "voiceId": "0275C003",
+      "sourcePath": "VOICE/0275/0275C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275C003.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 923,
+      "nativeSha256": "4786ca09a5d062ec48e5fce38b122d92834e4992f829e53e54061c405d1ad9e5",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275C003.wav",
+      "byteLength": 4652,
+      "sha256": "dddede8bab4a1430283b2ad59554b0d4bdbf0f7a58af41dd52555a250d587557"
+    },
+    {
+      "voiceId": "0275C004",
+      "sourcePath": "VOICE/0275/0275C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275C004.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 3817,
+      "nativeSha256": "afb2ea889806edf8ca0f3971336ec663c11ae5e7dfdef34b61cef5b8792a5723",
+      "speakerId": "WON_",
+      "sourceText": "Ryo! ",
+      "displayText": "Ryo! ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275C004.wav",
+      "byteLength": 20780,
+      "sha256": "57a5e8d94d4e321974e27ad4423183b26cfde7f9f769257072554bc9b4182419"
+    },
+    {
+      "voiceId": "0275D001",
+      "sourcePath": "VOICE/0275/0275D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275D001.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 7931,
+      "nativeSha256": "a92576d115f7e7e72c287b3a1cf234b87889e49f53a6c11a55669037b74bd2f2",
+      "speakerId": "REN_",
+      "sourceText": "I'm not giving up!",
+      "displayText": "I'm not giving up!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275D001.wav",
+      "byteLength": 43820,
+      "sha256": "c2568ef67ba530b090070ae279654d36ae530cbea589d7568ee5dd3fe1e88242"
+    },
+    {
+      "voiceId": "0275E001",
+      "sourcePath": "VOICE/0275/0275E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E001.ahx",
+      "nativeIndex": 43,
+      "nativeByteLength": 11439,
+      "nativeSha256": "42cd960a3f0ff838f50fdc9508208941b5ade6e6dd2c3b8f4d279d0d645403d3",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 26
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 40
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E001.wav",
+      "byteLength": 64556,
+      "sha256": "5657e0e984c5ba399e138e13672843622f572e77bbe863e6df1fb21994907e2e"
+    },
+    {
+      "voiceId": "0275E002",
+      "sourcePath": "VOICE/0275/0275E002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E002.ahx",
+      "nativeIndex": 44,
+      "nativeByteLength": 11441,
+      "nativeSha256": "3ad346cc3e3fb514b22bfc940d8bc63292ac1750279140f6d7262af90c11e113",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 27
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 25
+          },
+          {
+            "shape": 0,
+            "durationTicks": 37
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E002.wav",
+      "byteLength": 64556,
+      "sha256": "e6700d75cfdafb3dc69b075154cea9bda7f60bdda5ba4cccbe2c5db0fab3630b"
+    },
+    {
+      "voiceId": "0275E003",
+      "sourcePath": "VOICE/0275/0275E003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E003.ahx",
+      "nativeIndex": 45,
+      "nativeByteLength": 11582,
+      "nativeSha256": "c9b5929252fe8a47db182732868b85b820500a45acb0773bfc09c38894adcde2",
+      "speakerId": "TGY_",
+      "sourceText": "Damn you pest=@",
+      "displayText": "Damn you pest...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E003.wav",
+      "byteLength": 64556,
+      "sha256": "e61ea5c4f0cfb49971d1ee99beafdd61a3f4a15d0881fec741783e4dec1ecd0d"
+    },
+    {
+      "voiceId": "0275E005",
+      "sourcePath": "VOICE/0275/0275E005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E005.ahx",
+      "nativeIndex": 46,
+      "nativeByteLength": 10813,
+      "nativeSha256": "383672ede2c96da8325a4687a3845c704c699f5fb991a0ad3a69a0d826fb6483",
+      "speakerId": "TGY_",
+      "sourceText": "I'll smash you into pieces!",
+      "displayText": "I'll smash you into pieces!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E005.wav",
+      "byteLength": 59948,
+      "sha256": "67678c31313570b0cfa919e2fca5f36dd80363aa503bada5d67a46f6a9accedd"
+    },
+    {
+      "voiceId": "0275E006",
+      "sourcePath": "VOICE/0275/0275E006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E006.ahx",
+      "nativeIndex": 47,
+      "nativeByteLength": 12328,
+      "nativeSha256": "fcd9c2d52cd74a5e285a2d3ba12ea8aaaea3cc20383dabd36cb9c4fefaab1cf4",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 36
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 38
+          },
+          {
+            "shape": 1,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E006.wav",
+      "byteLength": 69164,
+      "sha256": "2270660c767bb67b9f9b1a86d716fe7f80ae7750cbbcc2991b343610598be2d2"
+    },
+    {
+      "voiceId": "0275E007",
+      "sourcePath": "VOICE/0275/0275E007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E007.ahx",
+      "nativeIndex": 48,
+      "nativeByteLength": 7045,
+      "nativeSha256": "2def9a83e1431be73998494d4bcfb5c38b2d9b0754e8ec163fb7a5b38857236e",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E007.wav",
+      "byteLength": 39212,
+      "sha256": "3769aca539e6d88c655b636658416190c4614ad5a08beabc09f14578b8826cd8"
+    },
+    {
+      "voiceId": "0275E009",
+      "sourcePath": "VOICE/0275/0275E009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E009.ahx",
+      "nativeIndex": 49,
+      "nativeByteLength": 10805,
+      "nativeSha256": "195c163995e5068f954ac01b885826a76c6ca522e04d0fc62ebbf0fce2f83bdf",
+      "speakerId": "TGY_",
+      "sourceText": "This'll finish you off!",
+      "displayText": "This'll finish you off!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 33
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E009.wav",
+      "byteLength": 59948,
+      "sha256": "9fd1b2ba87a6af5a711d87137c43146d0641af661041b0249e8ed652bf73e711"
+    },
+    {
+      "voiceId": "0275E010",
+      "sourcePath": "VOICE/0275/0275E010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E010.ahx",
+      "nativeIndex": 50,
+      "nativeByteLength": 5351,
+      "nativeSha256": "9b94846840eab9a6d4a170039fba9f6601b3c2339ae799c3d00a97c2dc0b3fe0",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E010.wav",
+      "byteLength": 29996,
+      "sha256": "1c704324800d2d8b2236fdc184aa20e085512f0a8c6e1f72f59c91d52d34d7ef"
+    },
+    {
+      "voiceId": "0275E011",
+      "sourcePath": "VOICE/0275/0275E011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E011.ahx",
+      "nativeIndex": 51,
+      "nativeByteLength": 3791,
+      "nativeSha256": "a46fb71dc2cd7964c26d5db4e73085ea1ce80620b0333faf49f6fe7cf1afdd05",
+      "speakerId": "TGY_",
+      "sourceText": "Die!",
+      "displayText": "Die!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E011.wav",
+      "byteLength": 20780,
+      "sha256": "5d8b2d0527b1623d2f827fa0ec34ba4feb619a65a434b40f7c55d80b23516746"
+    },
+    {
+      "voiceId": "0275E012",
+      "sourcePath": "VOICE/0275/0275E012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E012.ahx",
+      "nativeIndex": 52,
+      "nativeByteLength": 38975,
+      "nativeSha256": "7fc83751c13387274fd474c0d6dd87057f3350ff1e6e1173d8e593a1136c6a95",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 5,
+            "durationTicks": 41
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 42
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E012.wav",
+      "byteLength": 216620,
+      "sha256": "c821e0b9244c18f8eb5a1ebaaa661a836c86baefce98574fe5917cbb7fdb2905"
+    },
+    {
+      "voiceId": "0275E015",
+      "sourcePath": "VOICE/0275/0275E015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E015.ahx",
+      "nativeIndex": 55,
+      "nativeByteLength": 13412,
+      "nativeSha256": "088efae6460948abe9bc43bba798728511286764066f377887c8fdb93f7be202",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 63
+          },
+          {
+            "shape": 4,
+            "durationTicks": 38
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 27
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E015.wav",
+      "byteLength": 76076,
+      "sha256": "c4c697c1aac0648fe832a148d067c2db8fb99e53b689e001afc78c9733c241be"
+    },
+    {
+      "voiceId": "0275E016",
+      "sourcePath": "VOICE/0275/0275E016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275E016.ahx",
+      "nativeIndex": 56,
+      "nativeByteLength": 6590,
+      "nativeSha256": "6643eac63905d15920605cc4e55762b395d537deb09a6e22704e17e1248cf011",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 56
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275E016.wav",
+      "byteLength": 36908,
+      "sha256": "076d8471a3db7e0e06b06785a2c0cec59a13605bf37d075f6c1a014eed2e8baf"
+    },
+    {
+      "voiceId": "0275F001",
+      "sourcePath": "VOICE/0275/0275F001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275F001.ahx",
+      "nativeIndex": 68,
+      "nativeByteLength": 15210,
+      "nativeSha256": "63d15a57829c24f2cc6aa638d494483c79d33aa50351d44a02b18edb4feb6cc4",
+      "speakerId": "SYE_",
+      "sourceText": "Concentrate on yourself,＆and staying calm.",
+      "displayText": "Concentrate on yourself,\nand staying calm.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275F001.wav",
+      "byteLength": 85292,
+      "sha256": "f66e7e7f9a9c47e828ac1b52769af5d5d069fa9853dfd683fb73fda4d3aa4c03"
+    },
+    {
+      "voiceId": "0275F002",
+      "sourcePath": "VOICE/0275/0275F002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275F002.ahx",
+      "nativeIndex": 69,
+      "nativeByteLength": 11148,
+      "nativeSha256": "2392399716fc851a2b7f4949c87543c217bfb45dd6de51af10faf5ad92b7ff21",
+      "speakerId": "SYE_",
+      "sourceText": "That is the state of the serene mind=@",
+      "displayText": "That is the state of the serene mind...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 27
+          },
+          {
+            "shape": 2,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275F002.wav",
+      "byteLength": 62252,
+      "sha256": "8a3234d7e62ed8ec8350ca94d42606a0dde4dbbe583ddb3605ae78beeff80d79"
+    },
+    {
+      "voiceId": "0275G001",
+      "sourcePath": "VOICE/0275/0275G001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0275.afs",
+      "nativeMember": "0275G001.ahx",
+      "nativeIndex": 70,
+      "nativeByteLength": 4653,
+      "nativeSha256": "5a6e2aea74e3b4235db7a5136d34dbf884b30449a21ee115829f6067f5eb8be4",
+      "speakerId": "JOP_",
+      "sourceText": "Ryo!",
+      "displayText": "Ryo!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 37
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/voice/0275G001.wav",
+      "byteLength": 25388,
+      "sha256": "db7d15427268671151cbd1de9b479215c80b4b1d14668c273b76b547085acd35"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0008A000.SND",
+      "dtpkCommandHex": "a91e2400",
+      "playbackId": 37,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "060b0000",
+      "sourcePath": "SE/fumio_SE/f_bun01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2700",
+      "playbackId": 41,
+      "sampleId": 6,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/060b0000.wav",
+      "byteLength": 19972,
+      "sha256": "fe03c1f09a00949b55c5e4da322330b3a8e0d327077e49bdd288935c8ad026f8"
+    },
+    {
+      "commandHex": "07020000",
+      "sourcePath": "SE/New_Auth_ryo_foot/sneker01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 48,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/07020000.wav",
+      "byteLength": 10852,
+      "sha256": "e7e84bd277d2cc7b52a9d2d0edef96ad7421693bda3e5213d69e4493900ebed9"
+    },
+    {
+      "commandHex": "08020000",
+      "sourcePath": "SE/New_Auth_ryo_foot/sneker03.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 49,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/08020000.wav",
+      "byteLength": 11188,
+      "sha256": "115ac99a1e6c18674d4eb6d9ce04b73bab3c4093b05ea59c8ade2962902351fb"
+    },
+    {
+      "commandHex": "0e000000",
+      "sourcePath": "SE/New_Auth_battle/punch1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 26,
+      "sampleId": 44,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/0e000000.wav",
+      "byteLength": 12908,
+      "sha256": "1fee64b5a448f2dc4994f304fb1467186269389c62925a4b6d75cb91b034ec12"
+    },
+    {
+      "commandHex": "0f000000",
+      "sourcePath": "SE/New_Auth_battle/punch2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 27,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/0f000000.wav",
+      "byteLength": 18212,
+      "sha256": "6d87e7ba6dc67f08acd6d9487902496263b75646ca7b3cc31b92e7713b421458"
+    },
+    {
+      "commandHex": "10000000",
+      "sourcePath": "SE/New_Auth_battle/kick1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/10000000.wav",
+      "byteLength": 12812,
+      "sha256": "ffcb5e2625d37d8f37d6dbf46085476ec98e7f447bf00ccaeb26a4fe88ba8387"
+    },
+    {
+      "commandHex": "11000000",
+      "sourcePath": "SE/New_Auth_battle/kick2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/11000000.wav",
+      "byteLength": 12036,
+      "sha256": "45e8af86fa1e1573b87bf689c815f70af9c350caed8da83f091a1f8085b8fdda"
+    },
+    {
+      "commandHex": "14070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi11.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 32,
+      "sampleId": 34,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/14070000.wav",
+      "byteLength": 9612,
+      "sha256": "2a3eb287a32edd14d4e108960c78cb3eaf34b2b5068501a6409d63d4dd079d74"
+    },
+    {
+      "commandHex": "17000000",
+      "sourcePath": "SE/New_Auth_battle/hiji2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/17000000.wav",
+      "byteLength": 27524,
+      "sha256": "1b3d0fb0dc99c7d2b043d554a949cd78f10d1913aa75b18b85a0856363858ec6"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2d00",
+      "playbackId": 46,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "2f855be67770cd095cf711620df0a98971ee412842b3ecb5f6ff5be9684a56a3"
+    },
+    {
+      "commandHex": "3b020000",
+      "sourcePath": "SE/nitta_SE/n_clo10.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2c00",
+      "playbackId": 45,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/3b020000.wav",
+      "byteLength": 19548,
+      "sha256": "d1041250242d7ee34a8debe351121b33cb93bf43f81d9179783203b99f603ef2"
+    },
+    {
+      "commandHex": "3f050000",
+      "sourcePath": "SE/New_Auth_etc_foot/bigfoot2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 9,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/3f050000.wav",
+      "byteLength": 18020,
+      "sha256": "33f2aad5e182266b4f45cf06c754ff18e6ceec8c5f6e69749af6244ae25a5a90"
+    },
+    {
+      "commandHex": "49040000",
+      "sourcePath": "SE/New_Auth_cloths/o_cloth.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/49040000.wav",
+      "byteLength": 16156,
+      "sha256": "b08319ffef938810466f337be134e24b4973fb2dde7229a06a51191c259e60ca"
+    },
+    {
+      "commandHex": "58030000",
+      "sourcePath": "SE/New_Auth_body/down5.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/58030000.wav",
+      "byteLength": 13308,
+      "sha256": "408c6a665bfbec83ad90bc6f54f3406ccf9d8f48e31765748a5e5aec5b5d55e8"
+    },
+    {
+      "commandHex": "5a070000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 36,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/5a070000.wav",
+      "byteLength": 9500,
+      "sha256": "f117804ab86df7b9dea4c702c120a3e70c73fdd047d474bd3b4fe492860572ba"
+    },
+    {
+      "commandHex": "5e030000",
+      "sourcePath": "SE/New_Auth_body/n_cath.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/5e030000.wav",
+      "byteLength": 10756,
+      "sha256": "74c27cc0fa2ac43d8b956250d0c388538f2d31a97f2c6bae724d58cd388de546"
+    },
+    {
+      "commandHex": "600a0000",
+      "sourcePath": "SE/nitta_SE/n_clo27.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2f00",
+      "playbackId": 48,
+      "sampleId": 30,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/600a0000.wav",
+      "byteLength": 33612,
+      "sha256": "1ba28e496d733f92408a517a73653004214a5572c11ffc4eabe78704b907d827"
+    },
+    {
+      "commandHex": "61040000",
+      "sourcePath": "SE/New_Auth_etc_foot/boots06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/61040000.wav",
+      "byteLength": 5156,
+      "sha256": "af9ab3101740b46c53a981e9335c4cd6059f4da56ead4b14f3861172542d73f6"
+    },
+    {
+      "commandHex": "62040000",
+      "sourcePath": "SE/New_Auth_etc_foot/boots09.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/62040000.wav",
+      "byteLength": 7548,
+      "sha256": "d1a222fef5e74985855f368db364d79587033834e84d82cc86474d02622611f9"
+    },
+    {
+      "commandHex": "75030000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/75030000.wav",
+      "byteLength": 4620,
+      "sha256": "7526d43f16fc440b583b790158f5464c8d2ed02054491468e27b35daee442411"
+    },
+    {
+      "commandHex": "79040000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon05.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/79040000.wav",
+      "byteLength": 6876,
+      "sha256": "8f1e7e00d3e43237e2c27944c7427c38deab6f321529dfec520a23ca4a974c8a"
+    },
+    {
+      "commandHex": "7e050000",
+      "sourcePath": "SE/nitta_SE/n_boot06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0282E000.SND",
+      "dtpkCommandHex": "a91e4500",
+      "playbackId": 69,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/7e050000.wav",
+      "byteLength": 5156,
+      "sha256": "26c12cce794610d61b48c631032d6686acb7777f458fa48d6e0dd6174c28f977"
+    },
+    {
+      "commandHex": "81050000",
+      "sourcePath": "SE/nitta_SE/n_boot09.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0282E000.SND",
+      "dtpkCommandHex": "a91e4800",
+      "playbackId": 72,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/81050000.wav",
+      "byteLength": 7548,
+      "sha256": "b8ed18ee89786ffe796fc6f13f95602d69828dc4e6e0af303177ee3124f423e3"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 28,
+      "sampleId": 46,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/82000000.wav",
+      "byteLength": 11188,
+      "sha256": "38b852daa67816c33d4e77ea03d5f90afb302aee04d3be8baf2b4fae93dd1333"
+    },
+    {
+      "commandHex": "82050000",
+      "sourcePath": "SE/nitta_SE/n_boot10.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0284A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/82050000.wav",
+      "byteLength": 5636,
+      "sha256": "e4676b67fb0b8e1d992f5042e41da538e7000b41f13d46df4a12e7897d0b6b32"
+    },
+    {
+      "commandHex": "83000000",
+      "sourcePath": "SE/Ryo_foot/rysn07.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 21,
+      "sampleId": 47,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/83000000.wav",
+      "byteLength": 6732,
+      "sha256": "397b4d835670d96391de57f8a52388786e5fd53bf27b53134731479b17c80a76"
+    },
+    {
+      "commandHex": "90030000",
+      "sourcePath": "SE/fumio_SE/f_down1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2600",
+      "playbackId": 40,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/90030000.wav",
+      "byteLength": 28132,
+      "sha256": "859b1058f22e200148f378456c7846a669da750b7a64766a577d53fbaf69c35f"
+    },
+    {
+      "commandHex": "90080000",
+      "sourcePath": "SE/nitta_SE/n_clo26.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2e00",
+      "playbackId": 47,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/90080000.wav",
+      "byteLength": 42908,
+      "sha256": "acb60bb285258fcfeef1ed64a519e78ec1eb19d1b40fc256c396b5be900cce88"
+    },
+    {
+      "commandHex": "92040000",
+      "sourcePath": "SE/New_Auth_Nature/silence.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2500",
+      "playbackId": 39,
+      "sampleId": 51,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/92040000.wav",
+      "byteLength": 6524,
+      "sha256": "bb3655756da01ac7bbe890b2f8753c2dbfb17e433aa7a1b91ee14b117d26cf20"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/Ryo_foot/rysn13.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 30,
+      "sampleId": 48,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/Ryo_foot/rysn14.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 31,
+      "sampleId": 49,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/94000000.wav",
+      "byteLength": 6524,
+      "sha256": "7a46ffa41ce488271505cb6e7c414207521effd0cfa4ba6bfd42850697512362"
+    },
+    {
+      "commandHex": "9a020000",
+      "sourcePath": "SE/New_Auth_body/tsukamu1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 22,
+      "sampleId": 50,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9a020000.wav",
+      "byteLength": 3700,
+      "sha256": "63d58807bcd0ea0aae318a1b788794b27ded77231a0b4a1450f24b33e8984ed4"
+    },
+    {
+      "commandHex": "9a0b0000",
+      "sourcePath": "SE/fumio_SE/f_togfoot.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e3100",
+      "playbackId": 50,
+      "sampleId": 13,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9a0b0000.wav",
+      "byteLength": 14828,
+      "sha256": "f35f59fb4f775444a51c3ab22101d0405b2998ec92d47e9caedae98a37956fef"
+    },
+    {
+      "commandHex": "9b0b0000",
+      "sourcePath": "SE/fumio_SE/f_heri.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2800",
+      "playbackId": 42,
+      "sampleId": 9,
+      "sampleRate": 20000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9b0b0000.wav",
+      "byteLength": 261660,
+      "sha256": "fbc61d6e49934709bd565dfc6fd24026016638b685455584f30844ce7ef2377f"
+    },
+    {
+      "commandHex": "9c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashisoto8.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 33,
+      "sampleId": 35,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9c070000.wav",
+      "byteLength": 11420,
+      "sha256": "b53897578ec1874397a0b70e8fc67a52091243c506fc0fc911aef0290a2c5865"
+    },
+    {
+      "commandHex": "9d0b0000",
+      "sourcePath": "SE/fumio_SE/f_loopoff.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2a00",
+      "playbackId": 43,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9d0b0000.wav",
+      "byteLength": 46,
+      "sha256": "068b0f63037e2c9aad7cf7f79cdaa53e0861167d8829fc6dea8a84dbbd4eb298"
+    },
+    {
+      "commandHex": "9e0b0000",
+      "sourcePath": "SE/fumio_SE/f_kaisou.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2200",
+      "playbackId": 35,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9e0b0000.wav",
+      "byteLength": 23316,
+      "sha256": "c4de914a6ac2f9219d0d30759e82c8056fc961f99454327e63b9e86b239582c0"
+    },
+    {
+      "commandHex": "9f0b0000",
+      "sourcePath": "SE/fumio_SE/f_rev.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 36,
+      "sampleId": 20,
+      "sampleRate": 44100,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/9f0b0000.wav",
+      "byteLength": 39068,
+      "sha256": "2fd0144981118b85ddced1401613fb4411f3f9d086ed06a0ab260a0f5af5c353"
+    },
+    {
+      "commandHex": "a00b0000",
+      "sourcePath": "SE/fumio_SE/f_tog2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e3000",
+      "playbackId": 49,
+      "sampleId": 12,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/a00b0000.wav",
+      "byteLength": 20284,
+      "sha256": "63fdd98bd98bc8cf97e3803999454c87c0a0612b697268ad46a3d5ea7ae1bf47"
+    },
+    {
+      "commandHex": "a10b0000",
+      "sourcePath": "SE/fumio_SE/f_tog3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2500",
+      "playbackId": 38,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/a10b0000.wav",
+      "byteLength": 27516,
+      "sha256": "6f8ed1515371cc01e050de73dacfaf6608be1b836655d60d45aac1689735f728"
+    },
+    {
+      "commandHex": "a20b0000",
+      "sourcePath": "SE/fumio_SE/f_tog4.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2600",
+      "playbackId": 39,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/a20b0000.wav",
+      "byteLength": 33308,
+      "sha256": "aa4ac7bc55e92528b7dbae9a3fa2800c6cf36eb2222d454b7177a76289c5d577"
+    },
+    {
+      "commandHex": "a30b0000",
+      "sourcePath": "SE/fumio_SE/f_gaimon.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2900",
+      "playbackId": 42,
+      "sampleId": 15,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/a30b0000.wav",
+      "byteLength": 65308,
+      "sha256": "30b2a9bcde4e90a8e2ff1b9d6b22fb766e0c5969ec04704676b49d35815ed406"
+    },
+    {
+      "commandHex": "a40b0000",
+      "sourcePath": "SE/New_Auth_battle/Auth_sabaki2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2a00",
+      "playbackId": 43,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/a40b0000.wav",
+      "byteLength": 31652,
+      "sha256": "8b405f9c5321254ae6df668c7a8d391c4c51aea2966ea85be7b6aea420ec047d"
+    },
+    {
+      "commandHex": "ae060000",
+      "sourcePath": "SE/New_Auth_op_kiteki/o_heri1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 38,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/ae060000.wav",
+      "byteLength": 351412,
+      "sha256": "baac8f561e2b1caf280dc8f9902c899570ced721ab20fa5eed47ebca89266612",
+      "nativeSegments": [
+        {
+          "playbackId": 21,
+          "sampleId": 38,
+          "sampleRate": 16000,
+          "byteLength": 85564,
+          "sha256": "d51a52cde36c4a0a0699af619c37b6672ca9493f0d14feda4706e5c6282c4060"
+        },
+        {
+          "playbackId": 22,
+          "sampleId": 39,
+          "sampleRate": 16000,
+          "byteLength": 75004,
+          "sha256": "e7eaeca004d8a82e5d8e0578e9f4972d6b8d2b18a7896e9cec85de4bbea43376"
+        },
+        {
+          "playbackId": 23,
+          "sampleId": 40,
+          "sampleRate": 16000,
+          "byteLength": 95420,
+          "sha256": "45cf372c16cc090c4bf2a601f76734a44c9bbff8797e0cef4e32de880dcca7d3"
+        },
+        {
+          "playbackId": 24,
+          "sampleId": 41,
+          "sampleRate": 16000,
+          "byteLength": 95556,
+          "sha256": "6a16741548a4c5b394fa63b8b93b8031563692cc04e781a00e81d5efeee636f6"
+        }
+      ]
+    },
+    {
+      "commandHex": "af060000",
+      "sourcePath": "SE/New_Auth_op_kiteki/o_heriloop.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 38,
+      "sampleId": 42,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/af060000.wav",
+      "byteLength": 70292,
+      "sha256": "b4664b9b5492ff93b8c92745302716f8ae9c8dd628a2f206aa9bbb990ae2c460"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 29,
+      "sampleId": 47,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/be040000.wav",
+      "byteLength": 10804,
+      "sha256": "5bf9b215af436635f6ccec9e58945818f9903a98c69305146ca81735393d184d"
+    },
+    {
+      "commandHex": "c1040000",
+      "sourcePath": "SE/New_Auth_body/n_stndup.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 36,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/c1040000.wav",
+      "byteLength": 62916,
+      "sha256": "4f7a00000f55460e7d1582fbe77fc62f3d4179cc29c9f4c4bbc515e9067e0c51"
+    },
+    {
+      "commandHex": "c4040000",
+      "sourcePath": "SE/New_Auth_battle/kazakir3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/c4040000.wav",
+      "byteLength": 14972,
+      "sha256": "2b1e0bf304a6b17810e323b3a463af361f9e2bbd430e8f1a559bcac05a2b370d"
+    },
+    {
+      "commandHex": "d90c0000",
+      "sourcePath": "SE/fumio_SE/f_heri3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e3200",
+      "playbackId": 51,
+      "sampleId": 10,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/d90c0000.wav",
+      "byteLength": 84276,
+      "sha256": "2846a2c8e73f97f15933f028ffa9c6444641de337ee4b67956e20e397bf330b2"
+    },
+    {
+      "commandHex": "da030000",
+      "sourcePath": "SE/New_Auth_battle/kazakir6.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/da030000.wav",
+      "byteLength": 14404,
+      "sha256": "4e03d37c997a395aae78cf0d6ec1207d97e5a6a87dfc8a904ebce2eb0dd822d4"
+    },
+    {
+      "commandHex": "dd0b0000",
+      "sourcePath": "SE/fumio_SE/f_bun02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2b00",
+      "playbackId": 44,
+      "sampleId": 7,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/dd0b0000.wav",
+      "byteLength": 24300,
+      "sha256": "5108d1afa975dfbba5181e068b4e3577654f285bad2636d946c96117191b363f"
+    },
+    {
+      "commandHex": "e2040000",
+      "sourcePath": "SE/New_Auth_etc_foot/boots10.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/e2040000.wav",
+      "byteLength": 5732,
+      "sha256": "7ae431b27b6a756b2111d6871dc178be025dd2269fbd4580c7da3691d244d03f"
+    },
+    {
+      "commandHex": "e5040000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon04.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/e5040000.wav",
+      "byteLength": 8492,
+      "sha256": "1168f94ea4c3cb135b393c5b4ebdc1b966d1a84fa93da088a35791f5fca664eb"
+    },
+    {
+      "commandHex": "ea010000",
+      "sourcePath": "SE/New_Auth_cloths/furimuk3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/ea010000.wav",
+      "byteLength": 25804,
+      "sha256": "78566f168781c00bc1c5ba2ba9c47e8c49d90bd82a305489f5bbd6643a1419c5"
+    },
+    {
+      "commandHex": "ea060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 34,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/ea060000.wav",
+      "byteLength": 10060,
+      "sha256": "3313e76f9b0a9e353264cd303955cbccd027cc333f10396c0a23967cc3665158"
+    },
+    {
+      "commandHex": "eb060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 35,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/eb060000.wav",
+      "byteLength": 10140,
+      "sha256": "da30959bbe4cf2d29dfb6151d94dc99b60348a191f58c4f4a333e39244db292f"
+    },
+    {
+      "commandHex": "f3010000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon03.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/f3010000.wav",
+      "byteLength": 5924,
+      "sha256": "1a50642d7acd840e68e0945b791beeff57eff4d7c342401dc0c4f352fd254666"
+    },
+    {
+      "commandHex": "f5010000",
+      "sourcePath": "SE/New_Auth_body/shoulder.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0274A000.SND",
+      "dtpkCommandHex": "a91e2200",
+      "playbackId": 37,
+      "sampleId": 50,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/f5010000.wav",
+      "byteLength": 4924,
+      "sha256": "d8cbd637af216a29409acdb9fd8bb51c87d7da86af83d9fbbdf172ee0c349006"
+    },
+    {
+      "commandHex": "f8050000",
+      "sourcePath": "SE/otsuka_SE/o_buraa1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0275A000.SND",
+      "dtpkCommandHex": "a91e2c00",
+      "playbackId": 45,
+      "sampleId": 39,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yellow-head-rooftop/sfx/f8050000.wav",
+      "byteLength": 14556,
+      "sha256": "c0b5367f672b38e6a2084b0076de3341074246a078472226c4abe14eebe9bec3"
+    }
+  ]
+}

@@ -23,6 +23,8 @@
     {"id":"s1.wait.two-pm","label":"Wait until 2 p.m.","hour":14,"minute":0,"nextDay":false},
     {"id":"s1.wait.evening","label":"Wait until 7 p.m.","hour":19,"minute":0,"nextDay":false},
     {"id":"s1.wait.night","label":"Wait until 8 p.m.","hour":20,"minute":0,"nextDay":false},
-    {"id":"s1.wait.morning","label":"Wait until tomorrow morning","hour":8,"minute":30,"nextDay":true}
+    {"id":"s1.wait.morning","label":"Wait until tomorrow morning","hour":8,"minute":30,"nextDay":true},
+    {"id":"s2.opening.hong-kong-arrival","label":"Arrive in Hong Kong","hour":10,"minute":0,"nextDay":false,"addDays":1,"minDate":"1987-02-23"},
+    {"id":"s2.guest-house.next-morning","label":"Wake at Come Over Guest House","hour":8,"minute":30,"nextDay":true}
   ]
 }

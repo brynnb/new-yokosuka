@@ -1,4 +1,5 @@
 import { decodeHalfFloat } from "./MotnLoader.js";
+import { parseTmnmMotion } from "./TmnmMotion.js";
 
 const POSITION_CHANNELS = Object.freeze(["x", "y", "z"]);
 const ROTATION_CHANNELS = Object.freeze(["rx", "ry", "rz"]);
@@ -8,6 +9,13 @@ const CURVE_COUNT = (
   + HUMANOID_CONTROLLER_COUNT * ROTATION_CHANNELS.length
 );
 const SEQUENCE_HEADER_SIZE = 0x4e;
+const WIDE_COUNT_SEQUENCE_HEADER_SIZE = 0x92;
+const WIDE_KEYFRAME_COUNT_FLAG = 0x0100;
+const TMNM_SEQUENCE_FLAGS = 0xffff;
+const BUILD_TIMESTAMP_BLOCK_SIZE = 32;
+const BUILD_TIMESTAMP_PATTERN = (
+  /(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) [A-Z][a-z]{2} {1,2}\d{1,2} \d{2}:\d{2}:\d{2} \d{4}\n/
+);
 const MOTION_FRAMES_PER_SECOND = 30;
 
 // Native descriptor builder 0x8c0ef9a0 partitions ordinary 69-curve NPC
@@ -225,6 +233,41 @@ function cString(view, offset, limit = 96) {
     value += String.fromCharCode(byte);
   }
   return value;
+}
+
+function findMotionDataEnd(view, limit) {
+  const boundedLimit = Math.max(0, Math.min(limit, view.byteLength));
+  // Shenmue II .MOT and .MOTN files append a trailing 32-byte NUL-padded
+  // ASCII ctime build timestamp. Strip it before computing the final
+  // sequence's dataEnd so curve parsing does not treat timestamp bytes as
+  // payload.
+  if (boundedLimit >= BUILD_TIMESTAMP_BLOCK_SIZE) {
+    const tailStart = boundedLimit - BUILD_TIMESTAMP_BLOCK_SIZE;
+    let tailText = "";
+    for (let offset = tailStart; offset < boundedLimit; offset += 1) {
+      const byte = view.getUint8(offset);
+      tailText += byte >= 0x20 && byte <= 0x7e
+        ? String.fromCharCode(byte)
+        : byte === 0x0a
+          ? "\n"
+          : "\0";
+    }
+    if (BUILD_TIMESTAMP_PATTERN.test(tailText)) {
+      return tailStart;
+    }
+  }
+  const scanStart = Math.max(0, boundedLimit - BUILD_TIMESTAMP_BLOCK_SIZE * 2);
+  let scanText = "";
+  for (let offset = scanStart; offset < boundedLimit; offset += 1) {
+    const byte = view.getUint8(offset);
+    scanText += byte >= 0x20 && byte <= 0x7e
+      ? String.fromCharCode(byte)
+      : byte === 0x0a
+        ? "\n"
+        : "\0";
+  }
+  const match = scanText.match(BUILD_TIMESTAMP_PATTERN);
+  return match ? scanStart + match.index : boundedLimit;
 }
 
 function inferSequenceCount(view, nameTableOffset, attributes) {
@@ -454,6 +497,10 @@ export class Shenmue2MotLoader {
       header.sequenceNameTableOffset,
       header.attributes,
     );
+    header.motionDataEnd = findMotionDataEnd(
+      view,
+      Math.min(header.fileSize || view.byteLength, view.byteLength),
+    );
     if (
       header.sequenceTableOffset + header.sequenceCount * 8 > view.byteLength
       || header.sequenceNameTableOffset + header.sequenceCount * 4 > view.byteLength
@@ -472,7 +519,7 @@ export class Shenmue2MotLoader {
       if (requested && !requested.has(index)) continue;
       const dataOffset = offsets[index];
       const nextOffset = orderedOffsets.find((offset) => offset > dataOffset);
-      const dataEnd = nextOffset || Math.min(header.fileSize || view.byteLength, view.byteLength);
+      const dataEnd = nextOffset || header.motionDataEnd;
       sequences.push(this.parseSequence(header, index, dataOffset, dataEnd));
     }
     return { format: "Shenmue2MOT", header, sequences };
@@ -481,16 +528,74 @@ export class Shenmue2MotLoader {
   parseSequence(header, index, dataOffset, dataEnd) {
     const view = this.view;
     const nameOffset = view.getUint32(header.sequenceNameTableOffset + index * 4, true);
-    if (dataOffset < 0 || dataOffset + SEQUENCE_HEADER_SIZE > dataEnd) {
+    if (dataOffset < 0 || dataOffset + 8 > dataEnd) {
       return { index, dataOffset, dataEnd, valid: false };
     }
+    const flags = view.getUint16(dataOffset + 2, true);
+    if (flags === TMNM_SEQUENCE_FLAGS) {
+      const name = cString(view, nameOffset);
+      try {
+        const tmnmInput = (
+          header.fileSize > 0 && header.fileSize < this.buffer.byteLength
+            ? new Uint8Array(this.buffer, 0, header.fileSize)
+            : this.buffer
+        );
+        const tmnmMotion = parseTmnmMotion(tmnmInput, {
+          sequenceIndices: [index],
+        });
+        const tmnmSequence = tmnmMotion.sequences[0];
+        return {
+          index,
+          name: tmnmSequence.name || name,
+          dataOffset,
+          dataEnd,
+          valid: true,
+          kind: "tmnm",
+          isTmnm: true,
+          flags,
+          durationFrames: tmnmSequence.durationFrames,
+          playbackKind: tmnmSequence.playbackKind,
+          nodeCount: tmnmSequence.nodeCount,
+          nodes: tmnmSequence.nodes,
+          tmnmMotion,
+          tmnmSequence,
+          curves: [],
+        };
+      } catch (error) {
+        return {
+          index,
+          name,
+          dataOffset,
+          dataEnd,
+          valid: false,
+          kind: "tmnm",
+          isTmnm: true,
+          flags,
+          error: error.message,
+        };
+      }
+    }
+
     const durationFrames = view.getUint16(dataOffset + 4, true);
-    const countBytes = Array.from(
-      new Uint8Array(this.buffer, dataOffset + 8, CURVE_COUNT),
-    );
-    const alignmentByte = view.getUint8(dataOffset + 8 + CURVE_COUNT);
+    const declaredCurveDataOffset = view.getUint16(dataOffset + 6, true);
+    const usesWideCounts = (flags & WIDE_KEYFRAME_COUNT_FLAG) !== 0;
+    const minHeaderSize = usesWideCounts
+      ? WIDE_COUNT_SEQUENCE_HEADER_SIZE
+      : SEQUENCE_HEADER_SIZE;
+    const headerSize = declaredCurveDataOffset || minHeaderSize;
+    if (headerSize < minHeaderSize || dataOffset + headerSize > dataEnd) {
+      return { index, dataOffset, dataEnd, valid: false };
+    }
+    const countBytes = usesWideCounts
+      ? Array.from({ length: CURVE_COUNT }, (_, curveIndex) => (
+          view.getUint16(dataOffset + 8 + curveIndex * 2, true)
+        ))
+      : Array.from(new Uint8Array(this.buffer, dataOffset + 8, CURVE_COUNT));
+    const alignmentByte = usesWideCounts
+      ? 0
+      : view.getUint8(dataOffset + 8 + CURVE_COUNT);
     const scale = decodeHalfFloat(view.getUint16(dataOffset, true));
-    let cursor = dataOffset + SEQUENCE_HEADER_SIZE;
+    let cursor = dataOffset + headerSize;
     const curves = [];
     for (let curveIndex = 0; curveIndex < CURVE_COUNT; curveIndex += 1) {
       const interiorCount = countBytes[curveIndex];
@@ -541,10 +646,14 @@ export class Shenmue2MotLoader {
       dataOffset,
       dataEnd,
       valid: true,
+      kind: "compact",
+      isTmnm: false,
       scale,
-      flags: view.getUint16(dataOffset + 2, true),
+      flags,
+      usesWideCounts,
+      headerSize,
       durationFrames,
-      curveDataOffset: dataOffset + SEQUENCE_HEADER_SIZE,
+      curveDataOffset: dataOffset + headerSize,
       curveDataEnd: cursor,
       trailingDataOffset: cursor,
       trailingByteLength: dataEnd - cursor,

@@ -510,7 +510,16 @@ test("all extracted S2 NPC operations retain native command alignment", () => {
   assert.ok(operationCount > 5000);
 });
 
-test("Shenmue II crowd assets match their generated archive evidence", () => {
+const s2CharactersDirUrl = new URL(
+  "../play/assets/shenmue2-characters/",
+  import.meta.url,
+);
+
+test("Shenmue II crowd assets match their generated archive evidence", {
+  skip: !fs.existsSync(s2CharactersDirUrl)
+    ? "requires locally staged play/assets/shenmue2-characters"
+    : false,
+}, () => {
   const seen = new Map();
   for (const worldId of WORLD_IDS) {
     for (const actor of readShard(worldId).actors) {
@@ -612,17 +621,24 @@ test("native single-node programs remain visible as stationary actors", () => {
   assert.equal(state.operation, 3);
 });
 
-test("the scheduled runtime preserves MDC7 pedestrian rigs at human scale", async () => {
+const ok1ModelUrl = new URL(
+  "../play/assets/shenmue2-characters/OK1_L.CHRM",
+  import.meta.url,
+);
+const ok1TexturesUrl = new URL(
+  "../play/assets/shenmue2-characters/OK1_textures.bin",
+  import.meta.url,
+);
+
+test("the scheduled runtime preserves MDC7 pedestrian rigs at human scale", {
+  skip: (!fs.existsSync(ok1ModelUrl) || !fs.existsSync(ok1TexturesUrl))
+    ? "requires locally staged play/assets/shenmue2-characters/OK1_L.CHRM"
+    : false,
+}, async () => {
   const engine = new BABYLON.NullEngine();
   const scene = new BABYLON.Scene(engine);
-  const model = fs.readFileSync(new URL(
-    "../play/assets/shenmue2-characters/OK1_L.CHRM",
-    import.meta.url,
-  ));
-  const textures = fs.readFileSync(new URL(
-    "../play/assets/shenmue2-characters/OK1_textures.bin",
-    import.meta.url,
-  ));
+  const model = fs.readFileSync(ok1ModelUrl);
+  const textures = fs.readFileSync(ok1TexturesUrl);
   const exactBuffer = (bytes) => bytes.buffer.slice(
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength,

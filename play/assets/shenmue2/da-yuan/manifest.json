@@ -1,0 +1,1639 @@
+{
+  "schema": "new-yokosuka-shenmue2-story-pack-v1",
+  "game": "s2",
+  "disc": "shenmue2-disc1",
+  "profile": "da-yuan",
+  "title": "Da Yuan Apartments (Xiuying)",
+  "generatedBy": "tools/cutscenes/build_shenmue2_story_pack.mjs",
+  "areas": [
+    "WTA0"
+  ],
+  "summary": {
+    "sourceFileCount": 1,
+    "sceneCount": 3,
+    "motionBankCount": 2,
+    "actorTagCount": 8,
+    "totalDurationFrames": 2110,
+    "totalDurationSeconds": 70.333,
+    "totalCameras": 3,
+    "totalMotions": 26,
+    "resolvedMotions": 26,
+    "totalVoiceCues": 11,
+    "totalSoundCues": 40,
+    "aseqVersions": [
+      7
+    ],
+    "allTimelinesComplete": true,
+    "allAmovActorsValid": true,
+    "allMotionsResolved": true
+  },
+  "source": {
+    "disc": 1,
+    "format": "shenmue2-disc1-extracted",
+    "files": [
+      {
+        "area": "WTA0",
+        "path": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+        "kind": "pks",
+        "bytes": 342440,
+        "sha256": "99a927cee620ae7b1f8334a94f5b539a13ceff0cf5b998210966c167a09d03ab",
+        "compressed": false,
+        "memberCount": 10,
+        "extensionCounts": {
+          "MOTN": 2,
+          "AUTH": 1,
+          "CHRM": 5,
+          "LGHT": 1,
+          "SNDP": 1
+        },
+        "keyMembers": [
+          {
+            "name": "0033A.MOTN",
+            "extension": "MOTN",
+            "bytes": 211328,
+            "sha256": "c444ceb27b32d2ec65999b2675b92537331a013e6d0982555ee77833cc33ae3b"
+          },
+          {
+            "name": "0192E.MOTN",
+            "extension": "MOTN",
+            "bytes": 38708,
+            "sha256": "ade28e6db4c51a772922e85cfacfb78b3b89a2fe4455c3995200e816bb495edc"
+          },
+          {
+            "name": "AUTHOR.AUTH",
+            "extension": "AUTH",
+            "bytes": 24108,
+            "sha256": "ada955e642f66af5b8948f7d150260a86ce359b940833981c622cb662fa35687"
+          },
+          {
+            "name": "FUTN2S1G.CHRM",
+            "extension": "CHRM",
+            "bytes": 17504,
+            "sha256": "92afd1389df5b74a07362000fbcff6d890f4070a39144c20ec129b27e9397963"
+          },
+          {
+            "name": "WTA0TDRG.CHRM",
+            "extension": "CHRM",
+            "bytes": 3776,
+            "sha256": "69b65a7445ff8b19fa9db99a0930def479597fad910c4a07ccccdeb9d644e15c"
+          },
+          {
+            "name": "WTA0TFNG.CHRM",
+            "extension": "CHRM",
+            "bytes": 33152,
+            "sha256": "1e55996bee6ea3ab66105c564f47cbe5538db938aa6ce94d93636e402c3ffc43"
+          },
+          {
+            "name": "WTA0TMAG.CHRM",
+            "extension": "CHRM",
+            "bytes": 4960,
+            "sha256": "d11b7c7773bd44b890660fc90017ecea271fabf5364d044e41941400bbd7d1c0"
+          },
+          {
+            "name": "WTA0TMOG.CHRM",
+            "extension": "CHRM",
+            "bytes": 6784,
+            "sha256": "6f858089291dd1cb0377b8433aae85dba3d3e6f5e53ed99477b05b16ed9cfb3c"
+          }
+        ],
+        "embeddedSceneCount": 3
+      }
+    ]
+  },
+  "sceneObjects": {},
+  "packageActors": {},
+  "actorTags": [
+    "RYO_",
+    "a044",
+    "a045",
+    "a046",
+    "a047",
+    "SYX_",
+    "SYE_",
+    "a353"
+  ],
+  "motionBanks": [
+    {
+      "id": "0033A",
+      "bank": 127,
+      "bankHex": "0x7f",
+      "format": "Shenmue2MOT",
+      "area": "WTA0",
+      "sourcePath": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+      "archiveMember": "0033A.MOTN",
+      "path": "play/assets/shenmue2/da-yuan/0033A.MOTN",
+      "byteLength": 211328,
+      "sha256": "c444ceb27b32d2ec65999b2675b92537331a013e6d0982555ee77833cc33ae3b",
+      "motionIdLowerBound": 32512,
+      "motionIdLowerBoundHex": "0x7f00",
+      "motionIdUpperBound": 32529,
+      "motionIdUpperBoundHex": "0x7f11",
+      "sequenceCount": 16,
+      "validSequenceCount": 16,
+      "tmnmSequenceCount": 0
+    },
+    {
+      "id": "0192E",
+      "bank": 80,
+      "bankHex": "0x50",
+      "format": "Shenmue2MOT",
+      "area": "WTA0",
+      "sourcePath": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+      "archiveMember": "0192E.MOTN",
+      "path": "play/assets/shenmue2/da-yuan/0192E.MOTN",
+      "byteLength": 38708,
+      "sha256": "ade28e6db4c51a772922e85cfacfb78b3b89a2fe4455c3995200e816bb495edc",
+      "motionIdLowerBound": 20480,
+      "motionIdLowerBoundHex": "0x5000",
+      "motionIdUpperBound": 20483,
+      "motionIdUpperBoundHex": "0x5003",
+      "sequenceCount": 2,
+      "validSequenceCount": 2,
+      "tmnmSequenceCount": 0
+    }
+  ],
+  "outputs": [
+    {
+      "path": "play/assets/shenmue2/da-yuan/0033A.MOTN",
+      "kind": "motion",
+      "byteLength": 211328,
+      "sha256": "c444ceb27b32d2ec65999b2675b92537331a013e6d0982555ee77833cc33ae3b"
+    },
+    {
+      "path": "play/assets/shenmue2/da-yuan/0192E.MOTN",
+      "kind": "motion",
+      "byteLength": 38708,
+      "sha256": "ade28e6db4c51a772922e85cfacfb78b3b89a2fe4455c3995200e816bb495edc"
+    },
+    {
+      "path": "play/assets/shenmue2/da-yuan/wta0_0033a_0033.AUTH",
+      "kind": "auth",
+      "byteLength": 13592,
+      "sha256": "eb8a3e5fa57892d17676f74462b67517db1b9b3990f57a16fe23c18c10ecbeb2"
+    },
+    {
+      "path": "play/assets/shenmue2/da-yuan/wta0_0033a_192A.AUTH",
+      "kind": "auth",
+      "byteLength": 2024,
+      "sha256": "e582209909fd5425d6ba59f806bd056066ef3c19083e14cfed0028a394047048"
+    },
+    {
+      "path": "play/assets/shenmue2/da-yuan/wta0_0033a_192B.AUTH",
+      "kind": "auth",
+      "byteLength": 2060,
+      "sha256": "93521f2fb51c819a111e37beaf31be13bcf017b7c20b0c22e6332e90a827fa36"
+    }
+  ],
+  "scenes": [
+    {
+      "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "da-yuan/WTA0/0033A/0033",
+      "id": "wta0:0033a:0033",
+      "area": "WTA0",
+      "recordTag": "0033",
+      "sourcePath": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+      "archiveMember": "AUTHOR.AUTH::0033",
+      "trckOffsetHex": "0x8",
+      "stagedFile": "wta0_0033a_0033.AUTH",
+      "assetPath": "play/assets/shenmue2/da-yuan/wta0_0033a_0033.AUTH",
+      "byteLength": 13592,
+      "sha256": "eb8a3e5fa57892d17676f74462b67517db1b9b3990f57a16fe23c18c10ecbeb2",
+      "trckSha256": "eb8a3e5fa57892d17676f74462b67517db1b9b3990f57a16fe23c18c10ecbeb2",
+      "motionBankId": "0033A",
+      "motionBankIds": [
+        "0033A"
+      ],
+      "durationFrames": 1650,
+      "durationSeconds": 55,
+      "tickRate": 30,
+      "frameCount": 46,
+      "commandCounts": {
+        "camera": 1,
+        "move": 8,
+        "motion": 22,
+        "sound": 25,
+        "voice": 5
+      },
+      "actors": [
+        "RYO_",
+        "a044",
+        "a045",
+        "a046",
+        "a047",
+        "SYX_",
+        "SYE_",
+        "a353"
+      ],
+      "chunks": [
+        {
+          "tag": "ASEQ",
+          "bytes": 2248
+        },
+        {
+          "tag": "ACAM",
+          "bytes": 4980
+        },
+        {
+          "tag": "AMOV",
+          "bytes": 5284
+        },
+        {
+          "tag": "ASTR",
+          "bytes": 1072
+        }
+      ],
+      "aseq": {
+        "version": 7,
+        "endian": 0,
+        "qstFilename": "0033A000.qst",
+        "durationFrames": 1650,
+        "durationSeconds": 55,
+        "frameCount": 46,
+        "timelineComplete": true,
+        "commandCounts": {
+          "camera": 1,
+          "move": 8,
+          "motion": 22,
+          "sound": 25,
+          "voice": 5
+        },
+        "cameraIds": [
+          "(^^;"
+        ],
+        "cameraIndices": [
+          0
+        ],
+        "actorCount": 8,
+        "motionCount": 22,
+        "resolvedMotionCount": 22
+      },
+      "cameras": [
+        {
+          "index": 0,
+          "flagsHex": "0x61",
+          "durationSeconds": 55.03
+        }
+      ],
+      "movement": {
+        "present": true,
+        "actorCount": 8,
+        "durationSeconds": 55.03,
+        "actors": [
+          {
+            "index": 0,
+            "tag": "RYO_",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 1,
+            "tag": "a044",
+            "durationSeconds": 55.017
+          },
+          {
+            "index": 2,
+            "tag": "a045",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 3,
+            "tag": "a046",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 4,
+            "tag": "a047",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 5,
+            "tag": "SYX_",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 6,
+            "tag": "SYE_",
+            "durationSeconds": 55.03
+          },
+          {
+            "index": 7,
+            "tag": "a353",
+            "durationSeconds": 55.03
+          }
+        ]
+      },
+      "strings": {
+        "count": 30,
+        "voiceReferenceCount": 5,
+        "soundReferenceCount": 13,
+        "voiceReferences": [
+          "VOICE/0033/0033A001.aiff",
+          "VOICE/0033/0033B001.aiff",
+          "VOICE/0033/0033A002.aiff",
+          "VOICE/0033/0033B002.aiff",
+          "VOICE/0033/0033A003.aiff"
+        ],
+        "soundReferences": [
+          "SE/New_Auth_system/auth_bgm000.aiff",
+          "SE/nitta_SE/n_ryohuroringashi3.aiff",
+          "SE/nitta_SE/n_fkanf1.aiff",
+          "SE/nitta_SE/n_fkanf3.aiff",
+          "SE/nitta_SE/n_ryohuroringashi2.aiff",
+          "SE/New_Auth_door/glasscl.aiff",
+          "SE/nitta_SE/n_clo16.aiff",
+          "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+          "SE/nitta_SE/n_ryoatosuriashi2.aiff",
+          "SE/nitta_SE/n_ryohuroringashi1.aiff",
+          "SE/nitta_SE/n_clo18.aiff",
+          "SE/otsuka_SE/o_kinu04.aiff",
+          "SE/nitta_SE/n_clo13.aiff"
+        ]
+      },
+      "motions": [
+        {
+          "actorTag": "RYO_",
+          "frame": 1,
+          "atSeconds": 0.033,
+          "motionId": 32519,
+          "motionIdHex": "0x7f07",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 6,
+          "motionName": "RYOM_RYO_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 51,
+          "endFrame": 110,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 1,
+          "atSeconds": 0.033,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 141,
+          "endFrame": 200,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 61,
+          "atSeconds": 2.033,
+          "motionId": 32519,
+          "motionIdHex": "0x7f07",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 6,
+          "motionName": "RYOM_RYO_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 171,
+          "endFrame": 340,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 61,
+          "atSeconds": 2.033,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 121,
+          "endFrame": 290,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 231,
+          "atSeconds": 7.7,
+          "motionId": 32519,
+          "motionIdHex": "0x7f07",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 6,
+          "motionName": "RYOM_RYO_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 351,
+          "endFrame": 620,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 231,
+          "atSeconds": 7.7,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 431,
+          "endFrame": 700,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 501,
+          "atSeconds": 16.7,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 696,
+          "endFrame": 895,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 701,
+          "atSeconds": 23.367,
+          "motionId": 32519,
+          "motionIdHex": "0x7f07",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 6,
+          "motionName": "RYOM_RYO_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 851,
+          "endFrame": 851,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 701,
+          "atSeconds": 23.367,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 920,
+          "endFrame": 920,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 756,
+          "atSeconds": 25.2,
+          "motionId": 32519,
+          "motionIdHex": "0x7f07",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 6,
+          "motionName": "RYOM_RYO_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 830,
+          "endFrame": 1074,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYE_",
+          "frame": 781,
+          "atSeconds": 26.033,
+          "motionId": 32524,
+          "motionIdHex": "0x7f0c",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 11,
+          "motionName": "SYEM_SYE_0033A_SOFA_DE_0",
+          "motionKind": "compact",
+          "startFrame": 911,
+          "endFrame": 1130,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 1001,
+          "atSeconds": 33.367,
+          "motionId": 32520,
+          "motionIdHex": "0x7f08",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 7,
+          "motionName": "RYOM_RYO_0033A_SUIMIN_0",
+          "motionKind": "compact",
+          "startFrame": 101,
+          "endFrame": 101,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1001,
+          "atSeconds": 33.367,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 1,
+          "endFrame": 1,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1033,
+          "atSeconds": 34.433,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 2,
+          "endFrame": 60,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1092,
+          "atSeconds": 36.4,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 2,
+          "endFrame": 60,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1151,
+          "atSeconds": 38.367,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 2,
+          "endFrame": 60,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 1181,
+          "atSeconds": 39.367,
+          "motionId": 32520,
+          "motionIdHex": "0x7f08",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 7,
+          "motionName": "RYOM_RYO_0033A_SUIMIN_0",
+          "motionKind": "compact",
+          "startFrame": 151,
+          "endFrame": 192,
+          "flags": 0,
+          "playbackRate": 0.699999988079071,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1210,
+          "atSeconds": 40.333,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 2,
+          "endFrame": 60,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1269,
+          "atSeconds": 42.3,
+          "motionId": 32522,
+          "motionIdHex": "0x7f0a",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 9,
+          "motionName": "SYEM_SYE_0033A_SLEEP_LP",
+          "motionKind": "compact",
+          "startFrame": 2,
+          "endFrame": 2,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "SYX_",
+          "frame": 1270,
+          "atSeconds": 42.333,
+          "motionId": 32523,
+          "motionIdHex": "0x7f0b",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 10,
+          "motionName": "SYEM_SYE_0033A_SLEEP_UFUN",
+          "motionKind": "compact",
+          "startFrame": 1,
+          "endFrame": 120,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 1351,
+          "atSeconds": 45.033,
+          "motionId": 32520,
+          "motionIdHex": "0x7f08",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 7,
+          "motionName": "RYOM_RYO_0033A_SUIMIN_0",
+          "motionKind": "compact",
+          "startFrame": 141,
+          "endFrame": 165,
+          "flags": 0,
+          "playbackRate": 0.5,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 1401,
+          "atSeconds": 46.7,
+          "motionId": 32520,
+          "motionIdHex": "0x7f08",
+          "motionBank": 127,
+          "motionBankHex": "0x7f",
+          "motionBankId": "0033A",
+          "sequenceIndex": 7,
+          "motionName": "RYOM_RYO_0033A_SUIMIN_0",
+          "motionKind": "compact",
+          "startFrame": 201,
+          "endFrame": 450,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        }
+      ],
+      "voices": [
+        {
+          "frame": 142,
+          "atSeconds": 4.733,
+          "actorTag": "RYO_",
+          "stringIndex": 11,
+          "reference": "VOICE/0033/0033A001.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 240,
+          "atSeconds": 8,
+          "actorTag": "SYE_",
+          "stringIndex": 13,
+          "reference": "VOICE/0033/0033B001.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 312,
+          "atSeconds": 10.4,
+          "actorTag": "RYO_",
+          "stringIndex": 14,
+          "reference": "VOICE/0033/0033A002.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 579,
+          "atSeconds": 19.3,
+          "actorTag": "SYE_",
+          "stringIndex": 17,
+          "reference": "VOICE/0033/0033B002.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 888,
+          "atSeconds": 29.6,
+          "actorTag": "RYO_",
+          "stringIndex": 23,
+          "reference": "VOICE/0033/0033A003.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        }
+      ],
+      "sounds": [
+        {
+          "frame": 1,
+          "atSeconds": 0.033,
+          "actorTag": "RYO_",
+          "commandHex": "ffffffff",
+          "stringIndex": 0,
+          "reference": "SE/New_Auth_system/auth_bgm000.aiff",
+          "stop": true,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 8,
+          "atSeconds": 0.267,
+          "actorTag": "a044",
+          "commandHex": "bf060000",
+          "stringIndex": 1,
+          "reference": "SE/nitta_SE/n_ryohuroringashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 21,
+          "atSeconds": 0.7,
+          "actorTag": "RYO_",
+          "commandHex": "ae040000",
+          "stringIndex": 2,
+          "reference": "SE/nitta_SE/n_fkanf1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 28,
+          "atSeconds": 0.933,
+          "actorTag": "RYO_",
+          "commandHex": "34050000",
+          "stringIndex": 3,
+          "reference": "SE/nitta_SE/n_fkanf3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 34,
+          "atSeconds": 1.133,
+          "actorTag": "a044",
+          "commandHex": "be060000",
+          "stringIndex": 4,
+          "reference": "SE/nitta_SE/n_ryohuroringashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 59,
+          "atSeconds": 1.967,
+          "actorTag": "a044",
+          "commandHex": "bf060000",
+          "stringIndex": 5,
+          "reference": "SE/nitta_SE/n_ryohuroringashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 65,
+          "atSeconds": 2.167,
+          "actorTag": "RYO_",
+          "commandHex": "b8060000",
+          "stringIndex": 6,
+          "reference": "SE/New_Auth_door/glasscl.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 88,
+          "atSeconds": 2.933,
+          "actorTag": "a044",
+          "commandHex": "be060000",
+          "stringIndex": 7,
+          "reference": "SE/nitta_SE/n_ryohuroringashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 97,
+          "atSeconds": 3.233,
+          "actorTag": "a045",
+          "commandHex": "2d060000",
+          "stringIndex": 8,
+          "reference": "SE/nitta_SE/n_clo16.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 100,
+          "atSeconds": 3.333,
+          "actorTag": "RYO_",
+          "commandHex": "ba060000",
+          "stringIndex": 9,
+          "reference": "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 126,
+          "atSeconds": 4.2,
+          "actorTag": "a044",
+          "commandHex": "bf060000",
+          "stringIndex": 10,
+          "reference": "SE/nitta_SE/n_ryohuroringashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 164,
+          "atSeconds": 5.467,
+          "actorTag": "a044",
+          "commandHex": "f5070000",
+          "stringIndex": 12,
+          "reference": "SE/nitta_SE/n_ryoatosuriashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 525,
+          "atSeconds": 17.5,
+          "actorTag": "a044",
+          "commandHex": "ba060000",
+          "stringIndex": 15,
+          "reference": "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 565,
+          "atSeconds": 18.833,
+          "actorTag": "a044",
+          "commandHex": "bd060000",
+          "stringIndex": 16,
+          "reference": "SE/nitta_SE/n_ryohuroringashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 596,
+          "atSeconds": 19.867,
+          "actorTag": "a044",
+          "commandHex": "be060000",
+          "stringIndex": 18,
+          "reference": "SE/nitta_SE/n_ryohuroringashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 634,
+          "atSeconds": 21.133,
+          "actorTag": "a044",
+          "commandHex": "ba060000",
+          "stringIndex": 19,
+          "reference": "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 668,
+          "atSeconds": 22.267,
+          "actorTag": "a044",
+          "commandHex": "f6070000",
+          "stringIndex": 20,
+          "reference": "SE/nitta_SE/n_clo18.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 715,
+          "atSeconds": 23.833,
+          "actorTag": "a045",
+          "commandHex": "b3070000",
+          "stringIndex": 21,
+          "reference": "SE/otsuka_SE/o_kinu04.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 826,
+          "atSeconds": 27.533,
+          "actorTag": "a044",
+          "commandHex": "ba060000",
+          "stringIndex": 22,
+          "reference": "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 895,
+          "atSeconds": 29.833,
+          "actorTag": "a044",
+          "commandHex": "bd060000",
+          "stringIndex": 24,
+          "reference": "SE/nitta_SE/n_ryohuroringashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 925,
+          "atSeconds": 30.833,
+          "actorTag": "a044",
+          "commandHex": "be060000",
+          "stringIndex": 25,
+          "reference": "SE/nitta_SE/n_ryohuroringashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 949,
+          "atSeconds": 31.633,
+          "actorTag": "a044",
+          "commandHex": "bf060000",
+          "stringIndex": 26,
+          "reference": "SE/nitta_SE/n_ryohuroringashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 966,
+          "atSeconds": 32.2,
+          "actorTag": "RYO_",
+          "commandHex": "2d060000",
+          "stringIndex": 27,
+          "reference": "SE/nitta_SE/n_clo16.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 1289,
+          "atSeconds": 42.967,
+          "actorTag": "RYO_",
+          "commandHex": "f6070000",
+          "stringIndex": 28,
+          "reference": "SE/nitta_SE/n_clo18.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 1492,
+          "atSeconds": 49.733,
+          "actorTag": "RYO_",
+          "commandHex": "8a040000",
+          "stringIndex": 29,
+          "reference": "SE/nitta_SE/n_clo13.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "da-yuan/WTA0/0033A/192A",
+      "id": "wta0:0033a:192A",
+      "area": "WTA0",
+      "recordTag": "192A",
+      "sourcePath": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+      "archiveMember": "AUTHOR.AUTH::192A",
+      "trckOffsetHex": "0x45ac",
+      "stagedFile": "wta0_0033a_192A.AUTH",
+      "assetPath": "play/assets/shenmue2/da-yuan/wta0_0033a_192A.AUTH",
+      "byteLength": 2024,
+      "sha256": "e582209909fd5425d6ba59f806bd056066ef3c19083e14cfed0028a394047048",
+      "trckSha256": "e582209909fd5425d6ba59f806bd056066ef3c19083e14cfed0028a394047048",
+      "motionBankId": "0192E",
+      "motionBankIds": [
+        "0192E"
+      ],
+      "durationFrames": 230,
+      "durationSeconds": 7.667,
+      "tickRate": 30,
+      "frameCount": 12,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 2,
+        "voice": 3,
+        "sound": 7
+      },
+      "actors": [
+        "SYE_",
+        "RYO_"
+      ],
+      "chunks": [
+        {
+          "tag": "ASEQ",
+          "bytes": 576
+        },
+        {
+          "tag": "ACAM",
+          "bytes": 684
+        },
+        {
+          "tag": "AMOV",
+          "bytes": 388
+        },
+        {
+          "tag": "ASTR",
+          "bytes": 368
+        }
+      ],
+      "aseq": {
+        "version": 7,
+        "endian": 0,
+        "qstFilename": "0192E010.qst",
+        "durationFrames": 230,
+        "durationSeconds": 7.667,
+        "frameCount": 12,
+        "timelineComplete": true,
+        "commandCounts": {
+          "camera": 1,
+          "move": 2,
+          "motion": 2,
+          "voice": 3,
+          "sound": 7
+        },
+        "cameraIds": [
+          "(^^;"
+        ],
+        "cameraIndices": [
+          0
+        ],
+        "actorCount": 2,
+        "motionCount": 2,
+        "resolvedMotionCount": 2
+      },
+      "cameras": [
+        {
+          "index": 0,
+          "flagsHex": "0x61",
+          "durationSeconds": 7.697
+        }
+      ],
+      "movement": {
+        "present": true,
+        "actorCount": 2,
+        "durationSeconds": 7.683,
+        "actors": [
+          {
+            "index": 0,
+            "tag": "SYE_",
+            "durationSeconds": 7.683
+          },
+          {
+            "index": 1,
+            "tag": "RYO_",
+            "durationSeconds": 7.683
+          }
+        ]
+      },
+      "strings": {
+        "count": 10,
+        "voiceReferenceCount": 3,
+        "soundReferenceCount": 7,
+        "voiceReferences": [
+          "VOICE/0192/0192B003.aiff",
+          "VOICE/0192/0192A002.aiff",
+          "VOICE/0192/0192B004.aiff"
+        ],
+        "soundReferences": [
+          "SE/nitta_SE/n_syueikanfu1.aiff",
+          "SE/nitta_SE/n_syueikanfu2.aiff",
+          "SE/New_Auth_door/glassop.aiff",
+          "SE/nitta_SE/n_ryokaidanashi1.aiff",
+          "SE/nitta_SE/n_ryokaidanashi2.aiff",
+          "SE/New_Auth_system/auth_fade_out.aiff",
+          "SE/nitta_SE/n_ryokaidanashi3.aiff"
+        ]
+      },
+      "motions": [
+        {
+          "actorTag": "SYE_",
+          "frame": 1,
+          "atSeconds": 0.033,
+          "motionId": 20482,
+          "motionIdHex": "0x5002",
+          "motionBank": 80,
+          "motionBankHex": "0x50",
+          "motionBankId": "0192E",
+          "sequenceIndex": 1,
+          "motionName": "SYEM_SYE_0192E_HAPPA_OK_A_0",
+          "motionKind": "compact",
+          "startFrame": 1597,
+          "endFrame": 1776,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 39,
+          "atSeconds": 1.3,
+          "motionId": 20481,
+          "motionIdHex": "0x5001",
+          "motionBank": 80,
+          "motionBankHex": "0x50",
+          "motionBankId": "0192E",
+          "sequenceIndex": 0,
+          "motionName": "RYOM_RYO_0192E_HENNANAMAE",
+          "motionKind": "compact",
+          "startFrame": 710,
+          "endFrame": 899,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        }
+      ],
+      "voices": [
+        {
+          "frame": 32,
+          "atSeconds": 1.067,
+          "actorTag": "SYE_",
+          "stringIndex": 0,
+          "reference": "VOICE/0192/0192B003.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 81,
+          "atSeconds": 2.7,
+          "actorTag": "RYO_",
+          "stringIndex": 1,
+          "reference": "VOICE/0192/0192A002.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 112,
+          "atSeconds": 3.733,
+          "actorTag": "SYE_",
+          "stringIndex": 2,
+          "reference": "VOICE/0192/0192B004.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        }
+      ],
+      "sounds": [
+        {
+          "frame": 118,
+          "atSeconds": 3.933,
+          "actorTag": "RYO_",
+          "commandHex": "b40a0000",
+          "stringIndex": 3,
+          "reference": "SE/nitta_SE/n_syueikanfu1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 134,
+          "atSeconds": 4.467,
+          "actorTag": "RYO_",
+          "commandHex": "b50a0000",
+          "stringIndex": 4,
+          "reference": "SE/nitta_SE/n_syueikanfu2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 154,
+          "atSeconds": 5.133,
+          "actorTag": "RYO_",
+          "commandHex": "fe040000",
+          "stringIndex": 5,
+          "reference": "SE/New_Auth_door/glassop.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 171,
+          "atSeconds": 5.7,
+          "actorTag": "SYE_",
+          "commandHex": "c1060000",
+          "stringIndex": 6,
+          "reference": "SE/nitta_SE/n_ryokaidanashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 192,
+          "atSeconds": 6.4,
+          "actorTag": "SYE_",
+          "commandHex": "c2060000",
+          "stringIndex": 7,
+          "reference": "SE/nitta_SE/n_ryokaidanashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 198,
+          "atSeconds": 6.6,
+          "actorTag": "RYO_",
+          "commandHex": "ffffffff",
+          "stringIndex": 8,
+          "reference": "SE/New_Auth_system/auth_fade_out.aiff",
+          "stop": true,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 213,
+          "atSeconds": 7.1,
+          "actorTag": "SYE_",
+          "commandHex": "c3060000",
+          "stringIndex": 9,
+          "reference": "SE/nitta_SE/n_ryokaidanashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "da-yuan/WTA0/0033A/192B",
+      "id": "wta0:0033a:192B",
+      "area": "WTA0",
+      "recordTag": "192B",
+      "sourcePath": "disc1/data/SCENE/01/WTA0/0033A.PKS",
+      "archiveMember": "AUTHOR.AUTH::192B",
+      "trckOffsetHex": "0x5264",
+      "stagedFile": "wta0_0033a_192B.AUTH",
+      "assetPath": "play/assets/shenmue2/da-yuan/wta0_0033a_192B.AUTH",
+      "byteLength": 2060,
+      "sha256": "93521f2fb51c819a111e37beaf31be13bcf017b7c20b0c22e6332e90a827fa36",
+      "trckSha256": "93521f2fb51c819a111e37beaf31be13bcf017b7c20b0c22e6332e90a827fa36",
+      "motionBankId": "0192E",
+      "motionBankIds": [
+        "0192E"
+      ],
+      "durationFrames": 230,
+      "durationSeconds": 7.667,
+      "tickRate": 30,
+      "frameCount": 13,
+      "commandCounts": {
+        "camera": 1,
+        "move": 2,
+        "motion": 2,
+        "voice": 3,
+        "sound": 8
+      },
+      "actors": [
+        "SYE_",
+        "RYO_"
+      ],
+      "chunks": [
+        {
+          "tag": "ASEQ",
+          "bytes": 624
+        },
+        {
+          "tag": "ACAM",
+          "bytes": 636
+        },
+        {
+          "tag": "AMOV",
+          "bytes": 388
+        },
+        {
+          "tag": "ASTR",
+          "bytes": 404
+        }
+      ],
+      "aseq": {
+        "version": 7,
+        "endian": 0,
+        "qstFilename": "0192E030.qst",
+        "durationFrames": 230,
+        "durationSeconds": 7.667,
+        "frameCount": 13,
+        "timelineComplete": true,
+        "commandCounts": {
+          "camera": 1,
+          "move": 2,
+          "motion": 2,
+          "voice": 3,
+          "sound": 8
+        },
+        "cameraIds": [
+          "(^^;"
+        ],
+        "cameraIndices": [
+          0
+        ],
+        "actorCount": 2,
+        "motionCount": 2,
+        "resolvedMotionCount": 2
+      },
+      "cameras": [
+        {
+          "index": 0,
+          "flagsHex": "0x61",
+          "durationSeconds": 7.697
+        }
+      ],
+      "movement": {
+        "present": true,
+        "actorCount": 2,
+        "durationSeconds": 7.683,
+        "actors": [
+          {
+            "index": 0,
+            "tag": "SYE_",
+            "durationSeconds": 7.683
+          },
+          {
+            "index": 1,
+            "tag": "RYO_",
+            "durationSeconds": 7.683
+          }
+        ]
+      },
+      "strings": {
+        "count": 11,
+        "voiceReferenceCount": 3,
+        "soundReferenceCount": 8,
+        "voiceReferences": [
+          "VOICE/0192/0192B005.aiff",
+          "VOICE/0192/0192A002.aiff",
+          "VOICE/0192/0192B004.aiff"
+        ],
+        "soundReferences": [
+          "SE/nitta_SE/n_ryoclothashi8.aiff",
+          "SE/nitta_SE/n_syueikanfu1.aiff",
+          "SE/nitta_SE/n_syueikanfu2.aiff",
+          "SE/New_Auth_door/glassop.aiff",
+          "SE/nitta_SE/n_ryokaidanashi1.aiff",
+          "SE/nitta_SE/n_ryokaidanashi2.aiff",
+          "SE/New_Auth_system/auth_fade_out.aiff",
+          "SE/nitta_SE/n_ryokaidanashi3.aiff"
+        ]
+      },
+      "motions": [
+        {
+          "actorTag": "SYE_",
+          "frame": 1,
+          "atSeconds": 0.033,
+          "motionId": 20482,
+          "motionIdHex": "0x5002",
+          "motionBank": 80,
+          "motionBankHex": "0x50",
+          "motionBankId": "0192E",
+          "sequenceIndex": 1,
+          "motionName": "SYEM_SYE_0192E_HAPPA_OK_A_0",
+          "motionKind": "compact",
+          "startFrame": 1597,
+          "endFrame": 1776,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        },
+        {
+          "actorTag": "RYO_",
+          "frame": 39,
+          "atSeconds": 1.3,
+          "motionId": 20481,
+          "motionIdHex": "0x5001",
+          "motionBank": 80,
+          "motionBankHex": "0x50",
+          "motionBankId": "0192E",
+          "sequenceIndex": 0,
+          "motionName": "RYOM_RYO_0192E_HENNANAMAE",
+          "motionKind": "compact",
+          "startFrame": 710,
+          "endFrame": 899,
+          "flags": 0,
+          "playbackRate": 1,
+          "resolved": true
+        }
+      ],
+      "voices": [
+        {
+          "frame": 29,
+          "atSeconds": 0.967,
+          "actorTag": "SYE_",
+          "stringIndex": 0,
+          "reference": "VOICE/0192/0192B005.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 81,
+          "atSeconds": 2.7,
+          "actorTag": "RYO_",
+          "stringIndex": 1,
+          "reference": "VOICE/0192/0192A002.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        },
+        {
+          "frame": 112,
+          "atSeconds": 3.733,
+          "actorTag": "SYE_",
+          "stringIndex": 3,
+          "reference": "VOICE/0192/0192B004.aiff",
+          "lipIndex": null,
+          "flags": 4294967295,
+          "durationSeconds": 0
+        }
+      ],
+      "sounds": [
+        {
+          "frame": 105,
+          "atSeconds": 3.5,
+          "actorTag": "RYO_",
+          "commandHex": "00070000",
+          "stringIndex": 2,
+          "reference": "SE/nitta_SE/n_ryoclothashi8.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 120,
+          "atSeconds": 4,
+          "actorTag": "RYO_",
+          "commandHex": "b40a0000",
+          "stringIndex": 4,
+          "reference": "SE/nitta_SE/n_syueikanfu1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 135,
+          "atSeconds": 4.5,
+          "actorTag": "RYO_",
+          "commandHex": "b50a0000",
+          "stringIndex": 5,
+          "reference": "SE/nitta_SE/n_syueikanfu2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 150,
+          "atSeconds": 5,
+          "actorTag": "RYO_",
+          "commandHex": "fe040000",
+          "stringIndex": 6,
+          "reference": "SE/New_Auth_door/glassop.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 177,
+          "atSeconds": 5.9,
+          "actorTag": "SYE_",
+          "commandHex": "c1060000",
+          "stringIndex": 7,
+          "reference": "SE/nitta_SE/n_ryokaidanashi1.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 196,
+          "atSeconds": 6.533,
+          "actorTag": "RYO_",
+          "commandHex": "c2060000",
+          "stringIndex": 8,
+          "reference": "SE/nitta_SE/n_ryokaidanashi2.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 197,
+          "atSeconds": 6.567,
+          "actorTag": "SYE_",
+          "commandHex": "ffffffff",
+          "stringIndex": 9,
+          "reference": "SE/New_Auth_system/auth_fade_out.aiff",
+          "stop": true,
+          "volume": 127,
+          "durationSeconds": 0.5
+        },
+        {
+          "frame": 216,
+          "atSeconds": 7.2,
+          "actorTag": "SYE_",
+          "commandHex": "c3060000",
+          "stringIndex": 10,
+          "reference": "SE/nitta_SE/n_ryokaidanashi3.aiff",
+          "stop": false,
+          "volume": 127,
+          "durationSeconds": 0.5
+        }
+      ]
+    }
+  ]
+}

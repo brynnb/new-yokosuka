@@ -16,6 +16,10 @@ import { NativeLipSyncCuePlayer } from "../../src/NativeLipSync.js";
 import { resolveGenericFaceMorph } from "../../src/GenericFaceMorph.js";
 import { NativeGenericFaceSpeech } from "../../src/NativeGenericFaceSpeech.js";
 import {
+  resolveShenmue2Mt7LipSync,
+  Shenmue2Mt7FaceSpeech,
+} from "../cutscenes/Shenmue2Mt7LipSync.js";
+import {
   evaluateNativeTalkVertices,
   nativeTalkActorPoses,
   NativeTalkDeltaTransition,
@@ -220,9 +224,19 @@ export class NativeAseqFacialPresentation {
           if (genericFaces.has(actorTag)) continue;
           const actor = this.actors.activeActor(actorTag);
           const binding = resolveGenericFaceMorph(actor?.model);
-          if (binding) genericFaces.set(actorTag, {
-            actorTag, actor, speech: new NativeGenericFaceSpeech(binding), voiceCue: null,
-          });
+          if (binding) {
+            genericFaces.set(actorTag, {
+              actorTag, actor, speech: new NativeGenericFaceSpeech(binding), voiceCue: null,
+            });
+            continue;
+          }
+          const mt7Binding = resolveShenmue2Mt7LipSync(actor?.model);
+          if (mt7Binding) {
+            genericFaces.set(actorTag, {
+              actorTag, actor, speech: new Shenmue2Mt7FaceSpeech(mt7Binding), voiceCue: null,
+              isMt7: true,
+            });
+          }
           continue;
         }
         const face = this.program
@@ -500,8 +514,8 @@ export class NativeAseqFacialPresentation {
 
   end(owner) {
     if (this.active?.owner !== owner) return false;
-    if (!this.program) {
-      for (const face of this.active.genericFaces.values()) face.speech.stop();
+    for (const face of this.active.genericFaces.values()) {
+      if (!this.program || face.isMt7) face.speech.stop();
     }
     if (this.program) {
       for (const face of this.active.faces.values()) {

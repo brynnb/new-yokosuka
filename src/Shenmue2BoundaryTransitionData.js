@@ -6,6 +6,27 @@ function freezePosition(position) {
   return Object.freeze([...position]);
 }
 
+function freezeDoorSchedule(schedule) {
+  if (!schedule) return undefined;
+  return Object.freeze({
+    ...schedule,
+    doorIds: Object.freeze([...schedule.doorIds]),
+    openModes: Object.freeze([...schedule.openModes]),
+    lockFlags: Object.freeze([...schedule.lockFlags]),
+    lockConditions: Object.freeze(
+      schedule.lockConditions.map((condition) => Object.freeze({ ...condition })),
+    ),
+    records: Object.freeze(
+      schedule.records.map((record) => Object.freeze({
+        ...record,
+        lockCondition: record.lockCondition
+          ? Object.freeze({ ...record.lockCondition })
+          : null,
+      })),
+    ),
+  });
+}
+
 function freezeTransition(transition) {
   return Object.freeze({
     ...transition,
@@ -25,6 +46,9 @@ function freezeTransition(transition) {
         position: freezePosition(transition.destination.browserSpawn.position),
       }),
     }),
+    ...(transition.doorSchedule
+      ? { doorSchedule: freezeDoorSchedule(transition.doorSchedule) }
+      : {}),
     evidence: Object.freeze({ ...transition.evidence }),
   });
 }

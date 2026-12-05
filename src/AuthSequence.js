@@ -1,10 +1,10 @@
-import { parseAuthTrack, readAuthTag } from "./AuthTrack.js";
+import { parseAuthTrack, readAuthAscii, readAuthTag } from "./AuthTrack.js";
 
 export const AUTH_SEQUENCE_COMMANDS = Object.freeze({
   0: Object.freeze({ name: "end", argumentCounts: Object.freeze([0]) }),
   1: Object.freeze({ name: "camera", argumentCounts: Object.freeze([2]) }),
   2: Object.freeze({ name: "move", argumentCounts: Object.freeze([2]) }),
-  3: Object.freeze({ name: "motion", argumentCounts: Object.freeze([5]) }),
+  3: Object.freeze({ name: "motion", argumentCounts: Object.freeze([5, 6]) }),
   4: Object.freeze({ name: "effect", argumentCounts: Object.freeze([4]) }),
   5: Object.freeze({ name: "voice", argumentCounts: Object.freeze([5]) }),
   6: Object.freeze({ name: "sound", argumentCounts: Object.freeze([3, 9]) }),
@@ -31,6 +31,26 @@ function littleEndianWordHex(view, offset) {
   ).join("");
 }
 
+function readNullPaddedAscii(view, offset, length, label) {
+  let end = length;
+  for (let index = 0; index < length; index += 1) {
+    const byte = view.getUint8(offset + index);
+    if (byte === 0) {
+      end = index;
+      for (let pad = index + 1; pad < length; pad += 1) {
+        if (view.getUint8(offset + pad) !== 0) {
+          throw new Error(`AUTH ASEQ ${label} has nonzero bytes after null padding.`);
+        }
+      }
+      break;
+    }
+    if (byte < 0x20 || byte > 0x7e) {
+      throw new Error(`AUTH ASEQ ${label} contains non-ASCII bytes.`);
+    }
+  }
+  return readAuthAscii(view, offset, end);
+}
+
 function typedCommand(view, command) {
   const { args, argumentOffset, type } = command;
   if (type === 1) {
@@ -48,7 +68,7 @@ function typedCommand(view, command) {
   if (type === 3) {
     const motionId = args[1];
     const sequenceNumber = motionId & 0xff;
-    return {
+    const motion = {
       actorTag: requireTag(view, argumentOffset, "motion actor"),
       motionId,
       motionBank: motionId >>> 8,
@@ -59,6 +79,14 @@ function typedCommand(view, command) {
       endFrame: args[3],
       flags: args[4],
     };
+    if (args.length === 6) {
+      const playbackRate = view.getFloat32(argumentOffset + 20, true);
+      if (!Number.isFinite(playbackRate)) {
+        throw new Error("AUTH ASEQ motion playback rate is not finite.");
+      }
+      motion.playbackRate = playbackRate;
+    }
+    return motion;
   }
   if (type === 5) {
     return {
@@ -126,11 +154,20 @@ export function parseAuthSequence(input) {
   }
   if (reserved !== 0) throw new Error("AUTH ASEQ header reserved bytes are nonzero.");
 
+  let qstFilename = null;
+  let cursor = chunk.offset + 16;
+  if (version === 7) {
+    if (chunk.byteLength < 36) {
+      throw new Error("AUTH ASEQ v7 chunk is truncated.");
+    }
+    qstFilename = readNullPaddedAscii(view, chunk.offset + 16, 16, "qst filename");
+    cursor = chunk.offset + 32;
+  }
+
   const frames = [];
   const actors = [];
   const motions = [];
   const sounds = [];
-  let cursor = chunk.offset + 16;
   let previousFrame = -1;
   let sawTerminator = false;
   while (cursor < chunk.endOffset) {
@@ -164,6 +201,14 @@ export function parseAuthSequence(input) {
       if (!definition) throw new Error(`Unknown AUTH ASEQ command type ${type}.`);
       if (!definition.argumentCounts.includes(argc)) {
         throw new Error(`AUTH ASEQ ${definition.name} command has argc ${argc}.`);
+      }
+      if (type === 3) {
+        const expectedArgc = version === 7 ? 6 : 5;
+        if (argc !== expectedArgc) {
+          throw new Error(
+            `AUTH ASEQ v${version} motion command has argc ${argc}, expected ${expectedArgc}.`,
+          );
+        }
       }
       if (commandReserved !== 0) {
         throw new Error(`AUTH ASEQ ${definition.name} reserved field is nonzero.`);
@@ -216,6 +261,7 @@ export function parseAuthSequence(input) {
     endian,
     version,
     durationFrames,
+    ...(qstFilename !== null ? { qstFilename } : {}),
     timelineComplete: true,
     frames: Object.freeze(frames),
     actors: Object.freeze(actors),

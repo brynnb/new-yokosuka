@@ -1694,6 +1694,2211 @@
         ]
       },
       "sha256": "765c5bc68951c626cdaa9b7c5d2ed207a20f0d32a571b3c6a295ae11a86c07c5"
+    },
+    "s2-workers-pier-day": {
+      "url": "/music/shenmue2/0009_021-318f98b3aded4f0a-180s.ogg",
+      "label": "Worker's Pier (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "c23c54b45a021ec4d41af9ef454d245b368fcd8e8904d841818690aaea05ffe1",
+      "source": {
+        "id": "318f98b3aded4f0a93d88efd1b3183044ee6a14ab0f062263bd067c4efadca2d",
+        "file": "0009_021.SND",
+        "container": "DTPK",
+        "bankSha256": "b89935a801c5fdcbf720539fe5a881855452a496e9308ca65eecb79bf5cbb627",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0009_021.SND",
+            "sha256": "b89935a801c5fdcbf720539fe5a881855452a496e9308ca65eecb79bf5cbb627"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0009_021.SND",
+            "sha256": "b89935a801c5fdcbf720539fe5a881855452a496e9308ca65eecb79bf5cbb627"
+          }
+        ]
+      }
+    },
+    "s2-workers-pier-night": {
+      "url": "/music/shenmue2/0013_019-340dd85f646f4c01-180s.ogg",
+      "label": "Worker's Pier (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "7ef3acecd1fffb89d37de2e912cadc3c65aefed4bb9f43136c65e36e3086dd44",
+      "source": {
+        "id": "340dd85f646f4c01301c48cde7245608af2a93202132a9b87351e9951800c89c",
+        "file": "0013_019.SND",
+        "container": "DTPK",
+        "bankSha256": "17f3d6ab30bc8479dca62f116f62b587390d1629bde009a5a43f15e36e06f592",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0013_019.SND",
+            "sha256": "17f3d6ab30bc8479dca62f116f62b587390d1629bde009a5a43f15e36e06f592"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0013_019.SND",
+            "sha256": "17f3d6ab30bc8479dca62f116f62b587390d1629bde009a5a43f15e36e06f592"
+          }
+        ]
+      }
+    },
+    "s2-queens-street-day": {
+      "url": "/music/shenmue2/0017_020-8e9ecce54cd62fd4-180s.ogg",
+      "label": "Queen's Street (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "20423c1c351ed6017bad63b10e196e0d2f3ea826d9b2dc88f50b480ccf6191f4",
+      "source": {
+        "id": "8e9ecce54cd62fd428b8160c052af1d34051a944f6a47770b750f509ef99142f",
+        "file": "0017_020.SND",
+        "container": "DTPK",
+        "bankSha256": "6a34b86df3f82245868228569ace77e6ed8d29a6b0e9f5abdf5aba3ac6be70b3",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0017_020.SND",
+            "sha256": "6a34b86df3f82245868228569ace77e6ed8d29a6b0e9f5abdf5aba3ac6be70b3"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0017_020.SND",
+            "sha256": "6a34b86df3f82245868228569ace77e6ed8d29a6b0e9f5abdf5aba3ac6be70b3"
+          }
+        ]
+      }
+    },
+    "s2-queens-street-night": {
+      "url": "/music/shenmue2/0003_016-f2fdb12fa3aecf57-180s.ogg",
+      "label": "Queen's Street (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "dddc23f0f1247873416c92327362adf76d706a7579597ef6c460395f0e1f00bb",
+      "source": {
+        "id": "f2fdb12fa3aecf573132030cc24750604bcba0769828b7ca8dd77624de308208",
+        "file": "0003_016.SND",
+        "container": "DTPK",
+        "bankSha256": "57c591cc10329848bac14866508c3e6c97f5f9540de407b2f3fc75d0fb3a6174",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0003_016.SND",
+            "sha256": "38396bbfee7089004b419217eb5a54bfdc21f31c7204774e5b6d931475bd0683"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0003_016.SND",
+            "sha256": "38396bbfee7089004b419217eb5a54bfdc21f31c7204774e5b6d931475bd0683"
+          }
+        ]
+      }
+    },
+    "s2-fortunes-pier-day": {
+      "url": "/music/shenmue2/0005_022-d410afb77e70d934-180s.ogg",
+      "label": "Fortune's Pier (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "959e199518f28d8d5eaf0c854bcc7ced59876a0c856de30fa988c15f5a0a682f",
+      "source": {
+        "id": "d410afb77e70d93485766dc649835924632ebab98948b166427c091ef67f108b",
+        "file": "0005_022.SND",
+        "container": "DTPK",
+        "bankSha256": "dc61d937d10dc053c1184166ff2f6795eef5fab1531de0152b59893300581fb2",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_022.SND",
+            "sha256": "dc61d937d10dc053c1184166ff2f6795eef5fab1531de0152b59893300581fb2"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_022.SND",
+            "sha256": "dc61d937d10dc053c1184166ff2f6795eef5fab1531de0152b59893300581fb2"
+          }
+        ]
+      }
+    },
+    "s2-fortunes-pier-night": {
+      "url": "/music/shenmue2/0003_014-b9a6399a4d482f9a-180s.ogg",
+      "label": "Fortune's Pier (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "bde3a3358a34aa0f6798d17e3aa2d0c7b67dcd550577f046d68eb5bf86d09230",
+      "source": {
+        "id": "b9a6399a4d482f9ac8c068cfd7456b575eac829b2eb45442246d2591cf09100f",
+        "file": "0003_014.SND",
+        "container": "DTPK",
+        "bankSha256": "3056bdb3c514cfdce169810a017ee9e67c977429835efc22f6a05169af76bba2",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0003_014.SND",
+            "sha256": "3056bdb3c514cfdce169810a017ee9e67c977429835efc22f6a05169af76bba2"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0003_014.SND",
+            "sha256": "3056bdb3c514cfdce169810a017ee9e67c977429835efc22f6a05169af76bba2"
+          }
+        ]
+      }
+    },
+    "s2-beverly-hills-wharf-day": {
+      "url": "/music/shenmue2/0018_005-4f904be0807cde37-180s.ogg",
+      "label": "Beverly Hills Wharf (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "a56dc66242d1dee52184df5ead49cdf37ef7d5120fd1fa5ad7b2bb6500287d94",
+      "source": {
+        "id": "4f904be0807cde37316628cbde23721ccf594a129805b74c1e4901b310358ac1",
+        "file": "0018_005.SND",
+        "container": "DTPK",
+        "bankSha256": "594fca3a58367f3d5362f54f7386ce470b740887226aeee1a21a9a996e5eba0b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0018_005.SND",
+            "sha256": "594fca3a58367f3d5362f54f7386ce470b740887226aeee1a21a9a996e5eba0b"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0018_005.SND",
+            "sha256": "594fca3a58367f3d5362f54f7386ce470b740887226aeee1a21a9a996e5eba0b"
+          }
+        ]
+      }
+    },
+    "s2-beverly-hills-wharf-night": {
+      "url": "/music/shenmue2/0004_001-af7db8f73436f382-180s.ogg",
+      "label": "Beverly Hills Wharf (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "0531539a68bb7fed0df9f9f4c75a73db60b31d09e72d001b45e6c83286f855de",
+      "source": {
+        "id": "af7db8f73436f38266fe0d7a61ac48ed37c7c3968c584300c3f2dfd2e2cd91fd",
+        "file": "0004_001.SND",
+        "container": "DTPK",
+        "bankSha256": "74ae20efd9e723b56ae6f5e9d5417771aaf857fa46135907f7ab519d28639b54",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0004_001.SND",
+            "sha256": "74ae20efd9e723b56ae6f5e9d5417771aaf857fa46135907f7ab519d28639b54"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0004_001.SND",
+            "sha256": "74ae20efd9e723b56ae6f5e9d5417771aaf857fa46135907f7ab519d28639b54"
+          }
+        ]
+      }
+    },
+    "s2-green-market-quarter-day": {
+      "url": "/music/shenmue2/0005_015-2968bd09293d86a5-180s.ogg",
+      "label": "Green Market Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "29ba8e7c5cb8d06d8d7680c53bf37cf4547508281f5ba083a85785a34ccef643",
+      "source": {
+        "id": "2968bd09293d86a57c957e6ebf1a972a200a6f61f7b8970eefceaa83e4ec6360",
+        "file": "0005_015.SND",
+        "container": "DTPK",
+        "bankSha256": "c13966686b2ee93c59006414c755b8e44e5c6219132c88871cf5069e1d245c15",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_015.SND",
+            "sha256": "c13966686b2ee93c59006414c755b8e44e5c6219132c88871cf5069e1d245c15"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_015.SND",
+            "sha256": "c13966686b2ee93c59006414c755b8e44e5c6219132c88871cf5069e1d245c15"
+          }
+        ]
+      }
+    },
+    "s2-green-market-quarter-night": {
+      "url": "/music/shenmue2/0013_018-e7eface4a8e1e0f7-180s.ogg",
+      "label": "Green Market Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "a8ce246d4333b4545aacf5665add4a32d5fc9901fa4e10bf069b6cf32dc3a68f",
+      "source": {
+        "id": "e7eface4a8e1e0f7c30920193cdad3ddc5a02d24e6049f2f1815b460ef310aef",
+        "file": "0013_018.SND",
+        "container": "DTPK",
+        "bankSha256": "6602ea4412362256ebef4d5113f069ce08fe060a3dedbd950cdd3b083c2ee4a4",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0013_018.SND",
+            "sha256": "6602ea4412362256ebef4d5113f069ce08fe060a3dedbd950cdd3b083c2ee4a4"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0013_018.SND",
+            "sha256": "6602ea4412362256ebef4d5113f069ce08fe060a3dedbd950cdd3b083c2ee4a4"
+          }
+        ]
+      }
+    },
+    "s2-south-carmain-quarter-day": {
+      "url": "/music/shenmue2/0005_006-254e3fc10081687a-180s.ogg",
+      "label": "South Carmain Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "365a23890d60b5a724191d2ff1961fdb9c6249c0559c6b7629180b811ca79dc2",
+      "source": {
+        "id": "254e3fc10081687a139fc004400c3fd279e26750479601678db2c3f806f3dc2d",
+        "file": "0005_006.SND",
+        "container": "DTPK",
+        "bankSha256": "e7cb48f02793ef42b3c32def116d0edc7001d99211eae0673fda0467a17e917f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_006.SND",
+            "sha256": "e7cb48f02793ef42b3c32def116d0edc7001d99211eae0673fda0467a17e917f"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_006.SND",
+            "sha256": "e7cb48f02793ef42b3c32def116d0edc7001d99211eae0673fda0467a17e917f"
+          }
+        ]
+      }
+    },
+    "s2-south-carmain-quarter-night": {
+      "url": "/music/shenmue2/0005_007-19cac428d9c22b51-180s.ogg",
+      "label": "South Carmain Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "1cfba762bcad9e554d7dbe5aa835bd39e8ad6774acf189d9151a2028ac65cab8",
+      "source": {
+        "id": "19cac428d9c22b516d34efc0e07e4885f509eb067ea9fe95379cd5d5facb0034",
+        "file": "0005_007.SND",
+        "container": "DTPK",
+        "bankSha256": "c398dedc5e677b096b53abac052aac2814b6aabd789eb850197bc03a0e9bc046",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_007.SND",
+            "sha256": "c398dedc5e677b096b53abac052aac2814b6aabd789eb850197bc03a0e9bc046"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_007.SND",
+            "sha256": "c398dedc5e677b096b53abac052aac2814b6aabd789eb850197bc03a0e9bc046"
+          }
+        ]
+      }
+    },
+    "s2-lucky-charm-quarter-day": {
+      "url": "/music/shenmue2/0005_005-b7c2156d9daebeab-180s.ogg",
+      "label": "Lucky Charm Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "f200523962f1d18cfeb228c6ee3539fa29a6261d0c0669a2ba5940ba7cee89e3",
+      "source": {
+        "id": "b7c2156d9daebeabd7cf1f831646c758e274e3635cde723d0012e8ff267fadf2",
+        "file": "0005_005.SND",
+        "container": "DTPK",
+        "bankSha256": "1d10f4e9cc7ad062defc10ae15ae2f756a15e72897c3193f5bda920b647d188f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_005.SND",
+            "sha256": "1d10f4e9cc7ad062defc10ae15ae2f756a15e72897c3193f5bda920b647d188f"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_005.SND",
+            "sha256": "1d10f4e9cc7ad062defc10ae15ae2f756a15e72897c3193f5bda920b647d188f"
+          }
+        ]
+      }
+    },
+    "s2-lucky-charm-quarter-night": {
+      "url": "/music/shenmue2/0006_008-c229d9b9355430de-180s.ogg",
+      "label": "Lucky Charm Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "6798949740815e211ce4e89ad457401d39cc2920560b8b883bed2c804c53a164",
+      "source": {
+        "id": "c229d9b9355430dede87998b3f71ea01b910246d5f5bd8bdd792db41d0fe7bd9",
+        "file": "0006_008.SND",
+        "container": "DTPK",
+        "bankSha256": "711dab2c307878e841ec98eba2a34257d3d7d3213691731a47ade277babac82e",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0006_008.SND",
+            "sha256": "711dab2c307878e841ec98eba2a34257d3d7d3213691731a47ade277babac82e"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0006_008.SND",
+            "sha256": "711dab2c307878e841ec98eba2a34257d3d7d3213691731a47ade277babac82e"
+          }
+        ]
+      }
+    },
+    "s2-golden-quarter-day": {
+      "url": "/music/shenmue2/0001_028-ab3113b1f1f11c1c-180s.ogg",
+      "label": "Golden Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "0f0aaa23afd7456a2de5f38faa778ccdc7f008bd687a66b61448931b1d005df7",
+      "source": {
+        "id": "ab3113b1f1f11c1c0983556ea0bd17850d1ed115ad63b37dbad92ad9f965981b",
+        "file": "0001_028.SND",
+        "container": "DTPK",
+        "bankSha256": "bb432fe8cf0100fa7e3badd2c73c949630248721a5bb87365151e79640ffa89b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0001_028.SND",
+            "sha256": "bb432fe8cf0100fa7e3badd2c73c949630248721a5bb87365151e79640ffa89b"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0001_028.SND",
+            "sha256": "bb432fe8cf0100fa7e3badd2c73c949630248721a5bb87365151e79640ffa89b"
+          }
+        ]
+      }
+    },
+    "s2-golden-quarter-night": {
+      "url": "/music/shenmue2/0001_027-9b2248e3a9a16489-180s.ogg",
+      "label": "Golden Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "4d5dd2f9ec01ec4d46ad52f609c81234255ce53df4c27474d7fd5ac6e0e838db",
+      "source": {
+        "id": "9b2248e3a9a16489344007633c7e57691558c4483192fc4147d141fede8bcd95",
+        "file": "0001_027.SND",
+        "container": "DTPK",
+        "bankSha256": "1432d48cc0a9305c6715c126a2a6310cbecdd428e0e6ba116bc736a86bdf5189",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0001_027.SND",
+            "sha256": "1432d48cc0a9305c6715c126a2a6310cbecdd428e0e6ba116bc736a86bdf5189"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0001_027.SND",
+            "sha256": "1432d48cc0a9305c6715c126a2a6310cbecdd428e0e6ba116bc736a86bdf5189"
+          }
+        ]
+      }
+    },
+    "s2-white-dynasty-quarter-day": {
+      "url": "/music/shenmue2/0009_020-54551ff4d12f1515-180s.ogg",
+      "label": "White Dynasty Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "a4c0a410eb97766ecc50d6d3cbc8c1a0fccb9c4710f626041bc815371334a99e",
+      "source": {
+        "id": "54551ff4d12f15152f8b0ddd2d273796086bd7cea790ffa1b84cf1dda7bdb592",
+        "file": "0009_020.SND",
+        "container": "DTPK",
+        "bankSha256": "3a6ea650972ad206a380fdfccaf30d7ea91a3962ea8ceb98c2873898b7ec50d6",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0009_020.SND",
+            "sha256": "3a6ea650972ad206a380fdfccaf30d7ea91a3962ea8ceb98c2873898b7ec50d6"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0009_020.SND",
+            "sha256": "3a6ea650972ad206a380fdfccaf30d7ea91a3962ea8ceb98c2873898b7ec50d6"
+          }
+        ]
+      }
+    },
+    "s2-white-dynasty-quarter-night": {
+      "url": "/music/shenmue2/0010_003-c944fc325baaefce-180s.ogg",
+      "label": "White Dynasty Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9584823bc7f40866f397270e75f58439b0751e7ff91562c72d4912d1515b4cfd",
+      "source": {
+        "id": "c944fc325baaefce7cb5476992b3a8f6cf03d07a012727dab2b194b85e350150",
+        "file": "0010_003.SND",
+        "container": "DTPK",
+        "bankSha256": "7250f05aa1be0b82b05325e288402fa39514d6896906d99042e9b76986012cb3",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0010_003.SND",
+            "sha256": "7250f05aa1be0b82b05325e288402fa39514d6896906d99042e9b76986012cb3"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0010_003.SND",
+            "sha256": "7250f05aa1be0b82b05325e288402fa39514d6896906d99042e9b76986012cb3"
+          }
+        ]
+      }
+    },
+    "s2-wise-mens-quarter-day": {
+      "url": "/music/shenmue2/0009_018-e56c9262d8a6f7b0-180s.ogg",
+      "label": "Wise Men's Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "6f766b7c9a90ffd6d45e1ed6b69b0fd5418210a48e1685b438569d8ffe8f11bf",
+      "source": {
+        "id": "e56c9262d8a6f7b0433fde9c01c032e87554eabd7dc17318c87884fdb1c54387",
+        "file": "0009_018.SND",
+        "container": "DTPK",
+        "bankSha256": "5a2c17cfff6454c1e8cad69955ba078dca72322b0bd076a07d9a691c2e234b5b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0009_018.SND",
+            "sha256": "5a2c17cfff6454c1e8cad69955ba078dca72322b0bd076a07d9a691c2e234b5b"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0009_018.SND",
+            "sha256": "5a2c17cfff6454c1e8cad69955ba078dca72322b0bd076a07d9a691c2e234b5b"
+          }
+        ]
+      }
+    },
+    "s2-wise-mens-quarter-night": {
+      "url": "/music/shenmue2/0012_007-5cd23e59dd362f1d-180s.ogg",
+      "label": "Wise Men's Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "2d9d920c73be3029977d17dc3d0406b9c367e60d4b6ce84e3b90bec637a82ccb",
+      "source": {
+        "id": "5cd23e59dd362f1de878b5406d61acfd6567bcd3a475116bf50e17bab64f81fa",
+        "file": "0012_007.SND",
+        "container": "DTPK",
+        "bankSha256": "cbeacfb34edb636f473768ce8eee8edf8da7a5003b4da1a14604f4a91b9f3a9b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0012_007.SND",
+            "sha256": "cbeacfb34edb636f473768ce8eee8edf8da7a5003b4da1a14604f4a91b9f3a9b"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0012_007.SND",
+            "sha256": "cbeacfb34edb636f473768ce8eee8edf8da7a5003b4da1a14604f4a91b9f3a9b"
+          }
+        ]
+      }
+    },
+    "s2-scarlet-hills-day": {
+      "url": "/music/shenmue2/0008_015-960ecec1c5830ef4-180s.ogg",
+      "label": "Scarlet Hills (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "8f4cbf598d70cea12088d305e72895b15845f078424638e06c0dcb9e7729b1f8",
+      "source": {
+        "id": "960ecec1c5830ef49349bc82d88412a9b8892eb80a4f6c4dccc9d2a9f6cdc886",
+        "file": "0008_015.SND",
+        "container": "DTPK",
+        "bankSha256": "3c01ea28266c80a9f23b5a3d12f8afb3c2159736d611334aec3630b07c1869bb",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0008_015.SND",
+            "sha256": "3c01ea28266c80a9f23b5a3d12f8afb3c2159736d611334aec3630b07c1869bb"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0008_015.SND",
+            "sha256": "3c01ea28266c80a9f23b5a3d12f8afb3c2159736d611334aec3630b07c1869bb"
+          }
+        ]
+      }
+    },
+    "s2-scarlet-hills-night": {
+      "url": "/music/shenmue2/0001_011-6a0cfc517fe56211-180s.ogg",
+      "label": "Scarlet Hills (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9b91056d3bdb671cb6442280c9921012e847a0d63bd04e917eeea8764dac2cc8",
+      "source": {
+        "id": "6a0cfc517fe562118e747c9e229318206e4b2853c99fdcb4de1307a1c0704cc4",
+        "file": "0001_011.SND",
+        "container": "DTPK",
+        "bankSha256": "aeec91869a1654661055d057dee103f7cf69b6d126008e82e0bd4296af9df64a",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0001_011.SND",
+            "sha256": "aeec91869a1654661055d057dee103f7cf69b6d126008e82e0bd4296af9df64a"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0001_011.SND",
+            "sha256": "aeec91869a1654661055d057dee103f7cf69b6d126008e82e0bd4296af9df64a"
+          }
+        ]
+      }
+    },
+    "s2-airing-out-books": {
+      "url": "/music/shenmue2/0006_017-da72853521f18bf3-180s.ogg",
+      "label": "Airing Out Books",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "6f88e4e4b9c5d6741027685105122052887e250f53add08f3c302b6cfc3d662e",
+      "source": {
+        "id": "da72853521f18bf3b3e22b4fda016dae7ad4b6fd64d6a624eec7f61e12bc88ca",
+        "file": "0006_017.SND",
+        "container": "DTPK",
+        "bankSha256": "d699029e8b1911b38864d85a78681082c7b15b432fb9596eedd04328c17184df",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0006_017.SND",
+            "sha256": "d699029e8b1911b38864d85a78681082c7b15b432fb9596eedd04328c17184df"
+          }
+        ]
+      }
+    },
+    "s2-come-over-guest-house": {
+      "url": "/music/shenmue2/0019_004-02e534a8ba01a187-180s.ogg",
+      "label": "Come Over Guest House",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "5235be812fd171fa07de281fc7ff3b6ce4871aabb0f499c92ad5e40afeb92239",
+      "source": {
+        "id": "02e534a8ba01a18798ec7c64ff5940d6edd984814af4f7c0c04d87e899ba5059",
+        "file": "0019_004.SND",
+        "container": "DTPK",
+        "bankSha256": "b6152c3990f2b32671fbf6d6f42b742dbcd15bd41af01e71ea75029304022054",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0019_004.SND",
+            "sha256": "b6152c3990f2b32671fbf6d6f42b742dbcd15bd41af01e71ea75029304022054"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0019_004.SND",
+            "sha256": "b6152c3990f2b32671fbf6d6f42b742dbcd15bd41af01e71ea75029304022054"
+          }
+        ]
+      }
+    },
+    "s2-man-mo-temple": {
+      "url": "/music/shenmue2/0004_005-b28cacd9c98fb2b9-180s.ogg",
+      "label": "Man Mo Temple",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "65b9afd62c19a10382f18ae580d0cd30b07fe95b7e485a91f80c20a62f43d44d",
+      "source": {
+        "id": "b28cacd9c98fb2b954f0846d6b939573a448e53ff628a859859be18d01e35254",
+        "file": "0004_005.SND",
+        "container": "DTPK",
+        "bankSha256": "69a15bb59322e6e4f576a997b1071e6cb383c005d434123350bdee80901f2fca",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0004_005.SND",
+            "sha256": "69a15bb59322e6e4f576a997b1071e6cb383c005d434123350bdee80901f2fca"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0004_005.SND",
+            "sha256": "69a15bb59322e6e4f576a997b1071e6cb383c005d434123350bdee80901f2fca"
+          }
+        ]
+      }
+    },
+    "s2-yan-tin-apartments": {
+      "url": "/music/shenmue2/0005_019-2446952e410e6afb-180s.ogg",
+      "label": "Yan Tin Apartments",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "110f950bcbbc6cfdaae8392276ca003770fc1018d6f1732ae80ee737a444d55c",
+      "source": {
+        "id": "2446952e410e6afbc4247f98bf33739d13cd2ffe200a4c534b1ee7175c300ec8",
+        "file": "0005_019.SND",
+        "container": "DTPK",
+        "bankSha256": "1805ec25e12758a5837a10ab149f7575312ae4857407a7d32a81a267d85575ab",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0005_019.SND",
+            "sha256": "1805ec25e12758a5837a10ab149f7575312ae4857407a7d32a81a267d85575ab"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0005_019.SND",
+            "sha256": "1805ec25e12758a5837a10ab149f7575312ae4857407a7d32a81a267d85575ab"
+          }
+        ]
+      }
+    },
+    "s2-da-yuan-apartments": {
+      "url": "/music/shenmue2/0013_029-2b9b6fdfbb38f207-180s.ogg",
+      "label": "Da Yuan Apartments",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "d120f2b506a2e5859810c2c39d424c2dce5a2e6de5bb60ec159cfc1d3c7aee82",
+      "source": {
+        "id": "2b9b6fdfbb38f2074dbabe1929bbb77aa554109a1c10c253d8763426e8ffe1aa",
+        "file": "0013_029.SND",
+        "container": "DTPK",
+        "bankSha256": "0ae15a3d37861c8d623b3bb0f1d482751f5e60d8b33ec0a410fedd5c7f8a4b35",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0013_029.SND",
+            "sha256": "0ae15a3d37861c8d623b3bb0f1d482751f5e60d8b33ec0a410fedd5c7f8a4b35"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0013_029.SND",
+            "sha256": "0ae15a3d37861c8d623b3bb0f1d482751f5e60d8b33ec0a410fedd5c7f8a4b35"
+          }
+        ]
+      }
+    },
+    "s2-wan-chai-electrical-goods": {
+      "url": "/music/shenmue2/0008_021-95e92478a230fdf1-180s.ogg",
+      "label": "Wan Chai Electrical Goods",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "fa3cdc9312ad0a4c9ef1dc145f70c46a06e50fbe1faf0dd8590903671646c346",
+      "source": {
+        "id": "95e92478a230fdf11860377f83ac2c25e318e396b61f72f9d84d3cf445e4eecf",
+        "file": "0008_021.SND",
+        "container": "DTPK",
+        "bankSha256": "6c7da08d7a437bf033c615d24b2a812cf623c03a0b1ed5603b70a3303a657c40",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0008_021.SND",
+            "sha256": "6c7da08d7a437bf033c615d24b2a812cf623c03a0b1ed5603b70a3303a657c40"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0008_021.SND",
+            "sha256": "6c7da08d7a437bf033c615d24b2a812cf623c03a0b1ed5603b70a3303a657c40"
+          }
+        ]
+      }
+    },
+    "s2-fortunes-office": {
+      "url": "/music/shenmue2/0006_021-23a05d64e07f96eb-180s.ogg",
+      "label": "Fortune's Office",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9a1e9e4d888bf30207563040dfa32d894ce397ab08d8beadb753ab0a116e366f",
+      "source": {
+        "id": "23a05d64e07f96eb08f654906a7780dbad34d7bbeed0a7ae953420452c88e16f",
+        "file": "0006_021.SND",
+        "container": "DTPK",
+        "bankSha256": "66c4f0370898d04e59d651690a57b03c225cde9384b17edf2d5861663065a1a4",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0006_021.SND",
+            "sha256": "66c4f0370898d04e59d651690a57b03c225cde9384b17edf2d5861663065a1a4"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0006_021.SND",
+            "sha256": "66c4f0370898d04e59d651690a57b03c225cde9384b17edf2d5861663065a1a4"
+          }
+        ]
+      }
+    },
+    "s2-fortunes-eatery": {
+      "url": "/music/shenmue2/0018_004-3ed5798b14959fee-180s.ogg",
+      "label": "Fortune's Eatery",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "f73333169f40806dc730ebee6c288f4ab22f9f037ade51ec1d4bac56fd8d8cbc",
+      "source": {
+        "id": "3ed5798b14959feeca085dfc730f5982ea53fb56c5e98f0d99e9a2fb32f1efa6",
+        "file": "0018_004.SND",
+        "container": "DTPK",
+        "bankSha256": "0be052cb1ab2b638d43caa1b92d95afb19cab118e62f214ad420afbd1ec2d808",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0018_004.SND",
+            "sha256": "0be052cb1ab2b638d43caa1b92d95afb19cab118e62f214ad420afbd1ec2d808"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0018_004.SND",
+            "sha256": "0be052cb1ab2b638d43caa1b92d95afb19cab118e62f214ad420afbd1ec2d808"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0018_004.SND",
+            "sha256": "0be052cb1ab2b638d43caa1b92d95afb19cab118e62f214ad420afbd1ec2d808"
+          }
+        ]
+      }
+    },
+    "s2-blue-sky": {
+      "url": "/music/shenmue2/0016_002-8b993b187311d411-180s.ogg",
+      "label": "Blue Sky",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "a0074e325883161c09332a4d2b5e79c1e0f1a07cba7246eecb2db3e5f13e925e",
+      "source": {
+        "id": "8b993b187311d411d8a688d338e61831ccd49eb8ede5a7019b5debcce4814b0f",
+        "file": "0016_002.SND",
+        "container": "DTPK",
+        "bankSha256": "82565cbcf2b41fa38ad5280560d5bfc6b433d9389b2a290cf4d3d84894083ff9",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0016_002.SND",
+            "sha256": "82565cbcf2b41fa38ad5280560d5bfc6b433d9389b2a290cf4d3d84894083ff9"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0016_002.SND",
+            "sha256": "82565cbcf2b41fa38ad5280560d5bfc6b433d9389b2a290cf4d3d84894083ff9"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0016_002.SND",
+            "sha256": "82565cbcf2b41fa38ad5280560d5bfc6b433d9389b2a290cf4d3d84894083ff9"
+          }
+        ]
+      }
+    },
+    "s2-warehouses": {
+      "url": "/music/shenmue2/0011_018-9d1adba06cf265b1-180s.ogg",
+      "label": "Warehouses",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "8d63f25c87b73683d673562d6575084bfa554dda3fbb4164c2c26d0e9cd83c56",
+      "source": {
+        "id": "9d1adba06cf265b1d8cc310365868ee4d62594bd76c417f893b0c1f8554f354c",
+        "file": "0011_018.SND",
+        "container": "DTPK",
+        "bankSha256": "10f1f037356c9e9da34f3aae5feed9475fc5d4c67b5089bbe94deccf6343861d",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0011_018.SND",
+            "sha256": "10f1f037356c9e9da34f3aae5feed9475fc5d4c67b5089bbe94deccf6343861d"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0011_018.SND",
+            "sha256": "10f1f037356c9e9da34f3aae5feed9475fc5d4c67b5089bbe94deccf6343861d"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0011_018.SND",
+            "sha256": "10f1f037356c9e9da34f3aae5feed9475fc5d4c67b5089bbe94deccf6343861d"
+          }
+        ]
+      }
+    },
+    "s2-warehouse-f": {
+      "url": "/music/shenmue2/0008_011-f071496b5e56c7a6-180s.ogg",
+      "label": "Warehouse F",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "ce2f54b21a3d6d4b4915a2df968e825dcb1978e3130498a0c5539638e7f37022",
+      "source": {
+        "id": "f071496b5e56c7a6fa2a067a56c49464286912eb2ed680e6ddbb3f10263d3b52",
+        "file": "0008_011.SND",
+        "container": "DTPK",
+        "bankSha256": "1b342ec4aa78871423f394163355e580a772140c3d95186f30635c61b419885b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0008_011.SND",
+            "sha256": "1b342ec4aa78871423f394163355e580a772140c3d95186f30635c61b419885b"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0008_011.SND",
+            "sha256": "1b342ec4aa78871423f394163355e580a772140c3d95186f30635c61b419885b"
+          }
+        ]
+      }
+    },
+    "s2-bar-swing": {
+      "url": "/music/shenmue2/0019_023-1f385e9a3b12a28e-180s.ogg",
+      "label": "Swing",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "2b942d11f5a27d29a878b0ee0456a27faf7df01db0343f22ebf26442cfeaeec3",
+      "source": {
+        "id": "1f385e9a3b12a28e18ff9a9f00c87d64ddb7641f84520814a56f0fcfe693081c",
+        "file": "0019_023.SND",
+        "container": "DTPK",
+        "bankSha256": "70f10c100bb131a821720b3bf3cd73532171949d40d61e0ffa1e3bcf33393034",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0019_023.SND",
+            "sha256": "70f10c100bb131a821720b3bf3cd73532171949d40d61e0ffa1e3bcf33393034"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0019_023.SND",
+            "sha256": "70f10c100bb131a821720b3bf3cd73532171949d40d61e0ffa1e3bcf33393034"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0019_023.SND",
+            "sha256": "70f10c100bb131a821720b3bf3cd73532171949d40d61e0ffa1e3bcf33393034"
+          }
+        ]
+      }
+    },
+    "s2-pigeon-cafe": {
+      "url": "/music/shenmue2/0003_002-728bebbe0106eeb1-180s.ogg",
+      "label": "Pigeon Cafe",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "0f8015b39d9739cdc8b00b547783a0fc9bfc588a62c4fe60ad86efe381a19f22",
+      "source": {
+        "id": "728bebbe0106eeb1463665c48c5dabb12460d86fc4c1598b2721cd678471d4bf",
+        "file": "0003_002.SND",
+        "container": "DTPK",
+        "bankSha256": "4b2711edd9782ea7bfafe1fcbc89ed703dd96284c1bd4d9903b07fa2cd487bbd",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0003_002.SND",
+            "sha256": "4b2711edd9782ea7bfafe1fcbc89ed703dd96284c1bd4d9903b07fa2cd487bbd"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0003_002.SND",
+            "sha256": "4b2711edd9782ea7bfafe1fcbc89ed703dd96284c1bd4d9903b07fa2cd487bbd"
+          }
+        ]
+      }
+    },
+    "s2-hong-kong-souvenirs": {
+      "url": "/music/shenmue2/0013_030-ed372920fe034035-180s.ogg",
+      "label": "Hong Kong Souvenirs",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "871d925e611d4d8634e2891de0f663a9fb931f3c0dcf5b9c09061c5eac453999",
+      "source": {
+        "id": "ed372920fe034035114b43e69359ef0d332381179030e9081f4091a58d693df8",
+        "file": "0013_030.SND",
+        "container": "DTPK",
+        "bankSha256": "f8352ca9235c493f5c51365206a1f45ab83c47c762b9c91cc2762589d8373951",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0013_030.SND",
+            "sha256": "f8352ca9235c493f5c51365206a1f45ab83c47c762b9c91cc2762589d8373951"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0013_030.SND",
+            "sha256": "f8352ca9235c493f5c51365206a1f45ab83c47c762b9c91cc2762589d8373951"
+          }
+        ]
+      }
+    },
+    "s2-rooftop-fight": {
+      "url": "/music/shenmue2/0014_004-77b299f04b210baf-180s.ogg",
+      "label": "Rooftop Fight (Arm Wrestling Area)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "815ffa38dd7af087718a2c94b678cae732672f31db2d5885f3d32cc506c05dc0",
+      "source": {
+        "id": "77b299f04b210bafe8df42be733daa0fa8a13f45bd50f40e336e4d17dca2101e",
+        "file": "0014_004.SND",
+        "container": "DTPK",
+        "bankSha256": "01f38a28b70c5146ac54cb6a54a9effda001a5ec7b9669b97eb48cc489942cb8",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0014_004.SND",
+            "sha256": "01f38a28b70c5146ac54cb6a54a9effda001a5ec7b9669b97eb48cc489942cb8"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0014_004.SND",
+            "sha256": "01f38a28b70c5146ac54cb6a54a9effda001a5ec7b9669b97eb48cc489942cb8"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0014_004.SND",
+            "sha256": "01f38a28b70c5146ac54cb6a54a9effda001a5ec7b9669b97eb48cc489942cb8"
+          }
+        ]
+      }
+    },
+    "s2-general-store": {
+      "url": "/music/shenmue2/0017_010-19dc60d3f97ea2ff-180s.ogg",
+      "label": "General Store",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "1b694e5b74d1d1f49b860f2f8682806ebb59b8e2a85d2b5e91cd1bb178c3adc1",
+      "source": {
+        "id": "19dc60d3f97ea2ff79b66ac017d8f628ae84b141d279deb5acfe0e40b5ce08cb",
+        "file": "0017_010.SND",
+        "container": "DTPK",
+        "bankSha256": "b009e78c55639c7e7fb8fffd713dc00395106bb763da608c77d9b5d086ebf819",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0017_010.SND",
+            "sha256": "b009e78c55639c7e7fb8fffd713dc00395106bb763da608c77d9b5d086ebf819"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0017_010.SND",
+            "sha256": "b009e78c55639c7e7fb8fffd713dc00395106bb763da608c77d9b5d086ebf819"
+          }
+        ]
+      }
+    },
+    "s2-restaurants": {
+      "url": "/music/shenmue2/0009_005-0ba54a7dc5be41e3-180s.ogg",
+      "label": "Restaurants",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "024d3a50b45ba4ce0722a82fd4a29a8e27e02a39358234dab520830c0aa8c90b",
+      "source": {
+        "id": "0ba54a7dc5be41e3f8ad79c5d2573e01bdbf752db6912437ff45845b6ccfeb98",
+        "file": "0009_005.SND",
+        "container": "DTPK",
+        "bankSha256": "4f24622220496098263a12d55e4f5511475aab9a76e6ebc813c5778310020ac1",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0009_005.SND",
+            "sha256": "4f24622220496098263a12d55e4f5511475aab9a76e6ebc813c5778310020ac1"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0009_005.SND",
+            "sha256": "4f24622220496098263a12d55e4f5511475aab9a76e6ebc813c5778310020ac1"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0009_005.SND",
+            "sha256": "4f24622220496098263a12d55e4f5511475aab9a76e6ebc813c5778310020ac1"
+          }
+        ]
+      }
+    },
+    "s2-pine-game-arcade": {
+      "url": "/music/shenmue2/0008_012-1d0d4b8967349bc1-180s.ogg",
+      "label": "Pine Game Arcade",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9738d7e6ec38367ad60a48040753798be6976ccb255db01fb3cff46ed0b5870e",
+      "source": {
+        "id": "1d0d4b8967349bc1d914bab96e278e54761de1e5507ec6f5d4a83f107aa70660",
+        "file": "0008_012.SND",
+        "container": "DTPK",
+        "bankSha256": "2b200dd23310d2dd7afd20b630c2b8e7ea0131892eba0133aa612b6e9ba3cc41",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0008_012.SND",
+            "sha256": "2b200dd23310d2dd7afd20b630c2b8e7ea0131892eba0133aa612b6e9ba3cc41"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0008_012.SND",
+            "sha256": "2b200dd23310d2dd7afd20b630c2b8e7ea0131892eba0133aa612b6e9ba3cc41"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0008_012.SND",
+            "sha256": "2b200dd23310d2dd7afd20b630c2b8e7ea0131892eba0133aa612b6e9ba3cc41"
+          }
+        ]
+      }
+    },
+    "s2-sic-pool-hall": {
+      "url": "/music/shenmue2/0008_001-5258dfd0fe50a178-180s.ogg",
+      "label": "Funny & S.I.C. Pool Hall",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "e613567fda9357e1d4614b958c30cf36ee846caf419c703ef178df40663060b6",
+      "source": {
+        "id": "5258dfd0fe50a17898ecc3c1f7687e5537a8b1048f0afc3570ff7a104889c141",
+        "file": "0008_001.SND",
+        "container": "DTPK",
+        "bankSha256": "bfcf51034abe23bd3f6b98703a9aa93cb24ae45942097204022b16a8bb6798e6",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0008_001.SND",
+            "sha256": "bfcf51034abe23bd3f6b98703a9aa93cb24ae45942097204022b16a8bb6798e6"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0008_001.SND",
+            "sha256": "bfcf51034abe23bd3f6b98703a9aa93cb24ae45942097204022b16a8bb6798e6"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0008_001.SND",
+            "sha256": "bfcf51034abe23bd3f6b98703a9aa93cb24ae45942097204022b16a8bb6798e6"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0008_001.SND",
+            "sha256": "bfcf51034abe23bd3f6b98703a9aa93cb24ae45942097204022b16a8bb6798e6"
+          }
+        ]
+      }
+    },
+    "s2-cool-gambler": {
+      "url": "/music/shenmue2/0011_012-0974a882fec230c4-180s.ogg",
+      "label": "Cool Gambler",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "3693df8e50cc3015e1cc9c92881107d246324b19388328ba34521eda5b2911ca",
+      "source": {
+        "id": "0974a882fec230c4de54ba0a1350b2eddd87007ab54981d9847ecfe0796dabb9",
+        "file": "0011_012.SND",
+        "container": "DTPK",
+        "bankSha256": "4618124995c9db4ab131959be06ef49d1c61f4698e52de3bcf9e071a97200a6e",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0011_012.SND",
+            "sha256": "4618124995c9db4ab131959be06ef49d1c61f4698e52de3bcf9e071a97200a6e"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0011_012.SND",
+            "sha256": "4618124995c9db4ab131959be06ef49d1c61f4698e52de3bcf9e071a97200a6e"
+          },
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0011_012.SND",
+            "sha256": "4618124995c9db4ab131959be06ef49d1c61f4698e52de3bcf9e071a97200a6e"
+          }
+        ]
+      }
+    },
+    "s2-tomato-convenience-store": {
+      "url": "/music/shenmue2/0020_007-f3c3154f4cba9296-180s.ogg",
+      "label": "Tomato Convenience Store",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "761ff4ab6877c6341e0e55c2de11e23402039ba115868a87ff0a6da46a9c8e1b",
+      "source": {
+        "id": "f3c3154f4cba929605cbe5ca4c61f0600b625dac034edfde30b953e386211eaa",
+        "file": "0020_007.SND",
+        "container": "DTPK",
+        "bankSha256": "9bf7dd83fd21ab11e9e912075211f772cdfa95a6fc6df50e188c3f84f67db9d0",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0020_007.SND",
+            "sha256": "9bf7dd83fd21ab11e9e912075211f772cdfa95a6fc6df50e188c3f84f67db9d0"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0020_007.SND",
+            "sha256": "9bf7dd83fd21ab11e9e912075211f772cdfa95a6fc6df50e188c3f84f67db9d0"
+          }
+        ]
+      }
+    },
+    "s2-bar-liverpool": {
+      "url": "/music/shenmue2/0006_022-c0abbc8481530c36-180s.ogg",
+      "label": "Liverpool",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "ccaf1b9e5d339c594bf1c6949f5d2957b88d296315b82d7b32be566d7fe91f26",
+      "source": {
+        "id": "c0abbc8481530c363d306af6eca236acf7401a74a5d81e9cf85eb20f22361efd",
+        "file": "0006_022.SND",
+        "container": "DTPK",
+        "bankSha256": "3159f2b109a5161879a8d0c93ecb7c300ca70d8b5c2fd9e2bc56bea024efc3c1",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0006_022.SND",
+            "sha256": "3159f2b109a5161879a8d0c93ecb7c300ca70d8b5c2fd9e2bc56bea024efc3c1"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0006_022.SND",
+            "sha256": "3159f2b109a5161879a8d0c93ecb7c300ca70d8b5c2fd9e2bc56bea024efc3c1"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0006_022.SND",
+            "sha256": "3159f2b109a5161879a8d0c93ecb7c300ca70d8b5c2fd9e2bc56bea024efc3c1"
+          }
+        ]
+      }
+    },
+    "s2-wise-mens-kung-fu": {
+      "url": "/music/shenmue2/0013_001-653d21d7a79bdb52-180s.ogg",
+      "label": "Wise Men's Kung Fu",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "49d844edc4dfecdfcccb284770722c054751b90decbca4baca19b5e6003a6962",
+      "source": {
+        "id": "653d21d7a79bdb52071cd6c1533b7b1e89305c26d1dde7da2d82a931a8a4f73e",
+        "file": "0013_001.SND",
+        "container": "DTPK",
+        "bankSha256": "1d71e45e85648902df0e47e0729b2532d54b198d7a4617f66b74c7f7dc7164e0",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 1,
+            "path": "SCENE/01/SOUND/0013_001.SND",
+            "sha256": "52a3e3ac5343b3f91b737b6d92a48ed2b4be4317f49beaa020d4e0508519822c"
+          },
+          {
+            "disc": 2,
+            "path": "SCENE/02/SOUND/0013_001.SND",
+            "sha256": "52a3e3ac5343b3f91b737b6d92a48ed2b4be4317f49beaa020d4e0508519822c"
+          }
+        ]
+      }
+    },
+    "s2-thousand-white-quarter-day": {
+      "url": "/music/shenmue2/0005_017-b1398ed01159edad-180s.ogg",
+      "label": "Thousand White Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "a5ba563021aa82896330f749a882df05967afb1a25a38777b8d7e035795a994c",
+      "source": {
+        "id": "b1398ed01159edad3512394ec3c4ada2bf346fffd9908f104a35c99a5b4e128e",
+        "file": "0005_017.SND",
+        "container": "DTPK",
+        "bankSha256": "2b2e8dbc1a77e9ad4fbedf1291cfbeca00a664425f73fef7624142f59007d972",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0005_017.SND",
+            "sha256": "2b2e8dbc1a77e9ad4fbedf1291cfbeca00a664425f73fef7624142f59007d972"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0005_017.SND",
+            "sha256": "2b2e8dbc1a77e9ad4fbedf1291cfbeca00a664425f73fef7624142f59007d972"
+          }
+        ]
+      }
+    },
+    "s2-thousand-white-quarter-night": {
+      "url": "/music/shenmue2/0013_027-b204e6259188ccbf-180s.ogg",
+      "label": "Thousand White Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "f577cb529dad7e877f9bbe96c39bad74e8678745746c4d8449189fd8bc9165ed",
+      "source": {
+        "id": "b204e6259188ccbf2e3f9668ed43a21577551f5cb0aff16f2df12822c4a02124",
+        "file": "0013_027.SND",
+        "container": "DTPK",
+        "bankSha256": "d71612a1a6636435ed9bc6514542eb4d0779c7aad5bce003b30b0083ae05a66d",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0013_027.SND",
+            "sha256": "d71612a1a6636435ed9bc6514542eb4d0779c7aad5bce003b30b0083ae05a66d"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0013_027.SND",
+            "sha256": "d71612a1a6636435ed9bc6514542eb4d0779c7aad5bce003b30b0083ae05a66d"
+          }
+        ]
+      }
+    },
+    "s2-stand-quarter-day": {
+      "url": "/music/shenmue2/0009_024-64789526bc551a8a-180s.ogg",
+      "label": "Stand Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "7b4907aca78568cb4e0a0689ed2f485246be0b1b28a80b646538a41cdc5b3978",
+      "source": {
+        "id": "64789526bc551a8ae28bf608de5cca9004a8c7f4c17b15ef82822bc46c8989e3",
+        "file": "0009_024.SND",
+        "container": "DTPK",
+        "bankSha256": "ec6a296786adcdb8192dc9cf44fcb966efb5d925c28e4e47231e8fbd63b920d8",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0009_024.SND",
+            "sha256": "ec6a296786adcdb8192dc9cf44fcb966efb5d925c28e4e47231e8fbd63b920d8"
+          }
+        ]
+      }
+    },
+    "s2-stand-quarter-night": {
+      "url": "/music/shenmue2/0005_009-18c379f33a7147d7-180s.ogg",
+      "label": "Stand Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "fd720ef672d1cc6541abcdb35ef1c07dd089e8253b764749388cb5acb93d1fb7",
+      "source": {
+        "id": "18c379f33a7147d7cce9ead890549d7f7812b6002864944e470684dc2e8c648a",
+        "file": "0005_009.SND",
+        "container": "DTPK",
+        "bankSha256": "bde9ea18dfcc7fb37472aac86dc9067488baf1e9aa640ec7d1dd00657cb84a91",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0005_009.SND",
+            "sha256": "bde9ea18dfcc7fb37472aac86dc9067488baf1e9aa640ec7d1dd00657cb84a91"
+          }
+        ]
+      }
+    },
+    "s2-dimsum-quarter-day": {
+      "url": "/music/shenmue2/0011_023-21221b35da6edb07-180s.ogg",
+      "label": "Dimsum Quarter (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "25dd3648772d1e7ec9bfca436db18dc6131aad6ce142dce731d2226aa1540cd5",
+      "source": {
+        "id": "21221b35da6edb07dbdda468f42226febf9011886a2a6c6eecd933ee19f03046",
+        "file": "0011_023.SND",
+        "container": "DTPK",
+        "bankSha256": "6f770dbf67107301b691b51854bf30221189c34db33f07ea2cb879b7ff1e7423",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0011_023.SND",
+            "sha256": "6f770dbf67107301b691b51854bf30221189c34db33f07ea2cb879b7ff1e7423"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0011_023.SND",
+            "sha256": "6f770dbf67107301b691b51854bf30221189c34db33f07ea2cb879b7ff1e7423"
+          }
+        ]
+      }
+    },
+    "s2-dimsum-quarter-night": {
+      "url": "/music/shenmue2/0007_022-ede4a9767be2920b-180s.ogg",
+      "label": "Dimsum Quarter (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "8d4278aecbd7582ccaf254dcca8e4727fad1edb08c67c4fce4e4a27cdaee3a33",
+      "source": {
+        "id": "ede4a9767be2920bc8e058b603a9b70a398b7f7e791db61fafcb66efa5e09c3d",
+        "file": "0007_022.SND",
+        "container": "DTPK",
+        "bankSha256": "99fdf5406dc208dc76adabf15d3cb6b3d7ae2b8e5c345f6999c642f30c49d1c8",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0007_022.SND",
+            "sha256": "99fdf5406dc208dc76adabf15d3cb6b3d7ae2b8e5c345f6999c642f30c49d1c8"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0007_022.SND",
+            "sha256": "99fdf5406dc208dc76adabf15d3cb6b3d7ae2b8e5c345f6999c642f30c49d1c8"
+          }
+        ]
+      }
+    },
+    "s2-dragon-street-day": {
+      "url": "/music/shenmue2/0009_009-14092c9de0d9a499-180s.ogg",
+      "label": "Dragon Street (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "2c9ec9d9c45d4b9fbca9149748ae8a99dd9ae51db03786d54cc7e0198f68300e",
+      "source": {
+        "id": "14092c9de0d9a499371e8cfb2608f2a76e43927d26819ee80fbf33baec351a54",
+        "file": "0009_009.SND",
+        "container": "DTPK",
+        "bankSha256": "c69523e17ccdd839b9143a38e073796482b6b20a5fd4452785ab5d1480d28046",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0009_009.SND",
+            "sha256": "c69523e17ccdd839b9143a38e073796482b6b20a5fd4452785ab5d1480d28046"
+          }
+        ]
+      }
+    },
+    "s2-dragon-street-night": {
+      "url": "/music/shenmue2/0011_024-98ba16d3733fa850-180s.ogg",
+      "label": "Dragon Street (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "dffba95c8a59069cca5b77d2c88b290a88c8555cfec0151175e89d94bd18a00e",
+      "source": {
+        "id": "98ba16d3733fa850dcbc0962d1a36af3a49fbcee0d83f1a365797ed9717decee",
+        "file": "0011_024.SND",
+        "container": "DTPK",
+        "bankSha256": "53a0adb4b43dfe003438d661c09b70761029075a4de299db18fd362fb384a4ec",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0011_024.SND",
+            "sha256": "53a0adb4b43dfe003438d661c09b70761029075a4de299db18fd362fb384a4ec"
+          }
+        ]
+      }
+    },
+    "s2-kowloon": {
+      "url": "/music/shenmue2/0003_001-d6e8f1754e15ff8d-180s.ogg",
+      "label": "Kowloon",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "d8caa88bf1616eacd6cee712e686a892a063d794f7c54b33d8345d9990181a74",
+      "source": {
+        "id": "d6e8f1754e15ff8dc00db28860c585be5a8893a3fc675758a917cd4b78731e67",
+        "file": "0003_001.SND",
+        "container": "DTPK",
+        "bankSha256": "1e37600caf4f79dcc49a59d3b763226f23bfd9653eb40c1f7e111d26d951c3f2",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0003_001.SND",
+            "sha256": "1e37600caf4f79dcc49a59d3b763226f23bfd9653eb40c1f7e111d26d951c3f2"
+          }
+        ]
+      }
+    },
+    "s2-great-view-building": {
+      "url": "/music/shenmue2/0013_007-73d55bf856bc5807-180s.ogg",
+      "label": "Great View Building",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "0bdd8a5627f186439bbc4c43ddddea1eba2000d4acdf5d014ba9900422566b37",
+      "source": {
+        "id": "73d55bf856bc580747db7fcb204df6375bb1659c238fd0cd9f8a6398c70465a9",
+        "file": "0013_007.SND",
+        "container": "DTPK",
+        "bankSha256": "3d6824a4b1368b0592816c9abb1080918f0148cddeee432e4f0c258f366d5e8f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0013_007.SND",
+            "sha256": "3d6824a4b1368b0592816c9abb1080918f0148cddeee432e4f0c258f366d5e8f"
+          }
+        ]
+      }
+    },
+    "s2-great-view-herbs": {
+      "url": "/music/shenmue2/0013_014-1862e189caeb5e17-180s.ogg",
+      "label": "Great View Herbs",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "88b63d0200a091c69d97eb9582add4e55fbf3a646e18764fa08e74fec3c29b25",
+      "source": {
+        "id": "1862e189caeb5e17583cf8a9f76da22e5eabd47b9f6b6b0826b8939eeba355b7",
+        "file": "0013_014.SND",
+        "container": "DTPK",
+        "bankSha256": "abbbb95bb55f0431af46dcf233d73c0b880372e9b655951e18a11a55b62d99a1",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0013_014.SND",
+            "sha256": "abbbb95bb55f0431af46dcf233d73c0b880372e9b655951e18a11a55b62d99a1"
+          }
+        ]
+      }
+    },
+    "s2-thousand-white-building": {
+      "url": "/music/shenmue2/0017_019-20cb9221c78beba5-180s.ogg",
+      "label": "Thousand White Building Upstairs",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "7c52223870cb7dd4c059f5eab4105a4342a72390f8f338815b6706aa3ea59969",
+      "source": {
+        "id": "20cb9221c78beba57da2b2db45b774b8cb54f44f94423349b7e312b80c208041",
+        "file": "0017_019.SND",
+        "container": "DTPK",
+        "bankSha256": "7f1f0f9b83e9f255f7fb24116f44c0935bf120b9a2f3b80dccf7f5813476b2d6",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0017_019.SND",
+            "sha256": "7f1f0f9b83e9f255f7fb24116f44c0935bf120b9a2f3b80dccf7f5813476b2d6"
+          }
+        ]
+      }
+    },
+    "s2-ghost-hall-building": {
+      "url": "/music/shenmue2/0005_011-620fc1ba97c958e9-180s.ogg",
+      "label": "Ghost Hall Building",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9bd89d33b53b98e101a46a2e0f535a8181586b919ea6eb7fb17ee73cedab6a36",
+      "source": {
+        "id": "620fc1ba97c958e92a4f8e874c244b29185f010c0cb947e3710d58af7df463b5",
+        "file": "0005_011.SND",
+        "container": "DTPK",
+        "bankSha256": "2640634c06ead42630ac66a7047a549fc20ec09f439c780cd676d5f108f44a00",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0005_011.SND",
+            "sha256": "2640634c06ead42630ac66a7047a549fc20ec09f439c780cd676d5f108f44a00"
+          }
+        ]
+      }
+    },
+    "s2-yuanda-zhus-room": {
+      "url": "/music/shenmue2/0016_001-4b6be8b7c2250269-180s.ogg",
+      "label": "Yuanda Zhu's Room",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "1fec1a560ec85e97e3ac0ecef07951d5b8a200f4d2371baaa38ab81a87c09879",
+      "source": {
+        "id": "4b6be8b7c22502693b3d169c9ff360a165e894ddf1dd0a0b3ae5e487190bd8ee",
+        "file": "0016_001.SND",
+        "container": "DTPK",
+        "bankSha256": "fa66e109b54abac3346bd4e0d3355f9f93ae0dec9ebf0b85f38a21cfb4afd12c",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0016_001.SND",
+            "sha256": "fa66e109b54abac3346bd4e0d3355f9f93ae0dec9ebf0b85f38a21cfb4afd12c"
+          }
+        ]
+      }
+    },
+    "s2-moon-child-orphanage": {
+      "url": "/music/shenmue2/0016_014-7682e9aac9fa8a3e-180s.ogg",
+      "label": "Moon Child Orphanage",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "e359ee1f67e591b7590cb63389cbf67648422dde924a7b62ad07157ea99834a8",
+      "source": {
+        "id": "7682e9aac9fa8a3ef148ea7898b427443c733a5a9907962676c4b9f1f8e5b0e7",
+        "file": "0016_014.SND",
+        "container": "DTPK",
+        "bankSha256": "2e5734ff1c242bfdd9d5e66799652a403db7a29f21ff6a593be6bf8f61f6581f",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0016_014.SND",
+            "sha256": "2e5734ff1c242bfdd9d5e66799652a403db7a29f21ff6a593be6bf8f61f6581f"
+          }
+        ]
+      }
+    },
+    "s2-top-floors": {
+      "url": "/music/shenmue2/0001_018-6bd56d6e30a3682d-180s.ogg",
+      "label": "Top Floors",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "8a753ad58493ac0ba5f67bf474d22af2c7ead03f475765641fafeabe56fdcd9c",
+      "source": {
+        "id": "6bd56d6e30a3682d1c518eb566477b6454f181ef4c79872ecb66fcd46f689271",
+        "file": "0001_018.SND",
+        "container": "DTPK",
+        "bankSha256": "e21c868b9efd2653fa9b701fa04b9a2645911378ece6c00f31d2f2aabebb0305",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0001_018.SND",
+            "sha256": "e21c868b9efd2653fa9b701fa04b9a2645911378ece6c00f31d2f2aabebb0305"
+          }
+        ]
+      }
+    },
+    "s2-yuans-room": {
+      "url": "/music/shenmue2/0035_006-995e9d2c5a709fdd-180s.ogg",
+      "label": "Yuan's Room",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "baf44babf760bc3c62489419a4c91d5a173132ceb73ef0a9fff47a2fe1012c15",
+      "source": {
+        "id": "995e9d2c5a709fdd2f2ac07cbf0eb00e460f9587a397e9d6edc694bf6ccd90ca",
+        "file": "0035_006.SND",
+        "container": "DTPK",
+        "bankSha256": "2fe8b7038ed05739741256bdfafad79dbec492c12f29cb747e141c0f2a0d0179",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0035_006.SND",
+            "sha256": "2fe8b7038ed05739741256bdfafad79dbec492c12f29cb747e141c0f2a0d0179"
+          }
+        ]
+      }
+    },
+    "s2-huangs-room": {
+      "url": "/music/shenmue2/0010_030-f27b38014b987c20-180s.ogg",
+      "label": "Huang's Room",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "27545724838ab735f24c26a79f291350b8f12a00c20f9fe10c8b7bbd8fc2c9c1",
+      "source": {
+        "id": "f27b38014b987c20e0d479fea63cc62b34da26a2fa50508e0ca2b2f9d7cb2844",
+        "file": "0010_030.SND",
+        "container": "DTPK",
+        "bankSha256": "b60f821dc151a19601ccda6b306e2f460f11e3c56f58fcc86d1c3be1c2ed6e3e",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0010_030.SND",
+            "sha256": "b60f821dc151a19601ccda6b306e2f460f11e3c56f58fcc86d1c3be1c2ed6e3e"
+          }
+        ]
+      }
+    },
+    "s2-rens-hideout": {
+      "url": "/music/shenmue2/0004_003-e910390f98ca142c-180s.ogg",
+      "label": "Ren's Hideout",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "751cc96acf3290a72f8141b926cd7c2e0d43f37d46a9c82e6761822e9fdd7b2e",
+      "source": {
+        "id": "e910390f98ca142c737ad7dc29a58ff77c7374e1fa2ba616b81e56e4458d15ea",
+        "file": "0004_003.SND",
+        "container": "DTPK",
+        "bankSha256": "6e5b7814ec2aeda7d5bb9fc5950ecae046a0ed6e12c8457ef07450fcdaae01b4",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0004_003.SND",
+            "sha256": "6e5b7814ec2aeda7d5bb9fc5950ecae046a0ed6e12c8457ef07450fcdaae01b4"
+          }
+        ]
+      }
+    },
+    "s2-yellow-head-top-floors": {
+      "url": "/music/shenmue2/0001_022-b9307804c2105e79-180s.ogg",
+      "label": "Yellow Head Building Top Floors",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "3f85fc610f61ccf7e2c4c1bb12784d06fb8f31b0ce64e24693607589d056d505",
+      "source": {
+        "id": "b9307804c2105e7988ac05353ac6ae7949adc94021f25974132a42d257b2958e",
+        "file": "0001_022.SND",
+        "container": "DTPK",
+        "bankSha256": "70b9003ab856c21d9a3168ade690664da3eb7741a5434c14b678472c0c2dee48",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0001_022.SND",
+            "sha256": "70b9003ab856c21d9a3168ade690664da3eb7741a5434c14b678472c0c2dee48"
+          }
+        ]
+      }
+    },
+    "s2-yellow-head-3-4f": {
+      "url": "/music/shenmue2/0025_001-5373d10e819684ae-180s.ogg",
+      "label": "Yellow Head Building 3-4F",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "417c0b7850c48b7865fd92719088b969b45202c7b139d26eb3d9681f507f8a12",
+      "source": {
+        "id": "5373d10e819684ae5014ee3c7cb0fdfac31aed4c8a2c24ed88718bbe8a7cad75",
+        "file": "0025_001.SND",
+        "container": "DTPK",
+        "bankSha256": "6a294c45f494782906d14a82c0d28bf3a6f3c5d7c8baaa768b26e4d6a6a8d27e",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0025_001.SND",
+            "sha256": "678079664079ea02f1d2f7219fadca6df750f1a749af95f44171a2b087807a12"
+          }
+        ]
+      }
+    },
+    "s2-yellow-head-bottom-floors": {
+      "url": "/music/shenmue2/0002_018-26145098c8c5c5a2-180s.ogg",
+      "label": "Yellow Head Building Bottom Floors",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9f4c7cfa24175ca2185abed15d62f8f8eb9a5df8a73d81701a734dc6aefd4b0c",
+      "source": {
+        "id": "26145098c8c5c5a2f77ca8dbc84610b7177907ca3ad0b806c5ae0d2c9a655bbe",
+        "file": "0002_018.SND",
+        "container": "DTPK",
+        "bankSha256": "6786fdb99eb6557bb70842399bba0d909ae63077f1fb8ce35a4a356f9fe4b046",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0002_018.SND",
+            "sha256": "6786fdb99eb6557bb70842399bba0d909ae63077f1fb8ce35a4a356f9fe4b046"
+          }
+        ]
+      }
+    },
+    "s2-up-the-roof": {
+      "url": "/music/shenmue2/0002_015-a6f4c121f4968dfa-180s.ogg",
+      "label": "Up The Roof",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "5eeca7cd2e474cde649bfb4091691bc1ba1a5bc157e450c5309ba2e8edfd62ab",
+      "source": {
+        "id": "a6f4c121f4968dfa48d4ada728a8dfbd90344d75ca9119b16a61289e7e08913a",
+        "file": "0002_015.SND",
+        "container": "DTPK",
+        "bankSha256": "0e30735974640d92bb825eed3bdd0ab68f7b21555a1a60c6aa6f5341237dd3ae",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0002_015.SND",
+            "sha256": "0e30735974640d92bb825eed3bdd0ab68f7b21555a1a60c6aa6f5341237dd3ae"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0002_015.SND",
+            "sha256": "0e30735974640d92bb825eed3bdd0ab68f7b21555a1a60c6aa6f5341237dd3ae"
+          }
+        ]
+      }
+    },
+    "s2-fighting-areas": {
+      "url": "/music/shenmue2/0002_013-2c01aebb290cb893-180s.ogg",
+      "label": "Fighting Areas",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "140a4ec25be412713d86b8c174d2147e0313146d2ac611c798f8e26ce19ae273",
+      "source": {
+        "id": "2c01aebb290cb893669281827f0da33e1d7eefeb12ae0c03ef0caf730366cce6",
+        "file": "0002_013.SND",
+        "container": "DTPK",
+        "bankSha256": "2902689063757652a96bb68112bce9be93ebfee4334526f746a591980a04cf0a",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 3,
+            "path": "SCENE/03/SOUND/0002_013.SND",
+            "sha256": "0bb290bdce898a67583d54ef7a83dee733e9f580bcb71ba81059107d29756978"
+          },
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0002_013.SND",
+            "sha256": "0bb290bdce898a67583d54ef7a83dee733e9f580bcb71ba81059107d29756978"
+          }
+        ]
+      }
+    },
+    "s2-langhuishan": {
+      "url": "/music/shenmue2/0020_004-4c84cce46baa9d15-180s.ogg",
+      "label": "Langhuishan",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "9e531907b798f00dcfea1727372749fb7c9e1725ac860ddae4a0bdca3653ca28",
+      "source": {
+        "id": "4c84cce46baa9d157b12ec5e80f5072c69194fc7783aef379dfd421d40dc9a41",
+        "file": "0020_004.SND",
+        "container": "DTPK",
+        "bankSha256": "f188c2204f660bc9bbd2aeec134704e1ffdf77905919df4ea1170ae2e75aeee0",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0020_004.SND",
+            "sha256": "f188c2204f660bc9bbd2aeec134704e1ffdf77905919df4ea1170ae2e75aeee0"
+          }
+        ]
+      }
+    },
+    "s2-shenhuas-house-day": {
+      "url": "/music/shenmue2/0020_005-44f4567964380162-180s.ogg",
+      "label": "Shenhua's House (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "8e6da4abe5f5d732887254393dec59caac3118ad1fe22d4a582a92279517bc17",
+      "source": {
+        "id": "44f4567964380162d333354ef676014c237e7ce96097c2e67b2b82206a71a24a",
+        "file": "0020_005.SND",
+        "container": "DTPK",
+        "bankSha256": "102d2f1043216de11d323d8c847857bd89af555eaf574a6781d1afd5fc9381aa",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0020_005.SND",
+            "sha256": "102d2f1043216de11d323d8c847857bd89af555eaf574a6781d1afd5fc9381aa"
+          }
+        ]
+      }
+    },
+    "s2-shenhuas-house-night": {
+      "url": "/music/shenmue2/0020_005-46e7a90dcce63eb2-180s.ogg",
+      "label": "Shenhua's House (Night)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "95db02aedcdee2c9a40b3d95ed01e2430f1f88e79e12cebf763d9564e081de98",
+      "source": {
+        "id": "46e7a90dcce63eb26ed0e71b351604ab30a2c98a4888f1a8515010af3b3f911a",
+        "file": "0020_005.SND",
+        "container": "DTPK",
+        "bankSha256": "102d2f1043216de11d323d8c847857bd89af555eaf574a6781d1afd5fc9381aa",
+        "offset": 0,
+        "group": 0,
+        "track": 1,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0020_005.SND",
+            "sha256": "102d2f1043216de11d323d8c847857bd89af555eaf574a6781d1afd5fc9381aa"
+          }
+        ]
+      }
+    },
+    "s2-green-field": {
+      "url": "/music/shenmue2/0003_013-cc948c68e53f3046-180s.ogg",
+      "label": "Green Field",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "5e7e934a9139a0e58b6bda40ba94c568a5e3d7491496a8fad828aadab6700f02",
+      "source": {
+        "id": "cc948c68e53f3046f4a7d1cb4245002e64eccb674e2668327044dd7d22849272",
+        "file": "0003_013.SND",
+        "container": "DTPK",
+        "bankSha256": "7c2ab7886e51c60502dc07950e5e0174abc171d2bc8ddd76a9e8d740fee0ee16",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0003_013.SND",
+            "sha256": "7c2ab7886e51c60502dc07950e5e0174abc171d2bc8ddd76a9e8d740fee0ee16"
+          }
+        ]
+      }
+    },
+    "s2-path-through-a-wood": {
+      "url": "/music/shenmue2/0031_014-4f07d1e4d101beb7-180s.ogg",
+      "label": "Path Through a Wood",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "68fcb78b6933a1ba6beb496538267453e0c2d543cb826b73c740c8b4efe94675",
+      "source": {
+        "id": "4f07d1e4d101beb794b907e936ad43879a4d4b491f6a4bd8db0f67bd3477c8e9",
+        "file": "0031_014.SND",
+        "container": "DTPK",
+        "bankSha256": "b6c73c820201cd968c0ac1bc1aead384341bc94c5f0774a38b8c4131da7f5a85",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0031_014.SND",
+            "sha256": "b6c73c820201cd968c0ac1bc1aead384341bc94c5f0774a38b8c4131da7f5a85"
+          }
+        ]
+      }
+    },
+    "s2-crag-day": {
+      "url": "/music/shenmue2/0031_016-f67da970e9cd2851-180s.ogg",
+      "label": "Crag (Day)",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "38e76e9532bf914446bcf3ee99f629ba6531edc7af3d76261494ff0067f5f830",
+      "source": {
+        "id": "f67da970e9cd285168e7ee4c589e27ae449a2c80c8884d027fde4aa1604933bf",
+        "file": "0031_016.SND",
+        "container": "DTPK",
+        "bankSha256": "5ed7df3db4250d386c9b4bc90d3573e54d595a5cc63ab798a370d0cb01207d31",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0031_016.SND",
+            "sha256": "5ed7df3db4250d386c9b4bc90d3573e54d595a5cc63ab798a370d0cb01207d31"
+          }
+        ]
+      }
+    },
+    "s2-guilin": {
+      "url": "/music/shenmue2/0002_023-0ce40f8d40739ba3-180s.ogg",
+      "label": "Guilin",
+      "durationSeconds": 180,
+      "loop": true,
+      "sha256": "80286ac575b41fc1ed72c7fb19e18435dd4bfde2415f9507983ad7bf078c10ea",
+      "source": {
+        "id": "0ce40f8d40739ba3adb841eddc2dcd75aa895d35c17d558f09dcb5b2db34f1cc",
+        "file": "0002_023.SND",
+        "container": "DTPK",
+        "bankSha256": "292a8f9fd38d8d448e46f7f338cd7ff6cffb877b075063141272de926ea1db1b",
+        "offset": 0,
+        "group": 0,
+        "track": 0,
+        "groupCommand": "A8200000",
+        "driverSha256": "b775b13ab0df29a93cf98f8aff3beb1b7637c1952018dab706e2b3ad4d5f9887",
+        "copies": [
+          {
+            "disc": 4,
+            "path": "SCENE/04/SOUND/0002_023.SND",
+            "sha256": "292a8f9fd38d8d448e46f7f338cd7ff6cffb877b075063141272de926ea1db1b"
+          }
+        ]
+      }
     }
   },
   "worlds": {
@@ -1762,6 +3967,810 @@
       "gain": 0.72,
       "mappingKind": "user-selected-soundtrack",
       "evidence": "The supplied Forklift Racing soundtrack file was selected specifically for the /play race zone."
+    },
+    "s2ar01": {
+      "track": "s2-workers-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AR01 Worker's Pier arrival dock. Uses rendered Shenmue II 0009_021.SND (Worker's Pier (Day))."
+    },
+    "s2ar02": {
+      "track": "s2-workers-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AR02 Worker's Pier outdoor district. Uses rendered Shenmue II 0009_021.SND (Worker's Pier (Day))."
+    },
+    "s2ar03": {
+      "track": "s2-queens-street-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AR03 Queen's Street outdoor district. Uses rendered Shenmue II 0017_020.SND (Queen's Street (Day))."
+    },
+    "s2ak00": {
+      "track": "s2-fortunes-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AK00 Fortune's Pier outdoor district. Uses rendered Shenmue II 0005_022.SND (Fortune's Pier (Day))."
+    },
+    "s2ws00": {
+      "track": "s2-green-market-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WS00 Green Market Quarter outdoor district. Uses rendered Shenmue II 0005_015.SND (Green Market Quarter (Day))."
+    },
+    "s2wk00": {
+      "track": "s2-south-carmain-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WK00 South Carmain Quarter outdoor district. Uses rendered Shenmue II 0005_006.SND (South Carmain Quarter (Day))."
+    },
+    "s2wn00": {
+      "track": "s2-lucky-charm-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WN00 Lucky Charm Quarter outdoor district. Uses rendered Shenmue II 0005_005.SND (Lucky Charm Quarter (Day))."
+    },
+    "s2we00": {
+      "track": "s2-golden-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WE00 Golden Quarter outdoor district. Uses rendered Shenmue II 0001_028.SND (Golden Quarter (Day))."
+    },
+    "s2wr00": {
+      "track": "s2-white-dynasty-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WR00 White Dynasty Quarter outdoor district. Uses rendered Shenmue II 0009_020.SND (White Dynasty Quarter (Day))."
+    },
+    "s2wt00": {
+      "track": "s2-wise-mens-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WT00 Wise Men's Quarter outdoor district. Uses rendered Shenmue II 0009_018.SND (Wise Men's Quarter (Day))."
+    },
+    "s2wb00": {
+      "track": "s2-scarlet-hills-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WB00 Scarlet Hills outdoor district. Uses rendered Shenmue II 0008_015.SND (Scarlet Hills (Day))."
+    },
+    "s2wsy0": {
+      "track": "s2-come-over-guest-house",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WSY0 Come Over Guest House interior. Uses rendered Shenmue II 0019_004.SND (Come Over Guest House)."
+    },
+    "s2wb01": {
+      "track": "s2-man-mo-temple",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WB01 Man Mo Temple interior. Uses rendered Shenmue II 0004_005.SND (Man Mo Temple)."
+    },
+    "s2wka0": {
+      "track": "s2-yan-tin-apartments",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WKA0 Yan Tin Apartments interior. Uses rendered Shenmue II 0005_019.SND (Yan Tin Apartments)."
+    },
+    "s2wta0": {
+      "track": "s2-da-yuan-apartments",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WTA0 Da Yuan Apartments interior. Uses rendered Shenmue II 0013_029.SND (Da Yuan Apartments)."
+    },
+    "s2wesm": {
+      "track": "s2-wan-chai-electrical-goods",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WESM Golden Shopping Mall interior. Uses rendered Shenmue II 0008_021.SND (Wan Chai Electrical Goods)."
+    },
+    "s2aka3": {
+      "track": "s2-fortunes-office",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKA3 Fortune's Pier Free Stay Lodge interior. Uses rendered Shenmue II 0006_021.SND (Fortune's Office)."
+    },
+    "s2aks0": {
+      "track": "s2-fortunes-eatery",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKS0 Fortune's Eatery interior. Uses rendered Shenmue II 0018_004.SND (Fortune's Eatery)."
+    },
+    "s2aks1": {
+      "track": "s2-blue-sky",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKS1 Blue Sky interior. Uses rendered Shenmue II 0016_002.SND (Blue Sky)."
+    },
+    "s2akt0": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKT0 Gambling Warehouse 0 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2akt1": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKT1 Gambling Warehouse 1 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2akt2": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKT2 Gambling Warehouse 2 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2akt3": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKT3 Gambling Warehouse 3 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2aky0": {
+      "track": "s2-warehouse-f",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 AKY0 Warehouse F interior. Uses rendered Shenmue II 0008_011.SND (Warehouse F)."
+    },
+    "s2ara0": {
+      "track": "s2-bar-swing",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 ARA0 Bar Swing interior. Uses rendered Shenmue II 0019_023.SND (Swing)."
+    },
+    "s2arc0": {
+      "track": "s2-pigeon-cafe",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 ARC0 Pigeon Cafe interior. Uses rendered Shenmue II 0003_002.SND (Pigeon Cafe)."
+    },
+    "s2arm0": {
+      "track": "s2-hong-kong-souvenirs",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 ARM0 Hong Kong Souvenirs interior. Uses rendered Shenmue II 0013_030.SND (Hong Kong Souvenirs)."
+    },
+    "s2arsf": {
+      "track": "s2-rooftop-fight",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 ARSF Rooftop Fight arena. Uses rendered Shenmue II 0014_004.SND (Rooftop Fight (Arm Wrestling Area))."
+    },
+    "s2arz0": {
+      "track": "s2-general-store",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 ARZ0 General Store interior. Uses rendered Shenmue II 0017_010.SND (General Store)."
+    },
+    "s2wecf": {
+      "track": "s2-restaurants",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WECF Moon Cafe interior. Uses rendered Shenmue II 0009_005.SND (Restaurants)."
+    },
+    "s2weg0": {
+      "track": "s2-pine-game-arcade",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WEG0 Pine Game Arcade interior. Uses rendered Shenmue II 0008_012.SND (Pine Game Arcade)."
+    },
+    "s2wem1": {
+      "track": "s2-sic-pool-hall",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WEM1 S.I.C. Pool Hall interior. Uses rendered Shenmue II 0008_001.SND (Funny & S.I.C. Pool Hall)."
+    },
+    "s2wes1": {
+      "track": "s2-cool-gambler",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WES1 Slot House W interior. Uses rendered Shenmue II 0011_012.SND (Cool Gambler)."
+    },
+    "s2wet0": {
+      "track": "s2-tomato-convenience-store",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WET0 Tomato Convenience Store interior. Uses rendered Shenmue II 0020_007.SND (Tomato Convenience Store)."
+    },
+    "s2wrs2": {
+      "track": "s2-bar-liverpool",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WRS2 Bar Liverpool interior. Uses rendered Shenmue II 0006_022.SND (Liverpool)."
+    },
+    "s2wsg1": {
+      "track": "s2-wise-mens-kung-fu",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 1 WSG1 Guang Martial Arts School interior. Uses rendered Shenmue II 0013_001.SND (Wise Men's Kung Fu)."
+    },
+    "s2d2ab00": {
+      "track": "s2-beverly-hills-wharf-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AB00 Beverly Hills Wharf outdoor district. Uses rendered Shenmue II 0018_005.SND (Beverly Hills Wharf (Day))."
+    },
+    "s2d2ak00": {
+      "track": "s2-fortunes-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AK00 Fortune's Pier outdoor district. Uses rendered Shenmue II 0005_022.SND (Fortune's Pier (Day))."
+    },
+    "s2d2ak09": {
+      "track": "s2-fortunes-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AK09 Fortune's Pier alternate scene. Uses rendered Shenmue II 0005_022.SND (Fortune's Pier (Day))."
+    },
+    "s2d2ar02": {
+      "track": "s2-workers-pier-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AR02 Worker's Pier outdoor district. Uses rendered Shenmue II 0009_021.SND (Worker's Pier (Day))."
+    },
+    "s2d2ar03": {
+      "track": "s2-queens-street-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AR03 Queen's Street outdoor district. Uses rendered Shenmue II 0017_020.SND (Queen's Street (Day))."
+    },
+    "s2d2ar09": {
+      "track": "s2-queens-street-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AR09 Queen's Street alternate scene. Uses rendered Shenmue II 0017_020.SND (Queen's Street (Day))."
+    },
+    "s2d2ws00": {
+      "track": "s2-green-market-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WS00 Green Market Quarter outdoor district. Uses rendered Shenmue II 0005_015.SND (Green Market Quarter (Day))."
+    },
+    "s2d2ws09": {
+      "track": "s2-green-market-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WS09 Green Market Quarter Lucky Hit scene. Uses rendered Shenmue II 0005_015.SND (Green Market Quarter (Day))."
+    },
+    "s2d2wk00": {
+      "track": "s2-south-carmain-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WK00 South Carmain Quarter outdoor district. Uses rendered Shenmue II 0005_006.SND (South Carmain Quarter (Day))."
+    },
+    "s2d2wk09": {
+      "track": "s2-south-carmain-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WK09 South Carmain Quarter Lucky Hit scene. Uses rendered Shenmue II 0005_006.SND (South Carmain Quarter (Day))."
+    },
+    "s2d2wn00": {
+      "track": "s2-lucky-charm-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WN00 Lucky Charm Quarter outdoor district. Uses rendered Shenmue II 0005_005.SND (Lucky Charm Quarter (Day))."
+    },
+    "s2d2we00": {
+      "track": "s2-golden-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WE00 Golden Quarter outdoor district. Uses rendered Shenmue II 0001_028.SND (Golden Quarter (Day))."
+    },
+    "s2d2wr00": {
+      "track": "s2-white-dynasty-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WR00 White Dynasty Quarter outdoor district. Uses rendered Shenmue II 0009_020.SND (White Dynasty Quarter (Day))."
+    },
+    "s2d2wt00": {
+      "track": "s2-wise-mens-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WT00 Wise Men's Quarter outdoor district. Uses rendered Shenmue II 0009_018.SND (Wise Men's Quarter (Day))."
+    },
+    "s2d2wb00": {
+      "track": "s2-scarlet-hills-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WB00 Scarlet Hills outdoor district. Uses rendered Shenmue II 0008_015.SND (Scarlet Hills (Day))."
+    },
+    "s2d2wbbk": {
+      "track": "s2-airing-out-books",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WBBK Scarlet Hills airing-out-books scene. Uses rendered Shenmue II 0006_017.SND (Airing Out Books)."
+    },
+    "s2d2wb01": {
+      "track": "s2-man-mo-temple",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WB01 Man Mo Temple interior. Uses rendered Shenmue II 0004_005.SND (Man Mo Temple)."
+    },
+    "s2d2tofb": {
+      "track": "s2-man-mo-temple",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 TOFB Hong Kong temple story scene. Uses rendered Shenmue II 0004_005.SND (Man Mo Temple)."
+    },
+    "s2d2wsy0": {
+      "track": "s2-come-over-guest-house",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WSY0 Come Over Guest House interior. Uses rendered Shenmue II 0019_004.SND (Come Over Guest House)."
+    },
+    "s2d2wta0": {
+      "track": "s2-da-yuan-apartments",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WTA0 Da Yuan Apartments interior. Uses rendered Shenmue II 0013_029.SND (Da Yuan Apartments)."
+    },
+    "s2d2wesm": {
+      "track": "s2-wan-chai-electrical-goods",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WESM Golden Shopping Mall interior. Uses rendered Shenmue II 0008_021.SND (Wan Chai Electrical Goods)."
+    },
+    "s2d2aka3": {
+      "track": "s2-fortunes-office",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKA3 Aberdeen lodge interior. Uses rendered Shenmue II 0006_021.SND (Fortune's Office)."
+    },
+    "s2d2aks0": {
+      "track": "s2-fortunes-eatery",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKS0 Fortune's Eatery interior. Uses rendered Shenmue II 0018_004.SND (Fortune's Eatery)."
+    },
+    "s2d2aks1": {
+      "track": "s2-blue-sky",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKS1 Blue Sky interior. Uses rendered Shenmue II 0016_002.SND (Blue Sky)."
+    },
+    "s2d2akt0": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKT0 Gambling Warehouse 0 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2d2akt1": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKT1 Gambling Warehouse 1 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2d2akt2": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKT2 Gambling Warehouse 2 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2d2akt3": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKT3 Gambling Warehouse 3 interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2d2aky0": {
+      "track": "s2-warehouse-f",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 AKY0 Warehouse F interior. Uses rendered Shenmue II 0008_011.SND (Warehouse F)."
+    },
+    "s2d2ara0": {
+      "track": "s2-bar-swing",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 ARA0 Bar Swing interior. Uses rendered Shenmue II 0019_023.SND (Swing)."
+    },
+    "s2d2arc0": {
+      "track": "s2-pigeon-cafe",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 ARC0 Pigeon Cafe interior. Uses rendered Shenmue II 0003_002.SND (Pigeon Cafe)."
+    },
+    "s2d2arm0": {
+      "track": "s2-hong-kong-souvenirs",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 ARM0 Hong Kong Souvenirs interior. Uses rendered Shenmue II 0013_030.SND (Hong Kong Souvenirs)."
+    },
+    "s2d2arsf": {
+      "track": "s2-rooftop-fight",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 ARSF Rooftop Fight arena. Uses rendered Shenmue II 0014_004.SND (Rooftop Fight (Arm Wrestling Area))."
+    },
+    "s2d2arz0": {
+      "track": "s2-general-store",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 ARZ0 General Store interior. Uses rendered Shenmue II 0017_010.SND (General Store)."
+    },
+    "s2d2wecf": {
+      "track": "s2-restaurants",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WECF Moon Cafe interior. Uses rendered Shenmue II 0009_005.SND (Restaurants)."
+    },
+    "s2d2weg0": {
+      "track": "s2-pine-game-arcade",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WEG0 Pine Game Arcade interior. Uses rendered Shenmue II 0008_012.SND (Pine Game Arcade)."
+    },
+    "s2d2wem1": {
+      "track": "s2-sic-pool-hall",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WEM1 S.I.C. Pool Hall interior. Uses rendered Shenmue II 0008_001.SND (Funny & S.I.C. Pool Hall)."
+    },
+    "s2d2wes1": {
+      "track": "s2-cool-gambler",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WES1 Slot House W interior. Uses rendered Shenmue II 0011_012.SND (Cool Gambler)."
+    },
+    "s2d2wet0": {
+      "track": "s2-tomato-convenience-store",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WET0 Tomato Convenience Store interior. Uses rendered Shenmue II 0020_007.SND (Tomato Convenience Store)."
+    },
+    "s2d2wrs2": {
+      "track": "s2-bar-liverpool",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WRS2 Bar Liverpool interior. Uses rendered Shenmue II 0006_022.SND (Liverpool)."
+    },
+    "s2d2wsg1": {
+      "track": "s2-wise-mens-kung-fu",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 WSG1 Guang Martial Arts School interior. Uses rendered Shenmue II 0013_001.SND (Wise Men's Kung Fu)."
+    },
+    "s2d2ymqb": {
+      "track": "s2-south-carmain-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 YMQB Wan Chai story scene. Uses rendered Shenmue II 0005_006.SND (South Carmain Quarter (Day))."
+    },
+    "s2d2ytqb": {
+      "track": "s2-wise-mens-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 2 YTQB Wan Chai story scene. Uses rendered Shenmue II 0009_018.SND (Wise Men's Quarter (Day))."
+    },
+    "s2d3q100": {
+      "track": "s2-thousand-white-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 Q100 Thousand White Quarter outdoor district. Uses rendered Shenmue II 0005_017.SND (Thousand White Quarter (Day))."
+    },
+    "s2d3q109": {
+      "track": "s2-thousand-white-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 Q109 Thousand White Quarter alternate scene. Uses rendered Shenmue II 0005_017.SND (Thousand White Quarter (Day))."
+    },
+    "s2d3q200": {
+      "track": "s2-stand-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 Q200 Stand Quarter outdoor district. Uses rendered Shenmue II 0009_024.SND (Stand Quarter (Day))."
+    },
+    "s2d3q300": {
+      "track": "s2-dimsum-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 Q300 Dimsum Quarter outdoor district. Uses rendered Shenmue II 0011_023.SND (Dimsum Quarter (Day))."
+    },
+    "s2d3qr00": {
+      "track": "s2-dragon-street-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QR00 Dragon Street outdoor district. Uses rendered Shenmue II 0009_009.SND (Dragon Street (Day))."
+    },
+    "s2d3qr09": {
+      "track": "s2-dragon-street-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QR09 Dragon Street alternate scene. Uses rendered Shenmue II 0009_009.SND (Dragon Street (Day))."
+    },
+    "s2d3qb00": {
+      "track": "s2-great-view-building",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QB00 Great View Building interior. Uses rendered Shenmue II 0013_007.SND (Great View Building)."
+    },
+    "s2d3qbaa": {
+      "track": "s2-great-view-herbs",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QBAA Great View Herbs interior. Uses rendered Shenmue II 0013_014.SND (Great View Herbs)."
+    },
+    "s2d3qc00": {
+      "track": "s2-thousand-white-building",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QC00 Thousand White Building interior. Uses rendered Shenmue II 0017_019.SND (Thousand White Building Upstairs)."
+    },
+    "s2d3qcae": {
+      "track": "s2-warehouses",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QCAE Thousand White Warehouse interior. Uses rendered Shenmue II 0011_018.SND (Warehouses)."
+    },
+    "s2d3qd00": {
+      "track": "s2-ghost-hall-building",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QD00 Ghost Hall Building interior. Uses rendered Shenmue II 0005_011.SND (Ghost Hall Building)."
+    },
+    "s2d3qdkj": {
+      "track": "s2-yuanda-zhus-room",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QDKJ Five Stars Corp. Yuanda Zhu's Room. Uses rendered Shenmue II 0016_001.SND (Yuanda Zhu's Room)."
+    },
+    "s2d3qe00": {
+      "track": "s2-moon-child-orphanage",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QE00 Moon Child Building interior. Uses rendered Shenmue II 0016_014.SND (Moon Child Orphanage)."
+    },
+    "s2d3qe09": {
+      "track": "s2-top-floors",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QE09 Black Heaven Building interior. Uses rendered Shenmue II 0001_018.SND (Top Floors)."
+    },
+    "s2d3qedj": {
+      "track": "s2-yuans-room",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QEDJ Yuan's Room interior. Uses rendered Shenmue II 0035_006.SND (Yuan's Room)."
+    },
+    "s2d3qeec": {
+      "track": "s2-kowloon",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QEEC Kowloon exploration scene. Uses rendered Shenmue II 0003_001.SND (Kowloon)."
+    },
+    "s2d3qehi": {
+      "track": "s2-kowloon",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QEHI Kowloon exploration scene. Uses rendered Shenmue II 0003_001.SND (Kowloon)."
+    },
+    "s2d3qrc0": {
+      "track": "s2-huangs-room",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QRC0 Huang's Room interior. Uses rendered Shenmue II 0010_030.SND (Huang's Room)."
+    },
+    "s2d3qrr0": {
+      "track": "s2-rens-hideout",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QRR0 Ren's Hideout interior. Uses rendered Shenmue II 0004_003.SND (Ren's Hideout)."
+    },
+    "s2d3qa22": {
+      "track": "s2-cool-gambler",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QA22 Slot House K interior. Uses rendered Shenmue II 0011_012.SND (Cool Gambler)."
+    },
+    "s2d3qf39": {
+      "track": "s2-yellow-head-top-floors",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QF39 Yellow Head Building Floor 40. Uses rendered Shenmue II 0001_022.SND (Yellow Head Building Top Floors)."
+    },
+    "s2d3qf40": {
+      "track": "s2-yellow-head-3-4f",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QF40 Yellow Head Building upper floor. Uses rendered Shenmue II 0025_001.SND (Yellow Head Building 3-4F)."
+    },
+    "s2d3qfhg": {
+      "track": "s2-yellow-head-bottom-floors",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QFHG Yellow Head Building lower floor. Uses rendered Shenmue II 0002_018.SND (Yellow Head Building Bottom Floors)."
+    },
+    "s2d3qfrr": {
+      "track": "s2-up-the-roof",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QFRR Yellow Head Building Rooftop. Uses rendered Shenmue II 0002_015.SND (Up The Roof)."
+    },
+    "s2d3qgbt": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QGBT Blue Dragon Garden fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qlbt": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QLBT Kowloon street battle area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qsfa": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QSFA Former Barracks fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qsfb": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QSFB Small Dragon Garden fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qsfc": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QSFC Star Gazing Point fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qsfd": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QSFD Construction Base fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qt09": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QT09 Kowloon tournament area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qtb1": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QTB1 Former Factory Site fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qtb2": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QTB2 Old Government Office Site fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qtb3": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QTB3 Thunder House fighting area. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d3qtb4": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 3 QTB4 Fighting Place arena. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4ab00": {
+      "track": "s2-beverly-hills-wharf-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 AB00 Beverly Hills Wharf revisit. Uses rendered Shenmue II 0018_005.SND (Beverly Hills Wharf (Day))."
+    },
+    "s2d4aks0": {
+      "track": "s2-fortunes-eatery",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 AKS0 Fortune's Eatery revisit. Uses rendered Shenmue II 0018_004.SND (Fortune's Eatery)."
+    },
+    "s2d4wrs2": {
+      "track": "s2-bar-liverpool",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 WRS2 Bar Liverpool revisit. Uses rendered Shenmue II 0006_022.SND (Liverpool)."
+    },
+    "s2d4weg0": {
+      "track": "s2-pine-game-arcade",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 WEG0 Pine Game Arcade revisit. Uses rendered Shenmue II 0008_012.SND (Pine Game Arcade)."
+    },
+    "s2d4wem1": {
+      "track": "s2-sic-pool-hall",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 WEM1 S.I.C. Pool Hall revisit. Uses rendered Shenmue II 0008_001.SND (Funny & S.I.C. Pool Hall)."
+    },
+    "s2d4q300": {
+      "track": "s2-dimsum-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 Q300 Dimsum Quarter revisit. Uses rendered Shenmue II 0011_023.SND (Dimsum Quarter (Day))."
+    },
+    "s2d4q100": {
+      "track": "s2-thousand-white-quarter-day",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 Q100 Thousand White Quarter revisit. Uses rendered Shenmue II 0005_017.SND (Thousand White Quarter (Day))."
+    },
+    "s2d4qgbt": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QGBT Blue Dragon Garden revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qlbt": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QLBT Kowloon battle revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qsfa": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QSFA Former Barracks revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qsfb": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QSFB Small Dragon Garden revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qsfc": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QSFC Star Gazing Point revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qsfd": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QSFD Construction Base revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4qtb1": {
+      "track": "s2-fighting-areas",
+      "gain": 0.72,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 QTB1 Former Factory Site revisit. Uses rendered Shenmue II 0002_013.SND (Fighting Areas)."
+    },
+    "s2d4krh1": {
+      "track": "s2-langhuishan",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KRH1 Langhuishan mountain trail. Uses rendered Shenmue II 0020_004.SND (Langhuishan)."
+    },
+    "s2d4ksh1": {
+      "track": "s2-shenhuas-house-day",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KSH1 Shenhua's House. Uses rendered Shenmue II 0020_005.SND (Shenhua's House (Day))."
+    },
+    "s2d4kwm1": {
+      "track": "s2-green-field",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KWM1 Green Field valley. Uses rendered Shenmue II 0003_013.SND (Green Field)."
+    },
+    "s2d4kww1": {
+      "track": "s2-path-through-a-wood",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KWW1 Path Through a Wood. Uses rendered Shenmue II 0031_014.SND (Path Through a Wood)."
+    },
+    "s2d4krc1": {
+      "track": "s2-crag-day",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KRC1 Guilin Crag trail. Uses rendered Shenmue II 0031_016.SND (Crag (Day))."
+    },
+    "s2d4krm3": {
+      "track": "s2-guilin",
+      "gain": 0.74,
+      "mappingKind": "representative-shenmue2-exploration",
+      "evidence": "Disc 4 KRM3 Guilin mountain exploration area. Uses rendered Shenmue II 0002_023.SND (Guilin)."
     }
   },
   "selections": {
@@ -1790,6 +4799,22 @@
     "3:FRE2200.SND": "story-select-6d51c8074b82090c",
     "3:FRE2300.SND": "story-select-6d51c8074b82090c",
     "3:FRE2400.SND": "story-select-51e03368c0be285d",
-    "2:YKM005.SND": "story-select-40d5bd82b4c339ab"
+    "2:YKM005.SND": "story-select-40d5bd82b4c339ab",
+    "s2-night:ar02": "s2-workers-pier-night",
+    "s2-night:ar03": "s2-queens-street-night",
+    "s2-night:ak00": "s2-fortunes-pier-night",
+    "s2-night:ab00": "s2-beverly-hills-wharf-night",
+    "s2-night:ws00": "s2-green-market-quarter-night",
+    "s2-night:wk00": "s2-south-carmain-quarter-night",
+    "s2-night:wn00": "s2-lucky-charm-quarter-night",
+    "s2-night:we00": "s2-golden-quarter-night",
+    "s2-night:wr00": "s2-white-dynasty-quarter-night",
+    "s2-night:wt00": "s2-wise-mens-quarter-night",
+    "s2-night:wb00": "s2-scarlet-hills-night",
+    "s2-night:q100": "s2-thousand-white-quarter-night",
+    "s2-night:q200": "s2-stand-quarter-night",
+    "s2-night:q300": "s2-dimsum-quarter-night",
+    "s2-night:qr00": "s2-dragon-street-night",
+    "s2-night:ksh1": "s2-shenhuas-house-night"
   }
 }

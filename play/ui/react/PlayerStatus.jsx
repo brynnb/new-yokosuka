@@ -7,7 +7,13 @@ import {
   Text,
 } from "@radix-ui/themes";
 
-import { useGameUiStore } from "./gameUiStore.js";
+import {
+  formatPlayerMoney,
+  selectHudMoney,
+  useGameUiStore,
+} from "./gameUiStore.js";
+
+export { formatPlayerMoney };
 
 export function playerHealthValues(value) {
   const match = String(value ?? "").match(
@@ -18,24 +24,17 @@ export function playerHealthValues(value) {
     : { current: value ?? "—", maximum: null };
 }
 
-export function formatPlayerMoney(value) {
-  const numeric = typeof value === "number"
-    ? value
-    : Number(String(value ?? "").replace(/[$¥,\s]/g, ""));
-  return Number.isFinite(numeric)
-    ? `$${numeric.toLocaleString("en-US")}`
-    : String(value ?? "—");
-}
-
 export function PlayerStatus() {
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
   const closeRef = useRef(null);
   const playerName = useGameUiStore((state) => state.playerName);
   const level = useGameUiStore((state) => state.level);
   const location = useGameUiStore((state) => state.location);
+  const worldId = useGameUiStore((state) => state.worldId);
   const gameTime = useGameUiStore((state) => state.gameTime);
   const hp = useGameUiStore((state) => state.hp);
   const yen = useGameUiStore((state) => state.yen);
+  const hkd = useGameUiStore((state) => state.hkd);
   const mobileGameTime = gameTime.split("·", 1)[0].trim();
   const health = playerHealthValues(hp);
   const healthPercent = (
@@ -45,7 +44,7 @@ export function PlayerStatus() {
   )
     ? Math.max(0, Math.min(100, (health.current / health.maximum) * 100))
     : 100;
-  const money = formatPlayerMoney(yen);
+  const money = selectHudMoney({ worldId, yen, hkd });
 
   useEffect(() => {
     if (!mobileDetailsOpen) return undefined;

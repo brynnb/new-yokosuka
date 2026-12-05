@@ -444,11 +444,17 @@ const ok1Path = new URL(
   import.meta.url,
 );
 
-test("every bundled S2 character resolves every authored compact-MOT node", () => {
-  const directory = fileURLToPath(new URL(
-    "../play/assets/shenmue2-characters/",
-    import.meta.url,
-  ));
+const s2CharactersDirUrl = new URL(
+  "../play/assets/shenmue2-characters/",
+  import.meta.url,
+);
+
+test("every bundled S2 character resolves every authored compact-MOT node", {
+  skip: !fs.existsSync(s2CharactersDirUrl)
+    ? "requires locally staged play/assets/shenmue2-characters"
+    : false,
+}, () => {
+  const directory = fileURLToPath(s2CharactersDirUrl);
   for (const filename of fs.readdirSync(directory).filter(
     (name) => name.endsWith(".CHRM"),
   )) {
@@ -520,11 +526,20 @@ test("every bundled S2 character resolves every authored compact-MOT node", () =
   }
 });
 
-test("bundled S2 characters retain authored cross-part GPU seams", () => {
+const gpuSeamFixtures = ["JN5_L.CHRM", "SYE_M.CHRM", "CM5_L.CHRM"];
+const missingGpuSeamFixture = gpuSeamFixtures.find((filename) => !fs.existsSync(
+  new URL(`../play/assets/shenmue2-characters/${filename}`, import.meta.url),
+));
+
+test("bundled S2 characters retain authored cross-part GPU seams", {
+  skip: missingGpuSeamFixture
+    ? `requires locally staged play/assets/shenmue2-characters/${missingGpuSeamFixture}`
+    : false,
+}, () => {
   const engine = new BABYLON.NullEngine();
   const scene = new BABYLON.Scene(engine);
   try {
-    for (const filename of ["JN5_L.CHRM", "SYE_M.CHRM", "CM5_L.CHRM"]) {
+    for (const filename of gpuSeamFixtures) {
       const loader = new Mt7Loader(scene, {
         characterRigSeamMode: "weld",
       });
@@ -747,11 +762,22 @@ test("S2 native rest profiles follow the authored MT7 family selector", {
   }
 });
 
-test("S2 native rest records replace incidental CHRM limb-vector offsets", () => {
+const restRecordFixtures = ["PG3_L.CHRM", "GM1_L.CHRM", "KD2_L.CHRM"];
+const missingRestRecordFixture = restRecordFixtures.find(
+  (filename) => !fs.existsSync(
+    new URL(`../play/assets/shenmue2-characters/${filename}`, import.meta.url),
+  ),
+);
+
+test("S2 native rest records replace incidental CHRM limb-vector offsets", {
+  skip: missingRestRecordFixture
+    ? `requires locally staged play/assets/shenmue2-characters/${missingRestRecordFixture}`
+    : false,
+}, () => {
   const engine = new BABYLON.NullEngine();
   const scene = new BABYLON.Scene(engine);
   try {
-    for (const filename of ["PG3_L.CHRM", "GM1_L.CHRM", "KD2_L.CHRM"]) {
+    for (const filename of restRecordFixtures) {
       const modelPath = new URL(
         `../play/assets/shenmue2-characters/${filename}`,
         import.meta.url,

@@ -1,5 +1,7 @@
 import { WORLD_WEATHER_NAMES } from "./WorldClock.js";
 
+import { resolveSceneLightingOverride } from "../../src/rendering/SceneEnvironmentProfiles.js";
+
 export class WorldEnvironmentRuntime {
   constructor({
     clock,
@@ -169,10 +171,16 @@ export class WorldEnvironmentRuntime {
     const nativeEnvironment = cutscenePreset !== null || this.isolatedStageOwners.size
       || world?.assetFormat === "MT7" || world?.fixedWeather
       ? null : this.getNativeWeatherEnvironment();
+    const profileLightingOverride = cutscenePreset === null && !nativeEnvironment
+      ? resolveSceneLightingOverride(world?.lightingProfile, clockBlend)
+      : undefined;
     const lightingBlend = cutscenePreset === null
       ? nativeEnvironment ? { ...clockBlend, lightingOverride: nativeEnvironment.lightingOverride,
         skyTextureUrl: nativeEnvironment.sky?.imagePath ?? null,
-        skyWeatherTexture: nativeEnvironment.sky?.index === 4 || nativeEnvironment.sky?.index === 5 } : clockBlend
+        skyWeatherTexture: nativeEnvironment.sky?.index === 4 || nativeEnvironment.sky?.index === 5 }
+        : profileLightingOverride
+          ? { ...clockBlend, lightingOverride: profileLightingOverride }
+          : clockBlend
       : {
         fromIndex: cutscenePreset,
         toIndex: cutscenePreset,

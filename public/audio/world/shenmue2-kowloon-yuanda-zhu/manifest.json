@@ -1,0 +1,2982 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0247",
+      "path": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "sha256": "df4c35587d67a162e429af446ec9a257f648d63bfa663a77f071151a47b0e94d"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0248",
+        "path": "xbox/Shenmue II/scene/03/stream/0248.afs",
+        "sha256": "76a67c76b8f9b415556bc064c046c982f0617d29282c4e5503b4e81c297ddbad"
+      }
+    ],
+    "soundBank": {
+      "disc": 3,
+      "path": "disc3/data/SCENE/03/SOUND/0201A000.SND",
+      "sha256": "85e5234c43fddc47d9b2b004d292e56d1187e414e66cd8c9b67f929bfbae5958"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+        "sha256": "ec9aa66e3e6f6d5d5cb1a1dbfa8b913dbde31db01e7ae63ff40cb2b6b6c9c57b"
+      },
+      {
+        "disc": 3,
+        "path": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+        "sha256": "97186445dc9e5fcaac19129ccb783ff6436cbf0df452a0631dda6fc49143ba1f"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/kowloon-yuanda-zhu/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0247A001",
+      "sourcePath": "VOICE/0247/0247A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 4194,
+      "nativeSha256": "11f6875b617440fea2d815ad0d681879ce33ddb86c716b613a75dc95e3ccb767",
+      "speakerId": "RYO_",
+      "sourceText": "Calm down.",
+      "displayText": "Calm down.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247A001.wav",
+      "byteLength": 23084,
+      "sha256": "7869c48ab9b7668d4af50244377dad04cb536de94b07f945326cd1cbad13704b"
+    },
+    {
+      "voiceId": "0247A035",
+      "sourcePath": "VOICE/0247/0247A035.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247A035.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 2551,
+      "nativeSha256": "5305ebdcfc75efa1557fce52b2b5f2f067702aa90f8fb659ad2d4491edb35375",
+      "speakerId": "RYO_",
+      "sourceText": "Yeah.",
+      "displayText": "Yeah.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247A035.wav",
+      "byteLength": 13868,
+      "sha256": "a5d06ec323f8cfb53f683794cbce731f94107694839406f7c47ae9356adeead9"
+    },
+    {
+      "voiceId": "0247A036",
+      "sourcePath": "VOICE/0247/0247A036.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247A036.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 7972,
+      "nativeSha256": "31b3572d835910ccf3ba8fe83ebf815e358de8a9858c75faddb7cb2a36836295",
+      "speakerId": "RYO_",
+      "sourceText": "There must be something here.",
+      "displayText": "There must be something here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247A036.wav",
+      "byteLength": 43820,
+      "sha256": "df0add237103bcb9b26632a33845c6abaf07fc953ab35403e46ce8fbdbe72a50"
+    },
+    {
+      "voiceId": "0247A038",
+      "sourcePath": "VOICE/0247/0247A038.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247A038.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 7055,
+      "nativeSha256": "3844b3a99a17397e81457621b7418db135f3e0472feb3ad497eb4b7c20a18e59",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247A038.wav",
+      "byteLength": 39212,
+      "sha256": "10bf2bda861d342b2f9d4b057f6320003b5c804ba349751daf8526b13d0771a9"
+    },
+    {
+      "voiceId": "0247B001",
+      "sourcePath": "VOICE/0247/0247B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B001.ahx",
+      "nativeIndex": 169,
+      "nativeByteLength": 11125,
+      "nativeSha256": "92958f705f5733f93cc0af1471d221aa7c5fad9ec1b3607a95442682d7dc2197",
+      "speakerId": "REN_",
+      "sourceText": "There's no one here.",
+      "displayText": "There's no one here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 31
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B001.wav",
+      "byteLength": 62252,
+      "sha256": "acf08363759713f09e9f88009e31df819310d5ca91e4c971d28854a71a67723f"
+    },
+    {
+      "voiceId": "0247B002",
+      "sourcePath": "VOICE/0247/0247B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B002.ahx",
+      "nativeIndex": 170,
+      "nativeByteLength": 13297,
+      "nativeSha256": "809715b753343bbc09e03275df93772c661e2c4d0cf4df4af16b9daaed81dd90",
+      "speakerId": "REN_",
+      "sourceText": "Shut up!＆I am calm!",
+      "displayText": "Shut up!\nI am calm!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 37
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B002.wav",
+      "byteLength": 73772,
+      "sha256": "7a4c3341957dd8ca974c9a16e485afc4573282185fb2324b554ac8238aa7900f"
+    },
+    {
+      "voiceId": "0247B003",
+      "sourcePath": "VOICE/0247/0247B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B003.ahx",
+      "nativeIndex": 171,
+      "nativeByteLength": 9498,
+      "nativeSha256": "3676eafaf1f2c0fc6bc6a5a784e703551cffe38a96816a870e05156e1d159ea9",
+      "speakerId": "REN_",
+      "sourceText": "I'll be on the lookout.",
+      "displayText": "I'll be on the lookout.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B003.wav",
+      "byteLength": 53036,
+      "sha256": "6d20385391d37af4a8804716ee152637c474d1fbdb0ce0ef969b2f1210cd1d80"
+    },
+    {
+      "voiceId": "0247B041",
+      "sourcePath": "VOICE/0247/0247B041.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B041.ahx",
+      "nativeIndex": 172,
+      "nativeByteLength": 7522,
+      "nativeSha256": "b5022ef5be1aa4afaffd41caa6af59c6b9bb3869dab9accc98b644856e65e896",
+      "speakerId": "REN_",
+      "sourceText": "H-hey=@",
+      "displayText": "H-hey...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 22
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 32
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B041.wav",
+      "byteLength": 41516,
+      "sha256": "dca8cd00923d5d213773d4bbb8bffeedad5c0833642c11e918427a5e21c43cde"
+    },
+    {
+      "voiceId": "0247B042",
+      "sourcePath": "VOICE/0247/0247B042.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B042.ahx",
+      "nativeIndex": 173,
+      "nativeByteLength": 9996,
+      "nativeSha256": "4fe35342144649e2faba2aa466f1c4d4c36d7adcd04387e3860d4e9e167c490e",
+      "speakerId": "REN_",
+      "sourceText": "What the hell!?",
+      "displayText": "What the hell!?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B042.wav",
+      "byteLength": 55340,
+      "sha256": "4c62625f94c37495506bf7dacf24b53068908d1ab453da43bde6b66f6e17a767"
+    },
+    {
+      "voiceId": "0247B043",
+      "sourcePath": "VOICE/0247/0247B043.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B043.ahx",
+      "nativeIndex": 174,
+      "nativeByteLength": 12948,
+      "nativeSha256": "e25099bbec6354962c1da11233ca00f2377f3d30442d4fa00dd6bee466438895",
+      "speakerId": "REN_",
+      "sourceText": "Where did Zhu disappear to?",
+      "displayText": "Where did Zhu disappear to?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B043.wav",
+      "byteLength": 71468,
+      "sha256": "23cc026e3c0f257a6cca08a473b1fad3b3a4c2a301820caed7b902c79fbb43c2"
+    },
+    {
+      "voiceId": "0247B044",
+      "sourcePath": "VOICE/0247/0247B044.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B044.ahx",
+      "nativeIndex": 175,
+      "nativeByteLength": 18889,
+      "nativeSha256": "3c20cbabf6a1ae5510b52fbbec28e8f9b28d8888ca891846a62e0e93acf60f8d",
+      "speakerId": "REN_",
+      "sourceText": "That's the stick the old man gave you.",
+      "displayText": "That's the stick the old man gave you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 80
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B044.wav",
+      "byteLength": 106028,
+      "sha256": "dc3a6d935e99a7d89ce8e48682392df620b222253d2a5741554126514392a2a2"
+    },
+    {
+      "voiceId": "0247B046",
+      "sourcePath": "VOICE/0247/0247B046.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B046.ahx",
+      "nativeIndex": 176,
+      "nativeByteLength": 7104,
+      "nativeSha256": "5adddb590e3aa93fc60b87c3109d77e9388933a07fe492469ab8c577d5bd12b4",
+      "speakerId": "REN_",
+      "sourceText": "Smells fishy.",
+      "displayText": "Smells fishy.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B046.wav",
+      "byteLength": 39212,
+      "sha256": "09ebe71114725f248be95afe60facc70546d6cbabef35291403ad5d78fa1e45c"
+    },
+    {
+      "voiceId": "0247B047",
+      "sourcePath": "VOICE/0247/0247B047.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B047.ahx",
+      "nativeIndex": 177,
+      "nativeByteLength": 4655,
+      "nativeSha256": "9907a77b37dc24857ab8054fa6314312861aefb9f1e0818149bfdfb2e6318096",
+      "speakerId": "REN_",
+      "sourceText": "Hurry up and search.",
+      "displayText": "Hurry up and search.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B047.wav",
+      "byteLength": 25388,
+      "sha256": "eb59fe7e8209b3e5cc235c8e9167b254f635cfdc6a4b2a7c2278ec7b723850e9"
+    },
+    {
+      "voiceId": "0247B069",
+      "sourcePath": "VOICE/0247/0247B069.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0247.afs",
+      "nativeMember": "0247B069.ahx",
+      "nativeIndex": 199,
+      "nativeByteLength": 15015,
+      "nativeSha256": "be5f9307dbf717817c68895f178f5e97ac0fab850986c6f24ec8631bee42b573",
+      "speakerId": "REN_",
+      "sourceText": "It's the Snake Tortoise of the＆Four Heavenly Beasts.",
+      "displayText": "It's the Snake Tortoise of the\nFour Heavenly Beasts.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0247B069.wav",
+      "byteLength": 82988,
+      "sha256": "0f04ddee4686f0d32d1e2f52c6bbdd3394dfe59b9c248634c2b4b93c1b4f5c8e"
+    },
+    {
+      "voiceId": "0248A001",
+      "sourcePath": "VOICE/0248/0248A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 11158,
+      "nativeSha256": "b9fc4df1621e67f9198a8a5557e7a6087b9bc7dd276e0108281ea58bef676e29",
+      "speakerId": "RYO_",
+      "sourceText": "You are Yuanda Zhu=@",
+      "displayText": "You are Yuanda Zhu...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 27
+          },
+          {
+            "shape": 0,
+            "durationTicks": 41
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248A001.wav",
+      "byteLength": 62252,
+      "sha256": "19acd502beb3570aa24b7da30fe7a2fcbb1ee6fabcabde2486b50789f041ae06"
+    },
+    {
+      "voiceId": "0248A002",
+      "sourcePath": "VOICE/0248/0248A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7976,
+      "nativeSha256": "6f9fd98a7987921fa95b5605472c31100fb4a9dc4c3205e3d237c95af62282bd",
+      "speakerId": "RYO_",
+      "sourceText": "I am Ryo Hazuki.",
+      "displayText": "I am Ryo Hazuki.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248A002.wav",
+      "byteLength": 43820,
+      "sha256": "9f315e3758b5319d68fa86833ccc7a17bb963de5beb9d93c612a45665ab1b93b"
+    },
+    {
+      "voiceId": "0248A003",
+      "sourcePath": "VOICE/0248/0248A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 2622,
+      "nativeSha256": "20d758a53574d1482c64cee6f736ced19c50b9e9bfd80f15072f0b3a7d6531dc",
+      "speakerId": "RYO_",
+      "sourceText": "What!?",
+      "displayText": "What!?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248A003.wav",
+      "byteLength": 13868,
+      "sha256": "e4cdff2e02899f832d26f2bf19c68858a2f02f98583185f36afb73ec61e7391a"
+    },
+    {
+      "voiceId": "0248A004",
+      "sourcePath": "VOICE/0248/0248A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 2588,
+      "nativeSha256": "bb8a7be27b18bf31a2e2cc7154bde8d64634f39483dca966efdf7ecb395611f2",
+      "speakerId": "RYO_",
+      "sourceText": "Ren!",
+      "displayText": "Ren!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248A004.wav",
+      "byteLength": 13868,
+      "sha256": "6e3112b5ede880cf283e2bf750fb866d2469902570d994f7406858fd8b90fdd8"
+    },
+    {
+      "voiceId": "0248B001",
+      "sourcePath": "VOICE/0248/0248B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248B001.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 8716,
+      "nativeSha256": "ca28eb5c07314f099237b514583aa04e140480592575b2365da77e0197515cc8",
+      "speakerId": "SGT_",
+      "sourceText": "Who are you?",
+      "displayText": "Who are you?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 31
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248B001.wav",
+      "byteLength": 48428,
+      "sha256": "b49f8766e700d6dfeb883f5394ded34786bc2045a8ad4e03e3ceac4def77e03a"
+    },
+    {
+      "voiceId": "0248B002",
+      "sourcePath": "VOICE/0248/0248B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248B002.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 6239,
+      "nativeSha256": "ff00eb56d800af03d2f8cb23c302531a07f58434792e63d0699d70698de64754",
+      "speakerId": "SGT_",
+      "sourceText": "Hazuki?",
+      "displayText": "Hazuki?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248B002.wav",
+      "byteLength": 34604,
+      "sha256": "a2892c279874f017f3248fac18fcb8837320d13c0f2598d371cb91a6e8dbe07c"
+    },
+    {
+      "voiceId": "0248B003",
+      "sourcePath": "VOICE/0248/0248B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248B003.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 11548,
+      "nativeSha256": "2fdef5daaa2051a0f1d1dfa0d41d0bc0118907dfe2b8a5cb41575db701f58222",
+      "speakerId": "SGT_",
+      "sourceText": "Are you Iwao's=@",
+      "displayText": "Are you Iwao's...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248B003.wav",
+      "byteLength": 64556,
+      "sha256": "8f56fb35d14ef00920e1f41816dbfbd6a74468d2f093357d71a4c3e1ef5249a8"
+    },
+    {
+      "voiceId": "0248C001",
+      "sourcePath": "VOICE/0248/0248C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248C001.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 11251,
+      "nativeSha256": "406add988dbbc84416eec2312c9ad7ca0b0b64d84ed97b90d5d8fea49c9d3f4a",
+      "speakerId": "MRC_",
+      "sourceText": "He's here!＆Yuanda Zhu's here!",
+      "displayText": "He's here!\nYuanda Zhu's here!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248C001.wav",
+      "byteLength": 62252,
+      "sha256": "800ad1555e75c87aa2d04bb318735480d3e27f395933a1514467a3fc096ce512"
+    },
+    {
+      "voiceId": "0248D001",
+      "sourcePath": "VOICE/0248/0248D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248D001.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 16407,
+      "nativeSha256": "f8f5491e2fcb0cb80a3e9bf22553a34c9eb763fad6cf195e6009dbc59ac31ecb",
+      "speakerId": "YUA_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248D001.wav",
+      "byteLength": 89900,
+      "sha256": "a9f261cc71c51826067922b0ddff7c1faf405c799716585b0ab38b2df6ffec9c"
+    },
+    {
+      "voiceId": "0248D002",
+      "sourcePath": "VOICE/0248/0248D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248D002.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 20786,
+      "nativeSha256": "5c1d18881f0977638c4a2a3e0eaa48b1f7fa61ea879efd86cc0c2f77f86b5ebe",
+      "speakerId": "YUA_",
+      "sourceText": "Thanks to both of you,＆I was able to find Yuanda Zhu.",
+      "displayText": "Thanks to both of you,\nI was able to find Yuanda Zhu.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 25
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 38
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248D002.wav",
+      "byteLength": 115244,
+      "sha256": "fff7f3258337cead085ac6f498fd020ccab18b898c9f54679bda157d480c3d71"
+    },
+    {
+      "voiceId": "0248D003",
+      "sourcePath": "VOICE/0248/0248D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248D003.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 7466,
+      "nativeSha256": "512e598c73d757ff6a3908a188c14d71d0f69832554ebe3a3560bbb08e2bd28b",
+      "speakerId": "YUA_",
+      "sourceText": "Good work.",
+      "displayText": "Good work.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 21
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248D003.wav",
+      "byteLength": 41516,
+      "sha256": "74148f7fc9300aa768e75fa18d369d05226a439d1baac08d43fa399f40bc6fa2"
+    },
+    {
+      "voiceId": "0248E001",
+      "sourcePath": "VOICE/0248/0248E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248E001.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 8706,
+      "nativeSha256": "a516049b8047c31eb1802cd690a03d688ecb582d7a82e1234e2ddeb3c22d7010",
+      "speakerId": "REN_",
+      "sourceText": "Damn.＆We were followed.",
+      "displayText": "Damn.\nWe were followed.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248E001.wav",
+      "byteLength": 48428,
+      "sha256": "1031c3c115893f8ff9628de69e23441b60db48f13c6c94ce29029820606905df"
+    },
+    {
+      "voiceId": "0248E002",
+      "sourcePath": "VOICE/0248/0248E002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248E002.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 5797,
+      "nativeSha256": "bad1c73fd7bd8c1f1d1c982a091c90a20deec67c59d241a31018de93b2abf8a1",
+      "speakerId": "REN_",
+      "sourceText": "Uh oh.",
+      "displayText": "Uh oh.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248E002.wav",
+      "byteLength": 32300,
+      "sha256": "40b296469954a8ad8aaac2b308375d67555aed743a928a1a045144d125db5749"
+    },
+    {
+      "voiceId": "0248E003",
+      "sourcePath": "VOICE/0248/0248E003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248E003.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 6737,
+      "nativeSha256": "bedbc6574f23356967a91cb16e514e991eac32d9f2a78949313f931600fe9dca",
+      "speakerId": "REN_",
+      "sourceText": "Let's run!",
+      "displayText": "Let's run!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248E003.wav",
+      "byteLength": 36908,
+      "sha256": "8ef73eb9249d67f54c98e06add9a7d2ae99d76e122994a07da4bbfbbb74b29ea"
+    },
+    {
+      "voiceId": "0248F001",
+      "sourcePath": "VOICE/0248/0248F001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248F001.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 19544,
+      "nativeSha256": "166f906055219a0179aaf2bbfa708eef4001169c740cc1f7ffa0e8df7a304148",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 25
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 27
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 1,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248F001.wav",
+      "byteLength": 110636,
+      "sha256": "b297d343589d5d6827914f225ddbd8221e5333e2e54056ebb72081961e7504a5"
+    },
+    {
+      "voiceId": "0248F002",
+      "sourcePath": "VOICE/0248/0248F002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248F002.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 15309,
+      "nativeSha256": "86c8ab562aefc8c439b098b2ea068f68f8ff35e72b229ea65646172a3416be6e",
+      "speakerId": "TGY_",
+      "sourceText": "Finally, I've found you, old man!",
+      "displayText": "Finally, I've found you, old man!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248F002.wav",
+      "byteLength": 85292,
+      "sha256": "21f6aa741f1d6ea0723e38cd5b4c778461b32556429e5c1068a3f429bced3de3"
+    },
+    {
+      "voiceId": "0248F003",
+      "sourcePath": "VOICE/0248/0248F003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248F003.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 7478,
+      "nativeSha256": "b475c95713ab3a952fe11dd8007a92af477621f4d3c033b22efab4b1e551e9ec",
+      "speakerId": "TGY_",
+      "sourceText": "Move over!",
+      "displayText": "Move over!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 63
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248F003.wav",
+      "byteLength": 41516,
+      "sha256": "572a863b6f7afbdc7203c54ae0d8fa8e710ed43c7763b25bd7759c360067e6f1"
+    },
+    {
+      "voiceId": "0248F004",
+      "sourcePath": "VOICE/0248/0248F004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0248.afs",
+      "nativeMember": "0248F004.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 20897,
+      "nativeSha256": "46b1df0a0cf41a65316945218060eefc95e9fbbb66e1faa0c84688d11a585ab6",
+      "speakerId": "TGY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 22
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 36
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 54
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/voice/0248F004.wav",
+      "byteLength": 117548,
+      "sha256": "c107efdc1c632157bc6fb1ca14d2a86cb8cd574e88f8ff396a4a4effe6ab76de"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "07020000",
+      "sourcePath": "SE/New_Auth_ryo_foot/sneker01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 4,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/07020000.wav",
+      "byteLength": 10964,
+      "sha256": "378012892375104f05758c195c5e935857b481ac9143a3634741ce1a44d87ff0"
+    },
+    {
+      "commandHex": "14080000",
+      "sourcePath": "SE/nitta_SE/n_clo23.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 20,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/14080000.wav",
+      "byteLength": 14764,
+      "sha256": "61481d9b20f122dc5106caff2fa0c5eb20d7497798308ec255723a37102f271a"
+    },
+    {
+      "commandHex": "15080000",
+      "sourcePath": "SE/nitta_SE/n_clo25.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 21,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/15080000.wav",
+      "byteLength": 21396,
+      "sha256": "aff4ef89ef3ee63a29e227f3107574fb118a3df287fad613b40c5ad14fd7d558"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 19,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "2f855be67770cd095cf711620df0a98971ee412842b3ecb5f6ff5be9684a56a3"
+    },
+    {
+      "commandHex": "2e050000",
+      "sourcePath": "SE/otsuka_SE/shkn01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/2e050000.wav",
+      "byteLength": 3268,
+      "sha256": "fc1996817a06194256f149473b84749badc7d757706fff136bcb632d12ac6e56"
+    },
+    {
+      "commandHex": "2f050000",
+      "sourcePath": "SE/otsuka_SE/shkn02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/2f050000.wav",
+      "byteLength": 3268,
+      "sha256": "fc1996817a06194256f149473b84749badc7d757706fff136bcb632d12ac6e56"
+    },
+    {
+      "commandHex": "49090000",
+      "sourcePath": "SE/nitta_SE/n_renboot3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 13,
+      "sampleId": 10,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/49090000.wav",
+      "byteLength": 34052,
+      "sha256": "353d23aa77ecb46ee5dc7ec14f0836f37f8188b7ffccdd6d7ed0ff72fdebf84f"
+    },
+    {
+      "commandHex": "4b090000",
+      "sourcePath": "SE/nitta_SE/n_renboot6.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 14,
+      "sampleId": 11,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/4b090000.wav",
+      "byteLength": 24356,
+      "sha256": "a93d4767dae8a7552cb4bdcb04bd3536d772d4ff34a769f7e912e0ca793d1c83"
+    },
+    {
+      "commandHex": "5a020000",
+      "sourcePath": "SE/New_Auth_ryo_foot/sneker06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 5,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/5a020000.wav",
+      "byteLength": 3844,
+      "sha256": "0f7c6e27128802161f639c8cb4f21f67adf2de9a801525638b58e7f98f5e2af4"
+    },
+    {
+      "commandHex": "5a070000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 25,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/5a070000.wav",
+      "byteLength": 9500,
+      "sha256": "f117804ab86df7b9dea4c702c120a3e70c73fdd047d474bd3b4fe492860572ba"
+    },
+    {
+      "commandHex": "5b070000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot4.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 15,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/5b070000.wav",
+      "byteLength": 10844,
+      "sha256": "ac52c98053b57033f2746d9d656cd74d26dc0ba846d7bb2eee5d873d9cfebe21"
+    },
+    {
+      "commandHex": "600a0000",
+      "sourcePath": "SE/nitta_SE/n_clo27.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 22,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/600a0000.wav",
+      "byteLength": 38396,
+      "sha256": "83e40c119b382f46c175d930501e1cc3b42638f5763a4bd1629e2dfe39127735"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "1e88cdd9871151a82fd2d693d29c9fd0b1ef51a3851333dddcf5e59547bbeb4f"
+    },
+    {
+      "commandHex": "74020000",
+      "sourcePath": "SE/otsuka_SE/rabt01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/74020000.wav",
+      "byteLength": 4004,
+      "sha256": "a5e3ed368f491b3b67457d7fe9980e03a6251e53a4c951f49e2657bc0c74bd94"
+    },
+    {
+      "commandHex": "75020000",
+      "sourcePath": "SE/otsuka_SE/rabt02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/75020000.wav",
+      "byteLength": 3332,
+      "sha256": "6137d3cd8de68f921b1ed547316ef6d10603f4e1c617f94dc0c83fb117a4d76d"
+    },
+    {
+      "commandHex": "7f030000",
+      "sourcePath": "SE/New_Auth_ryo_foot/stuchi02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 17,
+      "sampleId": 29,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/7f030000.wav",
+      "byteLength": 5420,
+      "sha256": "591424e778e239cea1272c5d6c61a574da931715eec18bc766b745970fc585e6"
+    },
+    {
+      "commandHex": "81070000",
+      "sourcePath": "SE/nitta_SE/n_renboot2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 12,
+      "sampleId": 9,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/81070000.wav",
+      "byteLength": 20140,
+      "sha256": "9a0dc3a12cec53216367bb892b7b94582cfa596baaba836c90a7c9875b0591a6"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 26,
+      "sampleId": 23,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/82000000.wav",
+      "byteLength": 14476,
+      "sha256": "480b0b2542fe20d2eb5b59f04abe6a1fd8e596e6c883fd03be10a4efce2e27b9"
+    },
+    {
+      "commandHex": "84000000",
+      "sourcePath": "SE/otsuka_SE/smsn01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/84000000.wav",
+      "byteLength": 10548,
+      "sha256": "4bb56d692b4565ccbf64f5b6bcb2e680719148c7ee5b07eac955c59f42313be1"
+    },
+    {
+      "commandHex": "85000000",
+      "sourcePath": "SE/otsuka_SE/smsn02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/85000000.wav",
+      "byteLength": 9340,
+      "sha256": "f7dfca02990813f38758633e322d812cacfab2123b96f2b87f01d806d5ebfa12"
+    },
+    {
+      "commandHex": "8c080000",
+      "sourcePath": "SE/New_Auth_door/n_doornob.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 10,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/8c080000.wav",
+      "byteLength": 13412,
+      "sha256": "1d63ecc687dd838cd3bf98d258869eb24a5435d6753ed3de9d42d50d0c6115f6"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/otsuka_SE/rysn13.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 28,
+      "sampleId": 25,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/Ryo_foot/rysn13.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 28,
+      "sampleId": 25,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/Ryo_foot/rysn14.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 29,
+      "sampleId": 26,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/94000000.wav",
+      "byteLength": 6524,
+      "sha256": "7a46ffa41ce488271505cb6e7c414207521effd0cfa4ba6bfd42850697512362"
+    },
+    {
+      "commandHex": "9a0b0000",
+      "sourcePath": "SE/fumio_SE/f_togfoot.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 4,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/9a0b0000.wav",
+      "byteLength": 27516,
+      "sha256": "8833ac533b9f5ec9f86310577ccc73cc3bf679991cc86a54910362f2c1443139"
+    },
+    {
+      "commandHex": "9c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashisoto8.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0201A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 26,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/9c070000.wav",
+      "byteLength": 11420,
+      "sha256": "a2269cdc6db8156ea8b65376ee1aec0051085b9ad539bce487b62a1f600845fc"
+    },
+    {
+      "commandHex": "a00b0000",
+      "sourcePath": "SE/fumio_SE/f_tog2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 1,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a00b0000.wav",
+      "byteLength": 20284,
+      "sha256": "63fdd98bd98bc8cf97e3803999454c87c0a0612b697268ad46a3d5ea7ae1bf47"
+    },
+    {
+      "commandHex": "a10b0000",
+      "sourcePath": "SE/fumio_SE/f_tog3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a10b0000.wav",
+      "byteLength": 27516,
+      "sha256": "6f8ed1515371cc01e050de73dacfaf6608be1b836655d60d45aac1689735f728"
+    },
+    {
+      "commandHex": "a2060000",
+      "sourcePath": "SE/New_Auth_small_object/o_tanayure.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 22,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a2060000.wav",
+      "byteLength": 82860,
+      "sha256": "0de61bc440f403286456c30a8badba73cf699c72c7e14ef7e13ea8876d78d661"
+    },
+    {
+      "commandHex": "a20b0000",
+      "sourcePath": "SE/fumio_SE/f_tog4.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a20b0000.wav",
+      "byteLength": 33308,
+      "sha256": "072eaf11403935d5bfe506af68551bdd5205884daa8ba78a0cf797a76c2e3f27"
+    },
+    {
+      "commandHex": "a4060000",
+      "sourcePath": "SE/New_Auth_small_object/o_idodana1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a4060000.wav",
+      "byteLength": 230964,
+      "sha256": "2931c9549f2a9f29b05b9629f8384863467dccebba1b5f69100504c863903be1",
+      "nativeSegments": [
+        {
+          "playbackId": 1,
+          "sampleId": 18,
+          "sampleRate": 16000,
+          "byteLength": 96220,
+          "sha256": "be0eabac94651428ebd391a3b17d83d57f209ea28b229fec70631cd75819d924"
+        },
+        {
+          "playbackId": 2,
+          "sampleId": 20,
+          "sampleRate": 16000,
+          "byteLength": 64172,
+          "sha256": "1f926deca902e39f103c21214249bcab23f09a256b6e528610f390152b97d0b8"
+        },
+        {
+          "playbackId": 3,
+          "sampleId": 21,
+          "sampleRate": 16000,
+          "byteLength": 70660,
+          "sha256": "085d514fe5c553d06a6ffaaac31aec27bf73f7779242c866776aef503441fab9"
+        }
+      ]
+    },
+    {
+      "commandHex": "a5060000",
+      "sourcePath": "SE/New_Auth_small_object/o_idodana2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 6,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/a5060000.wav",
+      "byteLength": 73060,
+      "sha256": "5db2c7248a493eab523e84b10f42e6f80b96544f89c654c933b40c9304f123f4"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 27,
+      "sampleId": 24,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/be040000.wav",
+      "byteLength": 12692,
+      "sha256": "30b118d90fdb864199a72fbef5591f1dad60845d9ddcc5ea98840013e951c24f"
+    },
+    {
+      "commandHex": "db040000",
+      "sourcePath": "SE/New_Auth_door/knob.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 7,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/db040000.wav",
+      "byteLength": 9028,
+      "sha256": "da4c0914b9f99a98a779e2f2ccde8070231719f956f263283ecf6345b12573a5"
+    },
+    {
+      "commandHex": "dd0b0000",
+      "sourcePath": "SE/fumio_SE/f_bun02.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/dd0b0000.wav",
+      "byteLength": 24300,
+      "sha256": "e7a8d00e3bfaae76c42f2ab5f8bcc2bdbd2cc23c284e03f50bc3695c7b1aa1f2"
+    },
+    {
+      "commandHex": "e5010000",
+      "sourcePath": "SE/New_Auth_door/knockcl.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 8,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/e5010000.wav",
+      "byteLength": 19772,
+      "sha256": "27477cf5770cc50aa6f97a2e976cf6c6d8a9686f47c9ff59d479099f20a61774"
+    },
+    {
+      "commandHex": "e9090000",
+      "sourcePath": "SE/New_Auth_door/n_houraidoorcl.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 11,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/e9090000.wav",
+      "byteLength": 49684,
+      "sha256": "a640b28a3ede9e6fb2739a9cd18139e2f861268da4a99017d25f5ba9375b52e1"
+    },
+    {
+      "commandHex": "ea060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 23,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/ea060000.wav",
+      "byteLength": 10060,
+      "sha256": "3313e76f9b0a9e353264cd303955cbccd027cc333f10396c0a23967cc3665158"
+    },
+    {
+      "commandHex": "eb060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 24,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/eb060000.wav",
+      "byteLength": 10140,
+      "sha256": "da30959bbe4cf2d29dfb6151d94dc99b60348a191f58c4f4a333e39244db292f"
+    },
+    {
+      "commandHex": "f7060000",
+      "sourcePath": "SE/nitta_SE/n_renboot8.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0247A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 9,
+      "sampleId": 12,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/f7060000.wav",
+      "byteLength": 12956,
+      "sha256": "ee087aa24dd19188c4e48152810f20559060fe96e963ed54964702405ea04716"
+    },
+    {
+      "commandHex": "f9070000",
+      "sourcePath": "SE/otsuka_SE/o_kabedown.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0248A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuanda-zhu/sfx/f9070000.wav",
+      "byteLength": 16228,
+      "sha256": "578126d6efd187a9e6511906a1dece7de0f750f9cb5df84280573bcd562d73e1"
+    }
+  ]
+}

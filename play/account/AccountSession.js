@@ -187,7 +187,13 @@ export class AccountSession {
   }
 
   applyPurchase(result) {
-    if (result?.outcome === 'purchased') this.applyWelcome({yen: result.yen}, result.inventory || []);
+    if (result?.outcome === 'purchased') {
+      const update = { yen: result.yen };
+      if (result.hkd !== undefined && result.hkd !== null && Number.isFinite(Number(result.hkd))) {
+        update.hkd = Number(result.hkd);
+      }
+      this.applyWelcome(update, result.inventory || []);
+    }
   }
 
   applyKittenCare(result) {
@@ -205,6 +211,7 @@ export class AccountSession {
       level: character.level ?? 1,
       hp: `HP ${character.currentHp ?? 100} / ${character.maxHp ?? 100}`,
       yen: `$${Number(character.yen || 0).toLocaleString()}`,
+      hkd: `HK$${Number(character.hkd || 0).toLocaleString()}`,
     });
   }
 
