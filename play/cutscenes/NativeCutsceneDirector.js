@@ -274,6 +274,7 @@ export class NativeCutsceneDirector {
   async end(reason = "user-cancelled") {
     const active = this.activeCutscene;
     if (!active) return this.stop(reason);
+    this.#clearDialogueOverlay(active.packageRuntime);
     await this.#beforeComplete(active.cutscene.id);
     // World changes/disposal may have already released this scene. Never let
     // an old fade completion stop the new owner.
@@ -320,6 +321,7 @@ export class NativeCutsceneDirector {
       } catch (error) {
         errors.push(error);
       } finally {
+        this.#clearDialogueOverlay(runtime);
         if (this.directActivityRuntime === runtime) {
           this.directActivityRuntime = null;
         }
@@ -456,14 +458,18 @@ export class NativeCutsceneDirector {
 
   dispose() {
     this.disposed = true;
-    this.stop("disposed");
-    for (const runtime of this.runtimes.values()) runtime.dispose();
-    this.loadedRuntimeIds.clear();
-    for (const entry of this.loadingRuntimes.values()) {
-      entry.controller.abort(new DOMException("disposed", "AbortError"));
+    try {
+      this.stop("disposed");
+    } finally {
+      for (const runtime of this.runtimes.values()) runtime.dispose();
+      this.#clearDialogueOverlay();
+      this.loadedRuntimeIds.clear();
+      for (const entry of this.loadingRuntimes.values()) {
+        entry.controller.abort(new DOMException("disposed", "AbortError"));
+      }
+      this.worldGeneration += 1;
+      this.worldContext = null;
     }
-    this.worldGeneration += 1;
-    this.worldContext = null;
   }
 
   nativeActivityAdapter(getWorldId) {
@@ -766,10 +772,31 @@ export class NativeCutsceneDirector {
     this.notifySettlement(active.cutscene, "stopped", reason);
   }
 
+  #clearDialogueOverlay(runtime = null) {
+    runtime?.clearSubtitles?.();
+    const dom = this.packageRuntimeOptions?.dialogueDom;
+    if (!dom) return;
+    if (dom.speaker) dom.speaker.textContent = "";
+    if (dom.sourceText) dom.sourceText.textContent = "";
+    if (dom.japaneseText) {
+      dom.japaneseText.textContent = "";
+      dom.japaneseText.hidden = true;
+    }
+    if (dom.options) {
+      dom.options.replaceChildren?.();
+      dom.options.hidden = true;
+    }
+    if (dom.root) {
+      dom.root.hidden = true;
+      dom.root.setAttribute?.("aria-hidden", "true");
+    }
+  }
+
   #releaseActive() {
     const active = this.activeCutscene;
     if (!active) return;
     this.activeCutscene = null;
+    this.#clearDialogueOverlay(active.packageRuntime);
     active.releaseGameplay();
   }
 }

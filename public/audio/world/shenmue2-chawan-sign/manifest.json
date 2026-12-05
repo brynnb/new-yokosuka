@@ -1,0 +1,4977 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0039",
+      "path": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "sha256": "c8642582dea90393293718f7b04aec87e6d003da592804646867d5e92cbf736f"
+    },
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "sha256": "39ceec318b35e472a1516f11cd7c20aebe480c15625796d06b4cbc3070a694c2"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+        "sha256": "602bab9ebe03c0999f4fb2ea419b4739f1d903e637ef55ab33f54c3cd76a261a"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0008A000.SND",
+        "sha256": "fad5db844da20505dc0562fc4c8dc0664a971204f0a277ce4af801fc4d7f6c71"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+        "sha256": "f6b7c80d0e9d76d147fdd62233bdd813337d9567d5c28c365d31a609b30bea88"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0011E000.SND",
+        "sha256": "b43f300f3d7654848cd500f2c406d84c1c2b13e361e7ab6c6b544e6e6beb67ae"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+        "sha256": "7c05ba33077d523e72ec60b0a56f422bb751c38e389f281a2e7addbb8b41a899"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0015A020.SND",
+        "sha256": "97a80a750104216b932ac9cabeedb08d560e0458d1161e2b609d72034d41cafd"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0026A000.SND",
+        "sha256": "02108b73b54ffc0a29a745e7dc7d63c5fb3d5bd695a9d0b1c724a65bc35e312f"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+        "sha256": "04c2e738178316318f7f12f4157da4937947f6ec1adfcf91ac305065fefa986a"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0032A000.SND",
+        "sha256": "b3ef72238e41963a43fe46a4d4330d3182af608a3c0bd3af7c2e0a32ca3a152c"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0068A000.SND",
+        "sha256": "240dcb0bcdaaa68f3fd7bb941dfa8d9eb66cfddc2ced268296c3b0daf8e05560"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0076A000.SND",
+        "sha256": "89426dd1f5248d486c64b7e563c40e50c10917a4db818b14da9df4715aa1f70b"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0146A000.SND",
+        "sha256": "684ad6b86ba655e0b39f204bd1a214eec960a1fde83ef895ca0cc4d73a3149c3"
+      },
+      {
+        "disc": 2,
+        "path": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+        "sha256": "d55b0a1a86aca0addd3dbdd72c8e566bd21957f861c1593bcd160a47e7031756"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/chawan-sign/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0039A001",
+      "sourcePath": "VOICE/0039/0039A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 3845,
+      "nativeSha256": "69690f7da2a80a13ac423df9cf67f52ab1b262aa50ffb1a3b02018d77ac5a5e8",
+      "speakerId": "RYO_",
+      "sourceText": "What's this?",
+      "displayText": "What's this?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A001.wav",
+      "byteLength": 20780,
+      "sha256": "88a4a1c72222496179cade7922cf68bac368a2a7bf23854d7199502dcfbc9c24"
+    },
+    {
+      "voiceId": "0039A002",
+      "sourcePath": "VOICE/0039/0039A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7136,
+      "nativeSha256": "a6a4d3bfa3afcb53ff22f38ce3bfe126011f005d2d4dc3679f282dd925bdb492",
+      "speakerId": "RYO_",
+      "sourceText": "Come Over Guest House.",
+      "displayText": "Come Over Guest House.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 39
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A002.wav",
+      "byteLength": 39212,
+      "sha256": "79af425d8cc006288fff13d898b2e7f8fecc7dc1f17133b9975b73e44b77bace"
+    },
+    {
+      "voiceId": "0039A003",
+      "sourcePath": "VOICE/0039/0039A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3385,
+      "nativeSha256": "78365280b4296b6aa303036f0291445331896e26e255b1de33aecc1be7a6fb58",
+      "speakerId": "RYO_",
+      "sourceText": "Hello?",
+      "displayText": "Hello?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A003.wav",
+      "byteLength": 18476,
+      "sha256": "3a9b975ec08de34e6b93ea7c8a801384f7d1f1b4badf8521c95a3d6b5b21320e"
+    },
+    {
+      "voiceId": "0039A004",
+      "sourcePath": "VOICE/0039/0039A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 3403,
+      "nativeSha256": "fce60815b9edf8464af823afcdc022d35de2b2d75de972db0c6f2a8f5fe05d4d",
+      "speakerId": "RYO_",
+      "sourceText": "Who are you?",
+      "displayText": "Who are you?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A004.wav",
+      "byteLength": 18476,
+      "sha256": "ce06bba48a020fa84e744f965c823a1591a0d2db1196c74ace838d217e55dcc4"
+    },
+    {
+      "voiceId": "0039A005",
+      "sourcePath": "VOICE/0039/0039A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 5526,
+      "nativeSha256": "42caf35ead0348c36d8c322489ad0921fc4b52461d0884361717fbe452d602fb",
+      "speakerId": "RYO_",
+      "sourceText": "Man Mo Park?",
+      "displayText": "Man Mo Park?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A005.wav",
+      "byteLength": 29996,
+      "sha256": "8f42fdff41ac9a7d1c56b8659301614d40dfb5cefc517ea18a6d87dfaf33f953"
+    },
+    {
+      "voiceId": "0039A006",
+      "sourcePath": "VOICE/0039/0039A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 6325,
+      "nativeSha256": "1ca15f273e5d6704d77ec0d7e2c43ccb10b8d010e51ad05920da15aadc0db1f8",
+      "speakerId": "RYO_",
+      "sourceText": "Man Mo Park=@",
+      "displayText": "Man Mo Park...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A006.wav",
+      "byteLength": 34604,
+      "sha256": "5ddc47ff0a513289e378193398adb532c2f93e85968a1bb1000c192da7935545"
+    },
+    {
+      "voiceId": "0039A007",
+      "sourcePath": "VOICE/0039/0039A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 5904,
+      "nativeSha256": "3addf95f464298f928a6f3d51017961c36ef3832647e5fec3d69b42e461bc056",
+      "speakerId": "RYO_",
+      "sourceText": "Are you the caller?",
+      "displayText": "Are you the caller?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A007.wav",
+      "byteLength": 32300,
+      "sha256": "3f2fa5bbb32431cdec8342200dcdf29858e4dcff7f3f0885d32f5e69fe9198d7"
+    },
+    {
+      "voiceId": "0039A008",
+      "sourcePath": "VOICE/0039/0039A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 3409,
+      "nativeSha256": "5081f0fe6b58933355f7cf06d17be5c482956f6691ccffd2e85071b4a58816d4",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A008.wav",
+      "byteLength": 18476,
+      "sha256": "94e3456fb90b66caec30201b187604002a122732f21da34ad20c1542ac268976"
+    },
+    {
+      "voiceId": "0039A009",
+      "sourcePath": "VOICE/0039/0039A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 6742,
+      "nativeSha256": "dca4989941a177bc6901a295d8bd6ad065ba3897d2f0de8167e03a8755c043ca",
+      "speakerId": "RYO_",
+      "sourceText": "Why did you attack me?",
+      "displayText": "Why did you attack me?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A009.wav",
+      "byteLength": 36908,
+      "sha256": "dee31606078773fc84c6f7de044c8c01d317cf364b85941bea51f1da8952e50b"
+    },
+    {
+      "voiceId": "0039A011",
+      "sourcePath": "VOICE/0039/0039A011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A011.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 3458,
+      "nativeSha256": "4284667a144eed165804bae7875d9992888575dfd717c7a24a686660071e6f78",
+      "speakerId": "RYO_",
+      "sourceText": "What?",
+      "displayText": "What?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A011.wav",
+      "byteLength": 18476,
+      "sha256": "3af88801a78752426b9c1ab6ec1b4a3c9138090684e2d7fc01b6624587ffe36e"
+    },
+    {
+      "voiceId": "0039A012",
+      "sourcePath": "VOICE/0039/0039A012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A012.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 6274,
+      "nativeSha256": "21d5b05008e9965bb50faae2c6b6a4317eea931ffbfa39708cffdfb65919ece0",
+      "speakerId": "RYO_",
+      "sourceText": "Dou Jiang Diner?",
+      "displayText": "Dou Jiang Diner?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A012.wav",
+      "byteLength": 34604,
+      "sha256": "967b81906e5ec0a57627f2ef11cdee1dbbe69528591151bffafe46354f1b4784"
+    },
+    {
+      "voiceId": "0039A015",
+      "sourcePath": "VOICE/0039/0039A015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A015.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 6307,
+      "nativeSha256": "314cb4564b854b8f2c9ab538a15e755c0b6d426554b5d53d41e3f4ff7a0ea41c",
+      "speakerId": "RYO_",
+      "sourceText": "Dou Jiang Diner=@",
+      "displayText": "Dou Jiang Diner...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A015.wav",
+      "byteLength": 34604,
+      "sha256": "5d03b61f1c013cabb8fc5a3d50d766b5ddbe26fcca8d716958154c8350774d44"
+    },
+    {
+      "voiceId": "0039A017",
+      "sourcePath": "VOICE/0039/0039A017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A017.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 4226,
+      "nativeSha256": "79fa56ce5030cedd7f5e7a02f85b4f741d286edf3d2c2a2179712bea9d0739ab",
+      "speakerId": "RYO_",
+      "sourceText": "Where am I?",
+      "displayText": "Where am I?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A017.wav",
+      "byteLength": 23084,
+      "sha256": "4d784a8506f7078354d316c879e43a013f3243c5b9f53c7ea3f501624269df74"
+    },
+    {
+      "voiceId": "0039A018",
+      "sourcePath": "VOICE/0039/0039A018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A018.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 5863,
+      "nativeSha256": "9ff89ac40dbecbaadd00a169259fda2512b02b2c34f2bc5946b4fa5e30933af6",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A018.wav",
+      "byteLength": 32300,
+      "sha256": "fb3325d024b648ea53a8fb2cc6233109af43b22c51b9ff66e72b9426f531ff29"
+    },
+    {
+      "voiceId": "0039A019",
+      "sourcePath": "VOICE/0039/0039A019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A019.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 2174,
+      "nativeSha256": "b8bf67ad828ebd0516a64d85ba34d3478bcd7bdd9d8c77d53daa5ac84997615a",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A019.wav",
+      "byteLength": 11564,
+      "sha256": "86dc4f939128ce07823668d9c04240c3a1cdc77b851c9c284e2bc54b28c293cb"
+    },
+    {
+      "voiceId": "0039A020",
+      "sourcePath": "VOICE/0039/0039A020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A020.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 7138,
+      "nativeSha256": "a74178a7a537b8aa6222377fdee4cbe141d82196b6e1f9c8d549aa9c86ed92ea",
+      "speakerId": "RYO_",
+      "sourceText": "No. I can't.",
+      "displayText": "No. I can't.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A020.wav",
+      "byteLength": 39212,
+      "sha256": "6bf2781b9d0124d4332c758b194d40cae313365bd22435baf5d978c4a7bd0802"
+    },
+    {
+      "voiceId": "0039A021",
+      "sourcePath": "VOICE/0039/0039A021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A021.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 2934,
+      "nativeSha256": "9ee6ab65007798ece98d2dd788063e04f273bafcdb01fc0fe0381222b60c7260",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 30
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A021.wav",
+      "byteLength": 16172,
+      "sha256": "724ed11461971be042ddeaeaa4e33d078434f5580b7490dde28066d6a2150450"
+    },
+    {
+      "voiceId": "0039A033",
+      "sourcePath": "VOICE/0039/0039A033.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A033.ahx",
+      "nativeIndex": 27,
+      "nativeByteLength": 2958,
+      "nativeSha256": "8da4f856aafa9b5effa6b362fe5487d9d5525ba920fb5533606061edd074cbb8",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A033.wav",
+      "byteLength": 16172,
+      "sha256": "703e9b2eeca5ae70f25616d7840f637692320af12c9f7a8dd933c26d00253b8f"
+    },
+    {
+      "voiceId": "0039A034",
+      "sourcePath": "VOICE/0039/0039A034.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A034.ahx",
+      "nativeIndex": 28,
+      "nativeByteLength": 2186,
+      "nativeSha256": "1143c3ff64298a1db629023ee27f676e7ab7c710e2fe7477c4cdf52107005e7c",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A034.wav",
+      "byteLength": 11564,
+      "sha256": "f62c669bddde933cc9a87b98fe19728c5fdc8f5b1eeafaa6a07b6344319d8f4e"
+    },
+    {
+      "voiceId": "0039A035",
+      "sourcePath": "VOICE/0039/0039A035.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A035.ahx",
+      "nativeIndex": 29,
+      "nativeByteLength": 21894,
+      "nativeSha256": "182297604d2a2cc2f37a238bc0ed546c5af851fae728f0022212df92cd674fc7",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 55
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 30
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A035.wav",
+      "byteLength": 122156,
+      "sha256": "ae6a57d46dc3e3409bb71fe32c882db128dd86b854b58c727a4a95727a23141f"
+    },
+    {
+      "voiceId": "0039A036",
+      "sourcePath": "VOICE/0039/0039A036.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039A036.ahx",
+      "nativeIndex": 30,
+      "nativeByteLength": 3770,
+      "nativeSha256": "380e31cc9ae9dd459c9e399dc903409ceb8270a470806237de88239430307020",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039A036.wav",
+      "byteLength": 20780,
+      "sha256": "046455cb38f880b60ae503adbd863f8fae8493db104c4df35ab39f579f13fa87"
+    },
+    {
+      "voiceId": "0039B001",
+      "sourcePath": "VOICE/0039/0039B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039B001.ahx",
+      "nativeIndex": 33,
+      "nativeByteLength": 17028,
+      "nativeSha256": "1f407f7be3459f5856e3b5d3da8de36768e088730e35fad779a27fc01e07ef3d",
+      "speakerId": "TKM_",
+      "sourceText": "The guy who just left told me＆to hand it to you.",
+      "displayText": "The guy who just left told me\nto hand it to you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039B001.wav",
+      "byteLength": 94508,
+      "sha256": "025e1a89e366a45a5dd875675758d783e00c5b2bf1faa0536598097765562111"
+    },
+    {
+      "voiceId": "0039C001",
+      "sourcePath": "VOICE/0039/0039C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039C001.ahx",
+      "nativeIndex": 34,
+      "nativeByteLength": 13724,
+      "nativeSha256": "7e58fdf9a69af47fc99a48a13612c97b62901eeb706c8e167ffcf59c25ad9b44",
+      "speakerId": "TNZ_",
+      "sourceText": "Yes.＆The Come Over Guest House.",
+      "displayText": "Yes.\nThe Come Over Guest House.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039C001.wav",
+      "byteLength": 76076,
+      "sha256": "d85657fe5f21bc7f21c00d50b1c004756dbc72c2f1a3e8a50ab1fffb73794df8"
+    },
+    {
+      "voiceId": "0039C002",
+      "sourcePath": "VOICE/0039/0039C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039C002.ahx",
+      "nativeIndex": 35,
+      "nativeByteLength": 3792,
+      "nativeSha256": "7e33a69fa8dc1ff72a131e4a1825a4c38cfca5dc353c9708ab6b7cfb1952543f",
+      "speakerId": "TNZ_",
+      "sourceText": "Yes?",
+      "displayText": "Yes?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039C002.wav",
+      "byteLength": 20780,
+      "sha256": "67f428998866cbb4a10ec3d6237b686b84b2898a06012ecbca5eab307d22359d"
+    },
+    {
+      "voiceId": "0039C003",
+      "sourcePath": "VOICE/0039/0039C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039C003.ahx",
+      "nativeIndex": 36,
+      "nativeByteLength": 3755,
+      "nativeSha256": "1e1cd5a4d952abee0fe3322230aa6f6c90f6f6bd2b2c61e123f7e664d9f07c18",
+      "speakerId": "TNZ_",
+      "sourceText": "Yeah=@",
+      "displayText": "Yeah...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039C003.wav",
+      "byteLength": 20780,
+      "sha256": "b8b9d0f34c522d208f5db9167a37cb51106970c1037536c5edf75cdc83ee00a6"
+    },
+    {
+      "voiceId": "0039C004",
+      "sourcePath": "VOICE/0039/0039C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039C004.ahx",
+      "nativeIndex": 37,
+      "nativeByteLength": 7132,
+      "nativeSha256": "d1b5fdc6cf6176b975871d20dc84fbb876187225b4498469c9ee427afc02b83b",
+      "speakerId": "TNZ_",
+      "sourceText": "It's for you.",
+      "displayText": "It's for you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039C004.wav",
+      "byteLength": 39212,
+      "sha256": "0a9bdfb57327e3a45d707c85e21a1af823b0143b61becad92a6e1a9cfb3f6244"
+    },
+    {
+      "voiceId": "0039D001",
+      "sourcePath": "VOICE/0039/0039D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D001.ahx",
+      "nativeIndex": 39,
+      "nativeByteLength": 10410,
+      "nativeSha256": "cb8d9358193fbc6f69caeac067fd5aa25429d2fdca565f211e0f1cc087406e55",
+      "speakerId": "ANC_",
+      "sourceText": "I saw the Chawan Sign.",
+      "displayText": "I saw the Chawan Sign.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D001.wav",
+      "byteLength": 57644,
+      "sha256": "32e90b34a50d76dbc1a0a3db4969c323e1aab6b49fab4f73ea0f70c6db1d69c2"
+    },
+    {
+      "voiceId": "0039D002",
+      "sourcePath": "VOICE/0039/0039D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D002.ahx",
+      "nativeIndex": 40,
+      "nativeByteLength": 7558,
+      "nativeSha256": "c71cc609f66b1516bd39c48c88d4d2341bf45a467ca5fb7075218fbbfbac43d1",
+      "speakerId": "ANC_",
+      "sourceText": "Looking for Yuanda Zhu?",
+      "displayText": "Looking for Yuanda Zhu?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D002.wav",
+      "byteLength": 41516,
+      "sha256": "d1b52b70f627ac92819fbb22ec43257d34e9bf872eef531aafaa5673acc5acff"
+    },
+    {
+      "voiceId": "0039D003",
+      "sourcePath": "VOICE/0039/0039D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D003.ahx",
+      "nativeIndex": 41,
+      "nativeByteLength": 7918,
+      "nativeSha256": "b2caa220c4c9ee84847bf8fe95b1c69fbfd492e41336fe5176e245a6d4abcacb",
+      "speakerId": "ANC_",
+      "sourceText": "Yeah.＆Right now.",
+      "displayText": "Yeah.\nRight now.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D003.wav",
+      "byteLength": 43820,
+      "sha256": "e2bc824ab2d564af44630dd515af0b03ef6c851d9da8917fb5d45de12e65f268"
+    },
+    {
+      "voiceId": "0039D004",
+      "sourcePath": "VOICE/0039/0039D004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D004.ahx",
+      "nativeIndex": 42,
+      "nativeByteLength": 11658,
+      "nativeSha256": "01c8327d38d45eff0cafb8d85f5a3a40aa1631ceb3bb26790961ea275652e846",
+      "speakerId": "ANC_",
+      "sourceText": "Yeah.＆I was waiting for you.",
+      "displayText": "Yeah.\nI was waiting for you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D004.wav",
+      "byteLength": 64556,
+      "sha256": "165f32e7d94a6a24f37ed1e8e38d38a4e952418e7b999fff1caaee7a6720abd0"
+    },
+    {
+      "voiceId": "0039D006",
+      "sourcePath": "VOICE/0039/0039D006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D006.ahx",
+      "nativeIndex": 44,
+      "nativeByteLength": 5012,
+      "nativeSha256": "1186525877dd0992b57f7f8daea3d5c462b8330a79cd7f4a2a858c4f609c74c2",
+      "speakerId": "ANC_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D006.wav",
+      "byteLength": 27692,
+      "sha256": "9ce6294880c823b4fcfdb7415b663166f6a8645bb5e57d7a99fe18524cecdb39"
+    },
+    {
+      "voiceId": "0039D007",
+      "sourcePath": "VOICE/0039/0039D007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D007.ahx",
+      "nativeIndex": 45,
+      "nativeByteLength": 11717,
+      "nativeSha256": "195062592b8ceccccf0dadea59acc65660e97a21a23b901d557b039125a930a9",
+      "speakerId": "ANC_",
+      "sourceText": "We're looking for Yuanda Zhu, too.",
+      "displayText": "We're looking for Yuanda Zhu, too.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D007.wav",
+      "byteLength": 64556,
+      "sha256": "270f7a2d49c887456324f944e9078cf919a42f2f3ca8318a0902ae87f386a060"
+    },
+    {
+      "voiceId": "0039D008",
+      "sourcePath": "VOICE/0039/0039D008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D008.ahx",
+      "nativeIndex": 46,
+      "nativeByteLength": 18443,
+      "nativeSha256": "cba2b9cd7544be339d9c9f4a8ea00a8aca769aac3e0676902d287cb8cbfd9325",
+      "speakerId": "ANC_",
+      "sourceText": "Yuanda Zhu always made contact＆at the Dou Jiang Diner.",
+      "displayText": "Yuanda Zhu always made contact\nat the Dou Jiang Diner.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D008.wav",
+      "byteLength": 101420,
+      "sha256": "6473993f889241aa0016250cec57505c88145d0c95d91e60cdb2efcfdba7f0df"
+    },
+    {
+      "voiceId": "0039D009",
+      "sourcePath": "VOICE/0039/0039D009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D009.ahx",
+      "nativeIndex": 47,
+      "nativeByteLength": 12589,
+      "nativeSha256": "e36948968368fc4c69e5e87e9c2134ab7e9c8e9f44782a044cab048d26b59752",
+      "speakerId": "ANC_",
+      "sourceText": "But recently he hasn't shown up at all.",
+      "displayText": "But recently he hasn't shown up at all.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D009.wav",
+      "byteLength": 69164,
+      "sha256": "0f0fe746f841ca515dea08567b3b3a53dab4edcc0bcd2ee20f9f41831fe973d3"
+    },
+    {
+      "voiceId": "0039D010",
+      "sourcePath": "VOICE/0039/0039D010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D010.ahx",
+      "nativeIndex": 48,
+      "nativeByteLength": 11339,
+      "nativeSha256": "60ae597f84a8b3567a3e4faf959f12dfaa33e6683a5ec0513ac2d5ac2211db63",
+      "speakerId": "ANC_",
+      "sourceText": "We were on the lookout＆when we saw your sign.",
+      "displayText": "We were on the lookout\nwhen we saw your sign.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 26
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D010.wav",
+      "byteLength": 62252,
+      "sha256": "aa82a5e483fad4844857fc542a6fdd9a590d51d24d190b371e7fb1bb9c574e2f"
+    },
+    {
+      "voiceId": "0039D012",
+      "sourcePath": "VOICE/0039/0039D012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D012.ahx",
+      "nativeIndex": 49,
+      "nativeByteLength": 8896,
+      "nativeSha256": "6ca34f123376b89d92f21385261fda18b357c58e700a85fe618c54efd7b63a44",
+      "speakerId": "ANC_",
+      "sourceText": "It's in the Lucky Charm Qr.",
+      "displayText": "It's in the Lucky Charm Qr.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D012.wav",
+      "byteLength": 48428,
+      "sha256": "ad86ded24dd6b4b30de9bd09f27d63297f6f96250b05d9fbb974aa3737d2dc69"
+    },
+    {
+      "voiceId": "0039D013",
+      "sourcePath": "VOICE/0039/0039D013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D013.ahx",
+      "nativeIndex": 50,
+      "nativeByteLength": 20439,
+      "nativeSha256": "8867e89e2922479ac5b980f5467d6e4ff0725a5b8d2e2bed0bee91c6fde69c30",
+      "speakerId": "ANC_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 30
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 30
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D013.wav",
+      "byteLength": 112940,
+      "sha256": "6f9e778bfcc9d192c1717e261e0c88e0d9e06aca67599b7bcf17dc53e54967a8"
+    },
+    {
+      "voiceId": "0039D015",
+      "sourcePath": "VOICE/0039/0039D015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D015.ahx",
+      "nativeIndex": 51,
+      "nativeByteLength": 35144,
+      "nativeSha256": "2944edfcfa775a16267d0ee324f7c84f6562de5036e8268267d4d3228f005d41",
+      "speakerId": "ANC_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D015.wav",
+      "byteLength": 195884,
+      "sha256": "f4c6d0bb11e49e660ee2114c13af6ba044fef5bc6c082fc28f5e121074460d38"
+    },
+    {
+      "voiceId": "0039D016",
+      "sourcePath": "VOICE/0039/0039D016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D016.ahx",
+      "nativeIndex": 52,
+      "nativeByteLength": 7574,
+      "nativeSha256": "252eb75e75a163e0b7600e65fcdf0ee5fadfca3de7f7c9d073f16e7af335bd55",
+      "speakerId": "ANC_",
+      "sourceText": "Who the hell are you?",
+      "displayText": "Who the hell are you?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D016.wav",
+      "byteLength": 41516,
+      "sha256": "04411d1b86277a6f413ee0b02eb38fb991c502a20312567703ee43c67d271e17"
+    },
+    {
+      "voiceId": "0039D017",
+      "sourcePath": "VOICE/0039/0039D017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D017.ahx",
+      "nativeIndex": 53,
+      "nativeByteLength": 12114,
+      "nativeSha256": "487788aadf5fc0cee5dc8c04b502e8553904af682fee89f047b6d8afbba5f1c7",
+      "speakerId": "ANC_",
+      "sourceText": "You!",
+      "displayText": "You!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 28
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D017.wav",
+      "byteLength": 66860,
+      "sha256": "9c7af0598327b59ee0416b204a4abcd00c7f792455f064ea1f039b32d4226907"
+    },
+    {
+      "voiceId": "0039D020",
+      "sourcePath": "VOICE/0039/0039D020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D020.ahx",
+      "nativeIndex": 54,
+      "nativeByteLength": 13379,
+      "nativeSha256": "00a5ef0f18c495e74614ff0977a64a5ea4ad3ebe5f7ff586bbb04c92621a6c44",
+      "speakerId": "ANC_",
+      "sourceText": "Go to Man Mo Park＆in the Wise Men's Qr.",
+      "displayText": "Go to Man Mo Park\nin the Wise Men's Qr.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D020.wav",
+      "byteLength": 73772,
+      "sha256": "a5bceb9fae1bc61c8fb35ddf43f5f4cbb156e0a59827d9fe0c58e4f9eb591ef3"
+    },
+    {
+      "voiceId": "0039D021",
+      "sourcePath": "VOICE/0039/0039D021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D021.ahx",
+      "nativeIndex": 55,
+      "nativeByteLength": 12503,
+      "nativeSha256": "57f6284712b157cd81cc6bb4bdc91901fd06c09d4fde4d81df6cef3202105031",
+      "speakerId": "ANC_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D021.wav",
+      "byteLength": 69164,
+      "sha256": "b671d8e1e5eac2c7baa09965dd4473ed674a4882c0dea85495ef5eacc3cfc4d4"
+    },
+    {
+      "voiceId": "0039D022",
+      "sourcePath": "VOICE/0039/0039D022.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039D022.ahx",
+      "nativeIndex": 56,
+      "nativeByteLength": 4180,
+      "nativeSha256": "0d4a278efb5b9e8b8c0294b1b5ad507808a189198ce0b7234e409997c3e6b931",
+      "speakerId": "ANC_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039D022.wav",
+      "byteLength": 23084,
+      "sha256": "4532015425a6a7563d8eecdefcfb3a85abf6e2fe162a16ac8e4a2505efd15e64"
+    },
+    {
+      "voiceId": "0039E001",
+      "sourcePath": "VOICE/0039/0039E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039E001.ahx",
+      "nativeIndex": 63,
+      "nativeByteLength": 1741,
+      "nativeSha256": "4b80a38eaa34795f456d509c02a27bb5efc126492880e8b8a64aa889589b6877",
+      "speakerId": "CHR_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039E001.wav",
+      "byteLength": 9260,
+      "sha256": "9547cd2b726698e93a3e19646ed84b210e05a483073395d3678654877a23d47e"
+    },
+    {
+      "voiceId": "0039H001",
+      "sourcePath": "VOICE/0039/0039H001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H001.ahx",
+      "nativeIndex": 67,
+      "nativeByteLength": 5932,
+      "nativeSha256": "8dc2780db23406e0ef4bd8aecd2c153b602025a94f2d848e037ea2f9cf4d4daf",
+      "speakerId": "KUN_",
+      "sourceText": "You're conscious.",
+      "displayText": "You're conscious.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H001.wav",
+      "byteLength": 32300,
+      "sha256": "24c645a3088d78af52ec5df0de5495dec51a9a132cea1c5ddeedc2fb9194fe89"
+    },
+    {
+      "voiceId": "0039H002",
+      "sourcePath": "VOICE/0039/0039H002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H002.ahx",
+      "nativeIndex": 68,
+      "nativeByteLength": 7596,
+      "nativeSha256": "166b93bbf726fbf3ef2b0b5a65bb466bc3485c702d6b98a9552b801b8da60c63",
+      "speakerId": "KUN_",
+      "sourceText": "Master Tao's room.",
+      "displayText": "Master Tao's room.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H002.wav",
+      "byteLength": 41516,
+      "sha256": "56e1b1fd8f74d71522ac28f424fef51b89f6918517868ac2aa401d81cf36d48a"
+    },
+    {
+      "voiceId": "0039H003",
+      "sourcePath": "VOICE/0039/0039H003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H003.ahx",
+      "nativeIndex": 69,
+      "nativeByteLength": 4689,
+      "nativeSha256": "5561eaf72cb14513bff3d73a31f6ab5eb354f349ad0472b60c7a29cfe5a6b40e",
+      "speakerId": "KUN_",
+      "sourceText": "No, don't!",
+      "displayText": "No, don't!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H003.wav",
+      "byteLength": 25388,
+      "sha256": "a5b7a41e91b9bf4474543f021be3b074bb342738f11da5793682bff5ff8920ae"
+    },
+    {
+      "voiceId": "0039H004",
+      "sourcePath": "VOICE/0039/0039H004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H004.ahx",
+      "nativeIndex": 70,
+      "nativeByteLength": 5959,
+      "nativeSha256": "0f2cf4c8812728b70195fa7cf1892af8832409ff6958a9bdbdff927e588be0cb",
+      "speakerId": "KUN_",
+      "sourceText": "You shouldn't move yet.",
+      "displayText": "You shouldn't move yet.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H004.wav",
+      "byteLength": 32300,
+      "sha256": "0209ba0f9ac1b85671074cc9cc9169e05192c46786d7d0005b30317b8e683f9b"
+    },
+    {
+      "voiceId": "0039H006",
+      "sourcePath": "VOICE/0039/0039H006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H006.ahx",
+      "nativeIndex": 71,
+      "nativeByteLength": 4253,
+      "nativeSha256": "be73b71ff1701eec4d89ccd89f88039736350e74468615f8d25ba702d34a60cd",
+      "speakerId": "KUN_",
+      "sourceText": "Come on!",
+      "displayText": "Come on!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H006.wav",
+      "byteLength": 23084,
+      "sha256": "067d58ffbb69f8e700318664bc070ff0320dd2f7106894cfdff8859374697e4b"
+    },
+    {
+      "voiceId": "0039H007",
+      "sourcePath": "VOICE/0039/0039H007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H007.ahx",
+      "nativeIndex": 72,
+      "nativeByteLength": 7071,
+      "nativeSha256": "c63fe2917230c41829c803f47ca2eed93e8acbf704d1728d0c9987ee25e4652d",
+      "speakerId": "KUN_",
+      "sourceText": "Oh, I'm sorry.",
+      "displayText": "Oh, I'm sorry.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H007.wav",
+      "byteLength": 39212,
+      "sha256": "2cc164366de5a994aa8f0ef6c4d0cbaef6af6a3a6f5c3633d4410ce208a55d84"
+    },
+    {
+      "voiceId": "0039H008",
+      "sourcePath": "VOICE/0039/0039H008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H008.ahx",
+      "nativeIndex": 73,
+      "nativeByteLength": 13066,
+      "nativeSha256": "7c1e76fd5cb2f0662bb9ddc97ef9eaf1b49264e1d87fdb0b889156d9e44fcde9",
+      "speakerId": "KUN_",
+      "sourceText": "You're still hurt and not well.",
+      "displayText": "You're still hurt and not well.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H008.wav",
+      "byteLength": 71468,
+      "sha256": "ab2f5761bda92348da4b6049b1d4fb5b637eb17900e21e019c992c6595d71208"
+    },
+    {
+      "voiceId": "0039H009",
+      "sourcePath": "VOICE/0039/0039H009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H009.ahx",
+      "nativeIndex": 74,
+      "nativeByteLength": 11799,
+      "nativeSha256": "43139aad1462ffe797963191cac2873b80637546e5e9aa146921e85c7eb48a34",
+      "speakerId": "KUN_",
+      "sourceText": "You should rest for at least a day.",
+      "displayText": "You should rest for at least a day.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H009.wav",
+      "byteLength": 64556,
+      "sha256": "f20ae547f7dd44e30279083191f114b24ff2679df511e5de1fef1dbc56de3758"
+    },
+    {
+      "voiceId": "0039H010",
+      "sourcePath": "VOICE/0039/0039H010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H010.ahx",
+      "nativeIndex": 75,
+      "nativeByteLength": 2156,
+      "nativeSha256": "c11e1e26a391b01c0e976ef4082d91fd6cf601dbce007f38d45bbb68b3a22014",
+      "speakerId": "KUN_",
+      "sourceText": "Hey!",
+      "displayText": "Hey!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H010.wav",
+      "byteLength": 11564,
+      "sha256": "2596a28c1dfe62a39105ecbe6aa840933c09fdc948e86d6977083942891e538b"
+    },
+    {
+      "voiceId": "0039H011",
+      "sourcePath": "VOICE/0039/0039H011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H011.ahx",
+      "nativeIndex": 76,
+      "nativeByteLength": 3777,
+      "nativeSha256": "d27e6e3792974dc62e1a3a8fc78b55fc2be5ff7ecedcf18c249b2988e4d6e533",
+      "speakerId": "KUN_",
+      "sourceText": "Why?",
+      "displayText": "Why?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H011.wav",
+      "byteLength": 20780,
+      "sha256": "9d238e9a0ea95fa6e89fa7cbe279699f8237c8960cd7f35a5508eb314010f949"
+    },
+    {
+      "voiceId": "0039H012",
+      "sourcePath": "VOICE/0039/0039H012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H012.ahx",
+      "nativeIndex": 77,
+      "nativeByteLength": 5902,
+      "nativeSha256": "f776c950748e972fc286537e9cd636e1c67e3141f76dc2cbd1c340419a76e1ba",
+      "speakerId": "KUN_",
+      "sourceText": "Why must you=@",
+      "displayText": "Why must you...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H012.wav",
+      "byteLength": 32300,
+      "sha256": "288bdad1e20d68eb5eb7a157e2734f98c3f8e5d92f3b23ceb1d0488e11331375"
+    },
+    {
+      "voiceId": "0039H013",
+      "sourcePath": "VOICE/0039/0039H013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H013.ahx",
+      "nativeIndex": 78,
+      "nativeByteLength": 3410,
+      "nativeSha256": "7ee0789aeeaf39c0a8d2de6418c2e6b432ccc3b71b206169884575467041d06d",
+      "speakerId": "KUN_",
+      "sourceText": "You should=@",
+      "displayText": "You should...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H013.wav",
+      "byteLength": 18476,
+      "sha256": "8cca4a81db2e46653b48faa6c483392d92ce109176fa8a812391a1c8891bf642"
+    },
+    {
+      "voiceId": "0039H014",
+      "sourcePath": "VOICE/0039/0039H014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H014.ahx",
+      "nativeIndex": 79,
+      "nativeByteLength": 9711,
+      "nativeSha256": "71c086bbed0d4f62997bd643d633faef5de34acc8ff68fcb14dd1d7e3b5b9d01",
+      "speakerId": "KUN_",
+      "sourceText": "You should be more careful.",
+      "displayText": "You should be more careful.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H014.wav",
+      "byteLength": 53036,
+      "sha256": "f19bf9c94d303ea7486aca831ce7ac90dcc24ca7d88d37e3ac4a119c5b0a0d57"
+    },
+    {
+      "voiceId": "0039H015",
+      "sourcePath": "VOICE/0039/0039H015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H015.ahx",
+      "nativeIndex": 80,
+      "nativeByteLength": 4665,
+      "nativeSha256": "7a50d48fb4ffa4bc6bebb4db09fffd52f107fc5dd2d1f4a1426b6e7242a34885",
+      "speakerId": "KUN_",
+      "sourceText": "Please=@",
+      "displayText": "Please...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H015.wav",
+      "byteLength": 25388,
+      "sha256": "c5f153880fa163df18f9699992af675ed4715bf2f235a5dc456ae053a63825bf"
+    },
+    {
+      "voiceId": "0039H016",
+      "sourcePath": "VOICE/0039/0039H016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039H016.ahx",
+      "nativeIndex": 81,
+      "nativeByteLength": 5911,
+      "nativeSha256": "976431ff10b6314cd1891b0c6f2688431fc1fe604a2c5a16d39e47ed1ae758a5",
+      "speakerId": "KUN_",
+      "sourceText": "Because I=@",
+      "displayText": "Because I...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039H016.wav",
+      "byteLength": 32300,
+      "sha256": "3265484ed4a6bd3c7367cb4f286e71b8daa58eb255851e0002a8e3104b1af4af"
+    },
+    {
+      "voiceId": "0039J001",
+      "sourcePath": "VOICE/0039/0039J001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039J001.ahx",
+      "nativeIndex": 85,
+      "nativeByteLength": 15817,
+      "nativeSha256": "fd8e92a8b1e4a4c3433830baee5190e023f780cefe8cb3188fb70566041a8c35",
+      "speakerId": "HUR_",
+      "sourceText": "The guy who just left told me＆to hand it to you.",
+      "displayText": "The guy who just left told me\nto hand it to you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 32
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 33
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039J001.wav",
+      "byteLength": 87596,
+      "sha256": "131b792550a08b3607d835750fd0555afcf8419602e113da9802b4c88d019a9e"
+    },
+    {
+      "voiceId": "0039K001",
+      "sourcePath": "VOICE/0039/0039K001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0039.afs",
+      "nativeMember": "0039K001.ahx",
+      "nativeIndex": 86,
+      "nativeByteLength": 14595,
+      "nativeSha256": "cf5eb02fdf4e0af983ee7040de5161df4aa8581fa3e11dfeac8dd3891989afa5",
+      "speakerId": "CLY_",
+      "sourceText": "The guy who just left told me＆to hand it to you.",
+      "displayText": "The guy who just left told me\nto hand it to you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-chawan-sign/voice/0039K001.wav",
+      "byteLength": 80684,
+      "sha256": "68894a14420b877598a9cb6ba20e7c077ca4e5055cd3a492ffffcbbcf1a6020e"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "02060000",
+      "sourcePath": "SE/otsuka_SE/o_eri.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/02060000.wav",
+      "byteLength": 9772,
+      "sha256": "b6e00d346106f74f818265331c2ece8a0dcd4bf962c68cd6599e36151bd0726d"
+    },
+    {
+      "commandHex": "06050000",
+      "sourcePath": "SE/otsuka_SE/o_kinuz2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/06050000.wav",
+      "byteLength": 82804,
+      "sha256": "15bb3826fbf5195875e0d34c6b5e91dbbd4e3b09d008bf6321a53a3764a4abbe"
+    },
+    {
+      "commandHex": "09060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoket1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 25,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/09060000.wav",
+      "byteLength": 26204,
+      "sha256": "cf44e7a520d7f472b203fc10b90170aca069c8b432b986900fd0a2905e19dbf4"
+    },
+    {
+      "commandHex": "0e020000",
+      "sourcePath": "SE/otsuka_SE/wnkn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0011E000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 43,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/0e020000.wav",
+      "byteLength": 4380,
+      "sha256": "b456c89060d0def5165c369b200caafec3822c303ada8f8f2ccf5ed516d1a07f"
+    },
+    {
+      "commandHex": "0f020000",
+      "sourcePath": "SE/otsuka_SE/wnkn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0011E000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 44,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/0f020000.wav",
+      "byteLength": 3204,
+      "sha256": "3477510e7ab19ba84364e34dd1110fe1ef9d349bd29a3ebfd8f44ba58f42e3bf"
+    },
+    {
+      "commandHex": "14070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/14070000.wav",
+      "byteLength": 9612,
+      "sha256": "2a3eb287a32edd14d4e108960c78cb3eaf34b2b5068501a6409d63d4dd079d74"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "b11da6255e3db8c2b175ed69e2dcf88aaab168019bf60cc4d3d34d43e4bc733f"
+    },
+    {
+      "commandHex": "2e050000",
+      "sourcePath": "SE/otsuka_SE/shkn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0032A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/2e050000.wav",
+      "byteLength": 10964,
+      "sha256": "a2e21fe3bc117c3194a042a73cc48a7a52aec5bf95211bc8a63ccfb97fa83b3b"
+    },
+    {
+      "commandHex": "2f050000",
+      "sourcePath": "SE/otsuka_SE/shkn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0032A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 21,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/2f050000.wav",
+      "byteLength": 10964,
+      "sha256": "e4c042663fdb4f0ca9d1bbcf703d08a3118a95820dafcf816dfb279ca9727b5d"
+    },
+    {
+      "commandHex": "2f080000",
+      "sourcePath": "SE/nitta_SE/n_isucloth.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0076A000.SND",
+      "dtpkCommandHex": "aa1e1400",
+      "playbackId": 25,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/2f080000.wav",
+      "byteLength": 9348,
+      "sha256": "af665be3c7914a4631ed4b09a82c11020b814f7c5ce56c7563c58e2b19a16531"
+    },
+    {
+      "commandHex": "59050000",
+      "sourcePath": "SE/otsuka_SE/o_taore1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 21,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/59050000.wav",
+      "byteLength": 9204,
+      "sha256": "ac1324a9bf14dbd2f852c261c206c5e7cee019e2ff5bc592668a2c1c525ac3e0"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "1e88cdd9871151a82fd2d693d29c9fd0b1ef51a3851333dddcf5e59547bbeb4f"
+    },
+    {
+      "commandHex": "74020000",
+      "sourcePath": "SE/otsuka_SE/rabt01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/74020000.wav",
+      "byteLength": 4004,
+      "sha256": "a5e3ed368f491b3b67457d7fe9980e03a6251e53a4c951f49e2657bc0c74bd94"
+    },
+    {
+      "commandHex": "75020000",
+      "sourcePath": "SE/otsuka_SE/rabt02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/75020000.wav",
+      "byteLength": 3332,
+      "sha256": "6137d3cd8de68f921b1ed547316ef6d10603f4e1c617f94dc0c83fb117a4d76d"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 38,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/82000000.wav",
+      "byteLength": 11188,
+      "sha256": "645d270390905b206c088a4729d46a0170ec4cc43321723229ea1c818d54bf1f"
+    },
+    {
+      "commandHex": "85040000",
+      "sourcePath": "SE/otsuka_SE/n_rvoi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0015A020.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 8,
+      "sampleId": 9,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/85040000.wav",
+      "byteLength": 111524,
+      "sha256": "768aba07d1ceaf01a5a457645fd17f2a86b6cf525c7a25b48ba4269c7e4d5e08",
+      "nativeSegments": [
+        {
+          "playbackId": 8,
+          "sampleId": 9,
+          "sampleRate": 6000,
+          "byteLength": 40228,
+          "sha256": "4d1cdb5054948dce1a57903b105c566e84f97f445c4f64b582f526dc8c07b321"
+        },
+        {
+          "playbackId": 9,
+          "sampleId": 10,
+          "sampleRate": 6000,
+          "byteLength": 37604,
+          "sha256": "24014aa19be87cdc269a8ce1149fb699aaaa79b5a4659b4789f73e3ea76cc587"
+        },
+        {
+          "playbackId": 10,
+          "sampleId": 11,
+          "sampleRate": 6000,
+          "byteLength": 33780,
+          "sha256": "45b6e49025e7c99a80357c4c7d3f51d3e714bfc9969e656184abdd9a4db2c3b9"
+        }
+      ]
+    },
+    {
+      "commandHex": "8b020000",
+      "sourcePath": "SE/otsuka_SE/o_punch1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/8b020000.wav",
+      "byteLength": 16132,
+      "sha256": "97336eefd557875c8bae627d426db711b5ac8fed0957e263dd44a5fa793e827d"
+    },
+    {
+      "commandHex": "90030000",
+      "sourcePath": "SE/fumio_SE/f_down1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/90030000.wav",
+      "byteLength": 28132,
+      "sha256": "859b1058f22e200148f378456c7846a669da750b7a64766a577d53fbaf69c35f"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/otsuka_SE/rysn13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2800",
+      "playbackId": 40,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/93000000.wav",
+      "byteLength": 2076,
+      "sha256": "ea5687264e2bb1ad0078b151ca5b2826b2113a6b6042fa0ce053511e7a5c0dd6"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/Ryo_foot/rysn13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2800",
+      "playbackId": 40,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/93000000.wav",
+      "byteLength": 2076,
+      "sha256": "ea5687264e2bb1ad0078b151ca5b2826b2113a6b6042fa0ce053511e7a5c0dd6"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/otsuka_SE/rysn14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2900",
+      "playbackId": 41,
+      "sampleId": 46,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/94000000.wav",
+      "byteLength": 2164,
+      "sha256": "7f2c3f38d324ca530a4dc0be70487ec6f0694958bcc2cca664eb1092f4ef3787"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/Ryo_foot/rysn14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2900",
+      "playbackId": 41,
+      "sampleId": 46,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/94000000.wav",
+      "byteLength": 2164,
+      "sha256": "7f2c3f38d324ca530a4dc0be70487ec6f0694958bcc2cca664eb1092f4ef3787"
+    },
+    {
+      "commandHex": "96020000",
+      "sourcePath": "SE/New_Auth_door/doorcl.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0015A020.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 22,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/96020000.wav",
+      "byteLength": 20268,
+      "sha256": "2690b2273bb6fdd45ac52147402477d40e6e87848c38a62f7c96fc27a2430af7"
+    },
+    {
+      "commandHex": "9a020000",
+      "sourcePath": "SE/New_Auth_body/tsukamu1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0008A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 5,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/9a020000.wav",
+      "byteLength": 3700,
+      "sha256": "f9d99ba4e1e30db79840e0d0e8cf67adf7e48b37c12388befcd1d30ef784a627"
+    },
+    {
+      "commandHex": "9c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashisoto8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/9c070000.wav",
+      "byteLength": 11420,
+      "sha256": "b53897578ec1874397a0b70e8fc67a52091243c506fc0fc911aef0290a2c5865"
+    },
+    {
+      "commandHex": "b7060000",
+      "sourcePath": "SE/otsuka_SE/o_sabaki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/b7060000.wav",
+      "byteLength": 10532,
+      "sha256": "4f1bc78df7c18a1a164035b5d1ccd40ca02209825013a488e8737b9698ffd140"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2200",
+      "playbackId": 34,
+      "sampleId": 39,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/be040000.wav",
+      "byteLength": 10804,
+      "sha256": "04cba9f78049c6e011b1b4079932cd04b7756a4a68cf97be6421a7d12b80313f"
+    },
+    {
+      "commandHex": "d1060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoketout1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 26,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/d1060000.wav",
+      "byteLength": 28084,
+      "sha256": "71e81c4684070c745ac68fcb6fecfcd439899bbd4593d6feacff21ed394bc331"
+    },
+    {
+      "commandHex": "d4060000",
+      "sourcePath": "SE/otsuka_SE/o_stndup.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0068A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/d4060000.wav",
+      "byteLength": 50756,
+      "sha256": "7450e9ad001948a4abad6d1e17010a91ec815639b85a43b7857e210bd3b0749b"
+    },
+    {
+      "commandHex": "d5060000",
+      "sourcePath": "SE/otsuka_SE/sdoorop.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/d5060000.wav",
+      "byteLength": 20204,
+      "sha256": "6b11637d6771f7daf25e45682e5aedf16de8cec975b1baac1db992d848057f9d"
+    },
+    {
+      "commandHex": "dc0c0000",
+      "sourcePath": "SE/fumio_SE/f_punch1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e2f00",
+      "playbackId": 52,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/dc0c0000.wav",
+      "byteLength": 12388,
+      "sha256": "5c0efc699fa9b6fd4ea7717347ebb556070bc356fbb56329a51ac7a6bce7b6ff"
+    },
+    {
+      "commandHex": "dd010000",
+      "sourcePath": "SE/New_Auth_small_object/n_senpu.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0015A020.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 2,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/dd010000.wav",
+      "byteLength": 32116,
+      "sha256": "da0a1b19ffd55dc09449865f06d3c3592fb8bf3713d9327b1f0c38b9826f209a"
+    },
+    {
+      "commandHex": "dd0b0000",
+      "sourcePath": "SE/fumio_SE/f_bun02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0026A000.SND",
+      "dtpkCommandHex": "a9201000",
+      "playbackId": 20,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/dd0b0000.wav",
+      "byteLength": 24300,
+      "sha256": "e7a8d00e3bfaae76c42f2ab5f8bcc2bdbd2cc23c284e03f50bc3695c7b1aa1f2"
+    },
+    {
+      "commandHex": "df060000",
+      "sourcePath": "SE/otsuka_SE/o_paper2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/df060000.wav",
+      "byteLength": 12388,
+      "sha256": "cfaf2ea9d508ce5799411ef90c5faed121240616bd3d1c61dd1d955e9969e2c0"
+    },
+    {
+      "commandHex": "e0060000",
+      "sourcePath": "SE/otsuka_SE/o_telbell.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 20,
+      "sampleId": 34,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e0060000.wav",
+      "byteLength": 122132,
+      "sha256": "03346136926fd36b0e289a8f518fd8410c71c5655e62ea47e5d6c7f46ecdf72e"
+    },
+    {
+      "commandHex": "e1060000",
+      "sourcePath": "SE/otsuka_SE/o_teloku.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 21,
+      "sampleId": 35,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e1060000.wav",
+      "byteLength": 31228,
+      "sha256": "a020983f4b10250461cd79665016f6a6c7eb34a6551ce6ac5a43a9e497e164e6"
+    },
+    {
+      "commandHex": "e2060000",
+      "sourcePath": "SE/otsuka_SE/o_telpuu.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 22,
+      "sampleId": 36,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e2060000.wav",
+      "byteLength": 96540,
+      "sha256": "b5c17b4166977a99c15210ae39ed6826dc8a7945f5286158ab1ebba0bf401ca8"
+    },
+    {
+      "commandHex": "e3060000",
+      "sourcePath": "SE/otsuka_SE/o_teltoru.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 23,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e3060000.wav",
+      "byteLength": 9060,
+      "sha256": "d6ec14332c94cd1c9a9569c44de203bb588fdfbe1d49b6af049a465cafcde241"
+    },
+    {
+      "commandHex": "e4010000",
+      "sourcePath": "SE/New_Auth_door/doorop.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0015A020.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 23,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e4010000.wav",
+      "byteLength": 28788,
+      "sha256": "835f09e1b0cddef56bb063106302ab76ec7c96e3a67eaa298c28440023a169a0"
+    },
+    {
+      "commandHex": "e4060000",
+      "sourcePath": "SE/otsuka_SE/hdoorop.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 24,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e4060000.wav",
+      "byteLength": 40740,
+      "sha256": "5aaa0435a2293155311cf34f65ded511e4467cba2d5a48f7d6b8aca9a63304d2"
+    },
+    {
+      "commandHex": "e5060000",
+      "sourcePath": "SE/otsuka_SE/n_rvoi1_7.aiff",
+      "unavailable": true,
+      "unavailableReason": "Shenmue II sound command e5060000 (SE/otsuka_SE/n_rvoi1_7.aiff) was not found in any Disc 1 SCENE/01/SOUND/*.SND or MISC/SYSTEM1.SND SGTS bank.",
+      "evidence": "play/assets/shenmue2/chawan-sign/manifest.json"
+    },
+    {
+      "commandHex": "e6060000",
+      "sourcePath": "SE/otsuka_SE/o_woodpipe.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 26,
+      "sampleId": 38,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e6060000.wav",
+      "byteLength": 28684,
+      "sha256": "7706d796f08ee9a49b754caba572bd93d347de3b1787c1b3d0021a7bf54c6c00"
+    },
+    {
+      "commandHex": "e7060000",
+      "sourcePath": "SE/otsuka_SE/o_shime.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e7060000.wav",
+      "byteLength": 13396,
+      "sha256": "65331296e1a8d4be80895e216f89a696d605ca730bab06f20c472f5985cdf3d0"
+    },
+    {
+      "commandHex": "e8060000",
+      "sourcePath": "SE/otsuka_SE/o_hizatsuki.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 30,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e8060000.wav",
+      "byteLength": 13852,
+      "sha256": "0e09b0a5fd5921c7df7545f2c6c969466d3a6343e23c05e41036e56114a4e836"
+    },
+    {
+      "commandHex": "e9060000",
+      "sourcePath": "SE/otsuka_SE/o_buraa2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0039A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 35,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/e9060000.wav",
+      "byteLength": 30500,
+      "sha256": "4cc827baacddd91bd9a69f513e7d1c7a2e86b9244c47d4f79a16ccac5c2c70f9"
+    },
+    {
+      "commandHex": "f1050000",
+      "sourcePath": "SE/otsuka_SE/o_oyajiisu.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0010A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f1050000.wav",
+      "byteLength": 13484,
+      "sha256": "510f975d50864a2330430a0a6c99bcc18416c8059ff9fd5fba09e98ea9a58675"
+    },
+    {
+      "commandHex": "f2050000",
+      "sourcePath": "SE/otsuka_SE/o_oyajitatsu.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 25,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f2050000.wav",
+      "byteLength": 19548,
+      "sha256": "e4728947103910843c52ac2093837b44392168410b72f2f6e8d9e8ca73d63e6d"
+    },
+    {
+      "commandHex": "f6080000",
+      "sourcePath": "SE/miyamoto_SE/m_kun_foot_l1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0146A000.SND",
+      "dtpkCommandHex": "a9001100",
+      "playbackId": 17,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f6080000.wav",
+      "byteLength": 9660,
+      "sha256": "6b2fa0327c4de3c4349eb5296001cb06813686c94f8ec188a63e55cf30aae126"
+    },
+    {
+      "commandHex": "f7080000",
+      "sourcePath": "SE/miyamoto_SE/m_kun_foot_l2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0146A000.SND",
+      "dtpkCommandHex": "a9001200",
+      "playbackId": 18,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f7080000.wav",
+      "byteLength": 9868,
+      "sha256": "4bedccdb6fe5654a781bc9e8c4d6276d46daeafc4d9e7e7701f7fdb899aa1346"
+    },
+    {
+      "commandHex": "f8080000",
+      "sourcePath": "SE/miyamoto_SE/m_kun_foot_l3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0146A000.SND",
+      "dtpkCommandHex": "a9001300",
+      "playbackId": 19,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f8080000.wav",
+      "byteLength": 9380,
+      "sha256": "9259d59668a95d0ca5cefaca99202728353ae85cfbcb2e12467f8238d80c5d40"
+    },
+    {
+      "commandHex": "f9050000",
+      "sourcePath": "SE/otsuka_SE/o_paper1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0032A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f9050000.wav",
+      "byteLength": 17836,
+      "sha256": "d6066ca05d6540152c322dec7820dfad56b7135d589bc0e89e07193627396b1c"
+    },
+    {
+      "commandHex": "f9080000",
+      "sourcePath": "SE/miyamoto_SE/m_kun_foot_r1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0146A000.SND",
+      "dtpkCommandHex": "a9001400",
+      "playbackId": 20,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-chawan-sign/sfx/f9080000.wav",
+      "byteLength": 8692,
+      "sha256": "ab175ae13da7fcbcc2ca79376c01ba938cb8116785afd681bc08ca4de95efa3c"
+    }
+  ]
+}

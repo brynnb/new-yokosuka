@@ -1,0 +1,5350 @@
+{
+  "format": "new-yokosuka-shenmue2-doors-v1",
+  "sources": {
+    "doorDat": {
+      "path": "data/MISC/DOORDAT1.BIN",
+      "sha256": "c5b41533188c9f4c4f10ea692b636f4cb47f9e7d0ccc08a668557fcc5665b27e",
+      "byteLength": 3968
+    },
+    "doorTbl": {
+      "path": "data/MISC/DOORTBL1.BIN",
+      "sha256": "91d09c2f58a35df63260334270299475864cc5368197d79049137d3d4b51cff4",
+      "byteLength": 5508
+    }
+  },
+  "summary": {
+    "doorDatAreaCount": 31,
+    "doorDatRecordCount": 110,
+    "doorTblAreaCount": 31,
+    "doorTblRecordCount": 189,
+    "lockConditionCount": 14,
+    "uniqueClosingTimes": [
+      0,
+      1800,
+      1900,
+      2000,
+      2100,
+      2200,
+      2300,
+      2400
+    ],
+    "uniqueOpenModes": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "doorDat": {
+    "switchTableOffset": "0x0308",
+    "areas": [
+      {
+        "areaCode": "AK00",
+        "tableOffset": "0x0730",
+        "recordCount": 8,
+        "records": [
+          {
+            "fileOffset": "0x0730",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 98,
+            "destinationArea": "AKS0",
+            "destinationEntry": 1,
+            "primaryDoorId": 5,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              5
+            ]
+          },
+          {
+            "fileOffset": "0x0740",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 91,
+            "destinationArea": "AKS1",
+            "destinationEntry": 1,
+            "primaryDoorId": 18,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              18
+            ]
+          },
+          {
+            "fileOffset": "0x0750",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 92,
+            "destinationArea": "AKB0",
+            "destinationEntry": 1,
+            "primaryDoorId": 7,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              7
+            ]
+          },
+          {
+            "fileOffset": "0x0760",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 90,
+            "destinationArea": "AKY0",
+            "destinationEntry": 1,
+            "primaryDoorId": 24,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              24
+            ]
+          },
+          {
+            "fileOffset": "0x0770",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 93,
+            "destinationArea": "AKT0",
+            "destinationEntry": 1,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              10
+            ]
+          },
+          {
+            "fileOffset": "0x0780",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 96,
+            "destinationArea": "AKT3",
+            "destinationEntry": 1,
+            "primaryDoorId": 13,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              13
+            ]
+          },
+          {
+            "fileOffset": "0x0790",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 95,
+            "destinationArea": "AKT2",
+            "destinationEntry": 1,
+            "primaryDoorId": 12,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              12
+            ]
+          },
+          {
+            "fileOffset": "0x07a0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 89,
+            "destinationArea": "AKA3",
+            "destinationEntry": 1,
+            "primaryDoorId": 14,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKA3",
+        "tableOffset": "0x07c0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x07c0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AK00",
+            "destinationEntry": 89,
+            "primaryDoorId": 14,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT3",
+        "tableOffset": "0x07e0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x07e0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AK00",
+            "destinationEntry": 96,
+            "primaryDoorId": 13,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT2",
+        "tableOffset": "0x0800",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0800",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AK00",
+            "destinationEntry": 95,
+            "primaryDoorId": 12,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT0",
+        "tableOffset": "0x0820",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0820",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AK00",
+            "destinationEntry": 93,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              10
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKY0",
+        "tableOffset": "0x0840",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0840",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "AK00",
+            "destinationEntry": 90,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKS0",
+        "tableOffset": "0x0860",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0860",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AK00",
+            "destinationEntry": 98,
+            "primaryDoorId": 5,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKS1",
+        "tableOffset": "0x0880",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0880",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "AK00",
+            "destinationEntry": 91,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AR02",
+        "tableOffset": "0x08a0",
+        "recordCount": 7,
+        "records": [
+          {
+            "fileOffset": "0x08a0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 90,
+            "destinationArea": "ARM0",
+            "destinationEntry": 1,
+            "primaryDoorId": 4,
+            "secondaryDoorId": 5,
+            "doorIds": [
+              4,
+              5
+            ]
+          },
+          {
+            "fileOffset": "0x08b0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 88,
+            "destinationArea": "ARA0",
+            "destinationEntry": 1,
+            "primaryDoorId": 20,
+            "secondaryDoorId": 21,
+            "doorIds": [
+              20,
+              21
+            ]
+          },
+          {
+            "fileOffset": "0x08c0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 89,
+            "destinationArea": "ARC0",
+            "destinationEntry": 1,
+            "primaryDoorId": 2,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              2
+            ]
+          },
+          {
+            "fileOffset": "0x08d0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 31,
+            "destinationArea": "ART0",
+            "destinationEntry": 1,
+            "primaryDoorId": 8,
+            "secondaryDoorId": 9,
+            "doorIds": [
+              8,
+              9
+            ]
+          },
+          {
+            "fileOffset": "0x08e0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 32,
+            "destinationArea": "ARP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 6,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              6
+            ]
+          },
+          {
+            "fileOffset": "0x08f0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 95,
+            "destinationArea": "ARZ0",
+            "destinationEntry": 1,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 11,
+            "doorIds": [
+              10,
+              11
+            ]
+          },
+          {
+            "fileOffset": "0x0900",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "AB00",
+            "destinationEntry": 1,
+            "primaryDoorId": 23,
+            "secondaryDoorId": 24,
+            "doorIds": [
+              23,
+              24
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AR03",
+        "tableOffset": "0x08a0",
+        "recordCount": 7,
+        "records": [
+          {
+            "fileOffset": "0x08a0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 90,
+            "destinationArea": "ARM0",
+            "destinationEntry": 1,
+            "primaryDoorId": 4,
+            "secondaryDoorId": 5,
+            "doorIds": [
+              4,
+              5
+            ]
+          },
+          {
+            "fileOffset": "0x08b0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 88,
+            "destinationArea": "ARA0",
+            "destinationEntry": 1,
+            "primaryDoorId": 20,
+            "secondaryDoorId": 21,
+            "doorIds": [
+              20,
+              21
+            ]
+          },
+          {
+            "fileOffset": "0x08c0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 89,
+            "destinationArea": "ARC0",
+            "destinationEntry": 1,
+            "primaryDoorId": 2,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              2
+            ]
+          },
+          {
+            "fileOffset": "0x08d0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 31,
+            "destinationArea": "ART0",
+            "destinationEntry": 1,
+            "primaryDoorId": 8,
+            "secondaryDoorId": 9,
+            "doorIds": [
+              8,
+              9
+            ]
+          },
+          {
+            "fileOffset": "0x08e0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 32,
+            "destinationArea": "ARP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 6,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              6
+            ]
+          },
+          {
+            "fileOffset": "0x08f0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 95,
+            "destinationArea": "ARZ0",
+            "destinationEntry": 1,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 11,
+            "doorIds": [
+              10,
+              11
+            ]
+          },
+          {
+            "fileOffset": "0x0900",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "AB00",
+            "destinationEntry": 1,
+            "primaryDoorId": 23,
+            "secondaryDoorId": 24,
+            "doorIds": [
+              23,
+              24
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARA0",
+        "tableOffset": "0x0920",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0920",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AR02",
+            "destinationEntry": 88,
+            "primaryDoorId": 20,
+            "secondaryDoorId": 21,
+            "doorIds": [
+              20,
+              21
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARC0",
+        "tableOffset": "0x0940",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0940",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AR02",
+            "destinationEntry": 89,
+            "primaryDoorId": 2,
+            "secondaryDoorId": 3,
+            "doorIds": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARM0",
+        "tableOffset": "0x0960",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0960",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AR02",
+            "destinationEntry": 90,
+            "primaryDoorId": 4,
+            "secondaryDoorId": 5,
+            "doorIds": [
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARZ0",
+        "tableOffset": "0x0980",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0980",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "AR03",
+            "destinationEntry": 95,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 11,
+            "doorIds": [
+              10,
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WB00",
+        "tableOffset": "0x09a0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x09a0",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WBS2",
+            "destinationEntry": 1,
+            "primaryDoorId": 7,
+            "secondaryDoorId": 8,
+            "doorIds": [
+              7,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WE00",
+        "tableOffset": "0x09c0",
+        "recordCount": 11,
+        "records": [
+          {
+            "fileOffset": "0x09c0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 80,
+            "destinationArea": "WEA1",
+            "destinationEntry": 1,
+            "primaryDoorId": 36,
+            "secondaryDoorId": 37,
+            "doorIds": [
+              36,
+              37
+            ]
+          },
+          {
+            "fileOffset": "0x09d0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 91,
+            "destinationArea": "WER0",
+            "destinationEntry": 1,
+            "primaryDoorId": 11,
+            "secondaryDoorId": 12,
+            "doorIds": [
+              11,
+              12
+            ]
+          },
+          {
+            "fileOffset": "0x09e0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 92,
+            "destinationArea": "WEH0",
+            "destinationEntry": 1,
+            "primaryDoorId": 9,
+            "secondaryDoorId": 10,
+            "doorIds": [
+              9,
+              10
+            ]
+          },
+          {
+            "fileOffset": "0x09f0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 93,
+            "destinationArea": "WEG0",
+            "destinationEntry": 1,
+            "primaryDoorId": 34,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              34
+            ]
+          },
+          {
+            "fileOffset": "0x0a00",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 94,
+            "destinationArea": "WEA0",
+            "destinationEntry": 1,
+            "primaryDoorId": 5,
+            "secondaryDoorId": 6,
+            "doorIds": [
+              5,
+              6
+            ]
+          },
+          {
+            "fileOffset": "0x0a10",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 81,
+            "destinationArea": "WEIC",
+            "destinationEntry": 1,
+            "primaryDoorId": 21,
+            "secondaryDoorId": 22,
+            "doorIds": [
+              21,
+              22
+            ]
+          },
+          {
+            "fileOffset": "0x0a20",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 82,
+            "destinationArea": "WECF",
+            "destinationEntry": 1,
+            "primaryDoorId": 19,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              19
+            ]
+          },
+          {
+            "fileOffset": "0x0a30",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 88,
+            "destinationArea": "WET0",
+            "destinationEntry": 1,
+            "primaryDoorId": 15,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              15
+            ]
+          },
+          {
+            "fileOffset": "0x0a40",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 78,
+            "destinationArea": "WEM1",
+            "destinationEntry": 1,
+            "primaryDoorId": 38,
+            "secondaryDoorId": 39,
+            "doorIds": [
+              38,
+              39
+            ]
+          },
+          {
+            "fileOffset": "0x0a50",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 79,
+            "destinationArea": "WES1",
+            "destinationEntry": 1,
+            "primaryDoorId": 25,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              25
+            ]
+          },
+          {
+            "fileOffset": "0x0a60",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WESM",
+            "destinationEntry": 1,
+            "primaryDoorId": 40,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              40
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WET0",
+        "tableOffset": "0x0a80",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0a80",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 88,
+            "primaryDoorId": 15,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WESM",
+        "tableOffset": "0x0aa0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0aa0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 77,
+            "primaryDoorId": 40,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              40
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WEM1",
+        "tableOffset": "0x0ac0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0ac0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 78,
+            "primaryDoorId": 38,
+            "secondaryDoorId": 39,
+            "doorIds": [
+              38,
+              39
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WES1",
+        "tableOffset": "0x0ae0",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0ae0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 79,
+            "primaryDoorId": 25,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              25
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WEG0",
+        "tableOffset": "0x0b00",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0b00",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 93,
+            "primaryDoorId": 34,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              34
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WECF",
+        "tableOffset": "0x0b20",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0b20",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WE00",
+            "destinationEntry": 82,
+            "primaryDoorId": 19,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              19
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WK00",
+        "tableOffset": "0x0b40",
+        "recordCount": 3,
+        "records": [
+          {
+            "fileOffset": "0x0b40",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 97,
+            "destinationArea": "WKA0",
+            "destinationEntry": 1,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              1
+            ]
+          },
+          {
+            "fileOffset": "0x0b50",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WKP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 19,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              19
+            ]
+          },
+          {
+            "fileOffset": "0x0b60",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WKP1",
+            "destinationEntry": 1,
+            "primaryDoorId": 23,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              23
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WKA0",
+        "tableOffset": "0x0b80",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0b80",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WK00",
+            "destinationEntry": 97,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WN00",
+        "tableOffset": "0x0ba0",
+        "recordCount": 20,
+        "records": [
+          {
+            "fileOffset": "0x0ba0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 76,
+            "destinationArea": "WND0",
+            "destinationEntry": 1,
+            "primaryDoorId": 20,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              20
+            ]
+          },
+          {
+            "fileOffset": "0x0bb0",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WNDA",
+            "destinationEntry": 1,
+            "primaryDoorId": 70,
+            "secondaryDoorId": 81,
+            "doorIds": [
+              70,
+              81
+            ]
+          },
+          {
+            "fileOffset": "0x0bc0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 51,
+            "destinationArea": "WNN0",
+            "destinationEntry": 1,
+            "primaryDoorId": 62,
+            "secondaryDoorId": 63,
+            "doorIds": [
+              62,
+              63
+            ]
+          },
+          {
+            "fileOffset": "0x0bd0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 63,
+            "destinationArea": "WNN1",
+            "destinationEntry": 1,
+            "primaryDoorId": 66,
+            "secondaryDoorId": 67,
+            "doorIds": [
+              66,
+              67
+            ]
+          },
+          {
+            "fileOffset": "0x0be0",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WNC0",
+            "destinationEntry": 1,
+            "primaryDoorId": 18,
+            "secondaryDoorId": 80,
+            "doorIds": [
+              18,
+              80
+            ]
+          },
+          {
+            "fileOffset": "0x0bf0",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WNS4",
+            "destinationEntry": 1,
+            "primaryDoorId": 29,
+            "secondaryDoorId": 83,
+            "doorIds": [
+              29,
+              83
+            ]
+          },
+          {
+            "fileOffset": "0x0c00",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 56,
+            "destinationArea": "WNS5",
+            "destinationEntry": 1,
+            "primaryDoorId": 31,
+            "secondaryDoorId": 84,
+            "doorIds": [
+              31,
+              84
+            ]
+          },
+          {
+            "fileOffset": "0x0c10",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 64,
+            "destinationArea": "WNT0",
+            "destinationEntry": 1,
+            "primaryDoorId": 24,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              24
+            ]
+          },
+          {
+            "fileOffset": "0x0c20",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 61,
+            "destinationArea": "WNUR",
+            "destinationEntry": 1,
+            "primaryDoorId": 27,
+            "secondaryDoorId": 82,
+            "doorIds": [
+              27,
+              82
+            ]
+          },
+          {
+            "fileOffset": "0x0c30",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 92,
+            "destinationArea": "WNX7",
+            "destinationEntry": 1,
+            "primaryDoorId": 38,
+            "secondaryDoorId": 39,
+            "doorIds": [
+              38,
+              39
+            ]
+          },
+          {
+            "fileOffset": "0x0c40",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 91,
+            "destinationArea": "WNX8",
+            "destinationEntry": 1,
+            "primaryDoorId": 42,
+            "secondaryDoorId": 43,
+            "doorIds": [
+              42,
+              43
+            ]
+          },
+          {
+            "fileOffset": "0x0c50",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 90,
+            "destinationArea": "WNX9",
+            "destinationEntry": 1,
+            "primaryDoorId": 46,
+            "secondaryDoorId": 47,
+            "doorIds": [
+              46,
+              47
+            ]
+          },
+          {
+            "fileOffset": "0x0c60",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 85,
+            "destinationArea": "WNXE",
+            "destinationEntry": 1,
+            "primaryDoorId": 2,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              2
+            ]
+          },
+          {
+            "fileOffset": "0x0c70",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 84,
+            "destinationArea": "WNXF",
+            "destinationEntry": 1,
+            "primaryDoorId": 6,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              6
+            ]
+          },
+          {
+            "fileOffset": "0x0c80",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 83,
+            "destinationArea": "WNXG",
+            "destinationEntry": 1,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              10
+            ]
+          },
+          {
+            "fileOffset": "0x0c90",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 82,
+            "destinationArea": "WNXH",
+            "destinationEntry": 1,
+            "primaryDoorId": 14,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              14
+            ]
+          },
+          {
+            "fileOffset": "0x0ca0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 81,
+            "destinationArea": "WNXJ",
+            "destinationEntry": 1,
+            "primaryDoorId": 50,
+            "secondaryDoorId": 51,
+            "doorIds": [
+              50,
+              51
+            ]
+          },
+          {
+            "fileOffset": "0x0cb0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 80,
+            "destinationArea": "WNXK",
+            "destinationEntry": 1,
+            "primaryDoorId": 54,
+            "secondaryDoorId": 55,
+            "doorIds": [
+              54,
+              55
+            ]
+          },
+          {
+            "fileOffset": "0x0cc0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 79,
+            "destinationArea": "WNXL",
+            "destinationEntry": 1,
+            "primaryDoorId": 58,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              58
+            ]
+          },
+          {
+            "fileOffset": "0x0cd0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 99,
+            "destinationArea": "WNXM",
+            "destinationEntry": 1,
+            "primaryDoorId": 60,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              60
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WR00",
+        "tableOffset": "0x0cf0",
+        "recordCount": 3,
+        "records": [
+          {
+            "fileOffset": "0x0cf0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 89,
+            "destinationArea": "WRP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 2,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              2
+            ]
+          },
+          {
+            "fileOffset": "0x0d00",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 88,
+            "destinationArea": "WRS2",
+            "destinationEntry": 1,
+            "primaryDoorId": 4,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              4
+            ]
+          },
+          {
+            "fileOffset": "0x0d10",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WRS1",
+            "destinationEntry": 1,
+            "primaryDoorId": 3,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WRS2",
+        "tableOffset": "0x0d30",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0d30",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WR00",
+            "destinationEntry": 88,
+            "primaryDoorId": 4,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WS00",
+        "tableOffset": "0x0d50",
+        "recordCount": 11,
+        "records": [
+          {
+            "fileOffset": "0x0d50",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 77,
+            "destinationArea": "WSY0",
+            "destinationEntry": 1,
+            "primaryDoorId": 14,
+            "secondaryDoorId": 15,
+            "doorIds": [
+              14,
+              15
+            ]
+          },
+          {
+            "fileOffset": "0x0d60",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 78,
+            "destinationArea": "WSY0",
+            "destinationEntry": 0,
+            "primaryDoorId": 0,
+            "secondaryDoorId": 0,
+            "doorIds": []
+          },
+          {
+            "fileOffset": "0x0d70",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 79,
+            "destinationArea": "WSY0",
+            "destinationEntry": 0,
+            "primaryDoorId": 0,
+            "secondaryDoorId": 0,
+            "doorIds": []
+          },
+          {
+            "fileOffset": "0x0d80",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 82,
+            "destinationArea": "WSS0",
+            "destinationEntry": 1,
+            "primaryDoorId": 10,
+            "secondaryDoorId": 11,
+            "doorIds": [
+              10,
+              11
+            ]
+          },
+          {
+            "fileOffset": "0x0d90",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 70,
+            "destinationArea": "WSS1",
+            "destinationEntry": 1,
+            "primaryDoorId": 27,
+            "secondaryDoorId": 42,
+            "doorIds": [
+              27,
+              42
+            ]
+          },
+          {
+            "fileOffset": "0x0da0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 60,
+            "destinationArea": "WSS2",
+            "destinationEntry": 1,
+            "primaryDoorId": 33,
+            "secondaryDoorId": 34,
+            "doorIds": [
+              33,
+              34
+            ]
+          },
+          {
+            "fileOffset": "0x0db0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 61,
+            "destinationArea": "WSS3",
+            "destinationEntry": 1,
+            "primaryDoorId": 35,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              35
+            ]
+          },
+          {
+            "fileOffset": "0x0dc0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 62,
+            "destinationArea": "WSS4",
+            "destinationEntry": 1,
+            "primaryDoorId": 37,
+            "secondaryDoorId": 44,
+            "doorIds": [
+              37,
+              44
+            ]
+          },
+          {
+            "fileOffset": "0x0dd0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 63,
+            "destinationArea": "WSS5",
+            "destinationEntry": 1,
+            "primaryDoorId": 39,
+            "secondaryDoorId": 45,
+            "doorIds": [
+              39,
+              45
+            ]
+          },
+          {
+            "fileOffset": "0x0de0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 74,
+            "destinationArea": "WSUR",
+            "destinationEntry": 1,
+            "primaryDoorId": 25,
+            "secondaryDoorId": 41,
+            "doorIds": [
+              25,
+              41
+            ]
+          },
+          {
+            "fileOffset": "0x0df0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 83,
+            "destinationArea": "WSP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 6,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WSY0",
+        "tableOffset": "0x0e10",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0e10",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WS00",
+            "destinationEntry": 79,
+            "primaryDoorId": 14,
+            "secondaryDoorId": 15,
+            "doorIds": [
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WT00",
+        "tableOffset": "0x0e30",
+        "recordCount": 18,
+        "records": [
+          {
+            "fileOffset": "0x0e30",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 73,
+            "destinationArea": "WTK0",
+            "destinationEntry": 1,
+            "primaryDoorId": 40,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              40
+            ]
+          },
+          {
+            "fileOffset": "0x0e40",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 72,
+            "destinationArea": "WTK1",
+            "destinationEntry": 1,
+            "primaryDoorId": 41,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              41
+            ]
+          },
+          {
+            "fileOffset": "0x0e50",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 30,
+            "destinationArea": "WTK2",
+            "destinationEntry": 1,
+            "primaryDoorId": 42,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              42
+            ]
+          },
+          {
+            "fileOffset": "0x0e60",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 71,
+            "destinationArea": "WTKB",
+            "destinationEntry": 1,
+            "primaryDoorId": 43,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              43
+            ]
+          },
+          {
+            "fileOffset": "0x0e70",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 58,
+            "destinationArea": "WTS3",
+            "destinationEntry": 1,
+            "primaryDoorId": 9,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              9
+            ]
+          },
+          {
+            "fileOffset": "0x0e80",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 62,
+            "destinationArea": "WTTB",
+            "destinationEntry": 1,
+            "primaryDoorId": 49,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              49
+            ]
+          },
+          {
+            "fileOffset": "0x0e90",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 97,
+            "destinationArea": "WTX2",
+            "destinationEntry": 1,
+            "primaryDoorId": 35,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              35
+            ]
+          },
+          {
+            "fileOffset": "0x0ea0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 96,
+            "destinationArea": "WTX3",
+            "destinationEntry": 1,
+            "primaryDoorId": 36,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              36
+            ]
+          },
+          {
+            "fileOffset": "0x0eb0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 95,
+            "destinationArea": "WTX4",
+            "destinationEntry": 1,
+            "primaryDoorId": 37,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              37
+            ]
+          },
+          {
+            "fileOffset": "0x0ec0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 88,
+            "destinationArea": "WTXB",
+            "destinationEntry": 1,
+            "primaryDoorId": 39,
+            "secondaryDoorId": 55,
+            "doorIds": [
+              39,
+              55
+            ]
+          },
+          {
+            "fileOffset": "0x0ed0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 59,
+            "destinationArea": "WTY0",
+            "destinationEntry": 1,
+            "primaryDoorId": 50,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              50
+            ]
+          },
+          {
+            "fileOffset": "0x0ee0",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 70,
+            "destinationArea": "WTP0",
+            "destinationEntry": 1,
+            "primaryDoorId": 44,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              44
+            ]
+          },
+          {
+            "fileOffset": "0x0ef0",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WTP1",
+            "destinationEntry": 1,
+            "primaryDoorId": 45,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              45
+            ]
+          },
+          {
+            "fileOffset": "0x0f00",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WTP2",
+            "destinationEntry": 1,
+            "primaryDoorId": 46,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              46
+            ]
+          },
+          {
+            "fileOffset": "0x0f10",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WTP3",
+            "destinationEntry": 1,
+            "primaryDoorId": 47,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              47
+            ]
+          },
+          {
+            "fileOffset": "0x0f20",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WTP4",
+            "destinationEntry": 1,
+            "primaryDoorId": 48,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              48
+            ]
+          },
+          {
+            "fileOffset": "0x0f30",
+            "enabled": false,
+            "enabledValue": 0,
+            "sourceEntry": 0,
+            "destinationArea": "WTR0",
+            "destinationEntry": 1,
+            "primaryDoorId": 51,
+            "secondaryDoorId": 0,
+            "doorIds": [
+              51
+            ]
+          },
+          {
+            "fileOffset": "0x0f40",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 80,
+            "destinationArea": "WTA0",
+            "destinationEntry": 1,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 2,
+            "doorIds": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WTA0",
+        "tableOffset": "0x0f60",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0f60",
+            "enabled": true,
+            "enabledValue": 1,
+            "sourceEntry": 1,
+            "destinationArea": "WT00",
+            "destinationEntry": 80,
+            "primaryDoorId": 1,
+            "secondaryDoorId": 2,
+            "doorIds": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "doorTbl": {
+    "switchTableOffset": "0x0308",
+    "lockConditions": [
+      {
+        "fileOffset": "0x0754",
+        "flagId": 820,
+        "conditionType": 2,
+        "parameter": 15,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x075c",
+        "flagId": 819,
+        "conditionType": 2,
+        "parameter": 15,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x0764",
+        "flagId": 142,
+        "conditionType": 2,
+        "parameter": 13,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x076c",
+        "flagId": 142,
+        "conditionType": 2,
+        "parameter": 13,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x0774",
+        "flagId": 940,
+        "conditionType": 3,
+        "parameter": 24,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x077c",
+        "flagId": 144,
+        "conditionType": 2,
+        "parameter": 7,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x0784",
+        "flagId": 615,
+        "conditionType": 3,
+        "parameter": 22,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x078c",
+        "flagId": 615,
+        "conditionType": 3,
+        "parameter": 22,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x0794",
+        "flagId": 818,
+        "conditionType": 0,
+        "parameter": 15,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x079c",
+        "flagId": 825,
+        "conditionType": 2,
+        "parameter": 15,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x07a4",
+        "flagId": 1167,
+        "conditionType": 3,
+        "parameter": 0,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x07ac",
+        "flagId": 148,
+        "conditionType": 2,
+        "parameter": 14,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x07b4",
+        "flagId": 148,
+        "conditionType": 2,
+        "parameter": 14,
+        "trailingValue": 0
+      },
+      {
+        "fileOffset": "0x07bc",
+        "flagId": 138,
+        "conditionType": 0,
+        "parameter": 15,
+        "trailingValue": 0
+      }
+    ],
+    "areas": [
+      {
+        "areaCode": "AK00",
+        "tableOffset": "0x07c4",
+        "recordCount": 9,
+        "records": [
+          {
+            "fileOffset": "0x07c4",
+            "doorId": 24,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": "0x0754",
+            "lockCondition": {
+              "fileOffset": "0x0754",
+              "flagId": 820,
+              "conditionType": 2,
+              "parameter": 15,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x07d4",
+            "doorId": 5,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x07e4",
+            "doorId": 18,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x07f4",
+            "doorId": 7,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0804",
+            "doorId": 10,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0814",
+            "doorId": 12,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0824",
+            "doorId": 13,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0834",
+            "doorId": 14,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": "0x075c",
+            "lockCondition": {
+              "fileOffset": "0x075c",
+              "flagId": 819,
+              "conditionType": 2,
+              "parameter": 15,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0844",
+            "doorId": 30,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKY0",
+        "tableOffset": "0x0864",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x0864",
+            "doorId": 2,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0874",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKS0",
+        "tableOffset": "0x0894",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0894",
+            "doorId": 5,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKS1",
+        "tableOffset": "0x08b4",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x08b4",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT0",
+        "tableOffset": "0x08d4",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x08d4",
+            "doorId": 10,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT2",
+        "tableOffset": "0x08f4",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x08f4",
+            "doorId": 12,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKT3",
+        "tableOffset": "0x0914",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0914",
+            "doorId": 13,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AKA3",
+        "tableOffset": "0x0934",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0934",
+            "doorId": 14,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AR02",
+        "tableOffset": "0x0954",
+        "recordCount": 9,
+        "records": [
+          {
+            "fileOffset": "0x0954",
+            "doorId": 20,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0964",
+            "doorId": 21,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0974",
+            "doorId": 2,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0984",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0994",
+            "doorId": 22,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x09a4",
+            "doorId": 4,
+            "doorSubFlags": 1,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x09b4",
+            "doorId": 5,
+            "doorSubFlags": 0,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x09c4",
+            "doorId": 23,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": "0x0764",
+            "lockCondition": {
+              "fileOffset": "0x0764",
+              "flagId": 142,
+              "conditionType": 2,
+              "parameter": 13,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              7,
+              14,
+              62,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x09d4",
+            "doorId": 12,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARA0",
+        "tableOffset": "0x09f4",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x09f4",
+            "doorId": 21,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0a04",
+            "doorId": 20,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARC0",
+        "tableOffset": "0x0a24",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0a24",
+            "doorId": 2,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARM0",
+        "tableOffset": "0x0a44",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x0a44",
+            "doorId": 5,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0a54",
+            "doorId": 4,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AR03",
+        "tableOffset": "0x0a74",
+        "recordCount": 13,
+        "records": [
+          {
+            "fileOffset": "0x0a74",
+            "doorId": 23,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": "0x076c",
+            "lockCondition": {
+              "fileOffset": "0x076c",
+              "flagId": 142,
+              "conditionType": 2,
+              "parameter": 13,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              7,
+              14,
+              62,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0a84",
+            "doorId": 8,
+            "doorSubFlags": 1,
+            "closingTime": 1900,
+            "closingTimeFormatted": "19:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              4,
+              5,
+              6,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0a94",
+            "doorId": 9,
+            "doorSubFlags": 0,
+            "closingTime": 1900,
+            "closingTimeFormatted": "19:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              4,
+              5,
+              6,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0aa4",
+            "doorId": 10,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ab4",
+            "doorId": 11,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ac4",
+            "doorId": 6,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": "0x077c",
+            "lockCondition": {
+              "fileOffset": "0x077c",
+              "flagId": 144,
+              "conditionType": 2,
+              "parameter": 7,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ad4",
+            "doorId": 13,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ae4",
+            "doorId": 14,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0af4",
+            "doorId": 15,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b04",
+            "doorId": 16,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b14",
+            "doorId": 17,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b24",
+            "doorId": 18,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b34",
+            "doorId": 19,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "AB00",
+        "tableOffset": "0x0b54",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x0b54",
+            "doorId": 23,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": "0x0774",
+            "lockCondition": {
+              "fileOffset": "0x0774",
+              "flagId": 940,
+              "conditionType": 3,
+              "parameter": 24,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b64",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "ARZ0",
+        "tableOffset": "0x0b84",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x0b84",
+            "doorId": 11,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0b94",
+            "doorId": 10,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WS00",
+        "tableOffset": "0x0bb4",
+        "recordCount": 13,
+        "records": [
+          {
+            "fileOffset": "0x0bb4",
+            "doorId": 6,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0bc4",
+            "doorId": 10,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0bd4",
+            "doorId": 14,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0be4",
+            "doorId": 15,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0bf4",
+            "doorId": 25,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c04",
+            "doorId": 41,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c14",
+            "doorId": 27,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c24",
+            "doorId": 34,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c34",
+            "doorId": 35,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c44",
+            "doorId": 37,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c54",
+            "doorId": 39,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c64",
+            "doorId": 3,
+            "doorSubFlags": 5,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0c74",
+            "doorId": 4,
+            "doorSubFlags": 5,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WSY0",
+        "tableOffset": "0x0c94",
+        "recordCount": 7,
+        "records": [
+          {
+            "fileOffset": "0x0c94",
+            "doorId": 15,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 0,
+            "lockConditionOffset": "0x0784",
+            "lockCondition": {
+              "fileOffset": "0x0784",
+              "flagId": 615,
+              "conditionType": 3,
+              "parameter": 22,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ca4",
+            "doorId": 14,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 0,
+            "lockConditionOffset": "0x078c",
+            "lockCondition": {
+              "fileOffset": "0x078c",
+              "flagId": 615,
+              "conditionType": 3,
+              "parameter": 22,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0cb4",
+            "doorId": 16,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0cc4",
+            "doorId": 18,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0cd4",
+            "doorId": 19,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ce4",
+            "doorId": 20,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0cf4",
+            "doorId": 21,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WK00",
+        "tableOffset": "0x0d14",
+        "recordCount": 5,
+        "records": [
+          {
+            "fileOffset": "0x0d14",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d24",
+            "doorId": 19,
+            "doorSubFlags": 1,
+            "closingTime": 2300,
+            "closingTimeFormatted": "23:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d34",
+            "doorId": 23,
+            "doorSubFlags": 1,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d44",
+            "doorId": 3,
+            "doorSubFlags": 5,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d54",
+            "doorId": 4,
+            "doorSubFlags": 5,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WKA0",
+        "tableOffset": "0x0d74",
+        "recordCount": 19,
+        "records": [
+          {
+            "fileOffset": "0x0d74",
+            "doorId": 1,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d84",
+            "doorId": 3,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": "0x0794",
+            "lockCondition": {
+              "fileOffset": "0x0794",
+              "flagId": 818,
+              "conditionType": 0,
+              "parameter": 15,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0d94",
+            "doorId": 4,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0da4",
+            "doorId": 5,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0db4",
+            "doorId": 6,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0dc4",
+            "doorId": 7,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0dd4",
+            "doorId": 9,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0de4",
+            "doorId": 10,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0df4",
+            "doorId": 11,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e04",
+            "doorId": 12,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 0,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              15,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e14",
+            "doorId": 13,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e24",
+            "doorId": 14,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e34",
+            "doorId": 15,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e44",
+            "doorId": 16,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e54",
+            "doorId": 17,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e64",
+            "doorId": 18,
+            "doorSubFlags": 1,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              11,
+              9,
+              12,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e74",
+            "doorId": 28,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e84",
+            "doorId": 29,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0e94",
+            "doorId": 30,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WE00",
+        "tableOffset": "0x0eb4",
+        "recordCount": 14,
+        "records": [
+          {
+            "fileOffset": "0x0eb4",
+            "doorId": 36,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ec4",
+            "doorId": 11,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ed4",
+            "doorId": 5,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ee4",
+            "doorId": 25,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0ef4",
+            "doorId": 9,
+            "doorSubFlags": 1,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f04",
+            "doorId": 10,
+            "doorSubFlags": 0,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f14",
+            "doorId": 38,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f24",
+            "doorId": 39,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f34",
+            "doorId": 15,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f44",
+            "doorId": 21,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f54",
+            "doorId": 22,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f64",
+            "doorId": 19,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f74",
+            "doorId": 34,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0f84",
+            "doorId": 40,
+            "doorSubFlags": 1,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WES1",
+        "tableOffset": "0x0fa4",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0fa4",
+            "doorId": 25,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WEM1",
+        "tableOffset": "0x0fc4",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x0fc4",
+            "doorId": 39,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x0fd4",
+            "doorId": 38,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WECF",
+        "tableOffset": "0x0ff4",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x0ff4",
+            "doorId": 19,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WEG0",
+        "tableOffset": "0x1014",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x1014",
+            "doorId": 34,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WESM",
+        "tableOffset": "0x1034",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x1034",
+            "doorId": 40,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WN00",
+        "tableOffset": "0x1054",
+        "recordCount": 34,
+        "records": [
+          {
+            "fileOffset": "0x1054",
+            "doorId": 50,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1064",
+            "doorId": 51,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1074",
+            "doorId": 62,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1084",
+            "doorId": 63,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1094",
+            "doorId": 66,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10a4",
+            "doorId": 67,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10b4",
+            "doorId": 82,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10c4",
+            "doorId": 27,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10d4",
+            "doorId": 38,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10e4",
+            "doorId": 39,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x10f4",
+            "doorId": 42,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1104",
+            "doorId": 43,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1114",
+            "doorId": 46,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1124",
+            "doorId": 47,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1134",
+            "doorId": 58,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1144",
+            "doorId": 60,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1154",
+            "doorId": 24,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": "0x079c",
+            "lockCondition": {
+              "fileOffset": "0x079c",
+              "flagId": 825,
+              "conditionType": 2,
+              "parameter": 15,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1164",
+            "doorId": 54,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1174",
+            "doorId": 55,
+            "doorSubFlags": 1,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1184",
+            "doorId": 80,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1194",
+            "doorId": 18,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11a4",
+            "doorId": 83,
+            "doorSubFlags": 1,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11b4",
+            "doorId": 29,
+            "doorSubFlags": 0,
+            "closingTime": 2000,
+            "closingTimeFormatted": "20:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11c4",
+            "doorId": 81,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11d4",
+            "doorId": 70,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11e4",
+            "doorId": 84,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x11f4",
+            "doorId": 31,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1204",
+            "doorId": 20,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1214",
+            "doorId": 6,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1224",
+            "doorId": 14,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1234",
+            "doorId": 10,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1244",
+            "doorId": 2,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1254",
+            "doorId": 3,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1264",
+            "doorId": 4,
+            "doorSubFlags": 4,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WT00",
+        "tableOffset": "0x1284",
+        "recordCount": 22,
+        "records": [
+          {
+            "fileOffset": "0x1284",
+            "doorId": 40,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1294",
+            "doorId": 43,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12a4",
+            "doorId": 42,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12b4",
+            "doorId": 38,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              13,
+              14,
+              15,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12c4",
+            "doorId": 49,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12d4",
+            "doorId": 41,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12e4",
+            "doorId": 9,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": "0x07a4",
+            "lockCondition": {
+              "fileOffset": "0x07a4",
+              "flagId": 1167,
+              "conditionType": 3,
+              "parameter": 0,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x12f4",
+            "doorId": 39,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1304",
+            "doorId": 55,
+            "doorSubFlags": 1,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1314",
+            "doorId": 37,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1324",
+            "doorId": 13,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 0,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1334",
+            "doorId": 36,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1344",
+            "doorId": 35,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1354",
+            "doorId": 51,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1364",
+            "doorId": 50,
+            "doorSubFlags": 0,
+            "closingTime": 2200,
+            "closingTimeFormatted": "22:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1374",
+            "doorId": 46,
+            "doorSubFlags": 0,
+            "closingTime": 1800,
+            "closingTimeFormatted": "18:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1384",
+            "doorId": 44,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1394",
+            "doorId": 45,
+            "doorSubFlags": 0,
+            "closingTime": 1900,
+            "closingTimeFormatted": "19:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x13a4",
+            "doorId": 48,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x13b4",
+            "doorId": 47,
+            "doorSubFlags": 0,
+            "closingTime": 2100,
+            "closingTimeFormatted": "21:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x13c4",
+            "doorId": 1,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": "0x07ac",
+            "lockCondition": {
+              "fileOffset": "0x07ac",
+              "flagId": 148,
+              "conditionType": 2,
+              "parameter": 14,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x13d4",
+            "doorId": 2,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": "0x07b4",
+            "lockCondition": {
+              "fileOffset": "0x07b4",
+              "flagId": 148,
+              "conditionType": 2,
+              "parameter": 14,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WTA0",
+        "tableOffset": "0x13f4",
+        "recordCount": 15,
+        "records": [
+          {
+            "fileOffset": "0x13f4",
+            "doorId": 1,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1404",
+            "doorId": 2,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1414",
+            "doorId": 20,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1424",
+            "doorId": 21,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1434",
+            "doorId": 22,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1444",
+            "doorId": 23,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1454",
+            "doorId": 24,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1464",
+            "doorId": 25,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1474",
+            "doorId": 26,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1484",
+            "doorId": 27,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1494",
+            "doorId": 28,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x14a4",
+            "doorId": 29,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x14b4",
+            "doorId": 30,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x14c4",
+            "doorId": 31,
+            "doorSubFlags": 0,
+            "closingTime": 0,
+            "closingTimeFormatted": null,
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x14d4",
+            "doorId": 32,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 1,
+            "openMode": 1,
+            "lockConditionOffset": "0x07bc",
+            "lockCondition": {
+              "fileOffset": "0x07bc",
+              "flagId": 138,
+              "conditionType": 0,
+              "parameter": 15,
+              "trailingValue": 0
+            },
+            "soundOrActionBytes": [
+              8,
+              9,
+              10,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WB00",
+        "tableOffset": "0x14f4",
+        "recordCount": 2,
+        "records": [
+          {
+            "fileOffset": "0x14f4",
+            "doorId": 7,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1504",
+            "doorId": 8,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 2,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              6,
+              3,
+              7,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WR00",
+        "tableOffset": "0x1524",
+        "recordCount": 3,
+        "records": [
+          {
+            "fileOffset": "0x1524",
+            "doorId": 2,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1534",
+            "doorId": 3,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fileOffset": "0x1544",
+            "doorId": 4,
+            "doorSubFlags": 1,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "areaCode": "WRS2",
+        "tableOffset": "0x1564",
+        "recordCount": 1,
+        "records": [
+          {
+            "fileOffset": "0x1564",
+            "doorId": 4,
+            "doorSubFlags": 0,
+            "closingTime": 2400,
+            "closingTimeFormatted": "24:00",
+            "lockFlag": 0,
+            "openMode": 3,
+            "lockConditionOffset": null,
+            "lockCondition": null,
+            "soundOrActionBytes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

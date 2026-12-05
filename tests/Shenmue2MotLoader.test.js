@@ -35,7 +35,17 @@ test("native S2 area motion IDs resolve through their registered MOT banks", () 
   assert.equal(resolveShenmue2NativeMotionId(0xa807), null);
 });
 
-test("all bundled S2 area motion banks retain their native ID spans", () => {
+const missingAreaMotionBank = Object.values(SHENMUE2_AREA_MOTION_BANK_FILES)
+  .find((filename) => !fs.existsSync(new URL(
+    `../play/assets/shenmue2-motion/${filename}`,
+    import.meta.url,
+  )));
+
+test("all bundled S2 area motion banks retain their native ID spans", {
+  skip: missingAreaMotionBank
+    ? `requires locally staged play/assets/shenmue2-motion/${missingAreaMotionBank}`
+    : false,
+}, () => {
   for (const [bank, filename] of Object.entries(
     SHENMUE2_AREA_MOTION_BANK_FILES,
   )) {

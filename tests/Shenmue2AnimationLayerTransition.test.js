@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 
 import {
@@ -12,7 +13,36 @@ const fixture = JSON.parse(fs.readFileSync(new URL(
   import.meta.url,
 ), "utf8"));
 
-test("native S2 layer transitions bake target curve affines into endpoints", () => {
+function resolveMotionBankUrl(bankPath) {
+  const staged = new URL(`../${bankPath}`, import.meta.url);
+  if (fs.existsSync(staged)) return staged;
+  const nativeFallback = new URL(
+    `../.disc-work/shenmue2-disc1-native/${path.basename(bankPath)}`,
+    import.meta.url,
+  );
+  if (fs.existsSync(nativeFallback)) return nativeFallback;
+  return null;
+}
+
+const transitionBankPaths = new Set(
+  fixture.frames.flatMap((frame) => (
+    frame.nativeSolverInputs.armSolverStates
+      .flatMap((state) => state.layerTransition ? [state.layerTransition] : [])
+      .map((transition) => resolveShenmue2NativeMotionId(transition.targetMotionId))
+      .filter(Boolean)
+      .map((resolved) => fixture.motionBanks[resolved.bank])
+      .filter(Boolean)
+  )),
+);
+const missingTransitionBank = [...transitionBankPaths].find(
+  (bankPath) => !resolveMotionBankUrl(bankPath),
+);
+
+test("native S2 layer transitions bake target curve affines into endpoints", {
+  skip: missingTransitionBank
+    ? `requires locally staged motion bank ${missingTransitionBank}`
+    : false,
+}, () => {
   const transitions = fixture.frames.flatMap((frame) => (
     frame.nativeSolverInputs.armSolverStates
       .flatMap((state) => state.layerTransition ? [state.layerTransition] : [])
@@ -25,7 +55,7 @@ test("native S2 layer transitions bake target curve affines into endpoints", () 
     assert.ok(resolved, `unresolved target motion ${transition.targetMotionId}`);
     const bankPath = fixture.motionBanks[resolved.bank];
     const sequence = Shenmue2MotLoader.parse(
-      fs.readFileSync(new URL(`../${bankPath}`, import.meta.url)),
+      fs.readFileSync(resolveMotionBankUrl(bankPath)),
       { sequenceIndices: [resolved.sequenceIndex] },
     ).sequences[0];
     assert.equal(sequence.valid, true);

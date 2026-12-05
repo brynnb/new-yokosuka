@@ -43,6 +43,7 @@ export class WorldHud {
     this.dom = dom;
     this.lastGameTimeText = null;
     this.lastLocationLabel = null;
+    this.lastWorldId = undefined;
   }
 
   setLoadingDate(date) {
@@ -63,8 +64,10 @@ export class WorldHud {
   }
 
   setWorld(world) {
-    if (world.label === this.lastLocationLabel) return;
+    const nextWorldId = typeof world?.id === "string" ? world.id : null;
+    if (world.label === this.lastLocationLabel && nextWorldId === this.lastWorldId) return;
     this.lastLocationLabel = world.label;
-    updateGameUi({ location: world.label });
+    this.lastWorldId = nextWorldId;
+    updateGameUi({ location: world.label, worldId: nextWorldId });
   }
 }

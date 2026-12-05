@@ -287,6 +287,8 @@
     "test:e2e:cutscene:docker": "node scripts/testing/run-playwright-docker.mjs tests/e2e/cutscene-preview.spec.js --project=chromium",
     "test:e2e:cutscenes": "node scripts/testing/run-tests.mjs playwright tests/e2e/all-cutscene-previews.spec.js --project=chromium --max-failures=1",
     "test:e2e:cutscenes:docker": "node scripts/testing/run-playwright-docker.mjs tests/e2e/all-cutscene-previews.spec.js --project=chromium --max-failures=1",
+    "test:e2e:s2-story": "node scripts/run-s2-story-e2e.mjs",
+    "test:e2e:s2-story:fast": "node scripts/run-s2-story-e2e.mjs --fast-forward",
     "replay:tbk1": "node scripts/testing/run-tests.mjs node tests/NativePhoneBookControllerIntegration.test.js tests/NativeScriptActivityRunner.test.js",
     "test:disc3": "python3 -m unittest discover -s tests -p 'test_process_disc3.py'"
   },

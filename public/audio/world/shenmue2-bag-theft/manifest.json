@@ -1,0 +1,3182 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0007",
+      "path": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "sha256": "9248cbe56ff4ee7317cdba46cc741ad76b39f3a21fa3aaec51d6b8352e4c586b"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0009",
+        "path": "xbox/Shenmue II/scene/01/stream/0009.afs",
+        "sha256": "e4c99782398ec838c819577232573229486075cf81ebf46cf437d3ca8a8d3b9c"
+      }
+    ],
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "sha256": "9796c7522457d0411fb8ec22f069dee6332ed1a74eadbbbfd64e232ce930d456"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+        "sha256": "52728a75625f9866a2263cc78bb2f6c03176fa2892124f1e73b4cf8e677fc118"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/bag-theft/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0007A001",
+      "sourcePath": "VOICE/0007/0007A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A001.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 5153,
+      "nativeSha256": "6d187b6536d7a7cd8ff362bc939ace76a7ea855d75a25cad5cf3f4ca3540b44a",
+      "speakerId": "RYO_",
+      "sourceText": "What the=@?",
+      "displayText": "What the...?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A001.wav",
+      "byteLength": 27692,
+      "sha256": "8198d14c51107c9382d05347bdabedf65595a1d7d5cec345928215c6731d7140"
+    },
+    {
+      "voiceId": "0007A002",
+      "sourcePath": "VOICE/0007/0007A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A002.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 12628,
+      "nativeSha256": "9a26c79b4fd57b4e71ca5ab2ef7f9e234eb06d4e7ddcd8c431aca2e3d6bb1555",
+      "speakerId": "RYO_",
+      "sourceText": "That goes for you, too!＆Barging into people like that.",
+      "displayText": "That goes for you, too!\nBarging into people like that.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 54
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 28
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A002.wav",
+      "byteLength": 69164,
+      "sha256": "43320d2ad6dcbe863db54b042b53c09f2bbea97c795dcb2666916a40ede312c1"
+    },
+    {
+      "voiceId": "0007A003",
+      "sourcePath": "VOICE/0007/0007A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A003.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 5899,
+      "nativeSha256": "34d773c33e5d0efa36c03410245fa9c3dd8f8f1ca8be2a47c085e825f685af4f",
+      "speakerId": "RYO_",
+      "sourceText": "Yes.",
+      "displayText": "Yes.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A003.wav",
+      "byteLength": 32300,
+      "sha256": "32ecffa2a1c0f8aef4a5cfae4d3c38aa828f74a719ddc63157f9f5d07dcddc86"
+    },
+    {
+      "voiceId": "0007A004",
+      "sourcePath": "VOICE/0007/0007A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A004.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 5476,
+      "nativeSha256": "b9e105dad905cc19cb30ea5be4bd37bea5108a46dda9698375822e350d8b3355",
+      "speakerId": "RYO_",
+      "sourceText": "Where's Wan Chai?",
+      "displayText": "Where's Wan Chai?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A004.wav",
+      "byteLength": 29996,
+      "sha256": "8ec07d46ff9cb98760704459887acd591297d33d92f065db5224001f7c3c794a"
+    },
+    {
+      "voiceId": "0007A005",
+      "sourcePath": "VOICE/0007/0007A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A005.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 3810,
+      "nativeSha256": "cfc880d885c248fc6596ae76f114cb4f139a68058b92c4a9d38f52da51b9ee22",
+      "speakerId": "RYO_",
+      "sourceText": "Wan Chai!",
+      "displayText": "Wan Chai!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A005.wav",
+      "byteLength": 20780,
+      "sha256": "8ff2d4479162366c63430aab68c61ee7955279cb31ea3d421717ed1ccbfb8444"
+    },
+    {
+      "voiceId": "0007A006",
+      "sourcePath": "VOICE/0007/0007A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A006.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 3404,
+      "nativeSha256": "6dfeb7a5b3ead4077f3620d5547cc0580ff26674b8c600968a9625117d0bcb44",
+      "speakerId": "RYO_",
+      "sourceText": "I see.",
+      "displayText": "I see.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A006.wav",
+      "byteLength": 18476,
+      "sha256": "cf9a065f11854b09f272535a85447017f280765961a1cd048332bedf32d0a81b"
+    },
+    {
+      "voiceId": "0007A007",
+      "sourcePath": "VOICE/0007/0007A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007A007.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 3379,
+      "nativeSha256": "d71b6e699e3dd685f47aed5d34e0c0792f2ddfe28e66a5588abcb97bfb8324ee",
+      "speakerId": "RYO_",
+      "sourceText": "Ryo.",
+      "displayText": "Ryo.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007A007.wav",
+      "byteLength": 18476,
+      "sha256": "f6edb4974c336fc3bdb1cb11e342b73837f4c4550c3f78835dce7f689536726a"
+    },
+    {
+      "voiceId": "0007B001",
+      "sourcePath": "VOICE/0007/0007B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B001.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7172,
+      "nativeSha256": "ac80b0b6ac900ab3fe6fecc2fc0ee72524c964de48816471ac7bbe50f0c26c46",
+      "speakerId": "JOP_",
+      "sourceText": "Get out of my way!",
+      "displayText": "Get out of my way!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B001.wav",
+      "byteLength": 39212,
+      "sha256": "5aae2b600fd4b49d929d7dfb51e8ede5aac2f34938c84f9cad2fbefa152fee43"
+    },
+    {
+      "voiceId": "0007B002",
+      "sourcePath": "VOICE/0007/0007B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B002.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 10183,
+      "nativeSha256": "d28899cb3a6ce88a5cff734701a93bbcdee101546bd18dbb356fb65fe00697bd",
+      "speakerId": "JOP_",
+      "sourceText": "Watch where you're going,＆you punk!",
+      "displayText": "Watch where you're going,\nyou punk!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B002.wav",
+      "byteLength": 55340,
+      "sha256": "7e2d8ee02d790129b6fdc254fbde09198c0e3e77137317920466313dad841db4"
+    },
+    {
+      "voiceId": "0007B003",
+      "sourcePath": "VOICE/0007/0007B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B003.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 8412,
+      "nativeSha256": "eee712e646591836329d396479af454185989b1c99d33ecd27a5ae060458b93c",
+      "speakerId": "JOP_",
+      "sourceText": "You must be Japanese.",
+      "displayText": "You must be Japanese.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B003.wav",
+      "byteLength": 46124,
+      "sha256": "01ab135051bf19d8171917ccd111850e351055ee07838678d5c1894dc0a63b29"
+    },
+    {
+      "voiceId": "0007B004",
+      "sourcePath": "VOICE/0007/0007B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B004.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 6705,
+      "nativeSha256": "6a47ae456a569b8667344f94254baf6b0dd5b9c752c7d35d8f176d4b918ad3d2",
+      "speakerId": "JOP_",
+      "sourceText": "Watch out.",
+      "displayText": "Watch out.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B004.wav",
+      "byteLength": 36908,
+      "sha256": "1a56dbcc7ce7ea7502ff57b0a52b2f394999bf36ddfbd1e78f7c55729556b335"
+    },
+    {
+      "voiceId": "0007B005",
+      "sourcePath": "VOICE/0007/0007B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B005.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 7561,
+      "nativeSha256": "642200380ab6831345dfad9d97c17667c9370caf15ba50d383af70ec27e45e72",
+      "speakerId": "JOP_",
+      "sourceText": "Here in Hong Kong,",
+      "displayText": "Here in Hong Kong,",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B005.wav",
+      "byteLength": 41516,
+      "sha256": "142cdbf7e7f989fa3dc690cfc91e66316275902600d838a8c11876b04f4ef9e8"
+    },
+    {
+      "voiceId": "0007B006",
+      "sourcePath": "VOICE/0007/0007B006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B006.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 2570,
+      "nativeSha256": "40a29629ee65e79fde0928f2be2a0fa1c968e118bfe4e23585b79169b8fe11c4",
+      "speakerId": "JOP_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B006.wav",
+      "byteLength": 13868,
+      "sha256": "284440ac045bb80d30323c502fde9052b8be7fbeeccf7cba4c1d094fb821a5e5"
+    },
+    {
+      "voiceId": "0007B007",
+      "sourcePath": "VOICE/0007/0007B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B007.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 11259,
+      "nativeSha256": "379dbfe6caf3dd2e060068c4b72bac63ed56a41a58b86e429c68646dd44f0fda",
+      "speakerId": "JOP_",
+      "sourceText": "Oh, it's that way.",
+      "displayText": "Oh, it's that way.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 25
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B007.wav",
+      "byteLength": 62252,
+      "sha256": "3a84c783595440d6d6be39e713b1dcefe4eea5070afbfe144766500433c408d4"
+    },
+    {
+      "voiceId": "0007B008",
+      "sourcePath": "VOICE/0007/0007B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B008.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 7608,
+      "nativeSha256": "96c7c77966b20545fcec4dd2c56b347ed5e417c6cde565fd2df459d58c19eee4",
+      "speakerId": "JOP_",
+      "sourceText": "Hey,＆what's your name?",
+      "displayText": "Hey,\nwhat's your name?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B008.wav",
+      "byteLength": 41516,
+      "sha256": "4e4fe0349c9945bf15bc39819046227afa0c0de02beb11be9218379503f8796b"
+    },
+    {
+      "voiceId": "0007B009",
+      "sourcePath": "VOICE/0007/0007B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B009.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 9261,
+      "nativeSha256": "d525d677e82a9dd0f3840a211058a712d01ff09fd553b7f884f7e2fc19e3b799",
+      "speakerId": "JOP_",
+      "sourceText": "Ryo,＆I'm Joy.",
+      "displayText": "Ryo,\nI'm Joy.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B009.wav",
+      "byteLength": 50732,
+      "sha256": "e092be2dd351af409e79f650fcfc2ca0dc306a7bb1bcfb9e9831d2ae183eb53d"
+    },
+    {
+      "voiceId": "0007B010",
+      "sourcePath": "VOICE/0007/0007B010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B010.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 15590,
+      "nativeSha256": "78d20b9a8473284926c55a7c1cf5650e0878c759c48d24714a35c790c00484e2",
+      "speakerId": "JOP_",
+      "sourceText": "You better watch out.＆There're lots of thieves here.",
+      "displayText": "You better watch out.\nThere're lots of thieves here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B010.wav",
+      "byteLength": 85292,
+      "sha256": "97ed82b6a4b5a94e3cc69a271fb96ad056ebc06ae4e247be54410c5b1db37015"
+    },
+    {
+      "voiceId": "0007B012",
+      "sourcePath": "VOICE/0007/0007B012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0007.afs",
+      "nativeMember": "0007B012.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 10161,
+      "nativeSha256": "a1f155bf3c89f750899570f9f7477e139fffe2903051f76abfc4593e703b9fb6",
+      "speakerId": "JOP_",
+      "sourceText": "you can easily get run over.",
+      "displayText": "you can easily get run over.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0007B012.wav",
+      "byteLength": 55340,
+      "sha256": "3a7563e7be496c3d4415dd69ff5d0a0cba7caed3be840104bf8d64e9a791c4eb"
+    },
+    {
+      "voiceId": "0009A001",
+      "sourcePath": "VOICE/0009/0009A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 5510,
+      "nativeSha256": "73d1570c1a39347a398689529ad1dfb3598a6e171aa87cd30ce655f9bb46135f",
+      "speakerId": "RYO_",
+      "sourceText": "What are you going to do?",
+      "displayText": "What are you going to do?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A001.wav",
+      "byteLength": 29996,
+      "sha256": "f41c3802773babef9c4e5b8d0e45d8e1e8f4e8242852b1db538efb4c98fe4196"
+    },
+    {
+      "voiceId": "0009A002",
+      "sourcePath": "VOICE/0009/0009A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 4712,
+      "nativeSha256": "e4a69b48397a2cbdf5c6292727ac7b6a84ed7fb6e5b2eec6e9266043df5878ad",
+      "speakerId": "RYO_",
+      "sourceText": "I don't think so!",
+      "displayText": "I don't think so!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A002.wav",
+      "byteLength": 25388,
+      "sha256": "3246a9a3b0476317638cd159a24d24a1a7ac503f8dd612e6eef4f0a1dd884dc8"
+    },
+    {
+      "voiceId": "0009A003",
+      "sourcePath": "VOICE/0009/0009A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 8032,
+      "nativeSha256": "16f965acfcd413c1fc6f821797170f56a11bb344129d54e73323410b73996145",
+      "speakerId": "RYO_",
+      "sourceText": "I'm not the one who'll get hurt here.",
+      "displayText": "I'm not the one who'll get hurt here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A003.wav",
+      "byteLength": 43820,
+      "sha256": "56b4fdc7a5697df439c1fb8c8636f2e1c488ba83fa82950dfed2f377f4ddc937"
+    },
+    {
+      "voiceId": "0009A004",
+      "sourcePath": "VOICE/0009/0009A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 2163,
+      "nativeSha256": "f65640d08964c49ba373902dfef9d5ffd0223435f7eab73047069f0a3b92330f",
+      "speakerId": "RYO_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A004.wav",
+      "byteLength": 11564,
+      "sha256": "732994e18e1e2eede9169b876944c5f5a3106ca1ae4fe3bcf91102748cbffa92"
+    },
+    {
+      "voiceId": "0009A005",
+      "sourcePath": "VOICE/0009/0009A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 3030,
+      "nativeSha256": "0e40f4aa3af66028a759176d6129aa3d0f0ecd0078ed7fdc0b5b6eb71fc551ef",
+      "speakerId": "RYO_",
+      "sourceText": "What the=@?",
+      "displayText": "What the...?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A005.wav",
+      "byteLength": 16172,
+      "sha256": "95fc63f25ae83b3a56459291557b4fb977311ddb67840440dc9765fae115462c"
+    },
+    {
+      "voiceId": "0009A006",
+      "sourcePath": "VOICE/0009/0009A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 3011,
+      "nativeSha256": "bf31b55e4bdc0723f0aaecb8972b662a999f6c0115c0dd26f22e44b6306e2599",
+      "speakerId": "RYO_",
+      "sourceText": "Wait!",
+      "displayText": "Wait!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A006.wav",
+      "byteLength": 16172,
+      "sha256": "8e14bebc10d7bd022babac2d850ecca2c3943ba8e522ec25277b0436880250ef"
+    },
+    {
+      "voiceId": "0009A008",
+      "sourcePath": "VOICE/0009/0009A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 5061,
+      "nativeSha256": "cbd1ca197c43e864fed61f571cd54271593ade7edd68eecb0ea67edc12ae228c",
+      "speakerId": "RYO_",
+      "sourceText": "I lost them.",
+      "displayText": "I lost them.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A008.wav",
+      "byteLength": 27692,
+      "sha256": "5bb13b6aa3812deec016e14add6c84a6b071b40693e4213c11a12b70431c5fca"
+    },
+    {
+      "voiceId": "0009A009",
+      "sourcePath": "VOICE/0009/0009A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 9664,
+      "nativeSha256": "4ded265e18e325feef0c32ad62ce779bf424e60e1a438cc0742d96ef00684559",
+      "speakerId": "RYO_",
+      "sourceText": "The Phoenix Mirror is inside that bag.",
+      "displayText": "The Phoenix Mirror is inside that bag.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009A009.wav",
+      "byteLength": 53036,
+      "sha256": "d4d08993e4a132de0d5ad9a561e8166ce5dc3676cbb20b72eed2631a9fad030b"
+    },
+    {
+      "voiceId": "0009B001",
+      "sourcePath": "VOICE/0009/0009B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009B001.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 9236,
+      "nativeSha256": "7637272ef1eab5d0575f77dc6d9687f026c586d4a477641327851b4e097548da",
+      "speakerId": "WON_",
+      "sourceText": "Hey,＆help me!",
+      "displayText": "Hey,\nhelp me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 48
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009B001.wav",
+      "byteLength": 50732,
+      "sha256": "dc4cf2f1bef868acf42b6da880b763fb12b3ff3a5125ffe83e633972fcd784d2"
+    },
+    {
+      "voiceId": "0009B002",
+      "sourcePath": "VOICE/0009/0009B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009B002.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 10114,
+      "nativeSha256": "4511765e7016dabcb32421e76609bb3e568eb3cde5977372a1795ab969db2147",
+      "speakerId": "WON_",
+      "sourceText": "I'm scared!＆They're going to kill me!",
+      "displayText": "I'm scared!\nThey're going to kill me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009B002.wav",
+      "byteLength": 55340,
+      "sha256": "e039845accf1bc22ebfd1b567d7fca7d9a88ed30f440a2eca247f9890031b488"
+    },
+    {
+      "voiceId": "0009B003",
+      "sourcePath": "VOICE/0009/0009B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009B003.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 9267,
+      "nativeSha256": "b3dbc73494dd6a53a24f86887f6982fc434174a4771cc98ab3549a137c38292f",
+      "speakerId": "WON_",
+      "sourceText": "I=@＆I didn't do anything!",
+      "displayText": "I...\nI didn't do anything!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009B003.wav",
+      "byteLength": 50732,
+      "sha256": "3b84caae76e58501f5b7fe134beb1ff56ad50654169d0590cd779bdf64b7e5f1"
+    },
+    {
+      "voiceId": "0009C001",
+      "sourcePath": "VOICE/0009/0009C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009C001.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 14248,
+      "nativeSha256": "31d8e5703374dfcb1dd517758e880f5d3e945fb8a8eb5871f1e661effa3fc89b",
+      "speakerId": "SAM_",
+      "sourceText": "Hand over the kid if you＆don't want to get hurt.",
+      "displayText": "Hand over the kid if you\ndon't want to get hurt.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 39
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009C001.wav",
+      "byteLength": 78380,
+      "sha256": "36c21444af63312273139f34f6123dbc4e853c8dab69b5e46b79100b7536f842"
+    },
+    {
+      "voiceId": "0009C002",
+      "sourcePath": "VOICE/0009/0009C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009C002.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 7994,
+      "nativeSha256": "049cc2dd491ddec770078ffda540a1bdce3a507440522dd2e15d6d644c0447da",
+      "speakerId": "SAM_",
+      "sourceText": "It's none of your business!",
+      "displayText": "It's none of your business!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009C002.wav",
+      "byteLength": 43820,
+      "sha256": "98f201cabc9bfd0fc3da4a2c874e7a1ce8e67b5d8443cd5b27bc3bd8f49e2752"
+    },
+    {
+      "voiceId": "0009C003",
+      "sourcePath": "VOICE/0009/0009C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009C003.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 5075,
+      "nativeSha256": "ea5f4d0bddb1279eea277c599911e7ee0da5e7a54747cc4d1cf4112d66c5f17b",
+      "speakerId": "SAM_",
+      "sourceText": "Wong!＆Now!",
+      "displayText": "Wong!\nNow!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009C003.wav",
+      "byteLength": 27692,
+      "sha256": "79be0ecd50aab9bd52ff1e8dad32bc3ff99c935b40f79490a169d3ed7a6aa53b"
+    },
+    {
+      "voiceId": "0009C004",
+      "sourcePath": "VOICE/0009/0009C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009C004.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 7953,
+      "nativeSha256": "76d34ae98828e90c6061a00d6faeca11e33ee24d9b84593c6c616122e95e03f0",
+      "speakerId": "SAM_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009C004.wav",
+      "byteLength": 43820,
+      "sha256": "17fb5b247dd9365181a983109f6c0bcfa3496e24ed70c4b7b393b83527d04222"
+    },
+    {
+      "voiceId": "0009D001",
+      "sourcePath": "VOICE/0009/0009D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009D001.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 11736,
+      "nativeSha256": "0f1b829ab5a3c7a8f028397dd4bbfcb01b9717c395534e3a148cec9afefc3544",
+      "speakerId": "LLY_",
+      "sourceText": "Ha!＆Looks like he wants to get hurt!",
+      "displayText": "Ha!\nLooks like he wants to get hurt!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009D001.wav",
+      "byteLength": 64556,
+      "sha256": "a6f11e1da4dfd181d773f53723f83384f96cf6347c1f6cb67547c68d718c128a"
+    },
+    {
+      "voiceId": "0009D002",
+      "sourcePath": "VOICE/0009/0009D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009D002.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 3424,
+      "nativeSha256": "eaa4942e7de8c0ba69b00f69a391497836283933ff9ec9707546efa78d381f66",
+      "speakerId": "LLY_",
+      "sourceText": "Run!",
+      "displayText": "Run!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009D002.wav",
+      "byteLength": 18476,
+      "sha256": "bde9cf408a6252740a0e7da6953eb24a28b77c75cd54a7fbe03a9755c8f07d49"
+    },
+    {
+      "voiceId": "0009D003",
+      "sourcePath": "VOICE/0009/0009D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009D003.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 7602,
+      "nativeSha256": "d5450f0f2641fc6fb6438c2b14b7679117a87de84fcc8e6c14f9681287e353d8",
+      "speakerId": "LLY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009D003.wav",
+      "byteLength": 41516,
+      "sha256": "63b1193d5c336e411a30bc7b3b6c342cc385d1fc0dc0e6242d5afb7f920e3dc6"
+    },
+    {
+      "voiceId": "0009E001",
+      "sourcePath": "VOICE/0009/0009E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0009.afs",
+      "nativeMember": "0009E001.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 8365,
+      "nativeSha256": "2995d87d4922cb6f7c7c50b1df9b3d7264056376072f5148c0f9f1a890076fc9",
+      "speakerId": "CLJ_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 27
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-bag-theft/voice/0009E001.wav",
+      "byteLength": 46124,
+      "sha256": "a9eb5f57ba33dd026ce8a211c0ffd91a17bc8f5682551885390f8998ee30f42a"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 16,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "09050000",
+      "sourcePath": "SE/nitta_SE/n_boot12.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/09050000.wav",
+      "byteLength": 8028,
+      "sha256": "b5424d3ad29c80c3771ad1229ec974d792f251b52d57806a855327ba2c3d2c33"
+    },
+    {
+      "commandHex": "0a050000",
+      "sourcePath": "SE/nitta_SE/n_boot14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0a050000.wav",
+      "byteLength": 3804,
+      "sha256": "60619c8ab9b21c3e1d4a7d237b6366d029e66b7caa6916f77b5b3161d6dc2d5b"
+    },
+    {
+      "commandHex": "0b050000",
+      "sourcePath": "SE/nitta_SE/n_boot15.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0b050000.wav",
+      "byteLength": 3596,
+      "sha256": "1b558fd001a64601cb317dc01d61cf9d89f2ede4982964c7b5b137552f3437e4"
+    },
+    {
+      "commandHex": "0c050000",
+      "sourcePath": "SE/nitta_SE/n_boot16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0c050000.wav",
+      "byteLength": 34284,
+      "sha256": "9d298b2fe3f9200ba61a6fa05ecf80a4b7aa5aaeeaaa06a2dfccc96a3663d0a0"
+    },
+    {
+      "commandHex": "0d050000",
+      "sourcePath": "SE/nitta_SE/n_boot17.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0d050000.wav",
+      "byteLength": 39092,
+      "sha256": "9c31041e1db0358181e3376e39089e850c9cb80bb8f0d35ffaa1595c9e171068"
+    },
+    {
+      "commandHex": "0e050000",
+      "sourcePath": "SE/nitta_SE/n_boot19.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0e050000.wav",
+      "byteLength": 10812,
+      "sha256": "7962912581cf3a22fadf4bdbcd8e0b32bbca021caef648796f707518f2bc7e16"
+    },
+    {
+      "commandHex": "0f050000",
+      "sourcePath": "SE/nitta_SE/n_boot20.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/0f050000.wav",
+      "byteLength": 5196,
+      "sha256": "485c108588e1400ba74a97fb27286fb8ade16122670b6db137d99cee30b80235"
+    },
+    {
+      "commandHex": "10050000",
+      "sourcePath": "SE/nitta_SE/n_boot22.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/10050000.wav",
+      "byteLength": 5292,
+      "sha256": "d0b8db55ffb9385e075b73fb8c55626f640ef854b1e8722bc336d5c3ceb9e022"
+    },
+    {
+      "commandHex": "11050000",
+      "sourcePath": "SE/nitta_SE/n_boot24.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/11050000.wav",
+      "byteLength": 4004,
+      "sha256": "9760d0df485051eaf6c4d194674a61d7eaee1619ed65695c4a1037759cdedeaf"
+    },
+    {
+      "commandHex": "12050000",
+      "sourcePath": "SE/nitta_SE/n_boot25.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/12050000.wav",
+      "byteLength": 3356,
+      "sha256": "ec0b08397c1280a026be3506deddadb9670b01c14fa09402d97160c9b58e2240"
+    },
+    {
+      "commandHex": "13050000",
+      "sourcePath": "SE/nitta_SE/n_boot27.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/13050000.wav",
+      "byteLength": 4004,
+      "sha256": "56beff7413c2beb43866b3e9d14a8e9f6965dd9cf6ae2fc31cec34ea4087b5dd"
+    },
+    {
+      "commandHex": "14050000",
+      "sourcePath": "SE/nitta_SE/n_boot28.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/14050000.wav",
+      "byteLength": 6636,
+      "sha256": "329b2ed5dfdde8e7b2e5c000ad9c3188977b3d848de879c37618960991b19984"
+    },
+    {
+      "commandHex": "15050000",
+      "sourcePath": "SE/nitta_SE/n_boot29.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/15050000.wav",
+      "byteLength": 6748,
+      "sha256": "f6dff629c9562c828c0917f9a002742ba0d58393232fd700245c2dc1033cb6bc"
+    },
+    {
+      "commandHex": "16050000",
+      "sourcePath": "SE/nitta_SE/n_boot31.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/16050000.wav",
+      "byteLength": 17988,
+      "sha256": "34ed021210bb4b75460ad5da3a5a6098b61cd62355572f32b5a2370530329721"
+    },
+    {
+      "commandHex": "17050000",
+      "sourcePath": "SE/nitta_SE/n_boot32.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/17050000.wav",
+      "byteLength": 14964,
+      "sha256": "b09a1a4ac6fe06358f5442b6b17db433cf345b6879d5bd7f3c0aef19841f8f3a"
+    },
+    {
+      "commandHex": "18050000",
+      "sourcePath": "SE/nitta_SE/n_boot33.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/18050000.wav",
+      "byteLength": 12092,
+      "sha256": "a6be9892189ea56f5db5d26fcd2c53551232ddaffdc9feb31f5ae259bbe08adf"
+    },
+    {
+      "commandHex": "19050000",
+      "sourcePath": "SE/nitta_SE/n_boot40.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/19050000.wav",
+      "byteLength": 19972,
+      "sha256": "531a7b79d1256a4a7a6f46eacf57354bfaeabc3525f6c7712c9f15b638c0b6d1"
+    },
+    {
+      "commandHex": "1a050000",
+      "sourcePath": "SE/nitta_SE/n_mouf.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 27,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/1a050000.wav",
+      "byteLength": 21612,
+      "sha256": "6cf0f76727c057955bc804d7b06a871967c9b2365376b2bdf01c4585fbc05ec0"
+    },
+    {
+      "commandHex": "1b050000",
+      "sourcePath": "SE/nitta_SE/n_snru1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/1b050000.wav",
+      "byteLength": 2956,
+      "sha256": "bdb2f676539bf7cb34219a52fb9629b02363154fb8dbd3031ad371ceeed5f01f"
+    },
+    {
+      "commandHex": "1c050000",
+      "sourcePath": "SE/nitta_SE/n_snru2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/1c050000.wav",
+      "byteLength": 3124,
+      "sha256": "12c051b327f5eb35ab85354f6df017b3afa4f99067862c1fb2f4f6dd1df12103"
+    },
+    {
+      "commandHex": "1d050000",
+      "sourcePath": "SE/nitta_SE/n_sube1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 30,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/1d050000.wav",
+      "byteLength": 10956,
+      "sha256": "dc2386382551892dd394321475842015b8d9c681213c6a5261acef1cd545ee24"
+    },
+    {
+      "commandHex": "21050000",
+      "sourcePath": "SE/nitta_SE/n_bag2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/21050000.wav",
+      "byteLength": 13636,
+      "sha256": "2a5869bee2e55dff840c9e928935cede100ba93a0774ee95f044fe7a27fee4b1"
+    },
+    {
+      "commandHex": "22050000",
+      "sourcePath": "SE/nitta_SE/n_boot23.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/22050000.wav",
+      "byteLength": 2652,
+      "sha256": "1f7671a70e29a9571e01fdf7a679be2af6acc39ddface5a8b0fa2df99f1c95f6"
+    },
+    {
+      "commandHex": "23050000",
+      "sourcePath": "SE/nitta_SE/n_fstuc3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/23050000.wav",
+      "byteLength": 10844,
+      "sha256": "c5afa008b1e382c944b12e42b253d15d566e3b42b42d93621ded88b4af56875e"
+    },
+    {
+      "commandHex": "24050000",
+      "sourcePath": "SE/nitta_SE/n_fstuc5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/24050000.wav",
+      "byteLength": 8156,
+      "sha256": "3f43f2c6cb68487036a80830e5351e11b686e01bc8f8f020b7ed4080a52fe0b3"
+    },
+    {
+      "commandHex": "25050000",
+      "sourcePath": "SE/nitta_SE/n_swing1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 27,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/25050000.wav",
+      "byteLength": 27292,
+      "sha256": "2b4f2d7b3e801ea41767679ce8696ffab6fad92c3239236aeabac7b22804b1a9"
+    },
+    {
+      "commandHex": "26050000",
+      "sourcePath": "SE/nitta_SE/n_tfoot2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/26050000.wav",
+      "byteLength": 7772,
+      "sha256": "d0b452586cca9b99fcffbef2662d481c5170db2697828c0aa5e7ce44304516f2"
+    },
+    {
+      "commandHex": "3d020000",
+      "sourcePath": "SE/nitta_SE/n_ukemi.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e2400",
+      "playbackId": 39,
+      "sampleId": 35,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/3d020000.wav",
+      "byteLength": 6084,
+      "sha256": "54c1b097329a608bb77e6ae5ad3789895246c5a18cbd81a76bd182eb6216a6d5"
+    },
+    {
+      "commandHex": "5b000000",
+      "sourcePath": "SE/Ryo_foot/rysn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 36,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/5b000000.wav",
+      "byteLength": 4084,
+      "sha256": "c6980f36d229648289f8080aa3b164a721e61d8852262c12b26612715323d648"
+    },
+    {
+      "commandHex": "5d000000",
+      "sourcePath": "SE/Ryo_foot/rysn09.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 39,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/5d000000.wav",
+      "byteLength": 2732,
+      "sha256": "2dc9d2821f0b45db48751a8072f24a423774454cea35aaaeab55e6f2a39d0394"
+    },
+    {
+      "commandHex": "60060000",
+      "sourcePath": "SE/nitta_SE/n_closwinglo1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 10,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/60060000.wav",
+      "byteLength": 4772,
+      "sha256": "0cb10bbbe9fbc61f03f8838fcd3de12af04e5f836563345b40309ef54598a31b"
+    },
+    {
+      "commandHex": "600c0000",
+      "sourcePath": "SE/nitta_SE/n_0007a000.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/600c0000.wav",
+      "byteLength": 385292,
+      "sha256": "f11055dd487132978d27a46e64b61c77b0e3ad7152bbad5a6cd3d0c2f2b4c3d6",
+      "nativeSegments": [
+        {
+          "playbackId": 0,
+          "sampleId": 0,
+          "sampleRate": 16000,
+          "byteLength": 94444,
+          "sha256": "f57b90a2f2b3b855e94f557de6d046c43157c3f7b3695d7d0160527b3bdb92ed"
+        },
+        {
+          "playbackId": 1,
+          "sampleId": 1,
+          "sampleRate": 16000,
+          "byteLength": 98396,
+          "sha256": "b92a4100487eefc6edbddde04a47136ef90766f5cc783082d4c95360937333ac"
+        },
+        {
+          "playbackId": 2,
+          "sampleId": 2,
+          "sampleRate": 16000,
+          "byteLength": 95772,
+          "sha256": "0ece08c4cefe9a8b8e8d300d43ee3711ad2251a86fd038208415fa8b52d0c80a"
+        },
+        {
+          "playbackId": 3,
+          "sampleId": 3,
+          "sampleRate": 16000,
+          "byteLength": 96812,
+          "sha256": "ff23da3f8a2aea8d4f9940e05ec7897e313b0d622975bb8e88bf6b10d94e01f7"
+        }
+      ]
+    },
+    {
+      "commandHex": "63060000",
+      "sourcePath": "SE/nitta_SE/n_closwinglo4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 17,
+      "sampleId": 11,
+      "sampleRate": 21000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/63060000.wav",
+      "byteLength": 5884,
+      "sha256": "58c02e6334d83923dad5f6e76570878258f05361e908f4a743eaafd759f00ca0"
+    },
+    {
+      "commandHex": "64060000",
+      "sourcePath": "SE/nitta_SE/n_closwinglo5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 18,
+      "sampleId": 12,
+      "sampleRate": 21000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/64060000.wav",
+      "byteLength": 6444,
+      "sha256": "022981666320ebf2e1552149d9f49a81d81f5d6b0b3671a0feb964c757490da2"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/82000000.wav",
+      "byteLength": 11188,
+      "sha256": "645d270390905b206c088a4729d46a0170ec4cc43321723229ea1c818d54bf1f"
+    },
+    {
+      "commandHex": "8b040000",
+      "sourcePath": "SE/nitta_SE/n_clo14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/8b040000.wav",
+      "byteLength": 33660,
+      "sha256": "fab69b8f9c68dced44040a23daf07984e8f74c1ff3486a023ab45dc778a2063b"
+    },
+    {
+      "commandHex": "8e040000",
+      "sourcePath": "SE/nitta_SE/n_tfoot1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/8e040000.wav",
+      "byteLength": 6924,
+      "sha256": "0c8d8cbba218fd7ce9ec5604834d72cb948bc933db7658e4d1fc582c970f5b01"
+    },
+    {
+      "commandHex": "9e0d0000",
+      "sourcePath": "SE/nitta_SE/n_0007aloop1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 4,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/9e0d0000.wav",
+      "byteLength": 96216,
+      "sha256": "b45cff402f03cea0405a29c2b2eb06622662f9b43b7999d83a9f83f4b8499f10"
+    },
+    {
+      "commandHex": "9f0d0000",
+      "sourcePath": "SE/nitta_SE/n_0007a2triger.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 5,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/9f0d0000.wav",
+      "byteLength": 75964,
+      "sha256": "55f6a9a4d54b2929dc4d7f519fd4a9b0e4ab2788ae51fdaefeb580a004618cf0"
+    },
+    {
+      "commandHex": "a00d0000",
+      "sourcePath": "SE/nitta_SE/n_0007a3triger.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 6,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/a00d0000.wav",
+      "byteLength": 89596,
+      "sha256": "a40711748cf677839c952cac4619950026ebb3b162453360ff2736f09d8a130d"
+    },
+    {
+      "commandHex": "a10d0000",
+      "sourcePath": "SE/nitta_SE/n_0007a4triger.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 7,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/a10d0000.wav",
+      "byteLength": 255388,
+      "sha256": "2ab8b1160134d13eae47ec766cba2d9ba641621c90805722a19de7827cf690aa",
+      "nativeSegments": [
+        {
+          "playbackId": 7,
+          "sampleId": 6,
+          "sampleRate": 16000,
+          "byteLength": 73652,
+          "sha256": "8b6d2a998903d030f3fc0dd4d1d6f6e47965ffade7a4576ba1b7738995de4242"
+        },
+        {
+          "playbackId": 8,
+          "sampleId": 7,
+          "sampleRate": 16000,
+          "byteLength": 87092,
+          "sha256": "3fcd53fc2830bd3e63ec15c6e0c3abf4b4d15cb355a02f83e685714211778411"
+        },
+        {
+          "playbackId": 9,
+          "sampleId": 8,
+          "sampleRate": 16000,
+          "byteLength": 94732,
+          "sha256": "c7a0eaa9c112225377c0412d2214476347730d5a42c82e4eafc174094297f9c7"
+        }
+      ]
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 38,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/be040000.wav",
+      "byteLength": 10804,
+      "sha256": "04cba9f78049c6e011b1b4079932cd04b7756a4a68cf97be6421a7d12b80313f"
+    },
+    {
+      "commandHex": "c8050000",
+      "sourcePath": "SE/nitta_SE/n_hippop.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0009A010.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 35,
+      "sampleId": 23,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/c8050000.wav",
+      "byteLength": 313060,
+      "sha256": "8fdbc3fa5c2d9c321d092c32c4bf2b4bd63da58993686f737d890f079b90d34b",
+      "nativeSegments": [
+        {
+          "playbackId": 35,
+          "sampleId": 23,
+          "sampleRate": 6000,
+          "byteLength": 77836,
+          "sha256": "658b65b82154f919cce839fa3dd9e43e200b2832541ce8ef3e5dced89ddda880"
+        },
+        {
+          "playbackId": 36,
+          "sampleId": 24,
+          "sampleRate": 6000,
+          "byteLength": 78236,
+          "sha256": "d6bbf4d713d8764edbf9c1e65bef68057a9219451e50ef681a6e86991c4637b8"
+        },
+        {
+          "playbackId": 37,
+          "sampleId": 25,
+          "sampleRate": 6000,
+          "byteLength": 78220,
+          "sha256": "6c98f4e163aea4d8601fb812988daf3af16922e2b3942f32f8592755af738b7f"
+        },
+        {
+          "playbackId": 38,
+          "sampleId": 26,
+          "sampleRate": 6000,
+          "byteLength": 78900,
+          "sha256": "1f73dcbab0eb94f65d3af6b7de050181b9e25b08d4da20a7efd85f46981aa45f"
+        }
+      ]
+    },
+    {
+      "commandHex": "e80b0000",
+      "sourcePath": "SE/New_Auth_bike/n_kouka_bikest.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 11,
+      "sampleId": 13,
+      "sampleRate": 46000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/e80b0000.wav",
+      "byteLength": 65500,
+      "sha256": "aa2712191e36ad0af92a9028e0727a6f3e072a0c032c5283c8f986a799750bea"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 12,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/f3060000.wav",
+      "byteLength": 17380,
+      "sha256": "cb2ee258633e4cf4a6a48cc3990918d9255072bf9095a9da13b2d82cd90a73bc"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 13,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/f4060000.wav",
+      "byteLength": 17524,
+      "sha256": "f214ae9c0a624bbd7ca4b457e4ec71493cbfa5bf903cbf69d6228d6be4eef10d"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 14,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "9724bd91760057eb3c8e903514b60074a959c999faae60852c0a7a6b8cab70a8"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0007A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 15,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-bag-theft/sfx/f6060000.wav",
+      "byteLength": 14228,
+      "sha256": "8e793b40cc30d296e9cac1244686fc86e764bdafdb51efb1c665bb7a5e389169"
+    }
+  ]
+}

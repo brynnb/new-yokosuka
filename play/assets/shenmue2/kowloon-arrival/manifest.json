@@ -1,0 +1,176 @@
+{
+  "schema": "new-yokosuka-shenmue2-story-pack-v1",
+  "game": "s2",
+  "disc": "shenmue2-disc3",
+  "profile": "kowloon-arrival",
+  "title": "Arriving in Kowloon (Thousand White Quarter)",
+  "generatedBy": "tools/cutscenes/build_shenmue2_story_pack.mjs",
+  "areas": [
+    "Q100"
+  ],
+  "summary": {
+    "sourceFileCount": 1,
+    "sceneCount": 1,
+    "motionBankCount": 0,
+    "actorTagCount": 1,
+    "totalDurationFrames": 400,
+    "totalDurationSeconds": 13.333,
+    "totalCameras": 1,
+    "totalMotions": 0,
+    "resolvedMotions": 0,
+    "totalVoiceCues": 0,
+    "totalSoundCues": 1,
+    "aseqVersions": [
+      7
+    ],
+    "allTimelinesComplete": true,
+    "allAmovActorsValid": true,
+    "allMotionsResolved": true
+  },
+  "source": {
+    "disc": 3,
+    "format": "shenmue2-disc3-extracted",
+    "files": [
+      {
+        "area": "Q100",
+        "path": "disc3/data/SCENE/03/Q100/MAPINFO.BIN",
+        "kind": "mapinfo",
+        "bytes": 58008,
+        "sha256": "9a8a4fd65dac9fb43e4443e7e373f22ffea0b627c540dcba179779cf5bd12966",
+        "magic": "ATTR",
+        "embeddedSceneCount": 1
+      }
+    ]
+  },
+  "sceneObjects": {},
+  "packageActors": {},
+  "actorTags": [
+    "YORU"
+  ],
+  "motionBanks": [],
+  "outputs": [
+    {
+      "path": "play/assets/shenmue2/kowloon-arrival/q100_mapinfo_YORU.AUTH",
+      "kind": "auth",
+      "byteLength": 1040,
+      "sha256": "453cfe920a86494c9141a4330a1769e701100bca8dac16f23af9e454ac5f99ed"
+    }
+  ],
+  "scenes": [
+    {
+      "slot": 0,
+      "binding": {
+        "kind": "map-embedded-slot"
+      },
+      "activityId": "kowloon-arrival/Q100/MAPINFO/YORU",
+      "id": "q100:mapinfo:YORU",
+      "area": "Q100",
+      "recordTag": "YORU",
+      "sourcePath": "disc3/data/SCENE/03/Q100/MAPINFO.BIN",
+      "trckOffsetHex": "0xd4e8",
+      "stagedFile": "q100_mapinfo_YORU.AUTH",
+      "assetPath": "play/assets/shenmue2/kowloon-arrival/q100_mapinfo_YORU.AUTH",
+      "byteLength": 1040,
+      "sha256": "453cfe920a86494c9141a4330a1769e701100bca8dac16f23af9e454ac5f99ed",
+      "trckSha256": "453cfe920a86494c9141a4330a1769e701100bca8dac16f23af9e454ac5f99ed",
+      "motionBankId": null,
+      "motionBankIds": [],
+      "durationFrames": 400,
+      "durationSeconds": 13.333,
+      "tickRate": 30,
+      "frameCount": 1,
+      "commandCounts": {
+        "camera": 1,
+        "move": 1,
+        "sound": 1
+      },
+      "actors": [
+        "YORU"
+      ],
+      "chunks": [
+        {
+          "tag": "ASEQ",
+          "bytes": 108
+        },
+        {
+          "tag": "ACAM",
+          "bytes": 660
+        },
+        {
+          "tag": "AMOV",
+          "bytes": 204
+        },
+        {
+          "tag": "ASTR",
+          "bytes": 60
+        }
+      ],
+      "aseq": {
+        "version": 7,
+        "endian": 0,
+        "qstFilename": "0311A000.qst",
+        "durationFrames": 400,
+        "durationSeconds": 13.333,
+        "frameCount": 1,
+        "timelineComplete": true,
+        "commandCounts": {
+          "camera": 1,
+          "move": 1,
+          "sound": 1
+        },
+        "cameraIds": [
+          "(^^;"
+        ],
+        "cameraIndices": [
+          0
+        ],
+        "actorCount": 1,
+        "motionCount": 0,
+        "resolvedMotionCount": 0
+      },
+      "cameras": [
+        {
+          "index": 0,
+          "flagsHex": "0x61",
+          "durationSeconds": 13.363
+        }
+      ],
+      "movement": {
+        "present": true,
+        "actorCount": 1,
+        "durationSeconds": 13.35,
+        "actors": [
+          {
+            "index": 0,
+            "tag": "YORU",
+            "durationSeconds": 13.35
+          }
+        ]
+      },
+      "strings": {
+        "count": 1,
+        "voiceReferenceCount": 0,
+        "soundReferenceCount": 1,
+        "voiceReferences": [],
+        "soundReferences": [
+          "SE/New_Auth_system/auth_bgm001.aiff"
+        ]
+      },
+      "motions": [],
+      "voices": [],
+      "sounds": [
+        {
+          "frame": 1,
+          "atSeconds": 0.033,
+          "actorTag": "YORU",
+          "commandHex": "ffffffff",
+          "stringIndex": 0,
+          "reference": "SE/New_Auth_system/auth_bgm001.aiff",
+          "stop": true,
+          "volume": 127,
+          "durationSeconds": 0.5
+        }
+      ]
+    }
+  ]
+}

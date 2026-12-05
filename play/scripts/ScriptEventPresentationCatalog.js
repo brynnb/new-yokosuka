@@ -317,6 +317,214 @@ const ACTIVITIES = new Map([
     programId: "disc1-d000-phone-book-0x6a49c",
     source: "D000 persistent owner 0x69b14 > TBK1 > 0x6a49c",
   }],
+  ["s2.ar01.opening.scene", {
+    kind: "native-cutscene", area: "AR01", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-opening", game: "s2", packageId: "shenmue2/opening-arrival",
+      worldId: "s2ar01", storyPresentation: true,
+      activity: { slot: 2, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.ar02.bag-theft.scene", {
+    kind: "native-cutscene", area: "AR02", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-bag-theft", game: "s2", packageId: "shenmue2/bag-theft",
+      worldId: "s2ar02", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.ar02.wong-chase.scene", {
+    kind: "native-cutscene", area: "AR02", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-wong-chase", game: "s2", packageId: "shenmue2/wong-chase",
+      worldId: "s2ar02", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wsy0.guest-house.scene", {
+    kind: "native-cutscene", area: "WSY0", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-guest-house", game: "s2", packageId: "shenmue2/guest-house",
+      worldId: "s2wsy0", storyPresentation: true,
+      activity: { slot: 2, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wka0.yan-tin.scene", {
+    kind: "native-cutscene", area: "WKA0", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-yan-tin", game: "s2", packageId: "shenmue2/yan-tin",
+      worldId: "s2wka0", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wb01.man-mo-temple.scene", {
+    kind: "native-cutscene", area: "WB01", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-man-mo-temple", game: "s2", packageId: "shenmue2/man-mo-temple",
+      worldId: "s2wb01", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wta0.da-yuan.scene", {
+    kind: "native-cutscene", area: "WTA0", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-da-yuan", game: "s2", packageId: "shenmue2/da-yuan",
+      worldId: "s2wta0", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wk00.wude-jianmin.scene", {
+    kind: "native-cutscene", area: "WK00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-wude-jianmin", game: "s2", packageId: "shenmue2/wude-jianmin",
+      worldId: "s2wk00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wn00.wude-zhangyu.scene", {
+    kind: "native-cutscene", area: "WN00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-wude-zhangyu", game: "s2", packageId: "shenmue2/wude-zhangyu",
+      worldId: "s2wn00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wesm.wude-zhoushan.scene", {
+    kind: "native-cutscene", area: "WESM", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-wude-zhoushan", game: "s2", packageId: "shenmue2/wude-zhoushan",
+      worldId: "s2wesm", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wk00.wude-guixiang.scene", {
+    kind: "native-cutscene", area: "WK00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-wude-guixiang", game: "s2", packageId: "shenmue2/wude-guixiang",
+      worldId: "s2wk00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wb01.man-mo-chores.scene", {
+    kind: "native-cutscene", area: "WB01", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-man-mo-chores", game: "s2", packageId: "shenmue2/man-mo-chores",
+      worldId: "s2wb01", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wta0.da-yuan-ending.scene", {
+    kind: "native-cutscene", area: "WTA0", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-da-yuan-ending", game: "s2", packageId: "shenmue2/da-yuan-ending",
+      worldId: "s2wta0", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.wt00.chawan-sign.scene", {
+    kind: "native-cutscene", area: "WT00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-chawan-sign", game: "s2", packageId: "shenmue2/chawan-sign",
+      worldId: "s2wt00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d2wbbk.airing-books.scene", {
+    kind: "native-cutscene", area: "WBBK", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-airing-books", game: "s2", packageId: "shenmue2/airing-books",
+      worldId: "s2d2wbbk", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d2tofb.man-mo-bistro.scene", {
+    kind: "native-cutscene", area: "TOFB", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-man-mo-bistro", game: "s2", packageId: "shenmue2/man-mo-bistro",
+      worldId: "s2d2tofb", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d2ab00.beverly-hills-wharf.scene", {
+    kind: "native-cutscene", area: "AB00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-beverly-hills-wharf", game: "s2", packageId: "shenmue2/beverly-hills-wharf",
+      worldId: "s2d2ab00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d2ak00.ren-of-the-heavens.scene", {
+    kind: "native-cutscene", area: "AK00", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-ren-of-the-heavens", game: "s2", packageId: "shenmue2/ren-of-the-heavens",
+      worldId: "s2d2ak00", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d3q100.kowloon-arrival.scene", {
+    kind: "native-cutscene", area: "Q100", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-kowloon-arrival", game: "s2", packageId: "shenmue2/kowloon-arrival",
+      worldId: "s2d3q100", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d3qrr0.kowloon-rens-hideout.scene", {
+    kind: "native-cutscene", area: "QRR0", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-kowloon-rens-hideout", game: "s2", packageId: "shenmue2/kowloon-rens-hideout",
+      worldId: "s2d3qrr0", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d3qedj.kowloon-yuans-room.scene", {
+    kind: "native-cutscene", area: "QEDJ", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-kowloon-yuans-room", game: "s2", packageId: "shenmue2/kowloon-yuans-room",
+      worldId: "s2d3qedj", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d3qdkj.kowloon-yuanda-zhu.scene", {
+    kind: "native-cutscene", area: "QDKJ", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-kowloon-yuanda-zhu", game: "s2", packageId: "shenmue2/kowloon-yuanda-zhu",
+      worldId: "s2d3qdkj", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d3qfrr.kowloon-yellow-head-rooftop.scene", {
+    kind: "native-cutscene", area: "QFRR", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-kowloon-yellow-head-rooftop", game: "s2", packageId: "shenmue2/kowloon-yellow-head-rooftop",
+      worldId: "s2d3qfrr", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d4krh1.guilin-langhuishan.scene", {
+    kind: "native-cutscene", area: "KRH1", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-guilin-langhuishan", game: "s2", packageId: "shenmue2/guilin-langhuishan",
+      worldId: "s2d4krh1", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d4kww1.guilin-path-to-bailu.scene", {
+    kind: "native-cutscene", area: "KWW1", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-guilin-path-to-bailu", game: "s2", packageId: "shenmue2/guilin-path-to-bailu",
+      worldId: "s2d4kww1", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
+  ["s2.d4ksh1.guilin-shenhuas-house.scene", {
+    kind: "native-cutscene", area: "KSH1", durableEffects: "forbidden", returnPlayerState: true,
+    cutscene: {
+      id: "story-s2-guilin-shenhuas-house", game: "s2", packageId: "shenmue2/guilin-shenhuas-house",
+      worldId: "s2d4ksh1", storyPresentation: true,
+      activity: { slot: 0, binding: { primaryPointer: 0, secondaryPointer: 0 } },
+    },
+  }],
 ]);
 
 function closedDoorMotionCueSequences({ selector, target, requestWord, sourceOffset }) {

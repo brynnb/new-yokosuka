@@ -199,6 +199,14 @@ export class NativeAseqPresentationRuntime {
     if (typeof this.nodeMotion?.reset === "function" && this.nodeMotion.reset() !== true) {
       return false;
     }
+    if (!this.programOwner) {
+      if (this.audioOwner) {
+        this.audio.end(this.audioOwner);
+        this.audioOwner = null;
+      } else {
+        this.audio.voicePresentation?.hide?.();
+      }
+    }
     return true;
   }
 
@@ -770,6 +778,15 @@ export class NativeAseqPresentationRuntime {
       try {
         accepted(this.audio.end(active.owner, reason), "audio cleanup");
         this.audioOwner = null;
+      } catch (error) {
+        errors.push(error);
+      }
+    } else if (reason !== "complete" && this.audioOwner) {
+      try {
+        this.audio.play(this.audioOwner, {
+          name: "voice",
+          audio: { kind: "voice", silent: true, stop: true },
+        });
       } catch (error) {
         errors.push(error);
       }

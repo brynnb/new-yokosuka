@@ -1,0 +1,4497 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0001",
+      "path": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "sha256": "77f2133120a5bf9189485757988b46e939a44317ebb7231f41776be2175ede3a"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0005",
+        "path": "xbox/Shenmue II/scene/01/stream/0005.afs",
+        "sha256": "8a8723d6d41d90f3848cf160dce4021a838a933d466cfbe5d3e0e82e0fc28474"
+      },
+      {
+        "origin": "xbox",
+        "streamId": "0549",
+        "path": "xbox/Shenmue II/scene/01/stream/0549.afs",
+        "sha256": "61242dd499d4a6563183b6fe566932f3fad6b7e1ffea73dec46ab213db42e586"
+      }
+    ],
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "sha256": "c3a786fe095b329b110f1b07a9dc5ce96388c02d1a10a7ff03cd7f39ddbe7eb2"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+        "sha256": "04fcf125c861168dfe68b094b1ca2d0d263e319d1bfbd09976ac71f64448117e"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+        "sha256": "39ceec318b35e472a1516f11cd7c20aebe480c15625796d06b4cbc3070a694c2"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+        "sha256": "602bab9ebe03c0999f4fb2ea419b4739f1d903e637ef55ab33f54c3cd76a261a"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+        "sha256": "d0ff2eca504e2169e7fb75c912181c6f47b408ef46c4e0fa728a839c58286b92"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0023A000.SND",
+        "sha256": "469a654a57d02d6492629ac848fd64f55d8710fbf6b199845499dd759b29088b"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/opening-arrival/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0001B001",
+      "sourcePath": "VOICE/0001/0001B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 45936,
+      "nativeSha256": "e97f9513da2e7525b6faab6d077c2efd087340e7e885ef72873a5f614099a8e4",
+      "speakerId": "SIN_",
+      "sourceText": "From a distant land in the East,＆from across the sea, he shall appear.",
+      "displayText": "From a distant land in the East,\nfrom across the sea, he shall appear.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B001.wav",
+      "byteLength": 258092,
+      "sha256": "e3fcac1f5cd2a584715fd8e2a2b4009f2231cf85bd470045020aa23f112553a2"
+    },
+    {
+      "voiceId": "0001B002",
+      "sourcePath": "VOICE/0001/0001B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 24835,
+      "nativeSha256": "3632f1b5eb04835e7bd3a246796557de76d29ff4fd21d8ff3d1277189abc2b0a",
+      "speakerId": "SIN_",
+      "sourceText": "He does not know of the strength＆hidden within him.",
+      "displayText": "He does not know of the strength\nhidden within him.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B002.wav",
+      "byteLength": 138284,
+      "sha256": "615c0fe3f999b3d680825b5052614e05910b6d3f0f807898789a1a59fd7c9bed"
+    },
+    {
+      "voiceId": "0001B003",
+      "sourcePath": "VOICE/0001/0001B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 36856,
+      "nativeSha256": "88fdb6211f47b99914b02593187764824105dd6f497c18bb9d2ad83c1c2c3387",
+      "speakerId": "SIN_",
+      "sourceText": "The strength that would destroy him=@＆The strength that would fulfill his wishes.",
+      "displayText": "The strength that would destroy him...\nThe strength that would fulfill his wishes.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B003.wav",
+      "byteLength": 205100,
+      "sha256": "b294aa945729e243fb93f4a493180cc3e12f2364776473449e166a8945eaecb6"
+    },
+    {
+      "voiceId": "0001B004",
+      "sourcePath": "VOICE/0001/0001B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 43841,
+      "nativeSha256": "700914e566d3b4d5274a3cf3fd6c48e4873942f6c8348045373d8b87aef6b8a2",
+      "speakerId": "SIN_",
+      "sourceText": "When he is ready, he shall seek me out.＆And we shall brave together the rocky path.",
+      "displayText": "When he is ready, he shall seek me out.\nAnd we shall brave together the rocky path.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B004.wav",
+      "byteLength": 244268,
+      "sha256": "da0313a203507eced631275df4fc44d8f1dacf2755e1f6051d73f430aa831df8"
+    },
+    {
+      "voiceId": "0001B005",
+      "sourcePath": "VOICE/0001/0001B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 43738,
+      "nativeSha256": "8ddb1b117f5ca011163914bce1756ac4f4feeca7ff3d15da052886a188178e86",
+      "speakerId": "SIN_",
+      "sourceText": "I shall wait=@This encounter has been＆my destiny since ancient times.",
+      "displayText": "I shall wait...This encounter has been\nmy destiny since ancient times.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B005.wav",
+      "byteLength": 244268,
+      "sha256": "d83eb20428bcb1b7b3c57447db70dc6c90cd1a247ce31dcf233ed51fd2ddf82e"
+    },
+    {
+      "voiceId": "0001B006",
+      "sourcePath": "VOICE/0001/0001B006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 42417,
+      "nativeSha256": "47b19d37ba0c85ce8c86dd06be200ee9649e04dc86274b7a589502ecb71a94e5",
+      "speakerId": "SIN_",
+      "sourceText": "A dragon shall emerge from the earth, and＆dark clouds shall obscure the heavens.",
+      "displayText": "A dragon shall emerge from the earth, and\ndark clouds shall obscure the heavens.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B006.wav",
+      "byteLength": 237356,
+      "sha256": "5df4a5f4765b0a009c2ec384513835095bcbd292d3aca0f3f844b3b0576570fe"
+    },
+    {
+      "voiceId": "0001B007",
+      "sourcePath": "VOICE/0001/0001B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 43286,
+      "nativeSha256": "b3a0c866689f5215320de3b6381a1e4370a91292429e7fe58cc0211f48d3b74c",
+      "speakerId": "SIN_",
+      "sourceText": "A Phoenix shall descend from above,＆its wings will create a purple wind.",
+      "displayText": "A Phoenix shall descend from above,\nits wings will create a purple wind.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B007.wav",
+      "byteLength": 241964,
+      "sha256": "bf80da07a94c0af196e5ed3fe7f27365feede963b9effe8df63f8840e05a3eea"
+    },
+    {
+      "voiceId": "0001B008",
+      "sourcePath": "VOICE/0001/0001B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 37620,
+      "nativeSha256": "4f89c9f9adf6afc63d0ca7c275c27b81da63c56764513ace44dee6412b156383",
+      "speakerId": "SIN_",
+      "sourceText": "In the midst of the pitch-black night,",
+      "displayText": "In the midst of the pitch-black night,",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B008.wav",
+      "byteLength": 212012,
+      "sha256": "b44f0eaf59d58c712f7ab7e2c941345f71fe98d2e387fc0a8dc67ee43df30ca6"
+    },
+    {
+      "voiceId": "0001B009",
+      "sourcePath": "VOICE/0001/0001B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0001.afs",
+      "nativeMember": "0001B009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 27962,
+      "nativeSha256": "43c28e4cfb0d218c71ad3aece3c1f9d7946ef3e93b29bd8f0962b352438b83c9",
+      "speakerId": "SIN_",
+      "sourceText": "a single star shall shine, alone=@",
+      "displayText": "a single star shall shine, alone...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 120
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0001B009.wav",
+      "byteLength": 156716,
+      "sha256": "e1a48575af9ae6f55acfad4a984385c096892475b00721a599fef2a37b729748"
+    },
+    {
+      "voiceId": "0005A001",
+      "sourcePath": "VOICE/0005/0005A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 20021,
+      "nativeSha256": "c4f839bb81762553992b6094b9a297bedb55ca2595dbe090e6a0c4a3840927fd",
+      "speakerId": "RYO_",
+      "sourceText": "Wan Chai, South Carmain Qr,＆Yan Tin Apartments.",
+      "displayText": "Wan Chai, South Carmain Qr,\nYan Tin Apartments.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 33
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A001.wav",
+      "byteLength": 110636,
+      "sha256": "862afc955ed6c7fbc4244d4f51ffd093b97c2420ef471a291d6eded720ef1594"
+    },
+    {
+      "voiceId": "0005A002",
+      "sourcePath": "VOICE/0005/0005A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 8020,
+      "nativeSha256": "f399667b01a13c787878aee7d048642a90889648fa1b64ac95c38a827eceb747",
+      "speakerId": "RYO_",
+      "sourceText": "This is where Lishao Tao is?",
+      "displayText": "This is where Lishao Tao is?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A002.wav",
+      "byteLength": 43820,
+      "sha256": "eca88c2b70df9b3dc714bfc9a67accd3b092cafb1404369fdb503ecbab0d4f9c"
+    },
+    {
+      "voiceId": "0005A003",
+      "sourcePath": "VOICE/0005/0005A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 10076,
+      "nativeSha256": "0f093645c2a575a0791a875abdfa8aa6b8023ae57b11adef1bbf5b1be6df9f09",
+      "speakerId": "RYO_",
+      "sourceText": "First,＆I need to find Wan Chai.",
+      "displayText": "First,\nI need to find Wan Chai.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A003.wav",
+      "byteLength": 55340,
+      "sha256": "3b41b54b47707f2a78f10ebccf200984e62b56eca88d178efdb8d277cdfabcbd"
+    },
+    {
+      "voiceId": "0005A005",
+      "sourcePath": "VOICE/0005/0005A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A005.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 2949,
+      "nativeSha256": "ed445561450860b35730fa47d5c6db055dd6458f506c7b05ed1c703b683e3342",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A005.wav",
+      "byteLength": 16172,
+      "sha256": "72b795fad5ffd6ac696b7793b572ec4786302a1f8c3e0413d27b72d94cf4cfdc"
+    },
+    {
+      "voiceId": "0005A006",
+      "sourcePath": "VOICE/0005/0005A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A006.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 1764,
+      "nativeSha256": "ae8f22e473296805a47a7547401ba97fefdc2829faddae1b4303b13df634a78f",
+      "speakerId": "RYO_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A006.wav",
+      "byteLength": 9260,
+      "sha256": "96dc25d0465130547bec0e65b8b430caf89f7710f0cf835c14b3d717606fd91b"
+    },
+    {
+      "voiceId": "0005A007",
+      "sourcePath": "VOICE/0005/0005A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A007.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 5822,
+      "nativeSha256": "c0a24d9b2598349ffe532f4047bf7673a3c51c95d0c08547f26f0a8faf7c5c8f",
+      "speakerId": "RYO_",
+      "sourceText": "Uh, okay.",
+      "displayText": "Uh, okay.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A007.wav",
+      "byteLength": 32300,
+      "sha256": "8ecfd6dc7568d53f3038f6ab7638d0f6c688ce6720f8f23f41f288da87d152f7"
+    },
+    {
+      "voiceId": "0005A008",
+      "sourcePath": "VOICE/0005/0005A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A008.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 4235,
+      "nativeSha256": "d104a8bfadc60c93dcd6cfc3ae32489ca7eada1f16b3e6b1ef560e3894fea937",
+      "speakerId": "RYO_",
+      "sourceText": "I understand.",
+      "displayText": "I understand.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A008.wav",
+      "byteLength": 23084,
+      "sha256": "aca8299b6a9ec4a503d9c75110ac8c7364af98d28103fff661e8387631f115b4"
+    },
+    {
+      "voiceId": "0005A009",
+      "sourcePath": "VOICE/0005/0005A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A009.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 5126,
+      "nativeSha256": "4e9311c87d08d78f94c7bde5ac796e68c1f2ae030970c8b3c237b710b291cf05",
+      "speakerId": "RYO_",
+      "sourceText": "Free Stay Lodge?",
+      "displayText": "Free Stay Lodge?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A009.wav",
+      "byteLength": 27692,
+      "sha256": "b56c47a511422ba54fc865ed614d0a90d83a6d78f39267868ec4bd9efe1fb051"
+    },
+    {
+      "voiceId": "0005A010",
+      "sourcePath": "VOICE/0005/0005A010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A010.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 5866,
+      "nativeSha256": "56fd63c5a20943f05734704511230d93d5d3d1b7cc7d28f81c1bf0b9a1421c3e",
+      "speakerId": "RYO_",
+      "sourceText": "You are so kind.",
+      "displayText": "You are so kind.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A010.wav",
+      "byteLength": 32300,
+      "sha256": "edbe03be4541b54579348e2c9adced58e4f44933f062bcdf33f52da7b8eaff0e"
+    },
+    {
+      "voiceId": "0005A011",
+      "sourcePath": "VOICE/0005/0005A011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A011.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 2995,
+      "nativeSha256": "aee70e80c15f002a42be45a1188f448f4126e2f891eaad2f2bc761f51a3d6ecf",
+      "speakerId": "RYO_",
+      "sourceText": "Goodbye.",
+      "displayText": "Goodbye.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A011.wav",
+      "byteLength": 16172,
+      "sha256": "c80522e46a0e20eac800af80748448c6d8ecda8e4e5a61cbf8233035e11dc4e2"
+    },
+    {
+      "voiceId": "0005A012",
+      "sourcePath": "VOICE/0005/0005A012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A012.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 10508,
+      "nativeSha256": "fe4d8585b8ffe359b4d7bd879942ac35d1979c6316a8dc413563d1009bfae178",
+      "speakerId": "RYO_",
+      "sourceText": "I'm looking for a place＆called Wan Chai.",
+      "displayText": "I'm looking for a place\ncalled Wan Chai.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A012.wav",
+      "byteLength": 57644,
+      "sha256": "4c98b862df290c65ec60bd8e9c74b6db36ad12da956b36369c8f37d7280cb480"
+    },
+    {
+      "voiceId": "0005A013",
+      "sourcePath": "VOICE/0005/0005A013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005A013.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 4262,
+      "nativeSha256": "968263cef430fe23456e4714e1a4b657150e1fcde1cc263cdf3118d634ea9499",
+      "speakerId": "RYO_",
+      "sourceText": "Thank you very much.",
+      "displayText": "Thank you very much.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005A013.wav",
+      "byteLength": 23084,
+      "sha256": "dfcf46dac51ebf48f6bee7df17cadd38ea1eb069f1b136032f2d016afabdbbe0"
+    },
+    {
+      "voiceId": "0005B001",
+      "sourcePath": "VOICE/0005/0005B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005B001.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 11685,
+      "nativeSha256": "20850c504afe7ef94d1fef7329c4255fe55eb0948fddf9aa78e9c2c7f48dff70",
+      "speakerId": "VCN_",
+      "sourceText": "Welcome!＆Welcome to Hong Kong!",
+      "displayText": "Welcome!\nWelcome to Hong Kong!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005B001.wav",
+      "byteLength": 64556,
+      "sha256": "3c73944f95cc11e7c48014ac0ec1e235147fc149d7e144a0259685745e129969"
+    },
+    {
+      "voiceId": "0005B002",
+      "sourcePath": "VOICE/0005/0005B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005B002.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 9251,
+      "nativeSha256": "8cec365ff583f7f16bfe3826b177fcd466f9e70d55c00cb31008aabecb358073",
+      "speakerId": "VCN_",
+      "sourceText": "Looking for fun?＆Do you need a guide?",
+      "displayText": "Looking for fun?\nDo you need a guide?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005B002.wav",
+      "byteLength": 50732,
+      "sha256": "4356f26a8b3dbb3897d273c2f500bbc3d58fde9ff2ab87a4d92aef92f549bbb1"
+    },
+    {
+      "voiceId": "0005C001",
+      "sourcePath": "VOICE/0005/0005C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005C001.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 13806,
+      "nativeSha256": "1b7aaffa03b1f11b442403ca68d92740e5f998bb644894fc0443186ec3587d24",
+      "speakerId": "RE1_",
+      "sourceText": "Are you alone, boy?＆You need a place to stay?",
+      "displayText": "Are you alone, boy?\nYou need a place to stay?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005C001.wav",
+      "byteLength": 76076,
+      "sha256": "baeff881d9ee521dd307a5af24179bc936c84db937c502ca2fa3e48824c4a5a6"
+    },
+    {
+      "voiceId": "0005D001",
+      "sourcePath": "VOICE/0005/0005D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005D001.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 10972,
+      "nativeSha256": "78a0292b42fc03f393f9553e4b01fd63e1ede43af609731853021a44e4e121f1",
+      "speakerId": "CHW_",
+      "sourceText": "Need a tour?＆It'll be cheap!",
+      "displayText": "Need a tour?\nIt'll be cheap!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005D001.wav",
+      "byteLength": 59948,
+      "sha256": "1010eb1f359a198e528f098df5a8dd3e1f69197afa0a53097b8790cfa26c2ec6"
+    },
+    {
+      "voiceId": "0005E001",
+      "sourcePath": "VOICE/0005/0005E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005E001.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 12890,
+      "nativeSha256": "35e6c483f4ded00f7c315bb936057277d4e0c889c86322d1a8f37f4418aae847",
+      "speakerId": "SHK_",
+      "sourceText": "Hey handsome!＆Let me take your photo!",
+      "displayText": "Hey handsome!\nLet me take your photo!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 22
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005E001.wav",
+      "byteLength": 71468,
+      "sha256": "a2ef8968b79d1868688d5e26c0dcf3c6fc1cff127a385ebd7fdcf5f20075e4e3"
+    },
+    {
+      "voiceId": "0005F001",
+      "sourcePath": "VOICE/0005/0005F001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F001.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 9699,
+      "nativeSha256": "9688ef1ca234cf9d6c08c0af16c1f7ef2d06f819a3c9e01a49fb57eae83eab54",
+      "speakerId": "KYG_",
+      "sourceText": "Someone just took a picture of you.",
+      "displayText": "Someone just took a picture of you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F001.wav",
+      "byteLength": 53036,
+      "sha256": "a8c5cd85c93ab551eecd7c5ed03eff6347925e57857f404399dc9827bd4ce613"
+    },
+    {
+      "voiceId": "0005F002",
+      "sourcePath": "VOICE/0005/0005F002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F002.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 10974,
+      "nativeSha256": "250d92b8484462c83982cc99e92bdddd7b090028e552870382b590f8535e6a18",
+      "speakerId": "KYG_",
+      "sourceText": "He's going to try and sell it＆to you later.",
+      "displayText": "He's going to try and sell it\nto you later.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F002.wav",
+      "byteLength": 59948,
+      "sha256": "f98a99f56af3de632b1bc7f5646a813bdb9a3de8c15441eb4f4eae933fe62fe0"
+    },
+    {
+      "voiceId": "0005F003",
+      "sourcePath": "VOICE/0005/0005F003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F003.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 11417,
+      "nativeSha256": "1ade62425b7b5963ee785b813eefbbcb4d118983780abebc23caaa3df5f72fd6",
+      "speakerId": "KYG_",
+      "sourceText": "He'll be persistent.＆But you don't have to buy it.",
+      "displayText": "He'll be persistent.\nBut you don't have to buy it.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F003.wav",
+      "byteLength": 62252,
+      "sha256": "443835b0d619ca9785936147c85099714b5315945b190203b764ad02767500b8"
+    },
+    {
+      "voiceId": "0005F004",
+      "sourcePath": "VOICE/0005/0005F004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F004.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 15864,
+      "nativeSha256": "2049056311a8e47f698158bb52fbc1c794bde9fccbb992e5761aad45fed8207e",
+      "speakerId": "KYG_",
+      "sourceText": "Be careful.＆Not all people are nice in Hong Kong.",
+      "displayText": "Be careful.\nNot all people are nice in Hong Kong.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F004.wav",
+      "byteLength": 87596,
+      "sha256": "cad417c6ab187f41c420a257d187903dbfe9a878c21d764417b68c463c90f82e"
+    },
+    {
+      "voiceId": "0005F005",
+      "sourcePath": "VOICE/0005/0005F005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F005.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 14746,
+      "nativeSha256": "2f4f83132ed90eaef3b2051e09bbc97b897dfc1b85f1deaa94ab0498a7ca62d1",
+      "speakerId": "KYG_",
+      "sourceText": "If you need a place to stay,＆try that Free Stay Lodge.",
+      "displayText": "If you need a place to stay,\ntry that Free Stay Lodge.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F005.wav",
+      "byteLength": 80684,
+      "sha256": "0ea4f0d0ee495f32bbab1b3bb7a75fc38e4e6e1d6f711c61e95125f99490527f"
+    },
+    {
+      "voiceId": "0005F006",
+      "sourcePath": "VOICE/0005/0005F006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F006.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 9247,
+      "nativeSha256": "e1a9226ea4109b2f55b33da15fdec4303661d8b4227ad1914635d49faab5a2fc",
+      "speakerId": "KYG_",
+      "sourceText": "You can always stay there for free.",
+      "displayText": "You can always stay there for free.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F006.wav",
+      "byteLength": 50732,
+      "sha256": "60cb626d33fc5fbd7841862e8f4d2dfebd0a9d7d74fbaaa9f1e8f0a6bcac4b12"
+    },
+    {
+      "voiceId": "0005F007",
+      "sourcePath": "VOICE/0005/0005F007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F007.ahx",
+      "nativeIndex": 23,
+      "nativeByteLength": 4254,
+      "nativeSha256": "d8e0b04a6233c42dcf6f272d348f2a26c629d8a4a7ab8a6d9cbd9eba6835fad7",
+      "speakerId": "KYG_",
+      "sourceText": "You were good to her=@",
+      "displayText": "You were good to her...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F007.wav",
+      "byteLength": 23084,
+      "sha256": "e02d9a0001c8eb93db90f6f792b3e3eb75282b8ce2c4bc5485751653e36eb72a"
+    },
+    {
+      "voiceId": "0005F008",
+      "sourcePath": "VOICE/0005/0005F008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F008.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 8485,
+      "nativeSha256": "35928992a4d87cc69b3275bfaa35fd620eae2c1bbaa37cf95a60c077df5c916c",
+      "speakerId": "KYG_",
+      "sourceText": "on the ship when she was scared.",
+      "displayText": "on the ship when she was scared.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F008.wav",
+      "byteLength": 46124,
+      "sha256": "4bb0e8de6f2f6066078325079c578ed201252b51d1951447f1e9cba657750cc1"
+    },
+    {
+      "voiceId": "0005F009",
+      "sourcePath": "VOICE/0005/0005F009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005F009.ahx",
+      "nativeIndex": 25,
+      "nativeByteLength": 10489,
+      "nativeSha256": "261b2253d7c9de39259f38796177b328caa15db278cc39cf1df23b4bab86b75f",
+      "speakerId": "KYG_",
+      "sourceText": "Well, take care of yourself.",
+      "displayText": "Well, take care of yourself.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005F009.wav",
+      "byteLength": 57644,
+      "sha256": "3e28a3526102398693a6e7d236c530db61ddebc293a21f090da293b3081bb095"
+    },
+    {
+      "voiceId": "0005G001",
+      "sourcePath": "VOICE/0005/0005G001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005G001.ahx",
+      "nativeIndex": 27,
+      "nativeByteLength": 4600,
+      "nativeSha256": "85e7dc3c74bb9ecb8b32f48c49cfab8a978be7b3370d2a9db0d54ca0bcaa4022",
+      "speakerId": "SYM_",
+      "sourceText": "Bye, Ryo!",
+      "displayText": "Bye, Ryo!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005G001.wav",
+      "byteLength": 25388,
+      "sha256": "f16873899d3cdaa5da3839a40444b20363ae7949ce734f0bd1605b73ddf7253e"
+    },
+    {
+      "voiceId": "0005H001",
+      "sourcePath": "VOICE/0005/0005H001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005H001.ahx",
+      "nativeIndex": 28,
+      "nativeByteLength": 10478,
+      "nativeSha256": "095eada1d7c406b7f5758b170697f51556da2a166f98bf6adf180b8e62e13da2",
+      "speakerId": "RFK_",
+      "sourceText": "It's a song wishing luck to travelers.",
+      "displayText": "It's a song wishing luck to travelers.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005H001.wav",
+      "byteLength": 57644,
+      "sha256": "a640ea2be337211bb5a9a1ffb67481d9735691aedf60a29417e80ac74a34bf48"
+    },
+    {
+      "voiceId": "0005H002",
+      "sourcePath": "VOICE/0005/0005H002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005H002.ahx",
+      "nativeIndex": 29,
+      "nativeByteLength": 12579,
+      "nativeSha256": "b50f3d59e983aaadd745dd02fce4523950d50e9656f0486d29a9be770e5811e7",
+      "speakerId": "RFK_",
+      "sourceText": "Put some money in.＆It'll bring good luck.",
+      "displayText": "Put some money in.\nIt'll bring good luck.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 26
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005H002.wav",
+      "byteLength": 69164,
+      "sha256": "957806129eb6fbc92a42ed8d51109868ab389706df5bd52b69414cafe0899d9c"
+    },
+    {
+      "voiceId": "0005I001",
+      "sourcePath": "VOICE/0005/0005I001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005I001.ahx",
+      "nativeIndex": 30,
+      "nativeByteLength": 18674,
+      "nativeSha256": "d1e9d3181e76286d87cda86b74781bb5fe73685ffe1b867a71fedaa7f6962eb7",
+      "speakerId": "SZY_",
+      "sourceText": "Young man,＆where are you headed to?",
+      "displayText": "Young man,\nwhere are you headed to?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 32
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005I001.wav",
+      "byteLength": 103724,
+      "sha256": "82d50105a0d77003668b460df8e01310756743e7a9f4583cebf4154af9e4e38d"
+    },
+    {
+      "voiceId": "0005I002",
+      "sourcePath": "VOICE/0005/0005I002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005I002.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 23767,
+      "nativeSha256": "78a418362b117d9383e3ba2871f6e28cd69671d9cd306da811dd5b249fc07e44",
+      "speakerId": "SZY_",
+      "sourceText": "Traveler,＆stay and listen to a song.",
+      "displayText": "Traveler,\nstay and listen to a song.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 39
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 37
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005I002.wav",
+      "byteLength": 131372,
+      "sha256": "67a7eb72a44d629e7273b7e5bcaf7a5419c54e25fb0d32d281f0b218c92c5ee9"
+    },
+    {
+      "voiceId": "0005J001",
+      "sourcePath": "VOICE/0005/0005J001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0005.afs",
+      "nativeMember": "0005J001.ahx",
+      "nativeIndex": 32,
+      "nativeByteLength": 14117,
+      "nativeSha256": "51e6003b54b284ccf63662856265df9b38d93e2ed5ec5ed7e0d401cfd4d97ad0",
+      "speakerId": "SDN_",
+      "sourceText": "Wan Chai is that way.",
+      "displayText": "Wan Chai is that way.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 31
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0005J001.wav",
+      "byteLength": 78380,
+      "sha256": "8602e3488e0552e4496a1129aebb815966ff488eeb39e0e4eeb203f87dbec225"
+    },
+    {
+      "voiceId": "0549A001",
+      "sourcePath": "VOICE/0549/0549A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0549.afs",
+      "nativeMember": "0549A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 6592,
+      "nativeSha256": "4e8277e8facf35958e0ac6c8be6eeeed836bd14b46441c0adc03d9c6c90434d6",
+      "speakerId": "RYO_",
+      "sourceText": "Who are you?",
+      "displayText": "Who are you?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 32
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0549A001.wav",
+      "byteLength": 36908,
+      "sha256": "b2df85f683b40a5d7b92498763dc5630c6ffda511921b6290d91d4619e5c118d"
+    },
+    {
+      "voiceId": "0549A002",
+      "sourcePath": "VOICE/0549/0549A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0549.afs",
+      "nativeMember": "0549A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 7821,
+      "nativeSha256": "b68540048be03d57ebb05cf412c1f628256091006a7c5dde170da15b0a818cb9",
+      "speakerId": "RYO_",
+      "sourceText": "What do you mean?",
+      "displayText": "What do you mean?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 48
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 27
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0549A002.wav",
+      "byteLength": 43820,
+      "sha256": "00bbf8a1462f17c2e27c8905de900317e720fab1fca5cdda954f934bf7b69280"
+    },
+    {
+      "voiceId": "0549B001",
+      "sourcePath": "VOICE/0549/0549B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0549.afs",
+      "nativeMember": "0549B001.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 10694,
+      "nativeSha256": "594d51e18b0b25bdab61e330c26edd9a17d457f1737a4b38d2828c3456d84e70",
+      "speakerId": "SIN_",
+      "sourceText": "Hurry!＆You must come.",
+      "displayText": "Hurry!\nYou must come.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 25
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0549B001.wav",
+      "byteLength": 59948,
+      "sha256": "655758f6cd2a825acab8cb94f7f0bfbb58bd74dcb1f4a66d27be9b78111272a0"
+    },
+    {
+      "voiceId": "0549B002",
+      "sourcePath": "VOICE/0549/0549B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0549.afs",
+      "nativeMember": "0549B002.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 15567,
+      "nativeSha256": "40164161d8aa0b001d6900aec2faa44cc7f2260bb9f650a3fa78fde952d535d4",
+      "speakerId": "SIN_",
+      "sourceText": "The dragon=@＆will close the path.",
+      "displayText": "The dragon...\nwill close the path.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 28
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 31
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0549B002.wav",
+      "byteLength": 87596,
+      "sha256": "5a4974638896382f3d752c337dbd9f42f0bfdece09e469ec022f6e84561adfc3"
+    },
+    {
+      "voiceId": "0549B003",
+      "sourcePath": "VOICE/0549/0549B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0549.afs",
+      "nativeMember": "0549B003.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 25014,
+      "nativeSha256": "82d471ca1c930c26ad9891bfa5583847019cbae4338f3f0de829ad6b3b0f18b1",
+      "speakerId": "SIN_",
+      "sourceText": "Hurry. There's not much time.＆In one month, the dragon will block=@",
+      "displayText": "Hurry. There's not much time.\nIn one month, the dragon will block...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 34
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 34
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-opening-arrival/voice/0549B003.wav",
+      "byteLength": 140588,
+      "sha256": "c9d37503e265ba2936cee60f311753ed4cde97b92101e1cc2329f6dc090795e0"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "000d0000",
+      "sourcePath": "SE/nitta2_SE/n_kamometobi3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/000d0000.wav",
+      "byteLength": 42164,
+      "sha256": "56a697e8dcf0b25f84fbd340b02944719c5486881a978f03845b8dec3ae9cab2"
+    },
+    {
+      "commandHex": "010d0000",
+      "sourcePath": "SE/nitta2_SE/n_namihanare.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2f00",
+      "playbackId": 47,
+      "sampleId": 34,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/010d0000.wav",
+      "byteLength": 95580,
+      "sha256": "ca574c38be4249c5a79502e0bd14339b9becd9aae7b1a8283238e56f65441eff"
+    },
+    {
+      "commandHex": "020d0000",
+      "sourcePath": "SE/nitta2_SE/n_ryotarap1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 44,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/020d0000.wav",
+      "byteLength": 19084,
+      "sha256": "657f0850fa265495d9b86dfa21c70cf9077cb84e673aafe2e8aa60ce6bb760a2"
+    },
+    {
+      "commandHex": "030d0000",
+      "sourcePath": "SE/nitta2_SE/n_ryotarap2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/030d0000.wav",
+      "byteLength": 18028,
+      "sha256": "840779e82cb5110794719c864667fa8c9a722ba94ed610936e98222599f5ae3e"
+    },
+    {
+      "commandHex": "040d0000",
+      "sourcePath": "SE/nitta2_SE/n_ryotarap3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 46,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/040d0000.wav",
+      "byteLength": 18396,
+      "sha256": "4a8fcdc25faf8138722456e20df099e654ced6626b5b0874b8cfd748a7459841"
+    },
+    {
+      "commandHex": "050d0000",
+      "sourcePath": "SE/nitta2_SE/n_ryotarap4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 47,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/050d0000.wav",
+      "byteLength": 18612,
+      "sha256": "d27d3f5f5fb9431dcea00bdecfc09b347a65e73e7695f7b57b7fb1c00619b3ee"
+    },
+    {
+      "commandHex": "070d0000",
+      "sourcePath": "SE/nitta2_SE/n_minatoamb.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/070d0000.wav",
+      "byteLength": 98628,
+      "sha256": "c322f1b512bb329f4ce5ef3d4fb82052b57ec38c41f6baad3cf22e97953a8240"
+    },
+    {
+      "commandHex": "09060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoket1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 25,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/09060000.wav",
+      "byteLength": 26204,
+      "sha256": "cf44e7a520d7f472b203fc10b90170aca069c8b432b986900fd0a2905e19dbf4"
+    },
+    {
+      "commandHex": "090d0000",
+      "sourcePath": "SE/New_Auth_voice/n_geiningaya2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/090d0000.wav",
+      "byteLength": 37020,
+      "sha256": "63a1c67c27759a01a39fd411618c123c8d73f677097f3da680b2b321f68188a0"
+    },
+    {
+      "commandHex": "0a0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_geiningaya3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 27,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0a0d0000.wav",
+      "byteLength": 51692,
+      "sha256": "2f6f15247a99a2f8d6da807da2edb24e470f79f74891138db9ba77d36f27164b"
+    },
+    {
+      "commandHex": "0b060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoketout2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 27,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0b060000.wav",
+      "byteLength": 20636,
+      "sha256": "9a94dbbd7dbdd1d50a0de4a59d3f057e4de289b5edf8e023ba0d2bb4ef4ae567"
+    },
+    {
+      "commandHex": "0b0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_geiningaya4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0b0d0000.wav",
+      "byteLength": 40348,
+      "sha256": "440a67bef727cdecd0f9072a8ddf7d538d51090326c095ad5a49940c44fe118c"
+    },
+    {
+      "commandHex": "0c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi7.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 39,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0c070000.wav",
+      "byteLength": 11748,
+      "sha256": "ae63970d3b51369b497cf27a98bc3a24b0be536b45348607753df8c245d514e7"
+    },
+    {
+      "commandHex": "0c0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_geiningaya5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0c0d0000.wav",
+      "byteLength": 56724,
+      "sha256": "0e97dc40a811bcabfbd556e1a4df67abac4aa660e37525e121aa553183af74a2"
+    },
+    {
+      "commandHex": "0d0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_geiningaya6.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0d0d0000.wav",
+      "byteLength": 94996,
+      "sha256": "e91893d93c7d82b94e485881ef2ed7b0d96cb085fb999cf69f70c00386d07831"
+    },
+    {
+      "commandHex": "0e0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_kyakugaya001.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0e0d0000.wav",
+      "byteLength": 59956,
+      "sha256": "c9a7d89969ca5c5b0efa2784d8190b24e3ae2b280918133ad276d641a784df31"
+    },
+    {
+      "commandHex": "0f0d0000",
+      "sourcePath": "SE/New_Auth_voice/n_kyakugaya01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/0f0d0000.wav",
+      "byteLength": 76388,
+      "sha256": "dec7a2fb03bb95f74999a621b228652ffd08237b4f9a1610e3da998a4a58a442"
+    },
+    {
+      "commandHex": "120d0000",
+      "sourcePath": "SE/New_Auth_voice/n_kyakugaya4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 35,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/120d0000.wav",
+      "byteLength": 126164,
+      "sha256": "e69276c44f168f80fd67cdfef56b7e971194af26cfcd03bfadecdbdea9c12e94"
+    },
+    {
+      "commandHex": "130d0000",
+      "sourcePath": "SE/nitta2_SE/n_yu_kiteki.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3900",
+      "playbackId": 58,
+      "sampleId": 58,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/130d0000.wav",
+      "byteLength": 110724,
+      "sha256": "177ef69180de4991b86d0323211d883d40a7cc4760fd4d3457d4ef83ec79e19f"
+    },
+    {
+      "commandHex": "16070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi9.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2b00",
+      "playbackId": 43,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/16070000.wav",
+      "byteLength": 14708,
+      "sha256": "a744bf995faf750508851dc4ef535330c57fe4c0f6179273969500e4ecd31f03"
+    },
+    {
+      "commandHex": "160d0000",
+      "sourcePath": "SE/nitta2_SE/n_huneengine2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2d00",
+      "playbackId": 45,
+      "sampleId": 19,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/160d0000.wav",
+      "byteLength": 19292,
+      "sha256": "e55431ff960a3797c4dee181b76eace88eecfc256f0706906acbc31dc9305792"
+    },
+    {
+      "commandHex": "170d0000",
+      "sourcePath": "SE/nitta2_SE/n_huneengine2out.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2e00",
+      "playbackId": 46,
+      "sampleId": 20,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/170d0000.wav",
+      "byteLength": 1940,
+      "sha256": "cd8721b2073713197fb7ba870799f8b578ffbff720d4262887f1d6b996e5c6d2"
+    },
+    {
+      "commandHex": "180d0000",
+      "sourcePath": "SE/nitta2_SE/n_namihanareout.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3000",
+      "playbackId": 48,
+      "sampleId": 35,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/180d0000.wav",
+      "byteLength": 7316,
+      "sha256": "629c72cf6bd725a33f18993c4fac441e10ca8c8b2c2a5d567e709a94c3c3cac5"
+    },
+    {
+      "commandHex": "19080000",
+      "sourcePath": "SE/New_Auth_op_kiteki/n_kiteki.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/19080000.wav",
+      "byteLength": 86172,
+      "sha256": "5bc4a80c675a9aef9352e447c1c9fa9866761dd1c3eed66103eb7b409911d188"
+    },
+    {
+      "commandHex": "19080000",
+      "sourcePath": "SE/nitta2_SE/n_kiteki.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/19080000.wav",
+      "byteLength": 86172,
+      "sha256": "5bc4a80c675a9aef9352e447c1c9fa9866761dd1c3eed66103eb7b409911d188"
+    },
+    {
+      "commandHex": "190d0000",
+      "sourcePath": "SE/nitta2_SE/n_tagboatin_1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3100",
+      "playbackId": 49,
+      "sampleId": 55,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/190d0000.wav",
+      "byteLength": 192500,
+      "sha256": "ff8643913934cb0780ecfd5da7735871dd130a2b68e7fa5ce4192086fa6606c4",
+      "nativeSegments": [
+        {
+          "playbackId": 49,
+          "sampleId": 55,
+          "sampleRate": 16000,
+          "byteLength": 96532,
+          "sha256": "ae7cf10b8c9fed9c8d4e82242c6d031935c7a6cd90a0f55399a124e61fe06351"
+        },
+        {
+          "playbackId": 50,
+          "sampleId": 57,
+          "sampleRate": 16000,
+          "byteLength": 96012,
+          "sha256": "da4668ffe4fd2070eb82c1c2c3191d2f8535861ac1de0256f6fdc50bebffc0ba"
+        }
+      ]
+    },
+    {
+      "commandHex": "1a080000",
+      "sourcePath": "SE/New_Auth_op_kiteki/n_kitekisyort.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 23,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1a080000.wav",
+      "byteLength": 6684,
+      "sha256": "4fa68908bad3cce5694ebfcd8920de74a4722ab33c31695f6beac66fded4adf9"
+    },
+    {
+      "commandHex": "1b080000",
+      "sourcePath": "SE/New_Auth_voice/n_gaya1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1b080000.wav",
+      "byteLength": 33236,
+      "sha256": "e6b7f535bd9538c3e532bf67bef6816d5a4a9dae1a23230f059fedafb49d1a99"
+    },
+    {
+      "commandHex": "1b0d0000",
+      "sourcePath": "SE/nitta2_SE/n_tagboatout_2.aiff",
+      "unavailable": true,
+      "unavailableReason": "Shenmue II sound command 1b0d0000 (SE/nitta2_SE/n_tagboatout_2.aiff) was not found in any Disc 1 SCENE/01/SOUND/*.SND or MISC/SYSTEM1.SND SGTS bank.",
+      "evidence": "play/assets/shenmue2/opening-arrival/manifest.json"
+    },
+    {
+      "commandHex": "1c080000",
+      "sourcePath": "SE/New_Auth_voice/n_gaya2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1c080000.wav",
+      "byteLength": 78252,
+      "sha256": "8b5b24f9e27089fa365195ceca3bcf87c7c576dcc5f2f0532cc2a2296936d99a"
+    },
+    {
+      "commandHex": "1d080000",
+      "sourcePath": "SE/New_Auth_voice/n_gaya3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 10,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1d080000.wav",
+      "byteLength": 60700,
+      "sha256": "384fb1655559ea692edcae8c841c0cf0aec8b1d1e97c2e27f932ae2f0dbdc4c6"
+    },
+    {
+      "commandHex": "1d0d0000",
+      "sourcePath": "SE/nitta2_SE/n_kamome2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3400",
+      "playbackId": 53,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1d0d0000.wav",
+      "byteLength": 66708,
+      "sha256": "927a9741fdbae93554b90dccc9ebba953b379f6707f9164ebcdf290eb4c836e6"
+    },
+    {
+      "commandHex": "1e080000",
+      "sourcePath": "SE/New_Auth_voice/n_gaya4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1e080000.wav",
+      "byteLength": 42756,
+      "sha256": "57488e692db403538d4b110dbb4e061d3076a2290f6ff84e4a1ad6cc06d8dd45"
+    },
+    {
+      "commandHex": "1f080000",
+      "sourcePath": "SE/New_Auth_voice/n_gaya5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1f080000.wav",
+      "byteLength": 53060,
+      "sha256": "6312686494a0b29ccabb99c2e8c52bfe7d9e49ce58b9e8db1eb5c9960345691c"
+    },
+    {
+      "commandHex": "1f0d0000",
+      "sourcePath": "SE/nitta2_SE/n_kamome4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3600",
+      "playbackId": 55,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/1f0d0000.wav",
+      "byteLength": 44972,
+      "sha256": "6cde532d7e64e5d471b00d6bc267e45b9e86bb8f198839493cadaa3746729f9c"
+    },
+    {
+      "commandHex": "200d0000",
+      "sourcePath": "SE/nitta2_SE/n_seagulls.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e3700",
+      "playbackId": 56,
+      "sampleId": 48,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/200d0000.wav",
+      "byteLength": 100340,
+      "sha256": "c19ba96bf3da92284cab8843d793a983d190b39dcff10fab98267c0832416705"
+    },
+    {
+      "commandHex": "23050000",
+      "sourcePath": "SE/nitta_SE/n_fstuc3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/23050000.wav",
+      "byteLength": 10844,
+      "sha256": "68b02196aaa202040b80a3f7f654976f9614d78b37229923335f2b5c42b90c8a"
+    },
+    {
+      "commandHex": "24070000",
+      "sourcePath": "SE/nitta_SE/n_fstuc1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/24070000.wav",
+      "byteLength": 3812,
+      "sha256": "d15a0bda5fbe563341915d2c21954d236587baffe9d68d330e37377e750a4389"
+    },
+    {
+      "commandHex": "25050000",
+      "sourcePath": "SE/nitta_SE/n_swing1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/25050000.wav",
+      "byteLength": 27292,
+      "sha256": "859ec7589abcb45dd8ac31160624e962c90f0f5ec46bbbf2e56bc6e96a66a796"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "b11da6255e3db8c2b175ed69e2dcf88aaab168019bf60cc4d3d34d43e4bc733f"
+    },
+    {
+      "commandHex": "31090000",
+      "sourcePath": "SE/nitta_SE/n_hand2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/31090000.wav",
+      "byteLength": 3700,
+      "sha256": "7d995a805918e4f6151d6da211bc51121c8bb8e357841a021452325c16b41fb0"
+    },
+    {
+      "commandHex": "33050000",
+      "sourcePath": "SE/nitta_SE/n_clo15.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/33050000.wav",
+      "byteLength": 20916,
+      "sha256": "3ad423b767b228f68c06f65efc3e8d7c46f71bbea1f2fd73c45f6812e7fede09"
+    },
+    {
+      "commandHex": "34050000",
+      "sourcePath": "SE/nitta_SE/n_fkanf3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/34050000.wav",
+      "byteLength": 5924,
+      "sha256": "8087d5675321d591a75ce8b251d2ee28f60d53e0e694d3fe95609705b6e538c6"
+    },
+    {
+      "commandHex": "3b020000",
+      "sourcePath": "SE/nitta_SE/n_clo10.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/3b020000.wav",
+      "byteLength": 18388,
+      "sha256": "fd91c4943e8581828cb8e154d911c1a3afbd8fbcecb4229038afc9a05668eed5"
+    },
+    {
+      "commandHex": "52020000",
+      "sourcePath": "SE/New_Auth_small_object/timex.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/52020000.wav",
+      "byteLength": 12284,
+      "sha256": "ac191e29d240860b454dfcd81d37e372ce544ffe27d07efc8fa62918e338cbad"
+    },
+    {
+      "commandHex": "5a000000",
+      "sourcePath": "SE/Ryo_foot/rysn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/5a000000.wav",
+      "byteLength": 10852,
+      "sha256": "41609afa01fc34d412a81aee14e79b32e342fbc01d1d702690f35eb3547f7240"
+    },
+    {
+      "commandHex": "5d000000",
+      "sourcePath": "SE/Ryo_foot/rysn09.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2400",
+      "playbackId": 36,
+      "sampleId": 41,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/5d000000.wav",
+      "byteLength": 2732,
+      "sha256": "2dc9d2821f0b45db48751a8072f24a423774454cea35aaaeab55e6f2a39d0394"
+    },
+    {
+      "commandHex": "71070000",
+      "sourcePath": "SE/nitta_SE/n_swing03.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/71070000.wav",
+      "byteLength": 33644,
+      "sha256": "b9aca5619b48a282b2530b20ad5f6cb2b615bffd868d4a359387da01fa5e56df"
+    },
+    {
+      "commandHex": "760d0000",
+      "sourcePath": "SE/nitta2_SE/n_takahabataki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/760d0000.wav",
+      "byteLength": 13340,
+      "sha256": "d5e36a8717a1f81d53207c71bef0afd67277352eaaebecb87b106acd2df62d0a"
+    },
+    {
+      "commandHex": "770d0000",
+      "sourcePath": "SE/nitta2_SE/n_takahabataki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/770d0000.wav",
+      "byteLength": 14740,
+      "sha256": "94221d6738cb43a91ee1f167d844dda847a189905f9442696e8d3f78cbe126cb"
+    },
+    {
+      "commandHex": "780d0000",
+      "sourcePath": "SE/nitta2_SE/n_takahabataki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/780d0000.wav",
+      "byteLength": 14740,
+      "sha256": "94221d6738cb43a91ee1f167d844dda847a189905f9442696e8d3f78cbe126cb"
+    },
+    {
+      "commandHex": "790d0000",
+      "sourcePath": "SE/nitta2_SE/n_takahabataki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/790d0000.wav",
+      "byteLength": 13340,
+      "sha256": "d5e36a8717a1f81d53207c71bef0afd67277352eaaebecb87b106acd2df62d0a"
+    },
+    {
+      "commandHex": "7a0d0000",
+      "sourcePath": "SE/nitta2_SE/n_takahabataki5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/7a0d0000.wav",
+      "byteLength": 13340,
+      "sha256": "d5e36a8717a1f81d53207c71bef0afd67277352eaaebecb87b106acd2df62d0a"
+    },
+    {
+      "commandHex": "7b0d0000",
+      "sourcePath": "SE/nitta2_SE/n_takanaki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/7b0d0000.wav",
+      "byteLength": 55658,
+      "sha256": "a1bbbf4f6a27a5cf147bd5d91bde69308525b6ed1b7be23eca7a8f3f7c7678e4"
+    },
+    {
+      "commandHex": "7c0d0000",
+      "sourcePath": "SE/nitta2_SE/n_takanaki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0001A010.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/7c0d0000.wav",
+      "byteLength": 43032,
+      "sha256": "77c1301107f57cb141643c8bfd5f7a1ed25cb11012026c8b8f80f92b691aa746"
+    },
+    {
+      "commandHex": "800b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2d00",
+      "playbackId": 45,
+      "sampleId": 5,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/800b0000.wav",
+      "byteLength": 12364,
+      "sha256": "cbd2c1d0f6649f73dc70bff2f9c75efa0522a4008ab97638888920aa55f87156"
+    },
+    {
+      "commandHex": "81080000",
+      "sourcePath": "SE/nitta_SE/n_syueibootkonkuri3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2a00",
+      "playbackId": 42,
+      "sampleId": 52,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/81080000.wav",
+      "byteLength": 15996,
+      "sha256": "6000a9939f3a4b01db02c6d077a3a40ef69060f0c6ce570c2bc9673266cf5869"
+    },
+    {
+      "commandHex": "810b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2e00",
+      "playbackId": 46,
+      "sampleId": 6,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/810b0000.wav",
+      "byteLength": 13020,
+      "sha256": "a4393a2d777b7e97c1283d39d31ef7516684e0dbb58aa99809ea133912970b48"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 38,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/82000000.wav",
+      "byteLength": 11188,
+      "sha256": "645d270390905b206c088a4729d46a0170ec4cc43321723229ea1c818d54bf1f"
+    },
+    {
+      "commandHex": "8a040000",
+      "sourcePath": "SE/nitta_SE/n_clo13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/8a040000.wav",
+      "byteLength": 73036,
+      "sha256": "ce17f7f2e1be8b0672965f0d1b397268f966a12a4fe1a85107679b7119c068de"
+    },
+    {
+      "commandHex": "8b040000",
+      "sourcePath": "SE/nitta_SE/n_clo14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/8b040000.wav",
+      "byteLength": 33660,
+      "sha256": "702f63dcee2fed61813a2433b3b233e646c3dfc0222b1df33aaf4ea5193156ff"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/Ryo_foot/rysn13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2800",
+      "playbackId": 40,
+      "sampleId": 45,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/93000000.wav",
+      "byteLength": 2076,
+      "sha256": "ea5687264e2bb1ad0078b151ca5b2826b2113a6b6042fa0ce053511e7a5c0dd6"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/Ryo_foot/rysn14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2900",
+      "playbackId": 41,
+      "sampleId": 46,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/94000000.wav",
+      "byteLength": 2164,
+      "sha256": "7f2c3f38d324ca530a4dc0be70487ec6f0694958bcc2cca664eb1092f4ef3787"
+    },
+    {
+      "commandHex": "9f000000",
+      "sourcePath": "SE/Ryo_foot/rysn08.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2300",
+      "playbackId": 35,
+      "sampleId": 40,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/9f000000.wav",
+      "byteLength": 2140,
+      "sha256": "23ec9112906cfd8b40acb128dcbef5048bb48118cd6ff999a34f3df6069cc5e5"
+    },
+    {
+      "commandHex": "a1040000",
+      "sourcePath": "SE/nitta_SE/n_polaf.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/a1040000.wav",
+      "byteLength": 52188,
+      "sha256": "834d0d666e9cbd14712b519b986c3cda7709ec2f0f54f4f31b009a0e0f843090"
+    },
+    {
+      "commandHex": "a2040000",
+      "sourcePath": "SE/Ryo_foot/rysn11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2600",
+      "playbackId": 38,
+      "sampleId": 43,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/a2040000.wav",
+      "byteLength": 2012,
+      "sha256": "88f3b7214a5d478b899ecf1c03f37e9b8817d816098b9986162b646cadd18b03"
+    },
+    {
+      "commandHex": "ae040000",
+      "sourcePath": "SE/nitta_SE/n_fkanf1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/ae040000.wav",
+      "byteLength": 4356,
+      "sha256": "b140e6161edf120bb87c4250eb509786f69a5db1004d2ec339a9d0a32fbf2b69"
+    },
+    {
+      "commandHex": "ae070000",
+      "sourcePath": "SE/nitta_SE/n_syueibootkonkuri2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2900",
+      "playbackId": 41,
+      "sampleId": 51,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/ae070000.wav",
+      "byteLength": 15900,
+      "sha256": "04e7731a55c2a8755fb9f0695988383c3141107ab7a78a210b59c71d572fc5fc"
+    },
+    {
+      "commandHex": "af070000",
+      "sourcePath": "SE/nitta_SE/n_syueibootkonkuri5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2c00",
+      "playbackId": 44,
+      "sampleId": 54,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/af070000.wav",
+      "byteLength": 15844,
+      "sha256": "dec93009d08427ef2f6215c00d5a6c1772eb04a2e715791b6c7df46da924fdab"
+    },
+    {
+      "commandHex": "b0040000",
+      "sourcePath": "SE/nitta_SE/n_fkon1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/b0040000.wav",
+      "byteLength": 4620,
+      "sha256": "a1b2b89167f36316a7839b6263fba15060fd6f84f94bb64cec568a931cf8fbfd"
+    },
+    {
+      "commandHex": "b1040000",
+      "sourcePath": "SE/nitta_SE/n_fkon2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/b1040000.wav",
+      "byteLength": 6332,
+      "sha256": "8a5974be6452b5aa93cabdb64f558d9afdc2fc808fe0bf5928015ade985a20ed"
+    },
+    {
+      "commandHex": "b2040000",
+      "sourcePath": "SE/nitta_SE/n_fkon3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/b2040000.wav",
+      "byteLength": 5924,
+      "sha256": "755685c21532090e86ae2d686655535caea232d5673f84748398599fcea4665d"
+    },
+    {
+      "commandHex": "b3040000",
+      "sourcePath": "SE/nitta_SE/n_fkon4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/b3040000.wav",
+      "byteLength": 8492,
+      "sha256": "5d58e91a79c89de93907e05b89717e227849738190bd36fdc4a50f3b702fd477"
+    },
+    {
+      "commandHex": "b4040000",
+      "sourcePath": "SE/nitta_SE/n_fkon5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/b4040000.wav",
+      "byteLength": 6580,
+      "sha256": "7126ad4d34910573cdecddba63855ec6b4ea2850d1a34caec367b397edb0b919"
+    },
+    {
+      "commandHex": "bb060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/bb060000.wav",
+      "byteLength": 17684,
+      "sha256": "9f0860a70beefecb8f4d3678662688445414ff72bfbad53dd8e7c1e1b23f8bbc"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2200",
+      "playbackId": 34,
+      "sampleId": 39,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/be040000.wav",
+      "byteLength": 10804,
+      "sha256": "04cba9f78049c6e011b1b4079932cd04b7756a4a68cf97be6421a7d12b80313f"
+    },
+    {
+      "commandHex": "c1060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2400",
+      "playbackId": 36,
+      "sampleId": 40,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/c1060000.wav",
+      "byteLength": 20700,
+      "sha256": "578641d6adcbb2aa3905e74423ccb959617bb96c0459d323ff5e25b6a8512fc1"
+    },
+    {
+      "commandHex": "c2060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2500",
+      "playbackId": 37,
+      "sampleId": 41,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/c2060000.wav",
+      "byteLength": 20020,
+      "sha256": "d0d3cbf11349bef986f17f6a214ec0f6caf7888685196176928eb4666b45c3f5"
+    },
+    {
+      "commandHex": "c3060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2600",
+      "playbackId": 38,
+      "sampleId": 42,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/c3060000.wav",
+      "byteLength": 23844,
+      "sha256": "9617a7ae9a9bbbb55c8b7438216ffe04da96257054681c92b9d73d025474497d"
+    },
+    {
+      "commandHex": "c4060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2700",
+      "playbackId": 39,
+      "sampleId": 43,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/c4060000.wav",
+      "byteLength": 23628,
+      "sha256": "0ad92c0b40fad708d72719d0db49180196c03d3963b91918f002e512bb94a64f"
+    },
+    {
+      "commandHex": "cc060000",
+      "sourcePath": "SE/nitta_SE/n_syueibootkonkuri1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2800",
+      "playbackId": 40,
+      "sampleId": 50,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/cc060000.wav",
+      "byteLength": 16092,
+      "sha256": "29bfc84f579b4f60456b76e29feabb7eaa136236781e9e6c6babd2e160df86e3"
+    },
+    {
+      "commandHex": "cd060000",
+      "sourcePath": "SE/nitta_SE/n_syueibootkonkuri4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e2b00",
+      "playbackId": 43,
+      "sampleId": 53,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/cd060000.wav",
+      "byteLength": 15132,
+      "sha256": "6d7329ac63c301161c0f913035f2766ef53fdb02eced6e96ed9cfa5cfb7f3b43"
+    },
+    {
+      "commandHex": "d1060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoketout1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 26,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/d1060000.wav",
+      "byteLength": 28084,
+      "sha256": "71e81c4684070c745ac68fcb6fecfcd439899bbd4593d6feacff21ed394bc331"
+    },
+    {
+      "commandHex": "de060000",
+      "sourcePath": "SE/nitta_SE/n_clo17.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0023A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/de060000.wav",
+      "byteLength": 12892,
+      "sha256": "ef18c8ab2189c471bd0052cbd2cdc43005fd3e2daa7f4bd09edaa7552edbfafd"
+    },
+    {
+      "commandHex": "ed010000",
+      "sourcePath": "SE/New_Auth_cloths/furimuk4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/ed010000.wav",
+      "byteLength": 17972,
+      "sha256": "859a4645d5f377b3d74c39eab8f052841ee810893f53b58052c9ef484080dd33"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e2a00",
+      "playbackId": 42,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/f3060000.wav",
+      "byteLength": 17380,
+      "sha256": "cb2ee258633e4cf4a6a48cc3990918d9255072bf9095a9da13b2d82cd90a73bc"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/f4060000.wav",
+      "byteLength": 17524,
+      "sha256": "f214ae9c0a624bbd7ca4b457e4ec71493cbfa5bf903cbf69d6228d6be4eef10d"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/f4060000.wav",
+      "byteLength": 17524,
+      "sha256": "f214ae9c0a624bbd7ca4b457e4ec71493cbfa5bf903cbf69d6228d6be4eef10d"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "9724bd91760057eb3c8e903514b60074a959c999faae60852c0a7a6b8cab70a8"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0006A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/f6060000.wav",
+      "byteLength": 14228,
+      "sha256": "8e793b40cc30d296e9cac1244686fc86e764bdafdb51efb1c665bb7a5e389169"
+    },
+    {
+      "commandHex": "fb0c0000",
+      "sourcePath": "SE/nitta2_SE/n_forklift1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/fb0c0000.wav",
+      "byteLength": 59660,
+      "sha256": "bdc52bb1b68675e8e20fc3e88b3b68d239810acddda51fb9c08d105c66781ce6"
+    },
+    {
+      "commandHex": "fc0c0000",
+      "sourcePath": "SE/nitta2_SE/n_forklift2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/fc0c0000.wav",
+      "byteLength": 51980,
+      "sha256": "9bcec3039b62218893eba0d457046cfb739260b97c7555c08c6e82d1f574f16c"
+    },
+    {
+      "commandHex": "fd050000",
+      "sourcePath": "SE/nitta_SE/n_nagerumoney1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0005A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/fd050000.wav",
+      "byteLength": 10540,
+      "sha256": "03c2332d368e0aecbb9b8f2748ab1ddba46d3b4e30b903b2d15d667d06526646"
+    },
+    {
+      "commandHex": "fd0c0000",
+      "sourcePath": "SE/nitta2_SE/n_funeengine.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 7,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/fd0c0000.wav",
+      "byteLength": 46772,
+      "sha256": "40276f76a37c6a35986a21f179092dd1c0b2e9577e7ccf902fd0dad771323e4a"
+    },
+    {
+      "commandHex": "fe0c0000",
+      "sourcePath": "SE/nitta2_SE/n_funeengineout.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 8,
+      "sampleRate": 15000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/fe0c0000.wav",
+      "byteLength": 4996,
+      "sha256": "ae4cc14a19662f2eaebc129cc5b2f86f3edd2cc93ec67c731c2d1494fbf5b879"
+    },
+    {
+      "commandHex": "ff0c0000",
+      "sourcePath": "SE/nitta2_SE/n_kamometobi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0004A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-opening-arrival/sfx/ff0c0000.wav",
+      "byteLength": 97332,
+      "sha256": "95d9988442c5ca18e23ea05b701e5f15f7b8730daab172990112c90767a999be"
+    }
+  ]
+}

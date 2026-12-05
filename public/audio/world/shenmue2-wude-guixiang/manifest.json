@@ -1,0 +1,2837 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0030",
+      "path": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "sha256": "2b53b01ccbeba1a36242d2226183353f108facc3e970f9e10a7888a56e363a2a"
+    },
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "sha256": "04c2e738178316318f7f12f4157da4937947f6ec1adfcf91ac305065fefa986a"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0076A000.SND",
+        "sha256": "89426dd1f5248d486c64b7e563c40e50c10917a4db818b14da9df4715aa1f70b"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/wude-guixiang/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0030A001",
+      "sourcePath": "VOICE/0030/0030A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 9263,
+      "nativeSha256": "9804afc75453859f612a3b04d4f592a4c41a772f05e96a0c9c9409ecc5739230",
+      "speakerId": "RYO_",
+      "sourceText": "So you're the land sharks.",
+      "displayText": "So you're the land sharks.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 29
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A001.wav",
+      "byteLength": 50732,
+      "sha256": "314d843e25d56e3bed96b50f3bb64b407b829e0e3dfc9ae9223ef6844288d803"
+    },
+    {
+      "voiceId": "0030A002",
+      "sourcePath": "VOICE/0030/0030A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 4246,
+      "nativeSha256": "8f4ac5f05e28edae7b13f08cba60c0347a178011058e7ed8a0186e83278b6066",
+      "speakerId": "RYO_",
+      "sourceText": "No.",
+      "displayText": "No.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A002.wav",
+      "byteLength": 23084,
+      "sha256": "b1a4761606e004b60e20e69052f914b907c98809e05e755c19eaee0456c566c9"
+    },
+    {
+      "voiceId": "0030A003",
+      "sourcePath": "VOICE/0030/0030A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 13088,
+      "nativeSha256": "7662f1dd97cc1e729ff1ce5580c8e02d09c198f6c1d8dbb84243fbff592da3ac",
+      "speakerId": "RYO_",
+      "sourceText": "I was told that Guixiang＆knows about the Wude.",
+      "displayText": "I was told that Guixiang\nknows about the Wude.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 44
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A003.wav",
+      "byteLength": 71468,
+      "sha256": "1dc2b307a2b5f14428996da6248c2257f53f8bf02203366c22253e6d76d18b81"
+    },
+    {
+      "voiceId": "0030A004",
+      "sourcePath": "VOICE/0030/0030A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 22826,
+      "nativeSha256": "1726f1c00969a03f1cc9b5fecedba044b5f73b1298ce0a1083f118841236b978",
+      "speakerId": "RYO_",
+      "sourceText": "I learned GON, DAN, and JIE.＆But there's one more=@",
+      "displayText": "I learned GON, DAN, and JIE.\nBut there's one more...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 31
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 32
+          },
+          {
+            "shape": 0,
+            "durationTicks": 37
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A004.wav",
+      "byteLength": 126764,
+      "sha256": "4d7341203d56c0dcee604db3fea876dd94045aff2d904941f741f1422ecd43f0"
+    },
+    {
+      "voiceId": "0030A005",
+      "sourcePath": "VOICE/0030/0030A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 2594,
+      "nativeSha256": "3e09b3ab32c28bb6c3f4de0ca9265c6762793bde696e368ae2c5eb904b6427a3",
+      "speakerId": "RYO_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A005.wav",
+      "byteLength": 13868,
+      "sha256": "534f57110aee46a19f0e2e742b2f58b0a48b69f8e6e61954f95a478d8724c8c5"
+    },
+    {
+      "voiceId": "0030A006",
+      "sourcePath": "VOICE/0030/0030A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 4681,
+      "nativeSha256": "fd39b80a68d24bfcdd20088ddff4fa80808076418539bfc5471aa1d23cf7a541",
+      "speakerId": "RYO_",
+      "sourceText": "You are?",
+      "displayText": "You are?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A006.wav",
+      "byteLength": 25388,
+      "sha256": "485b54f3f843631b273d42efd6553491acf76c36a10dd9115e6ede762876c49f"
+    },
+    {
+      "voiceId": "0030A007",
+      "sourcePath": "VOICE/0030/0030A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 16369,
+      "nativeSha256": "b540b50cc486c934640043dab58a8d88a17efeac3be80dc9b418d004ae18faf9",
+      "speakerId": "RYO_",
+      "sourceText": "Why?＆Wouldn't anyone?",
+      "displayText": "Why?\nWouldn't anyone?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 96
+          },
+          {
+            "shape": 2,
+            "durationTicks": 41
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A007.wav",
+      "byteLength": 92204,
+      "sha256": "76a37a920aae8db2005f3aecccbb39c4cd9a7dff5fa9a07dc81c94b264d87082"
+    },
+    {
+      "voiceId": "0030A008",
+      "sourcePath": "VOICE/0030/0030A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 13246,
+      "nativeSha256": "0a5efc85cc4ae99ec30967a72502cd16cb54742b47e7df81742d413b1432b342",
+      "speakerId": "RYO_",
+      "sourceText": "Wait,＆what do you call it?",
+      "displayText": "Wait,\nwhat do you call it?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 74
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A008.wav",
+      "byteLength": 73772,
+      "sha256": "71d52777f20601989b239febfd177818d0189559f6d0c3314e1fbd2581dc5f0d"
+    },
+    {
+      "voiceId": "0030A009",
+      "sourcePath": "VOICE/0030/0030A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 12576,
+      "nativeSha256": "deaf5d7de33339fa50a97409c6105a197da8354ae4b51fbc12f8dec05c0176c7",
+      "speakerId": "RYO_",
+      "sourceText": "Master Mo at Man Mo Temple.",
+      "displayText": "Master Mo at Man Mo Temple.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030A009.wav",
+      "byteLength": 69164,
+      "sha256": "4ab6f4c5729454a35d85ffc33ce4c9ac7eeb44f6824bb92227af4d7257e836e0"
+    },
+    {
+      "voiceId": "0030B001",
+      "sourcePath": "VOICE/0030/0030B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B001.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 11316,
+      "nativeSha256": "9bc1bd9c137a4f61242818fedcf743583b5fe4088453901292bfb0dc7dcae756",
+      "speakerId": "KEK_",
+      "sourceText": "You are so persistent!",
+      "displayText": "You are so persistent!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B001.wav",
+      "byteLength": 62252,
+      "sha256": "9825e188bad87cb13f15bc354789b125a29746c153b3e7dbf02cafac88f5494b"
+    },
+    {
+      "voiceId": "0030B002",
+      "sourcePath": "VOICE/0030/0030B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B002.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 10892,
+      "nativeSha256": "5ba092dd9e2128c2504bb9e010df7cc7b64b3dd2c58b50c923baec003502044e",
+      "speakerId": "KEK_",
+      "sourceText": "I told you,＆I'm not leaving this place!",
+      "displayText": "I told you,\nI'm not leaving this place!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B002.wav",
+      "byteLength": 59948,
+      "sha256": "6cee7940485430c390d5f635f48e80340178bd9ff62e1ddec81a545e572d4497"
+    },
+    {
+      "voiceId": "0030B003",
+      "sourcePath": "VOICE/0030/0030B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B003.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 7536,
+      "nativeSha256": "1652bb04e5c16855c2b29979281bbd8493261d7c1a513af0b23015b4eda33c16",
+      "speakerId": "KEK_",
+      "sourceText": "You again=@",
+      "displayText": "You again...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B003.wav",
+      "byteLength": 41516,
+      "sha256": "22d8e1b159a0db27a8226e7eeb8151ca76df282ccd22c71cdbbced8bbead452b"
+    },
+    {
+      "voiceId": "0030B004",
+      "sourcePath": "VOICE/0030/0030B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B004.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 16075,
+      "nativeSha256": "d77f1612007f8d8a7a4c62326b73ff2415db4800a1d81f09d466a8ec5f081984",
+      "speakerId": "KEK_",
+      "sourceText": "You're not one of them.",
+      "displayText": "You're not one of them.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 29
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B004.wav",
+      "byteLength": 89900,
+      "sha256": "4e844e3133951bfabe9f6e57a34614a438ac5f8e0128572d36b60be58f5b67f9"
+    },
+    {
+      "voiceId": "0030B005",
+      "sourcePath": "VOICE/0030/0030B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B005.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 10479,
+      "nativeSha256": "c716bad07ea4778fcf655f2092f061f5cfd9193e7ae70951c65510f10bede5ed",
+      "speakerId": "KEK_",
+      "sourceText": "So, what do you want?",
+      "displayText": "So, what do you want?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B005.wav",
+      "byteLength": 57644,
+      "sha256": "8955c45e27ca2b389037c00c058780b2a02690824965c3455b58e03577a1f3eb"
+    },
+    {
+      "voiceId": "0030B006",
+      "sourcePath": "VOICE/0030/0030B006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B006.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 8812,
+      "nativeSha256": "b2e1ba363235bd9d1e1fddaafc95b4b188e4b62ddbb30a85228e61579a20aa10",
+      "speakerId": "KEK_",
+      "sourceText": "I shall tell you.",
+      "displayText": "I shall tell you.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B006.wav",
+      "byteLength": 48428,
+      "sha256": "984d9af66c4c8264505b9a8eb39bdf5122e7dc90a552af28497fb485749282e5"
+    },
+    {
+      "voiceId": "0030B007",
+      "sourcePath": "VOICE/0030/0030B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B007.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 9098,
+      "nativeSha256": "a833d0ec6b705624369301024894e77dcfa5023e4c0bfe7a2d51da5887404265",
+      "speakerId": "KEK_",
+      "sourceText": "I am Guixiang.",
+      "displayText": "I am Guixiang.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B007.wav",
+      "byteLength": 50732,
+      "sha256": "957259ea0979507b650be5f942db8900a842e9ea896a88e8c6525609b0159fd3"
+    },
+    {
+      "voiceId": "0030B008",
+      "sourcePath": "VOICE/0030/0030B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B008.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 11611,
+      "nativeSha256": "5edfb9beb0b43e0e3a2a8221c4ad38bf30e63475b848e9e36be5ac32cc727131",
+      "speakerId": "KEK_",
+      "sourceText": "Why did you save me?",
+      "displayText": "Why did you save me?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B008.wav",
+      "byteLength": 64556,
+      "sha256": "3b402e6e2587259461fab57529b5e2b4ee2e842d23b8945f5a141a63d6f781b9"
+    },
+    {
+      "voiceId": "0030B009",
+      "sourcePath": "VOICE/0030/0030B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B009.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 20476,
+      "nativeSha256": "70271e5b0788762183c0c10a87c8e68e4762428746be8f3e4ac9de0cd943b148",
+      "speakerId": "KEK_",
+      "sourceText": "To act without hesitation.＆To do what is right.",
+      "displayText": "To act without hesitation.\nTo do what is right.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 29
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B009.wav",
+      "byteLength": 112940,
+      "sha256": "9717bdc1de94eb54712ad7d1431f6eaf5faf45462163b951bbdfbfde2f41e9dd"
+    },
+    {
+      "voiceId": "0030B010",
+      "sourcePath": "VOICE/0030/0030B010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B010.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 12900,
+      "nativeSha256": "54331420ed81243e67729b5f90934862dd892529b2a1215f9db4cc8ed22c4ddd",
+      "speakerId": "KEK_",
+      "sourceText": "That is the last of the Wude.",
+      "displayText": "That is the last of the Wude.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B010.wav",
+      "byteLength": 71468,
+      "sha256": "da2327ccfbcbdaf73726c821eae748b0c55c6227932489f5f1bff15198f0a9b6"
+    },
+    {
+      "voiceId": "0030B011",
+      "sourcePath": "VOICE/0030/0030B011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B011.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 10534,
+      "nativeSha256": "df282d343125f7164b5477a438b2b86f17a819e25c00e1384dc001b44a3b8c86",
+      "speakerId": "KEK_",
+      "sourceText": "I forgot.",
+      "displayText": "I forgot.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B011.wav",
+      "byteLength": 57644,
+      "sha256": "0994d96032034711bc49a0835495d0ce95dcdea9216d451551d39cc81c317990"
+    },
+    {
+      "voiceId": "0030B012",
+      "sourcePath": "VOICE/0030/0030B012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030B012.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 18657,
+      "nativeSha256": "65ad3806f749b892d52ac3cd3dad4839b48344074c87552bc0ea58fb8e67c1dc",
+      "speakerId": "KEK_",
+      "sourceText": "Go to Man Mo Temple＆and ask Master Mo.",
+      "displayText": "Go to Man Mo Temple\nand ask Master Mo.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 16
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030B012.wav",
+      "byteLength": 103724,
+      "sha256": "2482285e31ebdb3e2ef1b2b0d661fd7e29192b8efae03c0e761523def5d02778"
+    },
+    {
+      "voiceId": "0030C001",
+      "sourcePath": "VOICE/0030/0030C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030C001.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 15713,
+      "nativeSha256": "fe66a33060c4d28acafcc679a90e382f5c75d095df6dc588a60cab7b195cea2d",
+      "speakerId": "RNT_",
+      "sourceText": "You disgusting, old woman!",
+      "displayText": "You disgusting, old woman!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030C001.wav",
+      "byteLength": 87596,
+      "sha256": "36390c9cf2ec8a9d86b35a9e7521e090d45b900d446f7e8f4920971c0ff102b5"
+    },
+    {
+      "voiceId": "0030C002",
+      "sourcePath": "VOICE/0030/0030C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030C002.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 8660,
+      "nativeSha256": "66794ccea9c785c8e9fea3c9eec4ee690b3f1dbfedd8bae1f9a1ce0aa0a00991",
+      "speakerId": "RNT_",
+      "sourceText": "Who are you?",
+      "displayText": "Who are you?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030C002.wav",
+      "byteLength": 48428,
+      "sha256": "01d84f949182c687bd3858f850e61bebdfd817102efa4cc22f323845256dc095"
+    },
+    {
+      "voiceId": "0030C003",
+      "sourcePath": "VOICE/0030/0030C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030C003.ahx",
+      "nativeIndex": 23,
+      "nativeByteLength": 17596,
+      "nativeSha256": "da70bcc86af1f272667621a6e27925d7831398893bff2cd0b61a8650c6c33e9d",
+      "speakerId": "RNT_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 33
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 26
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030C003.wav",
+      "byteLength": 99116,
+      "sha256": "7cc9dc79432718ae96973329c48d83125a636fbb13978f5bc3395503b23190e2"
+    },
+    {
+      "voiceId": "0030D001",
+      "sourcePath": "VOICE/0030/0030D001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D001.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 13746,
+      "nativeSha256": "be3d908b9b819d073503c9ed59abbf22ec83e141cad1bb491de022e054efa11f",
+      "speakerId": "IKO_",
+      "sourceText": "We were too soft on her.＆We'll show her.",
+      "displayText": "We were too soft on her.\nWe'll show her.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D001.wav",
+      "byteLength": 76076,
+      "sha256": "4bf1f752e1643de60f74e44bd6b8e98c38aebebae0874e0221720905c889088e"
+    },
+    {
+      "voiceId": "0030D002",
+      "sourcePath": "VOICE/0030/0030D002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D002.ahx",
+      "nativeIndex": 25,
+      "nativeByteLength": 13248,
+      "nativeSha256": "10a51bde871fe910d8cadb6e2323efd9e4c9505d4d73c39e5093bb3dafc4959a",
+      "speakerId": "IKO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 53
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 40
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D002.wav",
+      "byteLength": 73772,
+      "sha256": "81d6ef9f254575375510a5f1bfe6f2821eb9b285ac8f71e7d87375e8168ed62b"
+    },
+    {
+      "voiceId": "0030D003",
+      "sourcePath": "VOICE/0030/0030D003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D003.ahx",
+      "nativeIndex": 26,
+      "nativeByteLength": 8026,
+      "nativeSha256": "5e9f3a841239c01eda40208b4a9dd6892f642feb4ab4535e9c8902d32ac78164",
+      "speakerId": "IKO_",
+      "sourceText": "What, you wanna fight?",
+      "displayText": "What, you wanna fight?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D003.wav",
+      "byteLength": 43820,
+      "sha256": "ee6322af5daed7689385972eeef8775e967158177088d3c57333365bf4f67720"
+    },
+    {
+      "voiceId": "0030D004",
+      "sourcePath": "VOICE/0030/0030D004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D004.ahx",
+      "nativeIndex": 27,
+      "nativeByteLength": 5535,
+      "nativeSha256": "112806bb223ea19d23f8ffe9b93f48ed2c7aabcd2e6fa4597d29d9c29f59a50c",
+      "speakerId": "IKO_",
+      "sourceText": "You!",
+      "displayText": "You!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D004.wav",
+      "byteLength": 29996,
+      "sha256": "ef9d241d933429380fc52968c5bcada489821323d94a2543e63c9cbe314e725f"
+    },
+    {
+      "voiceId": "0030D005",
+      "sourcePath": "VOICE/0030/0030D005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D005.ahx",
+      "nativeIndex": 28,
+      "nativeByteLength": 16301,
+      "nativeSha256": "5bfb89fb4a4d1046f9c5ef84efdd449221a2c810676d856deeb0d8e51bf0d88a",
+      "speakerId": "IKO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 28
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D005.wav",
+      "byteLength": 89900,
+      "sha256": "53727438095cd20d52aae4907d2dceb4b2bb38593a4ddf160d1c9cb4facf5cb7"
+    },
+    {
+      "voiceId": "0030D006",
+      "sourcePath": "VOICE/0030/0030D006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030D006.ahx",
+      "nativeIndex": 29,
+      "nativeByteLength": 12729,
+      "nativeSha256": "4540f3b6e38668712e97388fe6b5837e26cd6c036ed99b2ecd5c1c5b2735d54e",
+      "speakerId": "IKO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 32
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 29
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 29
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030D006.wav",
+      "byteLength": 71468,
+      "sha256": "f30c68952ac983fc87fdc4bfa8c90ddb7c400eddbb2343266c61a5ef962be082"
+    },
+    {
+      "voiceId": "0030E001",
+      "sourcePath": "VOICE/0030/0030E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0030.afs",
+      "nativeMember": "0030E001.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 4611,
+      "nativeSha256": "93a43835fbcd51599253692d3fea10b3d64d324b41d0fd58a9698280638bafa3",
+      "speakerId": "III_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 33
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wude-guixiang/voice/0030E001.wav",
+      "byteLength": 25388,
+      "sha256": "802c4d16c84f12289457a237fd6b6f5c5f2cd787462ef5c65186f05d87e21b8b"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "02060000",
+      "sourcePath": "SE/otsuka_SE/o_eri.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/02060000.wav",
+      "byteLength": 9772,
+      "sha256": "b6e00d346106f74f818265331c2ece8a0dcd4bf962c68cd6599e36151bd0726d"
+    },
+    {
+      "commandHex": "06050000",
+      "sourcePath": "SE/otsuka_SE/o_kinuz2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/06050000.wav",
+      "byteLength": 82804,
+      "sha256": "15bb3826fbf5195875e0d34c6b5e91dbbd4e3b09d008bf6321a53a3764a4abbe"
+    },
+    {
+      "commandHex": "09020000",
+      "sourcePath": "SE/New_Auth_ryo_foot/stuchi07.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 30,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/09020000.wav",
+      "byteLength": 8732,
+      "sha256": "80377939c2addbd285fb17216117bdf0a947c82239698569c60c42969712f535"
+    },
+    {
+      "commandHex": "0e020000",
+      "sourcePath": "SE/otsuka_SE/wnkn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 32,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/0e020000.wav",
+      "byteLength": 13460,
+      "sha256": "ae55f0890f6e035348b62f3dc3050179e127629f40c84c68fea919531f8dcccb"
+    },
+    {
+      "commandHex": "0f020000",
+      "sourcePath": "SE/otsuka_SE/wnkn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 33,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/0f020000.wav",
+      "byteLength": 14428,
+      "sha256": "6346428d8e6fc3d7874f15c20ecb9fc7ccdb950789c68975f830c03502f197f1"
+    },
+    {
+      "commandHex": "14070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1e00",
+      "playbackId": 30,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/14070000.wav",
+      "byteLength": 9612,
+      "sha256": "2a3eb287a32edd14d4e108960c78cb3eaf34b2b5068501a6409d63d4dd079d74"
+    },
+    {
+      "commandHex": "22020000",
+      "sourcePath": "SE/otsuka_SE/o_tataku.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/22020000.wav",
+      "byteLength": 4924,
+      "sha256": "1fc2b2d258e96d8dcbd34ba6eab2aa2bdd0a6a3d0857e0d596c05b68324d0812"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "2f855be67770cd095cf711620df0a98971ee412842b3ecb5f6ff5be9684a56a3"
+    },
+    {
+      "commandHex": "44030000",
+      "sourcePath": "SE/New_Auth_battle/isuhane.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e2100",
+      "playbackId": 33,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/44030000.wav",
+      "byteLength": 31132,
+      "sha256": "6758de22a9917518c40890dcb87caa13f7aa2d5f196456706a91ffe6abcb3faf"
+    },
+    {
+      "commandHex": "59050000",
+      "sourcePath": "SE/otsuka_SE/o_taore1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/59050000.wav",
+      "byteLength": 13308,
+      "sha256": "408c6a665bfbec83ad90bc6f54f3406ccf9d8f48e31765748a5e5aec5b5d55e8"
+    },
+    {
+      "commandHex": "600a0000",
+      "sourcePath": "SE/nitta_SE/n_clo27.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/600a0000.wav",
+      "byteLength": 38396,
+      "sha256": "83e40c119b382f46c175d930501e1cc3b42638f5763a4bd1629e2dfe39127735"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "1e88cdd9871151a82fd2d693d29c9fd0b1ef51a3851333dddcf5e59547bbeb4f"
+    },
+    {
+      "commandHex": "69070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0076A000.SND",
+      "dtpkCommandHex": "aa1e1800",
+      "playbackId": 29,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/69070000.wav",
+      "byteLength": 15540,
+      "sha256": "bb90cfbe3e0974b4d3b429203b69d82e88ed44af8b44cd6b9dcaaeeafb269132"
+    },
+    {
+      "commandHex": "74020000",
+      "sourcePath": "SE/otsuka_SE/rabt01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/74020000.wav",
+      "byteLength": 4004,
+      "sha256": "a5e3ed368f491b3b67457d7fe9980e03a6251e53a4c951f49e2657bc0c74bd94"
+    },
+    {
+      "commandHex": "75020000",
+      "sourcePath": "SE/otsuka_SE/rabt02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/75020000.wav",
+      "byteLength": 3332,
+      "sha256": "6137d3cd8de68f921b1ed547316ef6d10603f4e1c617f94dc0c83fb117a4d76d"
+    },
+    {
+      "commandHex": "75030000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/75030000.wav",
+      "byteLength": 4620,
+      "sha256": "657bfa657eab7d2a5ff9a77bf700b4b6a40c3224ff14649f3443bd5d0b234cef"
+    },
+    {
+      "commandHex": "84000000",
+      "sourcePath": "SE/otsuka_SE/smsn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/84000000.wav",
+      "byteLength": 10548,
+      "sha256": "4bb56d692b4565ccbf64f5b6bcb2e680719148c7ee5b07eac955c59f42313be1"
+    },
+    {
+      "commandHex": "85000000",
+      "sourcePath": "SE/otsuka_SE/smsn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/85000000.wav",
+      "byteLength": 9340,
+      "sha256": "f7dfca02990813f38758633e322d812cacfab2123b96f2b87f01d806d5ebfa12"
+    },
+    {
+      "commandHex": "8b020000",
+      "sourcePath": "SE/otsuka_SE/o_punch1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/8b020000.wav",
+      "byteLength": 16132,
+      "sha256": "97336eefd557875c8bae627d426db711b5ac8fed0957e263dd44a5fa793e827d"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/otsuka_SE/rysn13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 26,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/otsuka_SE/rysn14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 27,
+      "sampleRate": 21000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/94000000.wav",
+      "byteLength": 6524,
+      "sha256": "82e90c738a1055b4b95bbd501f508f7c27e79b7441d7f16eae6b05bb336bbfa1"
+    },
+    {
+      "commandHex": "9c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashisoto8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1f00",
+      "playbackId": 31,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/9c070000.wav",
+      "byteLength": 11420,
+      "sha256": "b53897578ec1874397a0b70e8fc67a52091243c506fc0fc911aef0290a2c5865"
+    },
+    {
+      "commandHex": "b6060000",
+      "sourcePath": "SE/otsuka_SE/o_kszeki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/b6060000.wav",
+      "byteLength": 10836,
+      "sha256": "45a81feb82b6aa4a21cde82791106ce2e19515f89b9721129cc4254259dfa24b"
+    },
+    {
+      "commandHex": "b7060000",
+      "sourcePath": "SE/otsuka_SE/o_sabaki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/b7060000.wav",
+      "byteLength": 10532,
+      "sha256": "4f1bc78df7c18a1a164035b5d1ccd40ca02209825013a488e8737b9698ffd140"
+    },
+    {
+      "commandHex": "dd0b0000",
+      "sourcePath": "SE/fumio_SE/f_bun02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e2000",
+      "playbackId": 32,
+      "sampleId": 1,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/dd0b0000.wav",
+      "byteLength": 24300,
+      "sha256": "6081a752d2d4673984bf27176af0a063ed771d7af27ef85a8f415ad1339117a2"
+    },
+    {
+      "commandHex": "f2010000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f2010000.wav",
+      "byteLength": 6332,
+      "sha256": "a6645aaf5428f7c1fa5ce95dedfbf83b8ee51936eed41c0413304959a92cb6e0"
+    },
+    {
+      "commandHex": "f3010000",
+      "sourcePath": "SE/New_Auth_kon_foot/kkon03.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f3010000.wav",
+      "byteLength": 5924,
+      "sha256": "56c0c7c815ab01e2c06f460cb07863f83189a19a7266294518e9bd76501d3cfa"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 10,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f3060000.wav",
+      "byteLength": 11628,
+      "sha256": "2042a1ffe9885631b820d2f9edd8b27a1d061ac5b0a9e59d9b3b7373187c6f5d"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 27,
+      "sampleId": 11,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f4060000.wav",
+      "byteLength": 21732,
+      "sha256": "ef69d68a2284ac0030a7481416de42681332da7642dd3ecfc89509da75e0b8c9"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 12,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f5060000.wav",
+      "byteLength": 22596,
+      "sha256": "58949f2d58f8c2d2acda104fdbb02c8596b543a9dd4f561d6f0008f177346771"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0030A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 29,
+      "sampleId": 13,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wude-guixiang/sfx/f6060000.wav",
+      "byteLength": 19556,
+      "sha256": "5d7b3f7778ff6fe40ec45f65b49d73b6e0d614a7b09c8c0f0d02062ccfe35184"
+    }
+  ]
+}

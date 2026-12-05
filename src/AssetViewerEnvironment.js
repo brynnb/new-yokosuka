@@ -1,6 +1,10 @@
 import { NativeSceneLighting } from "./rendering/NativeSceneLighting.js";
 import { WorldMapLayerState } from "./rendering/WorldMapLayerState.js";
-import { sceneEnvironmentProfile } from "./rendering/SceneEnvironmentProfiles.js";
+import {
+  resolveSceneLightingOverride,
+  sceneEnvironmentProfile,
+} from "./rendering/SceneEnvironmentProfiles.js";
+import { applyTimeOfDayLighting } from "./lighting.js";
 import { createGlobalWater, applyGlobalWaterTimeOfDay, disposeGlobalWater } from "./GlobalWater.js";
 
 // Viewer controls supply a fixed preview time. The lighting, layer evaluation
@@ -47,6 +51,18 @@ export class AssetViewerEnvironment {
     if (!force && preset === this.lastPreset) return;
     this.lastPreset = preset;
     this.layers.update(this.date(), true);
+    const lightingOverride = resolveSceneLightingOverride(
+      this.world.lightingProfile,
+      { fromIndex: preset, toIndex: preset, progress: 0 },
+    );
+    if (lightingOverride) {
+      applyTimeOfDayLighting({
+        fromIndex: preset,
+        toIndex: preset,
+        progress: 0,
+        lightingOverride,
+      });
+    }
     applyGlobalWaterTimeOfDay(this.water, {fromIndex: preset, toIndex: preset, progress: 0});
   }
 

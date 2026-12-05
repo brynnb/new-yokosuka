@@ -59,7 +59,10 @@
     {"id":"s1.mfsy.swallow-dive","label":"Learn Swallow Dive","kind":"training"},
     {"id":"s1.mfsy.shadow-step","label":"Learn Shadow Step","kind":"training"},
     {"id":"s1.mfsy.shadow-blade","label":"Learn Shadow Blade","kind":"training"},
-    {"id":"s1.mfsy.cross-charge","label":"Learn Cross Charge","kind":"training"}
+    {"id":"s1.mfsy.cross-charge","label":"Learn Cross Charge","kind":"training"},
+    {"id":"s2.ar02.wong-chase.qte","label":"Catch Wong — chase through Worker's Pier","buttons":["Left","Right","A"],"windowMs":2500},
+    {"id":"s2.d2.wharf-chase.qte","label":"Dodge the Beverly Hills Wharf ambush","buttons":["Right","Down","B"],"windowMs":2500},
+    {"id":"s2.d3.yellow-head-rooftop.qte","label":"Yellow Head Rooftop — counter Dou Niu","buttons":["Up","A","B","A"],"windowMs":2500}
   ],
   "source": "Original winning button orders corroborated by https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Two-second windows and restart on a missed input are authored adaptations."
 }

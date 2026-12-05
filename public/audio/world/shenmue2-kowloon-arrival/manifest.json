@@ -1,0 +1,12 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": null,
+    "soundBank": null,
+    "authManifest": "play/assets/shenmue2/kowloon-arrival/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [],
+  "sounds": []
+}

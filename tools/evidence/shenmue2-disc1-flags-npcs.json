@@ -1,0 +1,2211 @@
+{
+  "format": "new-yokosuka-shenmue2-flags-npcs-v1",
+  "sources": {
+    "flag1": {
+      "path": "data/MISC/FLAG1.BIN",
+      "sha256": "beddfd902bb4d20a5a63f9881cea23898f3e05af6d869dc3e686a8edd1ea509a",
+      "byteLength": 124536
+    },
+    "npcArea": {
+      "path": "data/MISC/NPCAREA.BIN",
+      "sha256": "1232720ad4e6fe55d52ef26dc20b99496430c0231d84bbad6925c46d5a3fd7cb",
+      "byteLength": 11108
+    }
+  },
+  "summary": {
+    "flagMagic": "_OHA",
+    "flagAreaIndexOffset": "0x127d8",
+    "flagAreaCount": 77,
+    "npcAreaVersion": 7,
+    "npcAreaRecordCount": 78,
+    "npcAreaGameplayRecordCount": 77
+  },
+  "flagTable": {
+    "header": {
+      "magic": "_OHA",
+      "versionOrCount": 8,
+      "sectionWordOffsets": {
+        "word2": 1645,
+        "word3": 1303,
+        "word4": 17631,
+        "areaIndexWordOffset": 18934
+      },
+      "areaIndexOffset": "0x127d8"
+    },
+    "areas": [
+      {
+        "index": 0,
+        "fileOffset": "0x127d8",
+        "areaCode": "vend",
+        "flagStart": 234,
+        "flagEnd": 308,
+        "flagCount": 75
+      },
+      {
+        "index": 1,
+        "fileOffset": "0x127e4",
+        "areaCode": "tbt0",
+        "flagStart": 309,
+        "flagEnd": 558,
+        "flagCount": 250
+      },
+      {
+        "index": 2,
+        "fileOffset": "0x127f0",
+        "areaCode": "tbt1",
+        "flagStart": 559,
+        "flagEnd": 560,
+        "flagCount": 2
+      },
+      {
+        "index": 3,
+        "fileOffset": "0x127fc",
+        "areaCode": "capt",
+        "flagStart": 561,
+        "flagEnd": 626,
+        "flagCount": 66
+      },
+      {
+        "index": 4,
+        "fileOffset": "0x12808",
+        "areaCode": "cylf",
+        "flagStart": 627,
+        "flagEnd": 646,
+        "flagCount": 20
+      },
+      {
+        "index": 5,
+        "fileOffset": "0x12814",
+        "areaCode": "sel2",
+        "flagStart": 647,
+        "flagEnd": 660,
+        "flagCount": 14
+      },
+      {
+        "index": 6,
+        "fileOffset": "0x12820",
+        "areaCode": "lcha",
+        "flagStart": 661,
+        "flagEnd": 691,
+        "flagCount": 31
+      },
+      {
+        "index": 7,
+        "fileOffset": "0x1282c",
+        "areaCode": "AB00",
+        "flagStart": 692,
+        "flagEnd": 797,
+        "flagCount": 106
+      },
+      {
+        "index": 8,
+        "fileOffset": "0x12838",
+        "areaCode": "AK00",
+        "flagStart": 806,
+        "flagEnd": 1249,
+        "flagCount": 444
+      },
+      {
+        "index": 9,
+        "fileOffset": "0x12844",
+        "areaCode": "AKB0",
+        "flagStart": 1338,
+        "flagEnd": 1381,
+        "flagCount": 44
+      },
+      {
+        "index": 10,
+        "fileOffset": "0x12850",
+        "areaCode": "AKY0",
+        "flagStart": 1382,
+        "flagEnd": 1403,
+        "flagCount": 22
+      },
+      {
+        "index": 11,
+        "fileOffset": "0x1285c",
+        "areaCode": "AKS0",
+        "flagStart": 1404,
+        "flagEnd": 1565,
+        "flagCount": 162
+      },
+      {
+        "index": 12,
+        "fileOffset": "0x12868",
+        "areaCode": "AKS1",
+        "flagStart": 1606,
+        "flagEnd": 1751,
+        "flagCount": 146
+      },
+      {
+        "index": 13,
+        "fileOffset": "0x12874",
+        "areaCode": "AKA3",
+        "flagStart": 1784,
+        "flagEnd": 1793,
+        "flagCount": 10
+      },
+      {
+        "index": 14,
+        "fileOffset": "0x12880",
+        "areaCode": "AKT0",
+        "flagStart": 1794,
+        "flagEnd": 1839,
+        "flagCount": 46
+      },
+      {
+        "index": 15,
+        "fileOffset": "0x1288c",
+        "areaCode": "AKT1",
+        "flagStart": 1856,
+        "flagEnd": 1884,
+        "flagCount": 29
+      },
+      {
+        "index": 16,
+        "fileOffset": "0x12898",
+        "areaCode": "AKT2",
+        "flagStart": 1893,
+        "flagEnd": 1921,
+        "flagCount": 29
+      },
+      {
+        "index": 17,
+        "fileOffset": "0x128a4",
+        "areaCode": "AKT3",
+        "flagStart": 1930,
+        "flagEnd": 1958,
+        "flagCount": 29
+      },
+      {
+        "index": 18,
+        "fileOffset": "0x128b0",
+        "areaCode": "AR01",
+        "flagStart": 1967,
+        "flagEnd": 2193,
+        "flagCount": 227
+      },
+      {
+        "index": 19,
+        "fileOffset": "0x128bc",
+        "areaCode": "AR03",
+        "flagStart": 2250,
+        "flagEnd": 2744,
+        "flagCount": 495
+      },
+      {
+        "index": 20,
+        "fileOffset": "0x128c8",
+        "areaCode": "AR02",
+        "flagStart": 2841,
+        "flagEnd": 3937,
+        "flagCount": 1097
+      },
+      {
+        "index": 21,
+        "fileOffset": "0x128d4",
+        "areaCode": "ARA0",
+        "flagStart": 4018,
+        "flagEnd": 4113,
+        "flagCount": 96
+      },
+      {
+        "index": 22,
+        "fileOffset": "0x128e0",
+        "areaCode": "ART0",
+        "flagStart": 4138,
+        "flagEnd": 4166,
+        "flagCount": 29
+      },
+      {
+        "index": 23,
+        "fileOffset": "0x128ec",
+        "areaCode": "ARZ0",
+        "flagStart": 4167,
+        "flagEnd": 4230,
+        "flagCount": 64
+      },
+      {
+        "index": 24,
+        "fileOffset": "0x128f8",
+        "areaCode": "ARSF",
+        "flagStart": 4231,
+        "flagEnd": 4292,
+        "flagCount": 62
+      },
+      {
+        "index": 25,
+        "fileOffset": "0x12904",
+        "areaCode": "WS00",
+        "flagStart": 4293,
+        "flagEnd": 4874,
+        "flagCount": 582
+      },
+      {
+        "index": 26,
+        "fileOffset": "0x12910",
+        "areaCode": "WSG1",
+        "flagStart": 5003,
+        "flagEnd": 5039,
+        "flagCount": 37
+      },
+      {
+        "index": 27,
+        "fileOffset": "0x1291c",
+        "areaCode": "WSY0",
+        "flagStart": 5040,
+        "flagEnd": 5195,
+        "flagCount": 156
+      },
+      {
+        "index": 28,
+        "fileOffset": "0x12928",
+        "areaCode": "WSUR",
+        "flagStart": 5204,
+        "flagEnd": 5229,
+        "flagCount": 26
+      },
+      {
+        "index": 29,
+        "fileOffset": "0x12934",
+        "areaCode": "WE00",
+        "flagStart": 5230,
+        "flagEnd": 5399,
+        "flagCount": 170
+      },
+      {
+        "index": 30,
+        "fileOffset": "0x12940",
+        "areaCode": "WET0",
+        "flagStart": 5464,
+        "flagEnd": 5586,
+        "flagCount": 123
+      },
+      {
+        "index": 31,
+        "fileOffset": "0x1294c",
+        "areaCode": "WECF",
+        "flagStart": 5587,
+        "flagEnd": 5611,
+        "flagCount": 25
+      },
+      {
+        "index": 32,
+        "fileOffset": "0x12958",
+        "areaCode": "WESM",
+        "flagStart": 5620,
+        "flagEnd": 5662,
+        "flagCount": 43
+      },
+      {
+        "index": 33,
+        "fileOffset": "0x12964",
+        "areaCode": "WEM1",
+        "flagStart": 5663,
+        "flagEnd": 5727,
+        "flagCount": 65
+      },
+      {
+        "index": 34,
+        "fileOffset": "0x12970",
+        "areaCode": "WEG0",
+        "flagStart": 5744,
+        "flagEnd": 6806,
+        "flagCount": 1063
+      },
+      {
+        "index": 35,
+        "fileOffset": "0x1297c",
+        "areaCode": "WK00",
+        "flagStart": 7039,
+        "flagEnd": 7771,
+        "flagCount": 733
+      },
+      {
+        "index": 36,
+        "fileOffset": "0x12988",
+        "areaCode": "WKA0",
+        "flagStart": 8068,
+        "flagEnd": 8125,
+        "flagCount": 58
+      },
+      {
+        "index": 37,
+        "fileOffset": "0x12994",
+        "areaCode": "WN00",
+        "flagStart": 8126,
+        "flagEnd": 8802,
+        "flagCount": 677
+      },
+      {
+        "index": 38,
+        "fileOffset": "0x129a0",
+        "areaCode": "WNS4",
+        "flagStart": 8915,
+        "flagEnd": 9021,
+        "flagCount": 107
+      },
+      {
+        "index": 39,
+        "fileOffset": "0x129ac",
+        "areaCode": "WNC0",
+        "flagStart": 9030,
+        "flagEnd": 9083,
+        "flagCount": 54
+      },
+      {
+        "index": 40,
+        "fileOffset": "0x129b8",
+        "areaCode": "WNS5",
+        "flagStart": 9092,
+        "flagEnd": 9144,
+        "flagCount": 53
+      },
+      {
+        "index": 41,
+        "fileOffset": "0x129c4",
+        "areaCode": "WNUR",
+        "flagStart": 9153,
+        "flagEnd": 9178,
+        "flagCount": 26
+      },
+      {
+        "index": 42,
+        "fileOffset": "0x129d0",
+        "areaCode": "WNT0",
+        "flagStart": 9179,
+        "flagEnd": 9201,
+        "flagCount": 23
+      },
+      {
+        "index": 43,
+        "fileOffset": "0x129dc",
+        "areaCode": "WNX9",
+        "flagStart": 9202,
+        "flagEnd": 9218,
+        "flagCount": 17
+      },
+      {
+        "index": 44,
+        "fileOffset": "0x129e8",
+        "areaCode": "WT00",
+        "flagStart": 9219,
+        "flagEnd": 9740,
+        "flagCount": 522
+      },
+      {
+        "index": 45,
+        "fileOffset": "0x129f4",
+        "areaCode": "WTR0",
+        "flagStart": 9829,
+        "flagEnd": 9883,
+        "flagCount": 55
+      },
+      {
+        "index": 46,
+        "fileOffset": "0x12a00",
+        "areaCode": "WTS3",
+        "flagStart": 9884,
+        "flagEnd": 9946,
+        "flagCount": 63
+      },
+      {
+        "index": 47,
+        "fileOffset": "0x12a0c",
+        "areaCode": "WTA0",
+        "flagStart": 9955,
+        "flagEnd": 10063,
+        "flagCount": 109
+      },
+      {
+        "index": 48,
+        "fileOffset": "0x12a18",
+        "areaCode": "WTK0",
+        "flagStart": 10064,
+        "flagEnd": 10071,
+        "flagCount": 8
+      },
+      {
+        "index": 49,
+        "fileOffset": "0x12a24",
+        "areaCode": "WTK1",
+        "flagStart": 10072,
+        "flagEnd": 10079,
+        "flagCount": 8
+      },
+      {
+        "index": 50,
+        "fileOffset": "0x12a30",
+        "areaCode": "WTK2",
+        "flagStart": 10080,
+        "flagEnd": 10087,
+        "flagCount": 8
+      },
+      {
+        "index": 51,
+        "fileOffset": "0x12a3c",
+        "areaCode": "WB00",
+        "flagStart": 10088,
+        "flagEnd": 10531,
+        "flagCount": 444
+      },
+      {
+        "index": 52,
+        "fileOffset": "0x12a48",
+        "areaCode": "WBBK",
+        "flagStart": 10548,
+        "flagEnd": 10564,
+        "flagCount": 17
+      },
+      {
+        "index": 53,
+        "fileOffset": "0x12a54",
+        "areaCode": "WB01",
+        "flagStart": 10573,
+        "flagEnd": 10618,
+        "flagCount": 46
+      },
+      {
+        "index": 54,
+        "fileOffset": "0x12a60",
+        "areaCode": "WBS2",
+        "flagStart": 10619,
+        "flagEnd": 10644,
+        "flagCount": 26
+      },
+      {
+        "index": 55,
+        "fileOffset": "0x12a6c",
+        "areaCode": "WR00",
+        "flagStart": 10645,
+        "flagEnd": 10827,
+        "flagCount": 183
+      },
+      {
+        "index": 56,
+        "fileOffset": "0x12a78",
+        "areaCode": "WRS2",
+        "flagStart": 10884,
+        "flagEnd": 10963,
+        "flagCount": 80
+      },
+      {
+        "index": 57,
+        "fileOffset": "0x12a84",
+        "areaCode": "ARP0",
+        "flagStart": 10980,
+        "flagEnd": 10991,
+        "flagCount": 12
+      },
+      {
+        "index": 58,
+        "fileOffset": "0x12a90",
+        "areaCode": "WRP0",
+        "flagStart": 10992,
+        "flagEnd": 11003,
+        "flagCount": 12
+      },
+      {
+        "index": 59,
+        "fileOffset": "0x12a9c",
+        "areaCode": "WSP0",
+        "flagStart": 11004,
+        "flagEnd": 11015,
+        "flagCount": 12
+      },
+      {
+        "index": 60,
+        "fileOffset": "0x12aa8",
+        "areaCode": "WKP0",
+        "flagStart": 11016,
+        "flagEnd": 11027,
+        "flagCount": 12
+      },
+      {
+        "index": 61,
+        "fileOffset": "0x12ab4",
+        "areaCode": "WKP1",
+        "flagStart": 11028,
+        "flagEnd": 11039,
+        "flagCount": 12
+      },
+      {
+        "index": 62,
+        "fileOffset": "0x12ac0",
+        "areaCode": "WTP0",
+        "flagStart": 11040,
+        "flagEnd": 11051,
+        "flagCount": 12
+      },
+      {
+        "index": 63,
+        "fileOffset": "0x12acc",
+        "areaCode": "WTP1",
+        "flagStart": 11052,
+        "flagEnd": 11063,
+        "flagCount": 12
+      },
+      {
+        "index": 64,
+        "fileOffset": "0x12ad8",
+        "areaCode": "WTP2",
+        "flagStart": 11064,
+        "flagEnd": 11075,
+        "flagCount": 12
+      },
+      {
+        "index": 65,
+        "fileOffset": "0x12ae4",
+        "areaCode": "WTP3",
+        "flagStart": 11076,
+        "flagEnd": 11087,
+        "flagCount": 12
+      },
+      {
+        "index": 66,
+        "fileOffset": "0x12af0",
+        "areaCode": "WTP4",
+        "flagStart": 11088,
+        "flagEnd": 11099,
+        "flagCount": 12
+      },
+      {
+        "index": 67,
+        "fileOffset": "0x12afc",
+        "areaCode": "self",
+        "flagStart": 11100,
+        "flagEnd": 11127,
+        "flagCount": 28
+      },
+      {
+        "index": 68,
+        "fileOffset": "0x12b08",
+        "areaCode": "AR09",
+        "flagStart": 11128,
+        "flagEnd": 11168,
+        "flagCount": 41
+      },
+      {
+        "index": 69,
+        "fileOffset": "0x12b14",
+        "areaCode": "AK09",
+        "flagStart": 11201,
+        "flagEnd": 11241,
+        "flagCount": 41
+      },
+      {
+        "index": 70,
+        "fileOffset": "0x12b20",
+        "areaCode": "WS09",
+        "flagStart": 11274,
+        "flagEnd": 11306,
+        "flagCount": 33
+      },
+      {
+        "index": 71,
+        "fileOffset": "0x12b2c",
+        "areaCode": "WK09",
+        "flagStart": 11323,
+        "flagEnd": 11399,
+        "flagCount": 77
+      },
+      {
+        "index": 72,
+        "fileOffset": "0x12b38",
+        "areaCode": "GD01",
+        "flagStart": 11448,
+        "flagEnd": 11480,
+        "flagCount": 33
+      },
+      {
+        "index": 73,
+        "fileOffset": "0x12b44",
+        "areaCode": "ARC0",
+        "flagStart": 11513,
+        "flagEnd": 11531,
+        "flagCount": 19
+      },
+      {
+        "index": 74,
+        "fileOffset": "0x12b50",
+        "areaCode": "WES1",
+        "flagStart": 11540,
+        "flagEnd": 11952,
+        "flagCount": 413
+      },
+      {
+        "index": 75,
+        "fileOffset": "0x12b5c",
+        "areaCode": "WNXH",
+        "flagStart": 12145,
+        "flagEnd": 12181,
+        "flagCount": 37
+      },
+      {
+        "index": 76,
+        "fileOffset": "0x12b68",
+        "areaCode": "dumy",
+        "flagStart": 12198,
+        "flagEnd": 12199,
+        "flagCount": 2
+      }
+    ]
+  },
+  "npcAreaTable": {
+    "version": 7,
+    "recordStride": 28,
+    "records": [
+      {
+        "index": 0,
+        "fileOffset": "0x0004",
+        "areaCodesRaw": "MAP0",
+        "areaCodes": [
+          "MAP0"
+        ],
+        "npcPack": "NPC_TEST.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "0500_3.MAT"
+        ],
+        "versionLabel": "NPC TEST Version",
+        "flags": "0xffffff18",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 1,
+        "fileOffset": "0x0020",
+        "areaCodesRaw": "QJBTQKBTQLBTQSFAQSFCQSFD",
+        "areaCodes": [
+          "QJBT",
+          "QKBT",
+          "QLBT",
+          "QSFA",
+          "QSFC",
+          "QSFD"
+        ],
+        "npcPack": "NPC_Q3D4.BIN",
+        "motionPacks": [
+          "QR00.MPT"
+        ],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_2.MAT",
+          "NPC0_1.MAT",
+          "NPC0_0.MAT"
+        ],
+        "versionLabel": "NPC Q300-D4 Version",
+        "flags": "0xffffff28",
+        "extraFlags": "0x00001000"
+      },
+      {
+        "index": 2,
+        "fileOffset": "0x003c",
+        "areaCodesRaw": "AB00",
+        "areaCodes": [
+          "AB00"
+        ],
+        "npcPack": "NPC_DSK4.BIN",
+        "motionPacks": [
+          "WE00.MPT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC-D4 Version",
+        "flags": "0xffffff14",
+        "extraFlags": "0x00001000"
+      },
+      {
+        "index": 3,
+        "fileOffset": "0x0058",
+        "areaCodesRaw": "WEG0WEM1AKS0WRS2ARA0",
+        "areaCodes": [
+          "WEG0",
+          "WEM1",
+          "AKS0",
+          "WRS2",
+          "ARA0"
+        ],
+        "npcPack": "NPC_DSK4.BIN",
+        "motionPacks": [
+          "WE00.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC-D4 Version",
+        "flags": "0xffffff14",
+        "extraFlags": "0x00001000"
+      },
+      {
+        "index": 4,
+        "fileOffset": "0x0074",
+        "areaCodesRaw": "Q100Q300",
+        "areaCodes": [
+          "Q100",
+          "Q300"
+        ],
+        "npcPack": "NPC_Q1D4.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC Q100-D4 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00001000"
+      },
+      {
+        "index": 5,
+        "fileOffset": "0x0090",
+        "areaCodesRaw": "AR01",
+        "areaCodes": [
+          "AR01"
+        ],
+        "npcPack": "NPC_AR01.BIN",
+        "motionPacks": [
+          "AR01.MPT"
+        ],
+        "materialPacks": [
+          "AKT0_3.MAT",
+          "AKT0_2.MAT",
+          "AKT0_1.MAT",
+          "NPC0_7.MAT"
+        ],
+        "versionLabel": "NPC AR01 Version",
+        "flags": "0xffff1e26",
+        "extraFlags": "0x00010000"
+      },
+      {
+        "index": 6,
+        "fileOffset": "0x00ac",
+        "areaCodesRaw": "****",
+        "areaCodes": [
+          "****"
+        ],
+        "npcPack": "NPC_AR02.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "AR02.MPT",
+          "NPC3.MPT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AR02-chace_won Version",
+        "flags": "0x0672ff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 7,
+        "fileOffset": "0x00c8",
+        "areaCodesRaw": "****",
+        "areaCodes": [
+          "****"
+        ],
+        "npcPack": "NPC_AR02.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "AR02.MPT",
+          "NPC3.MPT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC SAM-LLY_stoke Version",
+        "flags": "0x0629ff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 8,
+        "fileOffset": "0x00e4",
+        "areaCodesRaw": "QJBTQKBTQLBTQSFAQSFCQSFD",
+        "areaCodes": [
+          "QJBT",
+          "QKBT",
+          "QLBT",
+          "QSFA",
+          "QSFC",
+          "QSFD"
+        ],
+        "npcPack": "NPC_Q300.BIN",
+        "motionPacks": [
+          "QR00.MPT"
+        ],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_2.MAT",
+          "NPC0_1.MAT",
+          "NPC0_0.MAT"
+        ],
+        "versionLabel": "NPC QSFA Version",
+        "flags": "0xffffff28",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 9,
+        "fileOffset": "0x0100",
+        "areaCodesRaw": "QGBT",
+        "areaCodes": [
+          "QGBT"
+        ],
+        "npcPack": "NPC_QGBT.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "NPC1_0.MAT",
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT"
+        ],
+        "versionLabel": "NPC QGBT Version",
+        "flags": "0xffffff28",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 10,
+        "fileOffset": "0x011c",
+        "areaCodesRaw": "QSFB",
+        "areaCodes": [
+          "QSFB"
+        ],
+        "npcPack": "NPC_QSFB.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "NPC1_0.MAT"
+        ],
+        "versionLabel": "NPC QSFB Version",
+        "flags": "0xffffff28",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 11,
+        "fileOffset": "0x0138",
+        "areaCodesRaw": "AR09",
+        "areaCodes": [
+          "AR09"
+        ],
+        "npcPack": "NPC_AR09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC AR09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 12,
+        "fileOffset": "0x0154",
+        "areaCodesRaw": "AK09",
+        "areaCodes": [
+          "AK09"
+        ],
+        "npcPack": "NPC_AK09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC AK09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 13,
+        "fileOffset": "0x0170",
+        "areaCodesRaw": "WS09",
+        "areaCodes": [
+          "WS09"
+        ],
+        "npcPack": "NPC_WS09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC WS09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 14,
+        "fileOffset": "0x018c",
+        "areaCodesRaw": "WK09",
+        "areaCodes": [
+          "WK09"
+        ],
+        "npcPack": "NPC_WK09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC WS09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 15,
+        "fileOffset": "0x01a8",
+        "areaCodesRaw": "QR09",
+        "areaCodes": [
+          "QR09"
+        ],
+        "npcPack": "NPC_QR09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC QR09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 16,
+        "fileOffset": "0x01c4",
+        "areaCodesRaw": "Q109",
+        "areaCodes": [
+          "Q109"
+        ],
+        "npcPack": "NPC_Q109.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC Q109 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 17,
+        "fileOffset": "0x01e0",
+        "areaCodesRaw": "QE09",
+        "areaCodes": [
+          "QE09"
+        ],
+        "npcPack": "NPC_QE09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC QE09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 18,
+        "fileOffset": "0x01fc",
+        "areaCodesRaw": "QT09",
+        "areaCodes": [
+          "QT09"
+        ],
+        "npcPack": "NPC_QT09.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC QT09 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 19,
+        "fileOffset": "0x0218",
+        "areaCodesRaw": "QR00",
+        "areaCodes": [
+          "QR00"
+        ],
+        "npcPack": "NPC_YUAN.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "QR00.MPT",
+          "NPC_Q000.MOT",
+          "NPC_REN.MOT",
+          "NPC_YUA.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC YUAN-QR00 Version",
+        "flags": "0x050fff14",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 20,
+        "fileOffset": "0x0234",
+        "areaCodesRaw": "QC06",
+        "areaCodes": [
+          "QC06"
+        ],
+        "npcPack": "NPC_YUAN.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_QC00.MOT",
+          "NPC_YUA.MOT",
+          "NPC_REN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC yuan-QC06 Version",
+        "flags": "0x050fff1a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 21,
+        "fileOffset": "0x0250",
+        "areaCodesRaw": "****",
+        "areaCodes": [
+          "****"
+        ],
+        "npcPack": "NPC_YUAN.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_YUA.MOT",
+          "NPC_Q000.MOT",
+          "NPC_REN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC YUAN Version",
+        "flags": "0x050fff14",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 22,
+        "fileOffset": "0x026c",
+        "areaCodesRaw": "QUG0",
+        "areaCodes": [
+          "QUG0"
+        ],
+        "npcPack": "NPC_Q000.BIN",
+        "motionPacks": [
+          "NPC_Q000.MOT",
+          "NPC_REN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC QUG0-Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 23,
+        "fileOffset": "0x0288",
+        "areaCodesRaw": "QD01",
+        "areaCodes": [
+          "QD01"
+        ],
+        "npcPack": "NPC_Q000.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC QD01 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 24,
+        "fileOffset": "0x02a4",
+        "areaCodesRaw": "QCAE",
+        "areaCodes": [
+          "QCAE"
+        ],
+        "npcPack": "NPC_Q000.BIN",
+        "motionPacks": [
+          "NPC2.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC QCAE Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 25,
+        "fileOffset": "0x02c0",
+        "areaCodesRaw": "QEHIQEECQESCQADIQAXXQLGTQEDJQ7QB",
+        "areaCodes": [
+          "QEHI",
+          "QEEC",
+          "QESC",
+          "QADI",
+          "QAXX",
+          "QLGT",
+          "QEDJ",
+          "Q7QB"
+        ],
+        "npcPack": "NPC_Q000.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC Qron_Only_Stage Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 26,
+        "fileOffset": "0x02dc",
+        "areaCodesRaw": "WS000015AR02AR03AK00",
+        "areaCodes": [
+          "WS00",
+          "0015",
+          "AR02",
+          "AR03",
+          "AK00"
+        ],
+        "npcPack": "NPC_EXT0.BIN",
+        "motionPacks": [
+          "WS00.MPT"
+        ],
+        "materialPacks": [
+          "SYOURIN.MAT",
+          "WS00_0.MAT"
+        ],
+        "versionLabel": "NPC EXT0-WS00 Version",
+        "flags": "0x05a2ff22",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 27,
+        "fileOffset": "0x02f8",
+        "areaCodesRaw": "0138ABLB",
+        "areaCodes": [
+          "0138",
+          "ABLB"
+        ],
+        "npcPack": "NPC_0138.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "NPC0_3.MAT",
+          "NPC1_0.MAT"
+        ],
+        "versionLabel": "NPC 0138 Version",
+        "flags": "0xffffff24",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 28,
+        "fileOffset": "0x0314",
+        "areaCodesRaw": "0015",
+        "areaCodes": [
+          "0015"
+        ],
+        "npcPack": "NPC_0015.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC 0015 Version",
+        "flags": "0xffffff28",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 29,
+        "fileOffset": "0x0330",
+        "areaCodesRaw": "4NIN",
+        "areaCodes": [
+          "4NIN"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "4NIN Version",
+        "flags": "0xffffff08",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 30,
+        "fileOffset": "0x034c",
+        "areaCodesRaw": "KMZ0KMZ1KMZ2KMZ3KMZ4KWQAKWQBKWQCKRK6",
+        "areaCodes": [
+          "KMZ0",
+          "KMZ1",
+          "KMZ2",
+          "KMZ3",
+          "KMZ4",
+          "KWQA",
+          "KWQB",
+          "KWQC",
+          "KRK6"
+        ],
+        "npcPack": "NPC_KRN2.BIN",
+        "motionPacks": [
+          "NPC_SIN.MOT",
+          "NPC_ANI2.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC KRN2-MEIZ Version",
+        "flags": "0xffffff04",
+        "extraFlags": "0x00000001"
+      },
+      {
+        "index": 31,
+        "fileOffset": "0x0368",
+        "areaCodesRaw": "AR00",
+        "areaCodes": [
+          "AR00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC AR00 Version",
+        "flags": "0xffffff18",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 32,
+        "fileOffset": "0x0384",
+        "areaCodesRaw": "AR02",
+        "areaCodes": [
+          "AR02"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "AR02.MPT",
+          "NPC3.MPT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AR02 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 33,
+        "fileOffset": "0x03a0",
+        "areaCodesRaw": "AR03",
+        "areaCodes": [
+          "AR03"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "AR02.MPT",
+          "NPC3.MPT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AR03 Version",
+        "flags": "0xffff1218",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 34,
+        "fileOffset": "0x03bc",
+        "areaCodesRaw": "AKS1",
+        "areaCodes": [
+          "AKS1"
+        ],
+        "npcPack": "NPC_AKS1.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AKS1 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 35,
+        "fileOffset": "0x03d8",
+        "areaCodesRaw": "AKS0",
+        "areaCodes": [
+          "AKS0"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AKS0 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 36,
+        "fileOffset": "0x03f4",
+        "areaCodesRaw": "AK00",
+        "areaCodes": [
+          "AK00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "AK00.MPT",
+          "NPC_AK00.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AK00 Version",
+        "flags": "0xffff1820",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 37,
+        "fileOffset": "0x0410",
+        "areaCodesRaw": "WR**",
+        "areaCodes": [
+          "WR**"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_WR00.MOT",
+          "WR00.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WR00 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 38,
+        "fileOffset": "0x042c",
+        "areaCodesRaw": "WB01WBBK",
+        "areaCodes": [
+          "WB01",
+          "WBBK"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "WB01.MPT",
+          "NPC_KUN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WB01 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 39,
+        "fileOffset": "0x0448",
+        "areaCodesRaw": "WTA0",
+        "areaCodes": [
+          "WTA0"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC_WT00.MOT",
+          "NPC_KUN.MOT",
+          "NPC_SYE.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WTA0 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 40,
+        "fileOffset": "0x0464",
+        "areaCodesRaw": "WB00",
+        "areaCodes": [
+          "WB00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "WB01.MPT",
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_WT00.MOT",
+          "NPC_KUN.MOT",
+          "NPC_SYE.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WB00 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 41,
+        "fileOffset": "0x0480",
+        "areaCodesRaw": "WN00",
+        "areaCodes": [
+          "WN00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_KUN.MOT",
+          "NPC_SYE.MOT",
+          "NPC_WT00.MOT",
+          "NPC_WN00.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WN00 Version",
+        "flags": "0xffff1a20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 42,
+        "fileOffset": "0x049c",
+        "areaCodesRaw": "WT00",
+        "areaCodes": [
+          "WT00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "WT00.MPT",
+          "NPC_KUN.MOT",
+          "NPC_SYE.MOT",
+          "NPC_ANI1.MOT",
+          "NPC_WT00.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC AR00 Version",
+        "flags": "0xffff1a20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 43,
+        "fileOffset": "0x04b8",
+        "areaCodesRaw": "ARSF",
+        "areaCodes": [
+          "ARSF"
+        ],
+        "npcPack": "NPC_ARSF.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_2.MAT"
+        ],
+        "versionLabel": "NPC Version",
+        "flags": "0xffffff2e",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 44,
+        "fileOffset": "0x04d4",
+        "areaCodesRaw": "AB00",
+        "areaCodes": [
+          "AB00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "AB00.MPT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC-AB00 Version",
+        "flags": "0xffffff24",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 45,
+        "fileOffset": "0x04f0",
+        "areaCodesRaw": "WESM",
+        "areaCodes": [
+          "WESM"
+        ],
+        "npcPack": "NPC_WESM.BIN",
+        "motionPacks": [
+          "NPC_WESM.MOT",
+          "AR01.MPT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT",
+          "AKT0_0.MAT",
+          "AKT0_3.MAT"
+        ],
+        "versionLabel": "NPC WESM Version",
+        "flags": "0xffffff1e",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 46,
+        "fileOffset": "0x050c",
+        "areaCodesRaw": "AKT0AKT1AKT2AKT3",
+        "areaCodes": [
+          "AKT0",
+          "AKT1",
+          "AKT2",
+          "AKT3"
+        ],
+        "npcPack": "NPC_AKT0.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_2.MAT",
+          "AKT0_3.MAT"
+        ],
+        "versionLabel": "NPC AKT0 Version",
+        "flags": "0xffffff29",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 47,
+        "fileOffset": "0x0528",
+        "areaCodesRaw": "KRH1KWM1",
+        "areaCodes": [
+          "KRH1",
+          "KWM1"
+        ],
+        "npcPack": "NPC_KRN1.BIN",
+        "motionPacks": [
+          "NPC_SIN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC KRH1 Version",
+        "flags": "0xffffff14",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 48,
+        "fileOffset": "0x0544",
+        "areaCodesRaw": "KRM2KRC1KRF1KRK2KRM1KRM2KRM3KSH2KWW1KWW6",
+        "areaCodes": [
+          "KRM2",
+          "KRC1",
+          "KRF1",
+          "KRK2",
+          "KRM1",
+          "KRM2",
+          "KRM3",
+          "KSH2",
+          "KWW1",
+          "KWW6"
+        ],
+        "npcPack": "NPC_KRN2.BIN",
+        "motionPacks": [
+          "NPC_SIN.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC KRN2 Version",
+        "flags": "0xffffff14",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 49,
+        "fileOffset": "0x0560",
+        "areaCodesRaw": "KSH1KWW4",
+        "areaCodes": [
+          "KSH1",
+          "KWW4"
+        ],
+        "npcPack": "NPC_KRN2.BIN",
+        "motionPacks": [
+          "NPC_SIN.MOT",
+          "KRN1.MPT",
+          "NPC_ANI2.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC KRN2 Version",
+        "flags": "0xffffff0a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 50,
+        "fileOffset": "0x057c",
+        "areaCodesRaw": "KES1",
+        "areaCodes": [
+          "KES1"
+        ],
+        "npcPack": "NPC_KRN2.BIN",
+        "motionPacks": [
+          "NPC_SIN.MOT",
+          "KRN1.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC KSH1 Version",
+        "flags": "0xffffff0a",
+        "extraFlags": "0x00000001"
+      },
+      {
+        "index": 51,
+        "fileOffset": "0x0598",
+        "areaCodesRaw": "Q100",
+        "areaCodes": [
+          "Q100"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 52,
+        "fileOffset": "0x05b4",
+        "areaCodesRaw": "QC01",
+        "areaCodes": [
+          "QC01"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_1.MAT",
+          "NPC0_2.MAT",
+          "NPC0_3.MAT",
+          "AKT0_1.MAT"
+        ],
+        "versionLabel": "NPC QC01 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 53,
+        "fileOffset": "0x05d0",
+        "areaCodesRaw": "QA11",
+        "areaCodes": [
+          "QA11"
+        ],
+        "npcPack": "NPC_QA11.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC QA11 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 54,
+        "fileOffset": "0x05ec",
+        "areaCodesRaw": "QC06",
+        "areaCodes": [
+          "QC06"
+        ],
+        "npcPack": "NPC_Q600.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_QC00.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC QC06 Version",
+        "flags": "0xffffff1a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 55,
+        "fileOffset": "0x0608",
+        "areaCodesRaw": "QE06",
+        "areaCodes": [
+          "QE06"
+        ],
+        "npcPack": "NPC_Q600.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "QE00.MPT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [
+          "NPC0_0.MAT",
+          "NPC0_2.MAT"
+        ],
+        "versionLabel": "NPC Q600 Version",
+        "flags": "0xffffff1a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 56,
+        "fileOffset": "0x0624",
+        "areaCodesRaw": "QF**",
+        "areaCodes": [
+          "QF**"
+        ],
+        "npcPack": "NPC_QF00.BIN",
+        "motionPacks": [
+          "NPC.MOT",
+          "NPC_TB1.MOT",
+          "NPC2.MPT",
+          "NPC_REN.MOT",
+          "NPC_JOY.MOT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [
+          "AKT0_3.MAT",
+          "AKT0_1.MAT",
+          "NPC0_4.MAT",
+          "NPC0_3.MAT",
+          "NPC1_0.MAT"
+        ],
+        "versionLabel": "NPC QF00 Version",
+        "flags": "0xffffff2a",
+        "extraFlags": "0x00000002"
+      },
+      {
+        "index": 57,
+        "fileOffset": "0x0640",
+        "areaCodesRaw": "Q**6",
+        "areaCodes": [
+          "Q**6"
+        ],
+        "npcPack": "NPC_Q600.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "QE00.MPT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q600 Version",
+        "flags": "0xffffff1a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 58,
+        "fileOffset": "0x065c",
+        "areaCodesRaw": "QAW1QAE1QA22",
+        "areaCodes": [
+          "QAW1",
+          "QAE1",
+          "QA22"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffffff1a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 59,
+        "fileOffset": "0x0678",
+        "areaCodesRaw": "QRR0",
+        "areaCodes": [
+          "QRR0"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC_Q000.MOT",
+          "NPC_REN.MOT",
+          "NPC_JOY.MOT",
+          "QR00.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC QRR0 Version",
+        "flags": "0xffffff0a",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 60,
+        "fileOffset": "0x0694",
+        "areaCodesRaw": "Q200",
+        "areaCodes": [
+          "Q200"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC_REN.MOT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffff1014",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 61,
+        "fileOffset": "0x06b0",
+        "areaCodesRaw": "Q300",
+        "areaCodes": [
+          "Q300"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT",
+          "NPC_Q000.MOT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 62,
+        "fileOffset": "0x06cc",
+        "areaCodesRaw": "Q7QBQADIQAXXQD00QE01QEECQEHIQESCQG00QLGT",
+        "areaCodes": [
+          "Q7QB",
+          "QADI",
+          "QAXX",
+          "QD00",
+          "QE01",
+          "QEEC",
+          "QEHI",
+          "QESC",
+          "QG00",
+          "QLGT"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "Q100.MPT",
+          "NPC3.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 63,
+        "fileOffset": "0x06e8",
+        "areaCodesRaw": "QR00QB00QBAA",
+        "areaCodes": [
+          "QR00",
+          "QB00",
+          "QBAA"
+        ],
+        "npcPack": "NPC_Q100.BIN",
+        "motionPacks": [
+          "QR00.MPT",
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC Q100 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 64,
+        "fileOffset": "0x0704",
+        "areaCodesRaw": "Q*00",
+        "areaCodes": [
+          "Q*00"
+        ],
+        "npcPack": "NPC_QXXX.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_REN.MOT",
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC QXXX Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 65,
+        "fileOffset": "0x0720",
+        "areaCodesRaw": "QTB4",
+        "areaCodes": [
+          "QTB4"
+        ],
+        "npcPack": "NPC_QTBK.BIN",
+        "motionPacks": [
+          "NPC_Q000.MOT"
+        ],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_2.MAT",
+          "NPC0_1.MAT",
+          "NPC0_0.MAT"
+        ],
+        "versionLabel": "NPC QTB4 Version",
+        "flags": "0xffffff32",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 66,
+        "fileOffset": "0x073c",
+        "areaCodesRaw": "QAJIQAHFQTB1QTB2QTB3QTB4",
+        "areaCodes": [
+          "QAJI",
+          "QAHF",
+          "QTB1",
+          "QTB2",
+          "QTB3",
+          "QTB4"
+        ],
+        "npcPack": "NPC_QTBK.BIN",
+        "motionPacks": [
+          "NPC_Q000.MOT",
+          "NPC2.MPT"
+        ],
+        "materialPacks": [
+          "AKT0_0.MAT",
+          "AKT0_1.MAT",
+          "AKT0_3.MAT",
+          "NPC0_2.MAT",
+          "NPC0_1.MAT",
+          "NPC0_0.MAT"
+        ],
+        "versionLabel": "NPC QTBK Version",
+        "flags": "0xffffff24",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 67,
+        "fileOffset": "0x0758",
+        "areaCodesRaw": "SM00SMLHSMT0SMT1SMT2SMT3SMT4SMT5SMT6SMT7SMT8SMMK",
+        "areaCodes": [
+          "SM00",
+          "SMLH",
+          "SMT0",
+          "SMT1",
+          "SMT2",
+          "SMT3",
+          "SMT4",
+          "SMT5",
+          "SMT6",
+          "SMT7",
+          "SMT8",
+          "SMMK"
+        ],
+        "npcPack": "NPC_SM00.BIN",
+        "motionPacks": [
+          "NPC_SM00.MOT"
+        ],
+        "materialPacks": [
+          "REVERSE.MAT"
+        ],
+        "versionLabel": "NPC SM00 Version",
+        "flags": "0xffffff24",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 68,
+        "fileOffset": "0x0774",
+        "areaCodesRaw": "WS000015",
+        "areaCodes": [
+          "WS00",
+          "0015"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "WS00.MPT",
+          "NPC_WS00.MOT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [
+          "SYOURIN.MAT",
+          "WS00_0.MAT"
+        ],
+        "versionLabel": "NPC WS00 Version",
+        "flags": "0xffff1422",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 69,
+        "fileOffset": "0x0790",
+        "areaCodesRaw": "WSY0",
+        "areaCodes": [
+          "WSY0"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "WS00.MPT",
+          "NPC3.MPT",
+          "NPC_WS00.MOT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WS00 Version",
+        "flags": "0xffffff14",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 70,
+        "fileOffset": "0x07ac",
+        "areaCodesRaw": "WE**ARA0ARC0",
+        "areaCodes": [
+          "WE**",
+          "ARA0",
+          "ARC0"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_WE00.MOT",
+          "NPC_AK00.MOT",
+          "NPC_KUN.MOT",
+          "WE00.MPT",
+          "NPC_JOY.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WE00 Version",
+        "flags": "0xffff1420",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 71,
+        "fileOffset": "0x07c8",
+        "areaCodesRaw": "WK00",
+        "areaCodes": [
+          "WK00"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT",
+          "NPC_WK00.MOT",
+          "NPC_KUN.MOT",
+          "NPC_ANI1.MOT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WK00 Version",
+        "flags": "0xffff1020",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 72,
+        "fileOffset": "0x07e4",
+        "areaCodesRaw": "WKA0",
+        "areaCodes": [
+          "WKA0"
+        ],
+        "npcPack": "NPC.BIN",
+        "motionPacks": [
+          "NPC2.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC WKA0 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 73,
+        "fileOffset": "0x0800",
+        "areaCodesRaw": "TEST",
+        "areaCodes": [
+          "TEST"
+        ],
+        "npcPack": "NPC_TE01.BIN",
+        "motionPacks": [],
+        "materialPacks": [
+          "SUIKOTOU.MAT"
+        ],
+        "versionLabel": "NPC TEST Version limit 49",
+        "flags": "0xffffff31",
+        "extraFlags": "0x00000001"
+      },
+      {
+        "index": 74,
+        "fileOffset": "0x081c",
+        "areaCodesRaw": "AR02",
+        "areaCodes": [
+          "AR02"
+        ],
+        "npcPack": "NPC_AR02.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC AR02 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 75,
+        "fileOffset": "0x0838",
+        "areaCodesRaw": "AR02",
+        "areaCodes": [
+          "AR02"
+        ],
+        "npcPack": "NPC_ARAW.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC AR02 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 76,
+        "fileOffset": "0x0854",
+        "areaCodesRaw": "WT00",
+        "areaCodes": [
+          "WT00"
+        ],
+        "npcPack": "NPC_DUCK.BIN",
+        "motionPacks": [],
+        "materialPacks": [],
+        "versionLabel": "NPC DUCK Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      },
+      {
+        "index": 77,
+        "fileOffset": "0x0870",
+        "areaCodesRaw": "WS00",
+        "areaCodes": [
+          "WS00"
+        ],
+        "npcPack": "NPC_EXT0.BIN",
+        "motionPacks": [
+          "NPC2.MPT",
+          "NPC3.MPT"
+        ],
+        "materialPacks": [],
+        "versionLabel": "NPC EXT0 Version",
+        "flags": "0xffffff20",
+        "extraFlags": "0x00000000"
+      }
+    ]
+  }
+}

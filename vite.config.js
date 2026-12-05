@@ -38,6 +38,7 @@ const localFightMotionPath = resolve(
 );
 const fightMotionPath = [
   process.env.SHENMUE_FIGHT_MOTION_PATH,
+  resolve(projectRoot, ".disc-work/runtime-motion/M_FGT1.BIN"),
   localFightMotionPath,
 ].filter(Boolean).find(existsSync) || localFightMotionPath;
 const motionAssets = Object.freeze(new Map([
@@ -537,6 +538,9 @@ export default defineConfig({
     },
   ],
   server: {
+    watch: {
+      ignored: ["**/.disc-work/**", "**/tests/reports/**"],
+    },
     proxy: {
       "/r2-assets": {
         target: assetDevTarget,

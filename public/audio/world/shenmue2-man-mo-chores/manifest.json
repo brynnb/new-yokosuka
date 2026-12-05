@@ -1,0 +1,5548 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0031",
+      "path": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "sha256": "c1fa70a1a2859a1284eef6a1a8cbad645f4cdddd946ebbf4853aa3cb8c871d6a"
+    },
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "sha256": "021c4f22b6f835a29344a6f3f5c308d5884ecfc03a49a558e7ad08e96d47b5fa"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+        "sha256": "7ef17f23d9aaef9151465e49310bcd00d2db0b5edfba5eb7a6ef93fe964b036f"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/man-mo-chores/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0031A003",
+      "sourcePath": "VOICE/0031/0031A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 13015,
+      "nativeSha256": "061267e7bb9ab0faaa66bbfb256fa0f3c2207c972e788de5bcc0a5a8889fb379",
+      "speakerId": "RYO_",
+      "sourceText": "The fourth Wude which＆Guixiang told me about.",
+      "displayText": "The fourth Wude which\nGuixiang told me about.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 29
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 33
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A003.wav",
+      "byteLength": 71468,
+      "sha256": "d570159d1c02f2bd417b678d6522c3d368a8fc3b6d172a8798ec788239ed863f"
+    },
+    {
+      "voiceId": "0031A004",
+      "sourcePath": "VOICE/0031/0031A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 8385,
+      "nativeSha256": "78485128417dca0438478e3ad4f0469ebe827875dcc0c4e0b2a4c18cd67bf7a1",
+      "speakerId": "RYO_",
+      "sourceText": "Are you not Lishao Tao?",
+      "displayText": "Are you not Lishao Tao?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A004.wav",
+      "byteLength": 46124,
+      "sha256": "74b68da4d6fd5f187447c0099a590ebc6b23a4d87b749de4feadbbbe79870810"
+    },
+    {
+      "voiceId": "0031A005",
+      "sourcePath": "VOICE/0031/0031A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 14261,
+      "nativeSha256": "a47387e37c6ec61358f90a9705f56725f2e42a50f8a78c89c682b48428bbcebc",
+      "speakerId": "RYO_",
+      "sourceText": "I was told to seek help＆in order to find Yuanda Zhu.",
+      "displayText": "I was told to seek help\nin order to find Yuanda Zhu.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 41
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 22
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A005.wav",
+      "byteLength": 78380,
+      "sha256": "19981fc5ae1ad8dc8de27177e9527b104a2ccdcd2bd8810ff1f10b681a440b96"
+    },
+    {
+      "voiceId": "0031A006",
+      "sourcePath": "VOICE/0031/0031A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 16316,
+      "nativeSha256": "566c74daaa1ce85df4c0a4b0d562ff46f31906d6e26ca571ea579635a53a6ed9",
+      "speakerId": "RYO_",
+      "sourceText": "Yuanda Zhu knows why my＆father was killed by Lan Di.",
+      "displayText": "Yuanda Zhu knows why my\nfather was killed by Lan Di.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 27
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A006.wav",
+      "byteLength": 89900,
+      "sha256": "04c52b814c214d0e4ae9dd9f17357151170ec9725e2717de430c1652b75baa63"
+    },
+    {
+      "voiceId": "0031A007",
+      "sourcePath": "VOICE/0031/0031A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 7215,
+      "nativeSha256": "2f6277669e80940e24b9e36b27fcc4a486b7b19d869f8c9277ecf31dca33f6e1",
+      "speakerId": "RYO_",
+      "sourceText": "I swore that I would.",
+      "displayText": "I swore that I would.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A007.wav",
+      "byteLength": 39212,
+      "sha256": "5e4341e8b829baeff01de201b14f088384b789d3874a6ad7b758abd951950433"
+    },
+    {
+      "voiceId": "0031A008",
+      "sourcePath": "VOICE/0031/0031A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 18669,
+      "nativeSha256": "d2ed613acb52b6b9f521c8726a75c98560f9ab111b243cdd1715966408e899b8",
+      "speakerId": "RYO_",
+      "sourceText": "I'm not talking to you!＆I'm talking to the Master here.",
+      "displayText": "I'm not talking to you!\nI'm talking to the Master here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 39
+          },
+          {
+            "shape": 0,
+            "durationTicks": 43
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A008.wav",
+      "byteLength": 103724,
+      "sha256": "6ec794505e44aaac5dc4e4324a97c57972d11686f9515d630c5a548bc4a68db5"
+    },
+    {
+      "voiceId": "0031A009",
+      "sourcePath": "VOICE/0031/0031A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 2158,
+      "nativeSha256": "b909519c440f896af5f09dad89090aca0eba598ca7ccb6a87f469a4206965552",
+      "speakerId": "RYO_",
+      "sourceText": "Huh?",
+      "displayText": "Huh?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A009.wav",
+      "byteLength": 11564,
+      "sha256": "465e07c557b89831284a6aed9df42a3482043f039d9cfd326f17c3f7d2970589"
+    },
+    {
+      "voiceId": "0031A016",
+      "sourcePath": "VOICE/0031/0031A016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A016.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 5493,
+      "nativeSha256": "ae72a4139af8020a7adb525695b63432a13e75f44b7b35734bda826f6af25cb7",
+      "speakerId": "RYO_",
+      "sourceText": "Excuse me.",
+      "displayText": "Excuse me.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 27
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A016.wav",
+      "byteLength": 29996,
+      "sha256": "1c846feb6a6dd35482d290dd701778b90340be04b5340194553e8c52d136ba62"
+    },
+    {
+      "voiceId": "0031A017",
+      "sourcePath": "VOICE/0031/0031A017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A017.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 8800,
+      "nativeSha256": "e1bad0be88b1cafcdb66a5d1480f416d5e9fb7f90c52aacb168ba401010eabba",
+      "speakerId": "RYO_",
+      "sourceText": "I'm here to see Master Mo.",
+      "displayText": "I'm here to see Master Mo.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 34
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A017.wav",
+      "byteLength": 48428,
+      "sha256": "7676a192f0afe86ac99be89d5af7793b9b23d8aadd0d9537d99ec4c05dc3721d"
+    },
+    {
+      "voiceId": "0031A018",
+      "sourcePath": "VOICE/0031/0031A018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A018.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 12110,
+      "nativeSha256": "7fa35bd1749e86e99c9cb1b3de7d4068e150cba3479c1711c5a57ff63d610d2b",
+      "speakerId": "RYO_",
+      "sourceText": "Please.＆I need to ask something.",
+      "displayText": "Please.\nI need to ask something.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 29
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A018.wav",
+      "byteLength": 66860,
+      "sha256": "596a0c3c7c24aa1a3ed27893bd1c2f70f2a6cfc793ab0016001be9aa23f0a3b8"
+    },
+    {
+      "voiceId": "0031A019",
+      "sourcePath": "VOICE/0031/0031A019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A019.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 5531,
+      "nativeSha256": "0ef262d3d1342f5d593b40e1ea9cd715948760a7d42a8d94e5f9a8598b4396b6",
+      "speakerId": "RYO_",
+      "sourceText": "Service?",
+      "displayText": "Service?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 28
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A019.wav",
+      "byteLength": 29996,
+      "sha256": "b9681e585f673372bbe5e9d93e4811964018858b6237e9799612a90dde27fb65"
+    },
+    {
+      "voiceId": "0031A020",
+      "sourcePath": "VOICE/0031/0031A020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A020.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 10378,
+      "nativeSha256": "be8a9014be43b7af33cfe007b938bbefefe3e51eb18f4246aa8c8223397f3732",
+      "speakerId": "RYO_",
+      "sourceText": "All right.＆I'll do it.",
+      "displayText": "All right.\nI'll do it.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 46
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A020.wav",
+      "byteLength": 57644,
+      "sha256": "a0eafe44655650cc272da68abcdb9f6932edc05e3d1aa8b6fa9272524b333a9d"
+    },
+    {
+      "voiceId": "0031A021",
+      "sourcePath": "VOICE/0031/0031A021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A021.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 6265,
+      "nativeSha256": "e573c34cdceb6481cb5c75ea468b1c4ab90a3606cf9978e3d00d95621030bcb4",
+      "speakerId": "RYO_",
+      "sourceText": "I'm in a hurry.",
+      "displayText": "I'm in a hurry.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A021.wav",
+      "byteLength": 34604,
+      "sha256": "f489d5c3e6880d82b2102f0a9db32117a74722c47f1a3c13a3588d19258f26a5"
+    },
+    {
+      "voiceId": "0031A022",
+      "sourcePath": "VOICE/0031/0031A022.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A022.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 4199,
+      "nativeSha256": "a6de8adf618bf149fc7500a5bb8b0e5a033fc136a57cab504d14da8cb05ea61b",
+      "speakerId": "RYO_",
+      "sourceText": "Hey=@",
+      "displayText": "Hey...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 23
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A022.wav",
+      "byteLength": 23084,
+      "sha256": "5443de0231702436a945b16959cc7e3acf7074799940459aea0b8d7c0d1f16d3"
+    },
+    {
+      "voiceId": "0031A043",
+      "sourcePath": "VOICE/0031/0031A043.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A043.ahx",
+      "nativeIndex": 42,
+      "nativeByteLength": 7189,
+      "nativeSha256": "e4e762a53afc1e46cce98afbb716059453bfd42bd564d0f106c6acf67f6529d8",
+      "speakerId": "RYO_",
+      "sourceText": "It'll take a while longer.",
+      "displayText": "It'll take a while longer.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A043.wav",
+      "byteLength": 39212,
+      "sha256": "181478fa7df69cb2d2d56a113a9e55336b61af00c9e9f26f5bd24486e7139bb9"
+    },
+    {
+      "voiceId": "0031A044",
+      "sourcePath": "VOICE/0031/0031A044.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A044.ahx",
+      "nativeIndex": 43,
+      "nativeByteLength": 6762,
+      "nativeSha256": "5772c9dfc1c6609141e7ff6acbbcc43b54f7863a76eb4f0cdb915c2b0e9c616e",
+      "speakerId": "RYO_",
+      "sourceText": "Give me some more time.",
+      "displayText": "Give me some more time.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A044.wav",
+      "byteLength": 36908,
+      "sha256": "1f6983d248faf9e6f19a252c0199c4bd9a0e56f8b7eb6066bb52e88743568483"
+    },
+    {
+      "voiceId": "0031A045",
+      "sourcePath": "VOICE/0031/0031A045.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A045.ahx",
+      "nativeIndex": 44,
+      "nativeByteLength": 3809,
+      "nativeSha256": "6917d74e2c99db049ca93bdc622ad5e8cbdd8d8cada8fa3c50684e807cd535a4",
+      "speakerId": "RYO_",
+      "sourceText": "Oh=@",
+      "displayText": "Oh...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A045.wav",
+      "byteLength": 20780,
+      "sha256": "d88b2677042018218eedfb8110df6bc89bc75fdd3d309569d29d32588646ee20"
+    },
+    {
+      "voiceId": "0031A046",
+      "sourcePath": "VOICE/0031/0031A046.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A046.ahx",
+      "nativeIndex": 45,
+      "nativeByteLength": 5451,
+      "nativeSha256": "a4ff25be3af9b956a239f027f767c53ab992bb08218b20acc1c7bc0e2f4048c5",
+      "speakerId": "RYO_",
+      "sourceText": "Master Mo=@",
+      "displayText": "Master Mo...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A046.wav",
+      "byteLength": 29996,
+      "sha256": "df044a4aee3bbcc9dd8d05c4d6579173bae3dca1ae4afb3e16c4f72583bde51f"
+    },
+    {
+      "voiceId": "0031A049",
+      "sourcePath": "VOICE/0031/0031A049.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A049.ahx",
+      "nativeIndex": 48,
+      "nativeByteLength": 5072,
+      "nativeSha256": "f4f087d4616f49473e275a3ee74113761ff6a9d07626c8d649290865c7186ea2",
+      "speakerId": "RYO_",
+      "sourceText": "I'm sorry.",
+      "displayText": "I'm sorry.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A049.wav",
+      "byteLength": 27692,
+      "sha256": "5a33bc363be9839c6d84119b57d215a051836ec886991259e1c4b72ca8e9e2c7"
+    },
+    {
+      "voiceId": "0031A050",
+      "sourcePath": "VOICE/0031/0031A050.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A050.ahx",
+      "nativeIndex": 49,
+      "nativeByteLength": 6395,
+      "nativeSha256": "1e1c0137c00521b15fdda8a24ed3a17ded55af382ddbc40998108819a09915eb",
+      "speakerId": "RYO_",
+      "sourceText": "I keep my promises.",
+      "displayText": "I keep my promises.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A050.wav",
+      "byteLength": 34604,
+      "sha256": "dd46848215fa9671c9f49ae579ce140099ba547af7172b169dd1b185c0b0c87d"
+    },
+    {
+      "voiceId": "0031A051",
+      "sourcePath": "VOICE/0031/0031A051.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A051.ahx",
+      "nativeIndex": 50,
+      "nativeByteLength": 10898,
+      "nativeSha256": "a227469d7d94ca18379eb8dd49d91df6dc9481a3d87acee001b96656ddc79635",
+      "speakerId": "RYO_",
+      "sourceText": "I should find the last＆Wude somewhere here.",
+      "displayText": "I should find the last\nWude somewhere here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 36
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A051.wav",
+      "byteLength": 59948,
+      "sha256": "e626191e08e048b6126310061195f249f4f51295e31aa9107288019e9a296366"
+    },
+    {
+      "voiceId": "0031A052",
+      "sourcePath": "VOICE/0031/0031A052.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A052.ahx",
+      "nativeIndex": 51,
+      "nativeByteLength": 4160,
+      "nativeSha256": "3d6fded8a6a2ac5bf3e6b249ed53364647b315ef058c20dcc17f40eaaf534191",
+      "speakerId": "RYO_",
+      "sourceText": "Uh=@",
+      "displayText": "Uh...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 16
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A052.wav",
+      "byteLength": 23084,
+      "sha256": "f43f49a20b9777af9add4b34d9d6cb346d7ac35e3a4b8e1a8df570438779a249"
+    },
+    {
+      "voiceId": "0031A053",
+      "sourcePath": "VOICE/0031/0031A053.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A053.ahx",
+      "nativeIndex": 52,
+      "nativeByteLength": 6250,
+      "nativeSha256": "baff69f9a70d42ffd14f1723a3235da4bee3c7b905c11c58cbb5afbe37081011",
+      "speakerId": "RYO_",
+      "sourceText": "Excuse me. ",
+      "displayText": "Excuse me. ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 23
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A053.wav",
+      "byteLength": 34604,
+      "sha256": "ff44eb854572121ee0ce9100acad0057e326c288532017646e0fd606610df20a"
+    },
+    {
+      "voiceId": "0031A065",
+      "sourcePath": "VOICE/0031/0031A065.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A065.ahx",
+      "nativeIndex": 64,
+      "nativeByteLength": 5377,
+      "nativeSha256": "1c4debd0d1b0b190a2012d74dc9510948fec658ad8f0472517125dc5590884cc",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 23
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A065.wav",
+      "byteLength": 29996,
+      "sha256": "01b1e83d55aafd7bfd803d5309d2ea370adc590d97f6a71331e4602392276694"
+    },
+    {
+      "voiceId": "0031A072",
+      "sourcePath": "VOICE/0031/0031A072.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031A072.ahx",
+      "nativeIndex": 71,
+      "nativeByteLength": 3008,
+      "nativeSha256": "d3fbb644eafee893d83b070c547a525f9dd3eb22c10ddbf80ec6768d8a7f364f",
+      "speakerId": "RYO_",
+      "sourceText": "I will.",
+      "displayText": "I will.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031A072.wav",
+      "byteLength": 16172,
+      "sha256": "b319180de64a883c8cf2362469736cc079321e9896257d6fdb17ca911d5a8f4e"
+    },
+    {
+      "voiceId": "0031B001",
+      "sourcePath": "VOICE/0031/0031B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B001.ahx",
+      "nativeIndex": 72,
+      "nativeByteLength": 9167,
+      "nativeSha256": "b9845d06da32bf9f3c3af25baf49a6503fa6501977b8922f771f48b7e15aa720",
+      "speakerId": "KNK_",
+      "sourceText": "So now you know.",
+      "displayText": "So now you know.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B001.wav",
+      "byteLength": 50732,
+      "sha256": "49498644fb207fe32106d8f65d67b293a2857306345715853d5aa6dca3178176"
+    },
+    {
+      "voiceId": "0031B002",
+      "sourcePath": "VOICE/0031/0031B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B002.ahx",
+      "nativeIndex": 73,
+      "nativeByteLength": 25521,
+      "nativeSha256": "da89726ef6989b4fa1618f89089148aca3e3502a5d2bbf97f2611ceea61f38f7",
+      "speakerId": "KNK_",
+      "sourceText": "The four Wude are＆GON, DAN, JIE=@",
+      "displayText": "The four Wude are\nGON, DAN, JIE...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 47
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 34
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 40
+          },
+          {
+            "shape": 2,
+            "durationTicks": 30
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B002.wav",
+      "byteLength": 142892,
+      "sha256": "6d0cf5fc664b2b29759f4ecceb8ae88e90f735376ab470957ff50191a12777a4"
+    },
+    {
+      "voiceId": "0031B003",
+      "sourcePath": "VOICE/0031/0031B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B003.ahx",
+      "nativeIndex": 74,
+      "nativeByteLength": 6328,
+      "nativeSha256": "a06f70b4e6276962d6cd2f4bc917d51022fc0835f53a56c1a37f8ac98468f987",
+      "speakerId": "KNK_",
+      "sourceText": "And YI.",
+      "displayText": "And YI.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B003.wav",
+      "byteLength": 34604,
+      "sha256": "7da5f65d4d3124b9f4911954de5091571ca2522a28bbda6a2e8d5f4da72c3ba1"
+    },
+    {
+      "voiceId": "0031B004",
+      "sourcePath": "VOICE/0031/0031B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B004.ahx",
+      "nativeIndex": 75,
+      "nativeByteLength": 7218,
+      "nativeSha256": "162bd0d690fba3d33a3c206de9589a5a9e84df362b016069bb23ee27707b67a8",
+      "speakerId": "KNK_",
+      "sourceText": "Why seek the master?",
+      "displayText": "Why seek the master?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B004.wav",
+      "byteLength": 39212,
+      "sha256": "7af9b3fbafb5543076ff02fb3b636b47e656e1d1212e9621a5c231d7a0eafe43"
+    },
+    {
+      "voiceId": "0031B005",
+      "sourcePath": "VOICE/0031/0031B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B005.ahx",
+      "nativeIndex": 76,
+      "nativeByteLength": 6711,
+      "nativeSha256": "7a9dadcfa36d9120ca36124282d616daab5cb12c9f677ee6c298a799c9e84762",
+      "speakerId": "KNK_",
+      "sourceText": "=@Yuanda Zhu?",
+      "displayText": "...Yuanda Zhu?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B005.wav",
+      "byteLength": 36908,
+      "sha256": "8b4f9a76e3ad3de7f79e7b1c61fe4ca611126b9a6141c638c906082ec92ecb32"
+    },
+    {
+      "voiceId": "0031B006",
+      "sourcePath": "VOICE/0031/0031B006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B006.ahx",
+      "nativeIndex": 77,
+      "nativeByteLength": 10133,
+      "nativeSha256": "9721e874c7834250a88cd90ee9e8547c2dce7fca95e3ceaa938d621644006a06",
+      "speakerId": "KNK_",
+      "sourceText": "Do you wish to take revenge?",
+      "displayText": "Do you wish to take revenge?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B006.wav",
+      "byteLength": 55340,
+      "sha256": "d6ace52da715a6582f232d12cad3c49945bf4659830d4fc1c5862ce709757eab"
+    },
+    {
+      "voiceId": "0031B007",
+      "sourcePath": "VOICE/0031/0031B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031B007.ahx",
+      "nativeIndex": 78,
+      "nativeByteLength": 10887,
+      "nativeSha256": "1b855669e5fddf09f198cf333a39c3ed66ac5097f7777a1605c30ee4d0aa2216",
+      "speakerId": "KNK_",
+      "sourceText": "She is Lishao Tao.",
+      "displayText": "She is Lishao Tao.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 32
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031B007.wav",
+      "byteLength": 59948,
+      "sha256": "b63cd799cb5c84154e232c71e50e82a4533baf50ca40e326d5e5fc5129466b74"
+    },
+    {
+      "voiceId": "0031C001",
+      "sourcePath": "VOICE/0031/0031C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C001.ahx",
+      "nativeIndex": 79,
+      "nativeByteLength": 10418,
+      "nativeSha256": "6a12b3358f933e91a96b17cdcf1c0e7b6f8f85ffd068b63ee7ae2a26cdeef2ac",
+      "speakerId": "SYE_",
+      "sourceText": "Knowing that you will go astray=@",
+      "displayText": "Knowing that you will go astray...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C001.wav",
+      "byteLength": 57644,
+      "sha256": "b7320ab96ef66723e7ca2bf991bafbd124691d0362932a63820288e5826422c1"
+    },
+    {
+      "voiceId": "0031C002",
+      "sourcePath": "VOICE/0031/0031C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C002.ahx",
+      "nativeIndex": 80,
+      "nativeByteLength": 15479,
+      "nativeSha256": "76ac9cccf441c19449268a7fc28a59ade4df9c4643f3b9a80b74ca57fdb07ec4",
+      "speakerId": "SYE_",
+      "sourceText": "To go astray is to take an immoral path.",
+      "displayText": "To go astray is to take an immoral path.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C002.wav",
+      "byteLength": 85292,
+      "sha256": "d254dd87440b4161ee6a870519f3311e18e1dca22228b266326a1bf2696df5fb"
+    },
+    {
+      "voiceId": "0031C003",
+      "sourcePath": "VOICE/0031/0031C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C003.ahx",
+      "nativeIndex": 81,
+      "nativeByteLength": 12934,
+      "nativeSha256": "64ebd3c10dd4754fc1d5ba5c70d21e38bd2be979c7874d9bb92c4fdf2b1c22b1",
+      "speakerId": "SYE_",
+      "sourceText": "Taking revenge is no different from murder.",
+      "displayText": "Taking revenge is no different from murder.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C003.wav",
+      "byteLength": 71468,
+      "sha256": "9abbe8b483f377c4da1da17114f771a45beead212ea9b49abc3e78549f1123f6"
+    },
+    {
+      "voiceId": "0031C004",
+      "sourcePath": "VOICE/0031/0031C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C004.ahx",
+      "nativeIndex": 82,
+      "nativeByteLength": 21484,
+      "nativeSha256": "08274fcadc8fe979378c33205d75ed28de7bf3d0b841c2223fa0184fc11900d2",
+      "speakerId": "SYE_",
+      "sourceText": "Out of the four Wude,＆you only have GON and DAN.",
+      "displayText": "Out of the four Wude,\nyou only have GON and DAN.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 17
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 39
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C004.wav",
+      "byteLength": 119852,
+      "sha256": "dcef74dc73c51f8ff6848542b50c2d5460d843354a69b86b68655ca58fa34401"
+    },
+    {
+      "voiceId": "0031C005",
+      "sourcePath": "VOICE/0031/0031C005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C005.ahx",
+      "nativeIndex": 83,
+      "nativeByteLength": 9253,
+      "nativeSha256": "743ab43b7e73c32e8550ca28a1bd681bc36ef4210ab5610728080b9c6404e597",
+      "speakerId": "SYE_",
+      "sourceText": "Would your father wish this?",
+      "displayText": "Would your father wish this?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C005.wav",
+      "byteLength": 50732,
+      "sha256": "7c2f0a8f619fcd54f6f8a407a148ccb4e2dafe20085d5f039f0cac9f453ae7df"
+    },
+    {
+      "voiceId": "0031C006",
+      "sourcePath": "VOICE/0031/0031C006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031C006.ahx",
+      "nativeIndex": 84,
+      "nativeByteLength": 5055,
+      "nativeSha256": "4ec86af3a75fbaa1e1ad417b56e9074f9c447169f0c8cf128cf83a2c18da8124",
+      "speakerId": "SYE_",
+      "sourceText": "Going astray=@",
+      "displayText": "Going astray...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031C006.wav",
+      "byteLength": 27692,
+      "sha256": "e4298472d89401eb1b32cfff915b94bf7224ae389ea830d0d6d509101e6c1cac"
+    },
+    {
+      "voiceId": "0031E001",
+      "sourcePath": "VOICE/0031/0031E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E001.ahx",
+      "nativeIndex": 110,
+      "nativeByteLength": 18173,
+      "nativeSha256": "228a51606cd52c345c3357b1ed846bc041d6aa68e5017278f34a926f82c7079d",
+      "speakerId": "SIZ_",
+      "sourceText": "Why am I the only one＆cleaning away the soot=@",
+      "displayText": "Why am I the only one\ncleaning away the soot...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 34
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E001.wav",
+      "byteLength": 101420,
+      "sha256": "18f826ae855f26505d74b51680e50a29fd857cd4d3bc91f98af84c04b4f9eda4"
+    },
+    {
+      "voiceId": "0031E002",
+      "sourcePath": "VOICE/0031/0031E002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E002.ahx",
+      "nativeIndex": 111,
+      "nativeByteLength": 14878,
+      "nativeSha256": "f1efcbffac1e8477e79546c54dea1605182ca665a53646a9ebacda6b6d72f45f",
+      "speakerId": "SIZ_",
+      "sourceText": "What?＆You can't be here during this hour.",
+      "displayText": "What?\nYou can't be here during this hour.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 24
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 28
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E002.wav",
+      "byteLength": 82988,
+      "sha256": "95ae1b103d6b4dd87809114fd7872004a3a47a432d681b4c4a34043515e1b71c"
+    },
+    {
+      "voiceId": "0031E003",
+      "sourcePath": "VOICE/0031/0031E003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E003.ahx",
+      "nativeIndex": 112,
+      "nativeByteLength": 21065,
+      "nativeSha256": "5dc285552d949464922bb8957520fa29f181850ee44e31ed01d931834ab22e16",
+      "speakerId": "SIZ_",
+      "sourceText": "Huh? If you're here to pray,＆come back later.",
+      "displayText": "Huh? If you're here to pray,\ncome back later.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 56
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E003.wav",
+      "byteLength": 117548,
+      "sha256": "f5c9fd0004ca3a9cde6dabf34b4ebc05c191dab4e7bf3a6f67bd1664b95b5b7c"
+    },
+    {
+      "voiceId": "0031E004",
+      "sourcePath": "VOICE/0031/0031E004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E004.ahx",
+      "nativeIndex": 113,
+      "nativeByteLength": 15705,
+      "nativeSha256": "57d57d4e51781dcfd6e59e2413d718cd2d2d0ad7cb25a084ac70e14249ce36d2",
+      "speakerId": "SIZ_",
+      "sourceText": "Well=@＆then you should give service first.",
+      "displayText": "Well...\nthen you should give service first.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E004.wav",
+      "byteLength": 87596,
+      "sha256": "66cddbcef6ac1eeae6a11d7b27e90a73470403878caafaef53ea5838e0bdf5c5"
+    },
+    {
+      "voiceId": "0031E005",
+      "sourcePath": "VOICE/0031/0031E005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E005.ahx",
+      "nativeIndex": 114,
+      "nativeByteLength": 15742,
+      "nativeSha256": "21bb66390d17b08452261912ee7c3871ccf28c637236ace3f8630e95e575e16c",
+      "speakerId": "SIZ_",
+      "sourceText": "Yes.＆How about cleaning away the soot here?",
+      "displayText": "Yes.\nHow about cleaning away the soot here?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 0,
+            "durationTicks": 40
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E005.wav",
+      "byteLength": 87596,
+      "sha256": "65243e2e91788d50bb694ecff3b87b7b42681bd7b98f4d2e8e216f92ae71a726"
+    },
+    {
+      "voiceId": "0031E006",
+      "sourcePath": "VOICE/0031/0031E006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E006.ahx",
+      "nativeIndex": 115,
+      "nativeByteLength": 13374,
+      "nativeSha256": "3ac9f96716dcde752299fcd301e794c401c24ffb07e7efe4322236871ef94796",
+      "speakerId": "SIZ_",
+      "sourceText": "Then start here.＆Wipe the walls clean.",
+      "displayText": "Then start here.\nWipe the walls clean.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E006.wav",
+      "byteLength": 73772,
+      "sha256": "c3e38cecfc5bb2538327f828b01dcc505141c17073c7ba7ec5a29af490d62766"
+    },
+    {
+      "voiceId": "0031E007",
+      "sourcePath": "VOICE/0031/0031E007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E007.ahx",
+      "nativeIndex": 116,
+      "nativeByteLength": 10824,
+      "nativeSha256": "96510e9fb7ec7bbb8b388739cb72049cf772146bad858bcee8c5a8fec9acc83b",
+      "speakerId": "SIZ_",
+      "sourceText": "I have to give service in the library.",
+      "displayText": "I have to give service in the library.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E007.wav",
+      "byteLength": 59948,
+      "sha256": "0b90bcdf379744a15f3f1951ef6d8f6c3165a02c42bb795bdbbf9d3628bcb7c0"
+    },
+    {
+      "voiceId": "0031E008",
+      "sourcePath": "VOICE/0031/0031E008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E008.ahx",
+      "nativeIndex": 117,
+      "nativeByteLength": 9943,
+      "nativeSha256": "76883810d6d2909d7876a39589ba378c99ac56a34f184600b1a449b7e30d9ac7",
+      "speakerId": "SIZ_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 47
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E008.wav",
+      "byteLength": 55340,
+      "sha256": "033040793a8d478199b70921cb7cd76255bfee65fe4f3ff26a4f621155b5cc66"
+    },
+    {
+      "voiceId": "0031E009",
+      "sourcePath": "VOICE/0031/0031E009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E009.ahx",
+      "nativeIndex": 118,
+      "nativeByteLength": 13340,
+      "nativeSha256": "fcf2e6b6bdb90ac8ee4c4653dec5b91198732f248d965015c727aa35b2e11703",
+      "speakerId": "SIZ_",
+      "sourceText": "Then you're getting in my way.＆Leave.",
+      "displayText": "Then you're getting in my way.\nLeave.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E009.wav",
+      "byteLength": 73772,
+      "sha256": "2defb704dcc6cf4825bc43c7dba79b68e7cdb9440b73574d39915bfef4096d0a"
+    },
+    {
+      "voiceId": "0031E010",
+      "sourcePath": "VOICE/0031/0031E010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E010.ahx",
+      "nativeIndex": 119,
+      "nativeByteLength": 7597,
+      "nativeSha256": "46bf890e21d32a1e1065220cf929c53be9e05dcf75b87111e38b0744a643a4fb",
+      "speakerId": "SIZ_",
+      "sourceText": "I'm busy cleaning.",
+      "displayText": "I'm busy cleaning.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E010.wav",
+      "byteLength": 41516,
+      "sha256": "5ecd005d17a7b74a0e750073d4045845191d25190ae2537118a8629231fcc7ee"
+    },
+    {
+      "voiceId": "0031E012",
+      "sourcePath": "VOICE/0031/0031E012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E012.ahx",
+      "nativeIndex": 121,
+      "nativeByteLength": 9212,
+      "nativeSha256": "93de613a86a37c42d0b7308d8f89da305bb7c44019e0d566fc7fc7f2ba379cbc",
+      "speakerId": "SIZ_",
+      "sourceText": "You haven't finished yet?",
+      "displayText": "You haven't finished yet?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E012.wav",
+      "byteLength": 50732,
+      "sha256": "23d1a388c675d4bfe38242b3f18e7bf71064a31da87122956f11a91cea5aaa75"
+    },
+    {
+      "voiceId": "0031E013",
+      "sourcePath": "VOICE/0031/0031E013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E013.ahx",
+      "nativeIndex": 122,
+      "nativeByteLength": 16537,
+      "nativeSha256": "35ae728d5bbf0a3989e6129f47d06803aa0c27b7d0a10216f45c33c112d21885",
+      "speakerId": "SIZ_",
+      "sourceText": "I'll be in trouble＆if you don't finish soon.",
+      "displayText": "I'll be in trouble\nif you don't finish soon.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E013.wav",
+      "byteLength": 92204,
+      "sha256": "289c79222ed95205cda415011ced9d4c858b8a2d32ec830ed2dfdae5242516ef"
+    },
+    {
+      "voiceId": "0031E014",
+      "sourcePath": "VOICE/0031/0031E014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E014.ahx",
+      "nativeIndex": 123,
+      "nativeByteLength": 16197,
+      "nativeSha256": "8f5f34e0cce05b2f7eb791b94a6bafab5d5770b30b385c8e0ae7a1490a454b86",
+      "speakerId": "SIZ_",
+      "sourceText": "If you're looking for Master Mo,＆he's that statue there.",
+      "displayText": "If you're looking for Master Mo,\nhe's that statue there.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E014.wav",
+      "byteLength": 89900,
+      "sha256": "ce8c3853750578506240e601ad73c6124e402b9c4c496b24b35cac9639a9398d"
+    },
+    {
+      "voiceId": "0031E015",
+      "sourcePath": "VOICE/0031/0031E015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E015.ahx",
+      "nativeIndex": 124,
+      "nativeByteLength": 8344,
+      "nativeSha256": "bc8033ea50eb70d71eef0262a5b0e71f354ba2006cc795cf0e074a6565e8f317",
+      "speakerId": "SIZ_",
+      "sourceText": "Clean the wall there, too.",
+      "displayText": "Clean the wall there, too.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E015.wav",
+      "byteLength": 46124,
+      "sha256": "8f50e8429c0ee7c027fbdc9a8613f22c8011c899f47f1b3494081a519ccb7987"
+    },
+    {
+      "voiceId": "0031E016",
+      "sourcePath": "VOICE/0031/0031E016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E016.ahx",
+      "nativeIndex": 125,
+      "nativeByteLength": 7090,
+      "nativeSha256": "bc5f35cbbf031467e0f8a685175357b5875cd56d6f31499df827c60a5798adf5",
+      "speakerId": "SIZ_",
+      "sourceText": "Wipe it, okay?",
+      "displayText": "Wipe it, okay?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E016.wav",
+      "byteLength": 39212,
+      "sha256": "7dcaeb95e2701874eef06d9048451b4c05e6d25c2edcb4ae5961d8a1a2ba1edd"
+    },
+    {
+      "voiceId": "0031E017",
+      "sourcePath": "VOICE/0031/0031E017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E017.ahx",
+      "nativeIndex": 126,
+      "nativeByteLength": 11626,
+      "nativeSha256": "d9d9d1e43e4f5da51cb6318ec4ee3d4c90b55a6dbc66d617e2876ecc0e7678ad",
+      "speakerId": "SIZ_",
+      "sourceText": "You aren't through yet?",
+      "displayText": "You aren't through yet?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E017.wav",
+      "byteLength": 64556,
+      "sha256": "b6a3f5f16acf6b9363306232670438c7641b0c05ced51fd00562ea9c190ada27"
+    },
+    {
+      "voiceId": "0031E018",
+      "sourcePath": "VOICE/0031/0031E018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E018.ahx",
+      "nativeIndex": 127,
+      "nativeByteLength": 17402,
+      "nativeSha256": "fde707886705153be9caf7722f64d94984adfde978ee3b32c19dee0c45316592",
+      "speakerId": "SIZ_",
+      "sourceText": "We're done for the day.＆I'll have to lock up.",
+      "displayText": "We're done for the day.\nI'll have to lock up.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E018.wav",
+      "byteLength": 96812,
+      "sha256": "ef6fbf3128bc649245fb67f704be4b028ab910a23ecbbca6714494f58a91a80d"
+    },
+    {
+      "voiceId": "0031E019",
+      "sourcePath": "VOICE/0031/0031E019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E019.ahx",
+      "nativeIndex": 128,
+      "nativeByteLength": 24321,
+      "nativeSha256": "f6a108e4947e8eb2333ca3bb68c61ca1adc5eea31f567288e8da6c864631d428",
+      "speakerId": "SIZ_",
+      "sourceText": "Ohh, I have to clean this place＆again tomorrow!",
+      "displayText": "Ohh, I have to clean this place\nagain tomorrow!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 32
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 29
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E019.wav",
+      "byteLength": 135980,
+      "sha256": "7c7038f0e9594fe0baa1efa36fb3660d9bad2a8546371cb8a5da67721c2418bd"
+    },
+    {
+      "voiceId": "0031E020",
+      "sourcePath": "VOICE/0031/0031E020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E020.ahx",
+      "nativeIndex": 129,
+      "nativeByteLength": 12892,
+      "nativeSha256": "eaac0b5f32784cc78d0bb7e8c135bf8ae6f5de7a4beef46ca62a64e24427a4a9",
+      "speakerId": "SIZ_",
+      "sourceText": "We open this place at eight＆in the morning.",
+      "displayText": "We open this place at eight\nin the morning.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E020.wav",
+      "byteLength": 71468,
+      "sha256": "dfc5cbd7b13358ece65ffd494013d5d52204f6ffbaa729c23b250432e9549993"
+    },
+    {
+      "voiceId": "0031E021",
+      "sourcePath": "VOICE/0031/0031E021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E021.ahx",
+      "nativeIndex": 130,
+      "nativeByteLength": 6329,
+      "nativeSha256": "fcccc4943e3e2eba1fcbeb52dfde25c40c2d22bcf3edb464b7f1519e84ea5366",
+      "speakerId": "SIZ_",
+      "sourceText": "You'd better come, too.",
+      "displayText": "You'd better come, too.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E021.wav",
+      "byteLength": 34604,
+      "sha256": "81bf72199cc5e84d77ef4a1cd8398dd71176c093c892d98632e29a93d7ff6836"
+    },
+    {
+      "voiceId": "0031E022",
+      "sourcePath": "VOICE/0031/0031E022.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E022.ahx",
+      "nativeIndex": 131,
+      "nativeByteLength": 14878,
+      "nativeSha256": "b9350f0dd0f318fb7749731cd1586dbbb4f4d2268b0b65740237cff3eda180a2",
+      "speakerId": "SIZ_",
+      "sourceText": "Ah, here you are.＆I thought you'd never come.",
+      "displayText": "Ah, here you are.\nI thought you'd never come.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E022.wav",
+      "byteLength": 82988,
+      "sha256": "c768cbcc4eeebaba674f00a8837116954dd1544a10e512e7979f06c978c6d9f2"
+    },
+    {
+      "voiceId": "0031E023",
+      "sourcePath": "VOICE/0031/0031E023.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E023.ahx",
+      "nativeIndex": 132,
+      "nativeByteLength": 5877,
+      "nativeSha256": "7d151c6296eff1879b9c575a95db079c42c1701cda463b8779517ad2407c0cb4",
+      "speakerId": "SIZ_",
+      "sourceText": "That's good.",
+      "displayText": "That's good.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E023.wav",
+      "byteLength": 32300,
+      "sha256": "6f7193996002f21e6b6b5df0146f4104f83b28952c136b285071028df9d2166f"
+    },
+    {
+      "voiceId": "0031E024",
+      "sourcePath": "VOICE/0031/0031E024.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E024.ahx",
+      "nativeIndex": 133,
+      "nativeByteLength": 18276,
+      "nativeSha256": "6b14fe388807aa5f0c234e30d8343ebd737ef672a1c735093ef9056d3d4a2215",
+      "speakerId": "SIZ_",
+      "sourceText": "Well, wipe those walls back there.＆See you!",
+      "displayText": "Well, wipe those walls back there.\nSee you!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 23
+          },
+          {
+            "shape": 2,
+            "durationTicks": 24
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E024.wav",
+      "byteLength": 101420,
+      "sha256": "3ab514f4933ee20513e44b86167e0afa05ca272c761450e07ceaa9777292c24b"
+    },
+    {
+      "voiceId": "0031E025",
+      "sourcePath": "VOICE/0031/0031E025.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0031.afs",
+      "nativeMember": "0031E025.ahx",
+      "nativeIndex": 134,
+      "nativeByteLength": 9593,
+      "nativeSha256": "a9d84cde1ff56626fb462637cc3f908d096c1cdd597799aac9a67a62675952b6",
+      "speakerId": "SIZ_",
+      "sourceText": "Hurry and get out of here.",
+      "displayText": "Hurry and get out of here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-man-mo-chores/voice/0031E025.wav",
+      "byteLength": 53036,
+      "sha256": "a53f7d4a6369ec15daf36fe9880a5177a67b721ac20b0d2b1321354ee91ef944"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0b00",
+      "playbackId": 11,
+      "sampleId": 28,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "03070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1f00",
+      "playbackId": 31,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/03070000.wav",
+      "byteLength": 11572,
+      "sha256": "6c3ac236e803197c480f85ba5f0efdb217d31346581bce0555803c562a502e75"
+    },
+    {
+      "commandHex": "070b0000",
+      "sourcePath": "SE/New_Auth_door/n_bungado.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0d00",
+      "playbackId": 13,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/070b0000.wav",
+      "byteLength": 35932,
+      "sha256": "121e9493b98ac5557cdc39960a6247b7f9f52648d7688a0b7334454356f314e5"
+    },
+    {
+      "commandHex": "0b070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi6.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1600",
+      "playbackId": 22,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/0b070000.wav",
+      "byteLength": 27340,
+      "sha256": "58f8d502335d21562d3703cb77862f2432949ede793cb7aea184b6a0a652e3f6"
+    },
+    {
+      "commandHex": "0c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi7.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f2300",
+      "playbackId": 35,
+      "sampleId": 27,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/0c070000.wav",
+      "byteLength": 11748,
+      "sha256": "ae63970d3b51369b497cf27a98bc3a24b0be536b45348607753df8c245d514e7"
+    },
+    {
+      "commandHex": "15070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f2200",
+      "playbackId": 34,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/15070000.wav",
+      "byteLength": 21164,
+      "sha256": "20b727a268582dd74374e57f4f5f40bb14dacecea12627f63443d350b6857fab"
+    },
+    {
+      "commandHex": "16070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi9.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f2400",
+      "playbackId": 36,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/16070000.wav",
+      "byteLength": 14708,
+      "sha256": "a744bf995faf750508851dc4ef535330c57fe4c0f6179273969500e4ecd31f03"
+    },
+    {
+      "commandHex": "16080000",
+      "sourcePath": "SE/nitta_SE/n_hand3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1d00",
+      "playbackId": 29,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/16080000.wav",
+      "byteLength": 6612,
+      "sha256": "fd0e19db21e579d5554a811ee03dcf20d49076af28ed9642544c95e949a7683c"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0500",
+      "playbackId": 5,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "b11da6255e3db8c2b175ed69e2dcf88aaab168019bf60cc4d3d34d43e4bc733f"
+    },
+    {
+      "commandHex": "31090000",
+      "sourcePath": "SE/nitta_SE/n_hand2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1c00",
+      "playbackId": 28,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/31090000.wav",
+      "byteLength": 3700,
+      "sha256": "7d995a805918e4f6151d6da211bc51121c8bb8e357841a021452325c16b41fb0"
+    },
+    {
+      "commandHex": "33050000",
+      "sourcePath": "SE/nitta_SE/n_clo15.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1a00",
+      "playbackId": 26,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/33050000.wav",
+      "byteLength": 20916,
+      "sha256": "3ad423b767b228f68c06f65efc3e8d7c46f71bbea1f2fd73c45f6812e7fede09"
+    },
+    {
+      "commandHex": "34050000",
+      "sourcePath": "SE/nitta_SE/n_fkanf3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/34050000.wav",
+      "byteLength": 5924,
+      "sha256": "8087d5675321d591a75ce8b251d2ee28f60d53e0e694d3fe95609705b6e538c6"
+    },
+    {
+      "commandHex": "3e070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f2000",
+      "playbackId": 32,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/3e070000.wav",
+      "byteLength": 11196,
+      "sha256": "d84e993514bae0426fe839317051714965d269b1e1b4e385e8a985a2a9217623"
+    },
+    {
+      "commandHex": "6a070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f2100",
+      "playbackId": 33,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/6a070000.wav",
+      "byteLength": 17260,
+      "sha256": "e7cc84fe9ee9f263a055009a800ba06065974462ae028e34cf0a294579ffb4d8"
+    },
+    {
+      "commandHex": "6e040000",
+      "sourcePath": "SE/nitta_SE/n_clo12.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0400",
+      "playbackId": 4,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/6e040000.wav",
+      "byteLength": 17508,
+      "sha256": "99fc4f488af5aa73de18171a64dfd2c4eb174ab32d0691aef4de451c8dfbb1bb"
+    },
+    {
+      "commandHex": "70070000",
+      "sourcePath": "SE/nitta_SE/n_humikomi.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/70070000.wav",
+      "byteLength": 10212,
+      "sha256": "380b2dc7759ad788c6847bf3c4f4018e4be259fe5b71175e90808c17c947a640"
+    },
+    {
+      "commandHex": "7e070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/7e070000.wav",
+      "byteLength": 14564,
+      "sha256": "fb888455562bcf80a73447097e4a83f46f68a97ad727969828193fa4f47e2a4c"
+    },
+    {
+      "commandHex": "800b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0700",
+      "playbackId": 7,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/800b0000.wav",
+      "byteLength": 12364,
+      "sha256": "acbc8799d20cb48ec10583f8c5a4782610bf2bafdbbf778e80c4832e740deb24"
+    },
+    {
+      "commandHex": "810b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0800",
+      "playbackId": 8,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/810b0000.wav",
+      "byteLength": 13020,
+      "sha256": "fe75f5b47e98a3da8a0ccda5eed78958df4cc34daf8f07c7c360fd6d4a4790c0"
+    },
+    {
+      "commandHex": "820b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0900",
+      "playbackId": 9,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/820b0000.wav",
+      "byteLength": 13164,
+      "sha256": "32e794d20d1c676913d17099c0084fd54b66bb05f4644d98b00f63f9ec95998a"
+    },
+    {
+      "commandHex": "830b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0a00",
+      "playbackId": 10,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/830b0000.wav",
+      "byteLength": 9596,
+      "sha256": "5cefa28ffeefca66ebc3d9c00ffbd4433b72ac63aaafaf02f8ca3e8dcd18c832"
+    },
+    {
+      "commandHex": "840b0000",
+      "sourcePath": "SE/New_Auth_door/n_bungaicr.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0e00",
+      "playbackId": 14,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/840b0000.wav",
+      "byteLength": 94292,
+      "sha256": "348fd83b473ef5355e5ecb737f3b537dbeeca7ac5700c8239dfae0a5fe347304"
+    },
+    {
+      "commandHex": "860b0000",
+      "sourcePath": "SE/nitta_SE/n_tati2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1000",
+      "playbackId": 16,
+      "sampleId": 35,
+      "sampleRate": 44100,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/860b0000.wav",
+      "byteLength": 80252,
+      "sha256": "b4c8eab136ba25a7fb1adccb6644590349abee32b5d79f29927fe0a6dd09edd4"
+    },
+    {
+      "commandHex": "8b040000",
+      "sourcePath": "SE/nitta_SE/n_clo14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1900",
+      "playbackId": 25,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/8b040000.wav",
+      "byteLength": 33660,
+      "sha256": "702f63dcee2fed61813a2433b3b233e646c3dfc0222b1df33aaf4ea5193156ff"
+    },
+    {
+      "commandHex": "ae040000",
+      "sourcePath": "SE/nitta_SE/n_fkanf1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ae040000.wav",
+      "byteLength": 4356,
+      "sha256": "436bb54874a65695e60377561df2ec7f4a8047ff27584d64c81c228284219cec"
+    },
+    {
+      "commandHex": "b4040000",
+      "sourcePath": "SE/nitta_SE/n_fkon5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 5,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/b4040000.wav",
+      "byteLength": 6580,
+      "sha256": "7126ad4d34910573cdecddba63855ec6b4ea2850d1a34caec367b397edb0b919"
+    },
+    {
+      "commandHex": "b80a0000",
+      "sourcePath": "SE/New_Auth_door/n_bungaiop.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0c00",
+      "playbackId": 12,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/b80a0000.wav",
+      "byteLength": 92612,
+      "sha256": "2e9c0f48ddd419f05f756622d034efa1abd1278f4053e5cdeff48e060dc027a8"
+    },
+    {
+      "commandHex": "ba060000",
+      "sourcePath": "SE/nitta_SE/n_ryoatosuriashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1800",
+      "playbackId": 24,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ba060000.wav",
+      "byteLength": 32700,
+      "sha256": "70a3139b51aae0e04f85cf8b1521b125474d470ea1a5b6bef3cc02dccd18b561"
+    },
+    {
+      "commandHex": "bb060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1500",
+      "playbackId": 21,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/bb060000.wav",
+      "byteLength": 17684,
+      "sha256": "9f0860a70beefecb8f4d3678662688445414ff72bfbad53dd8e7c1e1b23f8bbc"
+    },
+    {
+      "commandHex": "bc060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1700",
+      "playbackId": 23,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/bc060000.wav",
+      "byteLength": 14988,
+      "sha256": "15e19028bcc4d74122b94721f2c2f50a65f2a31c92898e0217f1b82b53fae4ad"
+    },
+    {
+      "commandHex": "c1060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1100",
+      "playbackId": 17,
+      "sampleId": 30,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/c1060000.wav",
+      "byteLength": 20700,
+      "sha256": "578641d6adcbb2aa3905e74423ccb959617bb96c0459d323ff5e25b6a8512fc1"
+    },
+    {
+      "commandHex": "c2060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1200",
+      "playbackId": 18,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/c2060000.wav",
+      "byteLength": 20020,
+      "sha256": "d0d3cbf11349bef986f17f6a214ec0f6caf7888685196176928eb4666b45c3f5"
+    },
+    {
+      "commandHex": "c3060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1300",
+      "playbackId": 19,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/c3060000.wav",
+      "byteLength": 23844,
+      "sha256": "9617a7ae9a9bbbb55c8b7438216ffe04da96257054681c92b9d73d025474497d"
+    },
+    {
+      "commandHex": "c4060000",
+      "sourcePath": "SE/nitta_SE/n_ryokaidanashi4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1400",
+      "playbackId": 20,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/c4060000.wav",
+      "byteLength": 23628,
+      "sha256": "0ad92c0b40fad708d72719d0db49180196c03d3963b91918f002e512bb94a64f"
+    },
+    {
+      "commandHex": "de060000",
+      "sourcePath": "SE/nitta_SE/n_clo17.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f0600",
+      "playbackId": 6,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/de060000.wav",
+      "byteLength": 12892,
+      "sha256": "ef18c8ab2189c471bd0052cbd2cdc43005fd3e2daa7f4bd09edaa7552edbfafd"
+    },
+    {
+      "commandHex": "ec060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi12.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1e00",
+      "playbackId": 30,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ec060000.wav",
+      "byteLength": 8492,
+      "sha256": "98be4fe656a1a4f81e0693f3f055fb984a19b48350e0e12890d95b3705cb1ad1"
+    },
+    {
+      "commandHex": "ed060000",
+      "sourcePath": "SE/nitta_SE/n_ryorun1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ed060000.wav",
+      "byteLength": 9516,
+      "sha256": "f1bdee5a6aa1e0f00aade420cf895fa3a8804b6998d7823a1f3c49e4d6200181"
+    },
+    {
+      "commandHex": "ee060000",
+      "sourcePath": "SE/nitta_SE/n_ryorun2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ee060000.wav",
+      "byteLength": 9604,
+      "sha256": "67041630b6d181dcfef0bf3d928619f8d10f968bd6c381ffb535e0bce0fb9d58"
+    },
+    {
+      "commandHex": "ef060000",
+      "sourcePath": "SE/nitta_SE/n_ryorun3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/ef060000.wav",
+      "byteLength": 9972,
+      "sha256": "50c730194e2e08d1e82d1d5cc3294c14ddf6805e89520c4ed9ce7d8bef30dbf0"
+    },
+    {
+      "commandHex": "f0060000",
+      "sourcePath": "SE/nitta_SE/n_ryorun4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/f0060000.wav",
+      "byteLength": 9684,
+      "sha256": "313fa7410542aea3eeaf762fc48f9b7fefaf9578f854596c5616bde5567d7712"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/f3060000.wav",
+      "byteLength": 17380,
+      "sha256": "cb2ee258633e4cf4a6a48cc3990918d9255072bf9095a9da13b2d82cd90a73bc"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "9724bd91760057eb3c8e903514b60074a959c999faae60852c0a7a6b8cab70a8"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031A050.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/f6060000.wav",
+      "byteLength": 14228,
+      "sha256": "8e793b40cc30d296e9cac1244686fc86e764bdafdb51efb1c665bb7a5e389169"
+    },
+    {
+      "commandHex": "f6070000",
+      "sourcePath": "SE/nitta_SE/n_clo18.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0031E020.SND",
+      "dtpkCommandHex": "a91f1b00",
+      "playbackId": 27,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-man-mo-chores/sfx/f6070000.wav",
+      "byteLength": 9580,
+      "sha256": "ef977e69360dc3de0ce969a2c72a150c85fe2e092a05d6d9e48db7f7b861b292"
+    }
+  ]
+}

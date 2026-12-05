@@ -199,7 +199,11 @@ test("loading or spawning inside a decoded volume does not immediately warp", ()
 });
 
 test("S2 traversal combines native FLDD exits and AREATBL door routes", () => {
-  assert.equal(SHENMUE2_OUTDOOR_BOUNDARY_TRANSITIONS.length, 89);
+  const disc1Transitions = SHENMUE2_OUTDOOR_BOUNDARY_TRANSITIONS.filter(
+    (transition) => !transition.source.worldId.startsWith("s2d"),
+  );
+  assert.equal(disc1Transitions.length, 89);
+  assert.ok(SHENMUE2_OUTDOOR_BOUNDARY_TRANSITIONS.length > 89);
   assert.deepEqual(
     SHENMUE2_OUTDOOR_BOUNDARY_TRANSITIONS
       .filter((transition) => (

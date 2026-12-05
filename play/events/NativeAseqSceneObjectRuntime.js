@@ -142,6 +142,10 @@ export class NativeAseqSceneObjectRuntime {
       if (value?.visualStyle != null && value.visualStyle !== "unlit-additive") {
         throw new Error(`AUTH scene object ${normalized} visual style is invalid`);
       }
+      const assetFormat = value?.assetFormat || "MT5";
+      if (!["MT5", "MT7"].includes(assetFormat)) {
+        throw new Error(`AUTH scene object ${normalized} asset format is invalid`);
+      }
       return [normalized, Object.freeze({
         actorTag: normalized,
         visualStyle: value?.visualStyle || null,
@@ -159,6 +163,7 @@ export class NativeAseqSceneObjectRuntime {
         textureAssetPath: value?.textureAssetPath
           ? requireText(value.textureAssetPath, `${normalized} texture asset path`)
           : null,
+        assetFormat,
         replacesTransitionId: value?.replacesTransitionId
           ? requireText(value.replacesTransitionId, `${normalized} replaced transition`)
           : null,

@@ -1,0 +1,6478 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0011",
+      "path": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "sha256": "90545954bfe1b1625472d50be2bea6d5bc741db94d7e3a0cd0ede768e8eab961"
+    },
+    "additionalStreams": [
+      {
+        "origin": "xbox",
+        "streamId": "0012",
+        "path": "xbox/Shenmue II/scene/01/stream/0012.afs",
+        "sha256": "482a6f814bc2bdd03b5c38dbcc3a657c6b79f9a35d973c594268f2736f6e2761"
+      },
+      {
+        "origin": "xbox",
+        "streamId": "0013",
+        "path": "xbox/Shenmue II/scene/01/stream/0013.afs",
+        "sha256": "fd379e0566b6d05d581bf4de1eef8287090b7cf7032485f011222c194e077987"
+      },
+      {
+        "origin": "xbox",
+        "streamId": "0014",
+        "path": "xbox/Shenmue II/scene/01/stream/0014.afs",
+        "sha256": "8a52678c12b25230662e47717a8e5f0cda5cb5396f69bd908997ef47acb6c701"
+      }
+    ],
+    "soundBank": {
+      "disc": 1,
+      "path": "disc1/data/SCENE/01/SOUND/0008A000.SND",
+      "sha256": "fad5db844da20505dc0562fc4c8dc0664a971204f0a277ce4af801fc4d7f6c71"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0012A010.SND",
+        "sha256": "b461886826e8aafbbc64ab3066ff41fa165be9ad6f58117602f7dded1a257dc1"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+        "sha256": "7c05ba33077d523e72ec60b0a56f422bb751c38e389f281a2e7addbb8b41a899"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+        "sha256": "c1e1b05a93f621e70f9ea2b4e8d7a0751719217aeb87079879838da4be9d03d4"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+        "sha256": "d0ff2eca504e2169e7fb75c912181c6f47b408ef46c4e0fa728a839c58286b92"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/0028A000.SND",
+        "sha256": "e2ac6cb8af32ac930a5ab14a5bbec4c895dbcf157151f932b22a4d478997b400"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/AR02_FS0.SND",
+        "sha256": "a4ba1fea9d6831fe2d8e5edb6384c063e76a8873b1f4c2922710a5c1f0b9ca06"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/BATTLE_2.SND",
+        "sha256": "e3d02c16f8e26d7f039091e444ff4c2d9ea8ee4758980cb23e7e06949303d86a"
+      },
+      {
+        "disc": 1,
+        "path": "disc1/data/SCENE/01/SOUND/SAMRARY.SND",
+        "sha256": "beb34654824fb64e66c5dc82a9ae340ce6bf4ee7e89a59ea764014baf85155fc"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/wong-chase/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0011A001",
+      "sourcePath": "VOICE/0011/0011A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 9131,
+      "nativeSha256": "e218b1c01c86802dc355bb3973519896c87a6b7ec371c78bd4be5758e32363ef",
+      "speakerId": "RYO_",
+      "sourceText": "Damn=@＆Where is he?",
+      "displayText": "Damn...\nWhere is he?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 41
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 29
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A001.wav",
+      "byteLength": 50732,
+      "sha256": "fb90003dd57a846e53700ca429070ea375df40932439b8e0e2f8b356e1a91fc4"
+    },
+    {
+      "voiceId": "0011A002",
+      "sourcePath": "VOICE/0011/0011A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 2981,
+      "nativeSha256": "e9aa56cbd1e9bebc82fb855b00e172ed8d4e6527e9796da3e5781e6919d92290",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A002.wav",
+      "byteLength": 16172,
+      "sha256": "26d60969a8b2152038a17173a27c31984f0a9072de5042985e77b59f2886f427"
+    },
+    {
+      "voiceId": "0011A003",
+      "sourcePath": "VOICE/0011/0011A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3403,
+      "nativeSha256": "b0b24528e4ef78090d5fb2bac92da8905c45706730f471501e1ed3eb61c7a087",
+      "speakerId": "RYO_",
+      "sourceText": "That's him.",
+      "displayText": "That's him.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A003.wav",
+      "byteLength": 18476,
+      "sha256": "db97ddb2d2045d658b88f9a9501e83faf4ad94165978fd04f8e17403ed17a0ac"
+    },
+    {
+      "voiceId": "0011A006",
+      "sourcePath": "VOICE/0011/0011A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 1797,
+      "nativeSha256": "30432bec1faf0c4f6bd7d18902296c145662c42aa67e929d5512800b7c511417",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A006.wav",
+      "byteLength": 9260,
+      "sha256": "31dee7dde6ceb5a09ec438e4cd05174b302fa12158b686c56b603491ef2a57f6"
+    },
+    {
+      "voiceId": "0011A007",
+      "sourcePath": "VOICE/0011/0011A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 2981,
+      "nativeSha256": "e9aa56cbd1e9bebc82fb855b00e172ed8d4e6527e9796da3e5781e6919d92290",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A007.wav",
+      "byteLength": 16172,
+      "sha256": "26d60969a8b2152038a17173a27c31984f0a9072de5042985e77b59f2886f427"
+    },
+    {
+      "voiceId": "0011A008",
+      "sourcePath": "VOICE/0011/0011A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 2561,
+      "nativeSha256": "4d7eb90012e7060f8ab3a5db7352c7df476a1fe38f07319085226e7e67590784",
+      "speakerId": "RYO_",
+      "sourceText": "Damn!",
+      "displayText": "Damn!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A008.wav",
+      "byteLength": 13868,
+      "sha256": "134286764824f629e39ca9dd6d9a9e55523f456e6ca7ade57799d19a9da2f23a"
+    },
+    {
+      "voiceId": "0011A009",
+      "sourcePath": "VOICE/0011/0011A009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A009.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 2984,
+      "nativeSha256": "bbfba3eed850d16fdcd7b81ebf109c84df9964f77a9db29351932d92cd8c6c02",
+      "speakerId": "RYO_",
+      "sourceText": "I'm sorry! ",
+      "displayText": "I'm sorry! ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A009.wav",
+      "byteLength": 16172,
+      "sha256": "c66153bc2bbf038aa2ed61e26b65be21d202437cfa6a9aeed60dcce74cfc30a6"
+    },
+    {
+      "voiceId": "0011A010",
+      "sourcePath": "VOICE/0011/0011A010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A010.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 2177,
+      "nativeSha256": "10fbc036a9c0c725015e827945d25ffefbaeab8e38151351752201d77477ca27",
+      "speakerId": "RYO_",
+      "sourceText": "Yes!",
+      "displayText": "Yes!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A010.wav",
+      "byteLength": 11564,
+      "sha256": "4be7f6e42cd9f3a25d92480973c1dba001599818b563b67d9f3abd9bf5258fb6"
+    },
+    {
+      "voiceId": "0011A012",
+      "sourcePath": "VOICE/0011/0011A012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A012.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 5894,
+      "nativeSha256": "29de97f31deeeda56ddde4d71d1498337246ec2c9efd334208a9d473c18c7789",
+      "speakerId": "RYO_",
+      "sourceText": "Give me back my bag.",
+      "displayText": "Give me back my bag.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A012.wav",
+      "byteLength": 32300,
+      "sha256": "00aa828b12893f31ccecbb1a7aee54cb494edc57a66cb3f9b81e743aecb5a180"
+    },
+    {
+      "voiceId": "0011A013",
+      "sourcePath": "VOICE/0011/0011A013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A013.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 6755,
+      "nativeSha256": "460ad89234baa09991d53d36db103da264672a575fcfa0a3d37810bc1f83d434",
+      "speakerId": "RYO_",
+      "sourceText": "I just want my bag.",
+      "displayText": "I just want my bag.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A013.wav",
+      "byteLength": 36908,
+      "sha256": "ec3279fc225a23ba32dc6973cf317eadcd3915989c48f62588db563a1b2259df"
+    },
+    {
+      "voiceId": "0011A014",
+      "sourcePath": "VOICE/0011/0011A014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A014.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 2180,
+      "nativeSha256": "b60094789279aa1f574daf048d737c8c04c360c8c17ed0fdeeb080a2cc4f3826",
+      "speakerId": "RYO_",
+      "sourceText": "You!",
+      "displayText": "You!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 21
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A014.wav",
+      "byteLength": 11564,
+      "sha256": "c89fcd4cda34e58f21b9bc830a83d4df6f469a3dcf29d401e5ed4c8d0704660e"
+    },
+    {
+      "voiceId": "0011A024",
+      "sourcePath": "VOICE/0011/0011A024.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A024.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 1782,
+      "nativeSha256": "220e4b5d36fc49943595e0016fdbaa334aaed028cd52f8afc0a10887c6d16aed",
+      "speakerId": "RYO_",
+      "sourceText": "Hey=@",
+      "displayText": "Hey...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A024.wav",
+      "byteLength": 9260,
+      "sha256": "d316977497aad51ff0bb1ab4eb9fe6a1525054f42ae05a11d5db9ce9d2fcf046"
+    },
+    {
+      "voiceId": "0011A026",
+      "sourcePath": "VOICE/0011/0011A026.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A026.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 5893,
+      "nativeSha256": "0503a7ce6446ee161fe40d0800a398206cb1130ebf57a5767f3aaa13a65648ca",
+      "speakerId": "RYO_",
+      "sourceText": "Hey! Wait!",
+      "displayText": "Hey! Wait!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A026.wav",
+      "byteLength": 32300,
+      "sha256": "bc5de36edb454198bef512ca061ae721ccedfbf5adb514c090c6aec0ff39f114"
+    },
+    {
+      "voiceId": "0011A035",
+      "sourcePath": "VOICE/0011/0011A035.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A035.ahx",
+      "nativeIndex": 33,
+      "nativeByteLength": 3439,
+      "nativeSha256": "cc44bb9332f4875d067dd03749d3a4e281775a37182dc132924e8bfa076d8aff",
+      "speakerId": "RYO_",
+      "sourceText": "I'll get you!",
+      "displayText": "I'll get you!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A035.wav",
+      "byteLength": 18476,
+      "sha256": "43cbd115227140fc30ffc8ae81e9179970e2db11eec2d96066527981e12709de"
+    },
+    {
+      "voiceId": "0011A040",
+      "sourcePath": "VOICE/0011/0011A040.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A040.ahx",
+      "nativeIndex": 38,
+      "nativeByteLength": 2567,
+      "nativeSha256": "c39adf52ed7f7c135ccdb3ce20519a51d79720f22e3233c48c3b51e60fa0c1d3",
+      "speakerId": "RYO_",
+      "sourceText": "Hm?",
+      "displayText": "Hm?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A040.wav",
+      "byteLength": 13868,
+      "sha256": "98edaaef366f75a716176d1482f1758394927591897415dac657763da6f92e1b"
+    },
+    {
+      "voiceId": "0011A041",
+      "sourcePath": "VOICE/0011/0011A041.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A041.ahx",
+      "nativeIndex": 39,
+      "nativeByteLength": 3010,
+      "nativeSha256": "c7a7b3d77cea16b8296bfcee7d7e20a52ff69556f85a7fb780dd6640fce17a5c",
+      "speakerId": "RYO_",
+      "sourceText": "Wong!",
+      "displayText": "Wong!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A041.wav",
+      "byteLength": 16172,
+      "sha256": "552376828c07ed1de73696d12b5883b07365178104a3b6de28e1168ae7691fe8"
+    },
+    {
+      "voiceId": "0011A042",
+      "sourcePath": "VOICE/0011/0011A042.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A042.ahx",
+      "nativeIndex": 40,
+      "nativeByteLength": 5874,
+      "nativeSha256": "01cd6ec0352a111c3f2fa9b58387ab44ac44ed71c1b353cd9a7a4270b730d853",
+      "speakerId": "RYO_",
+      "sourceText": "Give me back my bag!",
+      "displayText": "Give me back my bag!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A042.wav",
+      "byteLength": 32300,
+      "sha256": "96f7b0a63804db58131f82601045e01df636132312825be980209cb428e9c6fb"
+    },
+    {
+      "voiceId": "0011A043",
+      "sourcePath": "VOICE/0011/0011A043.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A043.ahx",
+      "nativeIndex": 41,
+      "nativeByteLength": 5893,
+      "nativeSha256": "0503a7ce6446ee161fe40d0800a398206cb1130ebf57a5767f3aaa13a65648ca",
+      "speakerId": "RYO_",
+      "sourceText": "Hey! Wait!",
+      "displayText": "Hey! Wait!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A043.wav",
+      "byteLength": 32300,
+      "sha256": "bc5de36edb454198bef512ca061ae721ccedfbf5adb514c090c6aec0ff39f114"
+    },
+    {
+      "voiceId": "0011A044",
+      "sourcePath": "VOICE/0011/0011A044.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A044.ahx",
+      "nativeIndex": 42,
+      "nativeByteLength": 1742,
+      "nativeSha256": "e8253679b1b25f753b7f49fc4931a62fca46fe857a1d35329d1e5788f4655145",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A044.wav",
+      "byteLength": 9260,
+      "sha256": "233b8edd6ed0ba07141ed6e29bedbfb7c2344d56cb807aa85cc65550a34ed6a3"
+    },
+    {
+      "voiceId": "0011A045",
+      "sourcePath": "VOICE/0011/0011A045.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A045.ahx",
+      "nativeIndex": 43,
+      "nativeByteLength": 1783,
+      "nativeSha256": "89d921623366ecdbcacbae77eb6811d61a5fd0440a8418eae21e820c5ef177e9",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A045.wav",
+      "byteLength": 9260,
+      "sha256": "ab98db07d3ff038818e3f3812e53f075c654cc2b4916b967d2bd46517b19e34f"
+    },
+    {
+      "voiceId": "0011A049",
+      "sourcePath": "VOICE/0011/0011A049.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011A049.ahx",
+      "nativeIndex": 47,
+      "nativeByteLength": 2141,
+      "nativeSha256": "bcf81bd54c87af59ddeaa089d1ffd9f5e25ce6e12067e2eb0ad7e3a3f84370e8",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011A049.wav",
+      "byteLength": 11564,
+      "sha256": "90413a4b4537329b25f084abb3432ffe8c86d41b5eff018e83fcd58b474c2d84"
+    },
+    {
+      "voiceId": "0011B001",
+      "sourcePath": "VOICE/0011/0011B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B001.ahx",
+      "nativeIndex": 61,
+      "nativeByteLength": 41036,
+      "nativeSha256": "fdbe5757480cc8c75c5263f374d25d1c1218d43e2497106139a886c32f7f469e",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 30
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 53
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 39
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 42
+          },
+          {
+            "shape": 1,
+            "durationTicks": 61
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 27
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 18
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B001.wav",
+      "byteLength": 230444,
+      "sha256": "e284f668fc2ab638761a5e322a6bddaf78c82b49631bfe179ad82091cb956779"
+    },
+    {
+      "voiceId": "0011B003",
+      "sourcePath": "VOICE/0011/0011B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B003.ahx",
+      "nativeIndex": 63,
+      "nativeByteLength": 3378,
+      "nativeSha256": "c0bb0d851025983342e399b980ebf9de33eb4198e9e0198dd545f9458ec113d4",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 20
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B003.wav",
+      "byteLength": 18476,
+      "sha256": "3c0ab9c32e55b9db784c9db84bd15efafa46ccc7a9fb07da5240e0bb09cebe7b"
+    },
+    {
+      "voiceId": "0011B004",
+      "sourcePath": "VOICE/0011/0011B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B004.ahx",
+      "nativeIndex": 64,
+      "nativeByteLength": 5459,
+      "nativeSha256": "c39b5a275914c180c2f4c8d39c7630894512614827b452b16ee0ae7414f8a40b",
+      "speakerId": "WON_",
+      "sourceText": "Oh no!",
+      "displayText": "Oh no!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B004.wav",
+      "byteLength": 29996,
+      "sha256": "85b5a5e11853cddb67d47aaa55845145fe981b275df1c05dc838a8ad7af2289b"
+    },
+    {
+      "voiceId": "0011B008",
+      "sourcePath": "VOICE/0011/0011B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B008.ahx",
+      "nativeIndex": 68,
+      "nativeByteLength": 2168,
+      "nativeSha256": "f7a91e744e725cf8ce8480cd71fdd531d534469e7a6c6b91a896ac14b9c8e852",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B008.wav",
+      "byteLength": 11564,
+      "sha256": "973149d82f220644bb364a48c55f376fcccd303bcfe2492ef1ef6b0c2fff2332"
+    },
+    {
+      "voiceId": "0011B009",
+      "sourcePath": "VOICE/0011/0011B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B009.ahx",
+      "nativeIndex": 69,
+      "nativeByteLength": 14594,
+      "nativeSha256": "0a368e349090796bd3effb4dd9559bb4539d5c71c170a7dd635348c5b40799e7",
+      "speakerId": "WON_",
+      "sourceText": "I'm sorry, really sorry!＆Sorry!",
+      "displayText": "I'm sorry, really sorry!\nSorry!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 14
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B009.wav",
+      "byteLength": 80684,
+      "sha256": "c5a874650df28adeac64c6958756dce3d0687862280966a35a56700681e0d02a"
+    },
+    {
+      "voiceId": "0011B012",
+      "sourcePath": "VOICE/0011/0011B012.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B012.ahx",
+      "nativeIndex": 72,
+      "nativeByteLength": 2187,
+      "nativeSha256": "f75a80785071e07d1cd277decf0609bcc6aab0376b18e40d1f7762a1beeb5118",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 17
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B012.wav",
+      "byteLength": 11564,
+      "sha256": "27c3f4ee37aad0a733fe837132ebe73e95bfda437c70ae8ec9fbac6edadaf34e"
+    },
+    {
+      "voiceId": "0011B013",
+      "sourcePath": "VOICE/0011/0011B013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B013.ahx",
+      "nativeIndex": 73,
+      "nativeByteLength": 4642,
+      "nativeSha256": "71d1f91f67f9f1d0e2cae85520b33701dc1abf4ae359482cb0841679ee031564",
+      "speakerId": "WON_",
+      "sourceText": "You found me=@",
+      "displayText": "You found me...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B013.wav",
+      "byteLength": 25388,
+      "sha256": "24ddc579a532d8ddf4e5ca0ea10d9b01b4d8b25c55a443477511e3c683547c21"
+    },
+    {
+      "voiceId": "0011B014",
+      "sourcePath": "VOICE/0011/0011B014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B014.ahx",
+      "nativeIndex": 74,
+      "nativeByteLength": 3400,
+      "nativeSha256": "3cb307a6057313dc851637e75f6040ac15c255ffafaa63553f88491a28993b34",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B014.wav",
+      "byteLength": 18476,
+      "sha256": "6ac20c0cc75c2bd9f0439ed55e01a00cc10a2fbf3e0967fc42cebb2d92098a43"
+    },
+    {
+      "voiceId": "0011B017",
+      "sourcePath": "VOICE/0011/0011B017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B017.ahx",
+      "nativeIndex": 77,
+      "nativeByteLength": 5140,
+      "nativeSha256": "8e2470274c66140ea94d5470ab9f05532c39b02cd2373da69fcaabbfeb4e2e2a",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 26
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B017.wav",
+      "byteLength": 27692,
+      "sha256": "d5896c90393192713f96858be6f0117935a0f63007f262a21e553a6b156b5232"
+    },
+    {
+      "voiceId": "0011B018",
+      "sourcePath": "VOICE/0011/0011B018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B018.ahx",
+      "nativeIndex": 78,
+      "nativeByteLength": 10075,
+      "nativeSha256": "9f0f6c0abf3cb1dc504e05e27e15b035f57f06d8a747bc47b4363ca48c7ef558",
+      "speakerId": "WON_",
+      "sourceText": "You owe that Japanese guy for this!",
+      "displayText": "You owe that Japanese guy for this!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B018.wav",
+      "byteLength": 55340,
+      "sha256": "08b5e8b84db80d90a554d175d487c3a7287cc24c3e28ac8123e2bcf63b8c30b3"
+    },
+    {
+      "voiceId": "0011B019",
+      "sourcePath": "VOICE/0011/0011B019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B019.ahx",
+      "nativeIndex": 79,
+      "nativeByteLength": 1719,
+      "nativeSha256": "40e2f1d68fce4cdd68417eb65d4c35c3e70035679560a850e071085d4d7d3bf0",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 18
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B019.wav",
+      "byteLength": 9260,
+      "sha256": "e639ee47f9c56ab908f0f0c841734a8a62872286c55dc9055cb3c19fbe91d8ec"
+    },
+    {
+      "voiceId": "0011B020",
+      "sourcePath": "VOICE/0011/0011B020.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B020.ahx",
+      "nativeIndex": 80,
+      "nativeByteLength": 7609,
+      "nativeSha256": "3305e7462f41b12ef4449bfafb45be8e5c9a078b5427b7411afa9374e010c9e8",
+      "speakerId": "WON_",
+      "sourceText": "You guys help me, okay?",
+      "displayText": "You guys help me, okay?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B020.wav",
+      "byteLength": 41516,
+      "sha256": "2cb44f4184e5ad8859e267036a370f800c30e8f887fed5420b40e6c1a6051d7d"
+    },
+    {
+      "voiceId": "0011B021",
+      "sourcePath": "VOICE/0011/0011B021.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B021.ahx",
+      "nativeIndex": 81,
+      "nativeByteLength": 6793,
+      "nativeSha256": "d66a4461ddb4bb43958328639db268ce0320a8f57a30f88c64ed633281e52b29",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 42
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B021.wav",
+      "byteLength": 36908,
+      "sha256": "1c16261038a0b94c1b93f2916c0621c4df671e0dd0753fa8afa4412aa68b8eae"
+    },
+    {
+      "voiceId": "0011B022",
+      "sourcePath": "VOICE/0011/0011B022.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B022.ahx",
+      "nativeIndex": 82,
+      "nativeByteLength": 2567,
+      "nativeSha256": "5334a3b2ce351dc4d332d83b083ef692aa057506b6d0b50c75cb37c4700a7a2c",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 24
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B022.wav",
+      "byteLength": 13868,
+      "sha256": "cf8933d4b4ceb9da917e9f26cee4ba3f85e68fd160b6fa1c1ad84652fce4081f"
+    },
+    {
+      "voiceId": "0011B023",
+      "sourcePath": "VOICE/0011/0011B023.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B023.ahx",
+      "nativeIndex": 83,
+      "nativeByteLength": 7922,
+      "nativeSha256": "dd6878dea595b9a92f540d40471152d99b34ed0d6d293e8038f8428b1f4207f6",
+      "speakerId": "WON_",
+      "sourceText": "I think I got away=@",
+      "displayText": "I think I got away...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B023.wav",
+      "byteLength": 43820,
+      "sha256": "7122a44e957563e4a69ccae048ed16e927106c8b9254859ac0a24f018ca655cf"
+    },
+    {
+      "voiceId": "0011B024",
+      "sourcePath": "VOICE/0011/0011B024.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011B024.ahx",
+      "nativeIndex": 84,
+      "nativeByteLength": 8328,
+      "nativeSha256": "f984e3b772ff7575d6062f4db29d424247fe124fc53190cc91a84e8d8fa1db0c",
+      "speakerId": "WON_",
+      "sourceText": "I'm sorry.＆I really am!",
+      "displayText": "I'm sorry.\nI really am!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011B024.wav",
+      "byteLength": 46124,
+      "sha256": "ecc010954f7d66a10e46721291a2c440398659a15716852e1fae79a72c85c040"
+    },
+    {
+      "voiceId": "0011E001",
+      "sourcePath": "VOICE/0011/0011E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011E001.ahx",
+      "nativeIndex": 89,
+      "nativeByteLength": 4212,
+      "nativeSha256": "a970070382097e0fef3d5848b93d7447cad50bee315f668082bbb2e3e8cb0a08",
+      "speakerId": "GET_",
+      "sourceText": "Hey! Wong!",
+      "displayText": "Hey! Wong!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011E001.wav",
+      "byteLength": 23084,
+      "sha256": "fb4f73fb8c2247be3c2e637208c045f0f650a99835b6cdd5ac2c49aec4cdb39f"
+    },
+    {
+      "voiceId": "0011E002",
+      "sourcePath": "VOICE/0011/0011E002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011E002.ahx",
+      "nativeIndex": 90,
+      "nativeByteLength": 2967,
+      "nativeSha256": "8524800ce09ecdbfec34b403f0e24882cfa5c9625d1519f8335f8a6cc1a50cdd",
+      "speakerId": "GET_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011E002.wav",
+      "byteLength": 16172,
+      "sha256": "225780c6eea350a2ba4d3e9aa315ab2d69da1a682cb8c61f4f3bc44ed5f22a51"
+    },
+    {
+      "voiceId": "0011E004",
+      "sourcePath": "VOICE/0011/0011E004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011E004.ahx",
+      "nativeIndex": 92,
+      "nativeByteLength": 6761,
+      "nativeSha256": "c4adae8dc16961fac7add907e414198f35e8614e51316f776052bc178cde07c0",
+      "speakerId": "GET_",
+      "sourceText": "It's okay.＆Go after him!",
+      "displayText": "It's okay.\nGo after him!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011E004.wav",
+      "byteLength": 36908,
+      "sha256": "c1e4279791fcf5020ce14b68275d24be50c67608771424d3b92f8721fb6345b5"
+    },
+    {
+      "voiceId": "0011L001",
+      "sourcePath": "VOICE/0011/0011L001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011L001.ahx",
+      "nativeIndex": 112,
+      "nativeByteLength": 3424,
+      "nativeSha256": "bd805a38b7842ef26ab777f8e5bd15d7007057ff02008658faa77efb9188ecbc",
+      "speakerId": "KJN_",
+      "sourceText": "Who's that?",
+      "displayText": "Who's that?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011L001.wav",
+      "byteLength": 18476,
+      "sha256": "120fcbc2b3d596cb376fbc003e9f428170565398f80d8a4b9f891ae0e625858f"
+    },
+    {
+      "voiceId": "0011P001",
+      "sourcePath": "VOICE/0011/0011P001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011P001.ahx",
+      "nativeIndex": 124,
+      "nativeByteLength": 5465,
+      "nativeSha256": "31c682b2604291ab0b5916f62797fd8fbd325430f6870071dd99b846fde3d51e",
+      "speakerId": "HLN_",
+      "sourceText": "This is good!",
+      "displayText": "This is good!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011P001.wav",
+      "byteLength": 29996,
+      "sha256": "a740627974a32b9ead828958d00548f5c37b645d70dcc43492d605951a6da6e6"
+    },
+    {
+      "voiceId": "0011P002",
+      "sourcePath": "VOICE/0011/0011P002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0011.afs",
+      "nativeMember": "0011P002.ahx",
+      "nativeIndex": 125,
+      "nativeByteLength": 1352,
+      "nativeSha256": "28222f0367ce81176d3020852febf5a9f8eba9b7e0ac76e66cefde44131751cf",
+      "speakerId": "HLN_",
+      "sourceText": "Ow!",
+      "displayText": "Ow!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0011P002.wav",
+      "byteLength": 6956,
+      "sha256": "19b9006162552b073a547ac91b065ef61518cdcbd9dc085a553873f55af30be3"
+    },
+    {
+      "voiceId": "0012A006",
+      "sourcePath": "VOICE/0012/0012A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 6318,
+      "nativeSha256": "7d7b9d9335e8f28ad17ee4be43b1274426022f820d499fd2195b3848d3846690",
+      "speakerId": "RYO_",
+      "sourceText": "Now,＆where's my bag?",
+      "displayText": "Now,\nwhere's my bag?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012A006.wav",
+      "byteLength": 34604,
+      "sha256": "7f72a8e9eda16ac4de8ad3d67ed931e48b46edda1c14efec8fe719cd9052ae12"
+    },
+    {
+      "voiceId": "0012A007",
+      "sourcePath": "VOICE/0012/0012A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 7124,
+      "nativeSha256": "d2d969c3476bf9198d3077e4cd9433f43b1a1c05fc239f69212ea22182b1cb4f",
+      "speakerId": "RYO_",
+      "sourceText": "You'd better not be lying!",
+      "displayText": "You'd better not be lying!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012A007.wav",
+      "byteLength": 39212,
+      "sha256": "9f89129049b990a91e708d183799f0f785df2ec590605a1fb12253cea312cabc"
+    },
+    {
+      "voiceId": "0012B002",
+      "sourcePath": "VOICE/0012/0012B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012B002.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 12931,
+      "nativeSha256": "84c6e3c06fe5b55722f30941acf9b54fae7d5aa8c7de6d8cad751957a6415813",
+      "speakerId": "WON_",
+      "sourceText": "Please! Stop it.＆I'm sorry!",
+      "displayText": "Please! Stop it.\nI'm sorry!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012B002.wav",
+      "byteLength": 71468,
+      "sha256": "03994c25d86bb16672cb5051fab92b0da691ffc4ba98dc93388484019fab9933"
+    },
+    {
+      "voiceId": "0012B003",
+      "sourcePath": "VOICE/0012/0012B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012B003.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 8821,
+      "nativeSha256": "ac3ab3acd716334f73a2b53dcb38923c887df920804612c45b68823449dc845e",
+      "speakerId": "WON_",
+      "sourceText": "I'll show you＆where your bag's hidden.",
+      "displayText": "I'll show you\nwhere your bag's hidden.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012B003.wav",
+      "byteLength": 48428,
+      "sha256": "ea66e2071d974679c9413b571f8302503a6c8e27368d2c67fc74d60484935d97"
+    },
+    {
+      "voiceId": "0012B004",
+      "sourcePath": "VOICE/0012/0012B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012B004.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 9678,
+      "nativeSha256": "ecb0e5190820d326d2dcb9012552d1809dac61518a1d40725208c1c4e1f178de",
+      "speakerId": "WON_",
+      "sourceText": "Yeah,＆it's this way.",
+      "displayText": "Yeah,\nit's this way.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012B004.wav",
+      "byteLength": 53036,
+      "sha256": "43fdb6ad98b4cf4f8729f606d366c433571687e2118ca1c054aa3c9ae0f032de"
+    },
+    {
+      "voiceId": "0012C006",
+      "sourcePath": "VOICE/0012/0012C006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012C006.ahx",
+      "nativeIndex": 30,
+      "nativeByteLength": 3377,
+      "nativeSha256": "cdf299dfddacb9bb0ce4c3b5cb9ad1c6627b70da633df9b457ef03e729b63d21",
+      "speakerId": "SAM_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012C006.wav",
+      "byteLength": 18476,
+      "sha256": "aa360b9729f8dc173a93680554c1711a005b04ecb751b1e22bb9ca600eb562eb"
+    },
+    {
+      "voiceId": "0012C007",
+      "sourcePath": "VOICE/0012/0012C007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012C007.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 5547,
+      "nativeSha256": "c077f7e4a434d4c1d03bce4ce26115a28c007d713ffba6977c9ee5136659d2e3",
+      "speakerId": "SAM_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012C007.wav",
+      "byteLength": 29996,
+      "sha256": "91db6d209420f79b7f22890f183f011b998a0d9be2994ef91e524933c915e837"
+    },
+    {
+      "voiceId": "0012C008",
+      "sourcePath": "VOICE/0012/0012C008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012C008.ahx",
+      "nativeIndex": 32,
+      "nativeByteLength": 9158,
+      "nativeSha256": "79a6f09996d7bf3ec425356a905d8a2ead0c9282713ab1651b5391c6657ab6ab",
+      "speakerId": "SAM_",
+      "sourceText": "Y-you're hurting me=@",
+      "displayText": "Y-you're hurting me...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012C008.wav",
+      "byteLength": 50732,
+      "sha256": "bd882b0c597264d7d11df49f91de49e0df80080eed7ac550effc5ad3a4fe0e4c"
+    },
+    {
+      "voiceId": "0012C009",
+      "sourcePath": "VOICE/0012/0012C009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012C009.ahx",
+      "nativeIndex": 33,
+      "nativeByteLength": 2565,
+      "nativeSha256": "b923cbf44dacd716b8e81eda9f5abfd55cb454a8c89262a7723150e2a8b56b30",
+      "speakerId": "SAM_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012C009.wav",
+      "byteLength": 13868,
+      "sha256": "c682785ade228a90c28e5e0d86504082c67d0549a11538d9dfae828757a7bb76"
+    },
+    {
+      "voiceId": "0012D006",
+      "sourcePath": "VOICE/0012/0012D006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012D006.ahx",
+      "nativeIndex": 57,
+      "nativeByteLength": 13001,
+      "nativeSha256": "9f63b30905eaa282d6dba413d547ea2afcbf1a72373b03dadeec0458b708884b",
+      "speakerId": "LLY_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 58
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 74
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012D006.wav",
+      "byteLength": 73772,
+      "sha256": "22f661372abce508561e21e3664ed882ab89812663688746d2bf03bc42b5bdd6"
+    },
+    {
+      "voiceId": "0012E001",
+      "sourcePath": "VOICE/0012/0012E001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0012.afs",
+      "nativeMember": "0012E001.ahx",
+      "nativeIndex": 72,
+      "nativeByteLength": 14453,
+      "nativeSha256": "0f2a3d06706acf6e55e7e7c21a98cbb5e6cf54f8481e8bd23a873fe9a89dd979",
+      "speakerId": "CLJ_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 30
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 54
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0012E001.wav",
+      "byteLength": 80684,
+      "sha256": "d35b7292bd73ba7e84154cce73d42c19d7344d47c8ee367a92e4e4eda0a6dd55"
+    },
+    {
+      "voiceId": "0013A002",
+      "sourcePath": "VOICE/0013/0013A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 6740,
+      "nativeSha256": "a3b7de736a1d45a4b624a64f1778950b3653937910237931188aa041e5af36b6",
+      "speakerId": "RYO_",
+      "sourceText": "Give me back my bag!",
+      "displayText": "Give me back my bag!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 26
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 17
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013A002.wav",
+      "byteLength": 36908,
+      "sha256": "cda0e2f1e574b3fbef03cc030d1ce83f357185c59ace88cdfe5a694b4fc1b496"
+    },
+    {
+      "voiceId": "0013A003",
+      "sourcePath": "VOICE/0013/0013A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 5106,
+      "nativeSha256": "0f4841df06abaaeccac66336d12bc5313bc90d8aa6c1c46b2047b451654d40ad",
+      "speakerId": "RYO_",
+      "sourceText": "Where's my bag?",
+      "displayText": "Where's my bag?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013A003.wav",
+      "byteLength": 27692,
+      "sha256": "c053c2d01079335c149b297abb988ade2e2d8745448d509e013a02c72d152d91"
+    },
+    {
+      "voiceId": "0013A004",
+      "sourcePath": "VOICE/0013/0013A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 7163,
+      "nativeSha256": "996634ef5517fc43f882943c5a6ddb339edca38c8594437afffba94ec8ef1dcd",
+      "speakerId": "RYO_",
+      "sourceText": "You'd better not be lying.",
+      "displayText": "You'd better not be lying.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013A004.wav",
+      "byteLength": 39212,
+      "sha256": "463da00398391ce8f51d47c3b9087e9034b275a11c0fc523b7cdaa96495b2449"
+    },
+    {
+      "voiceId": "0013B001",
+      "sourcePath": "VOICE/0013/0013B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013B001.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 8339,
+      "nativeSha256": "51475a6a0a8ae6831a1b9039d4e524fe12797fc65afd24d9ab4759fb74b1f91c",
+      "speakerId": "CLJ_",
+      "sourceText": "Y-you!",
+      "displayText": "Y-you!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 26
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013B001.wav",
+      "byteLength": 46124,
+      "sha256": "979118d385c1eecea79d3ba56c04b84bb373138e599501a02c935de863788977"
+    },
+    {
+      "voiceId": "0013B002",
+      "sourcePath": "VOICE/0013/0013B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013B002.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 5870,
+      "nativeSha256": "ec375e3e33ced28bd2360a5526a176f617138fd550c7205c643c723cae80c6e3",
+      "speakerId": "CLJ_",
+      "sourceText": "Damn!",
+      "displayText": "Damn!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013B002.wav",
+      "byteLength": 32300,
+      "sha256": "da69cc7048182fa99bf31ca7d00255563af5f83d592be95ffd4ac44033e0b5aa"
+    },
+    {
+      "voiceId": "0013B003",
+      "sourcePath": "VOICE/0013/0013B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013B003.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 3382,
+      "nativeSha256": "83e49c4160a8d11fd35408069eb611c7a15f8cbcbc3fd9106d3c8d8624e1ba17",
+      "speakerId": "CLJ_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 32
+          },
+          {
+            "shape": 4,
+            "durationTicks": 1
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013B003.wav",
+      "byteLength": 18476,
+      "sha256": "b83ab821274ff4587907b7bf6d05573676cfc852bcea2fa1f95519251ad794b1"
+    },
+    {
+      "voiceId": "0013B004",
+      "sourcePath": "VOICE/0013/0013B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013B004.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 3389,
+      "nativeSha256": "186e0b6c8670fdd278f83d3da5056dd1ff1135f7155523138ad4d8ff245be45d",
+      "speakerId": "CLJ_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013B004.wav",
+      "byteLength": 18476,
+      "sha256": "496a7446a268ddb2fe2a13ee501f91e853f8dbac5e49c2a86980caceb1950159"
+    },
+    {
+      "voiceId": "0013B005",
+      "sourcePath": "VOICE/0013/0013B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013B005.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 8332,
+      "nativeSha256": "d0d0b1cb355bc539b58cad68ddac043d6a6f1a155734fce0ebacbf29b1c29e9b",
+      "speakerId": "CLJ_",
+      "sourceText": "Damn you!",
+      "displayText": "Damn you!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 38
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013B005.wav",
+      "byteLength": 46124,
+      "sha256": "dc3641b226fe0a6ff17e9b28d915c810371089eebe027e34961428530ac51c97"
+    },
+    {
+      "voiceId": "0013C001",
+      "sourcePath": "VOICE/0013/0013C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013C001.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 11727,
+      "nativeSha256": "4680fc64e98664f6e818ce16310090506e7613b976af367bcda1f70577847afd",
+      "speakerId": "WON_",
+      "sourceText": "Please, stop!＆We're sorry!",
+      "displayText": "Please, stop!\nWe're sorry!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013C001.wav",
+      "byteLength": 64556,
+      "sha256": "8d1ecfc6b8ffcc70b25a79963a0ee4510d676aa78ac63f9d62b0c2f1c6c7578f"
+    },
+    {
+      "voiceId": "0013C002",
+      "sourcePath": "VOICE/0013/0013C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013C002.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 18011,
+      "nativeSha256": "dc58346f7bbbe6a7d4ba75c2e9dcf9acfb13c0c547264e449f84c29e5b2f1058",
+      "speakerId": "WON_",
+      "sourceText": "I'm sorry=@ sorry!＆I'll tell you where your bag is!",
+      "displayText": "I'm sorry... sorry!\nI'll tell you where your bag is!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013C002.wav",
+      "byteLength": 99116,
+      "sha256": "ef3658d96bf084f2044cc3f3ab40ff853fcf858b8e78bce888aaffbb32f53786"
+    },
+    {
+      "voiceId": "0013C003",
+      "sourcePath": "VOICE/0013/0013C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0013.afs",
+      "nativeMember": "0013C003.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 9273,
+      "nativeSha256": "d5e1f213390a5fdfb3deb81e2ba9f6b4b3094f6843538ff5a28211fe88353ebc",
+      "speakerId": "WON_",
+      "sourceText": "Y-yeah.＆This way.",
+      "displayText": "Y-yeah.\nThis way.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0013C003.wav",
+      "byteLength": 50732,
+      "sha256": "4f56c5fc9fec102492c3b8c580076db07a5d2340ca3bfb21b9fe036d41f7567b"
+    },
+    {
+      "voiceId": "0014A001",
+      "sourcePath": "VOICE/0014/0014A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 9595,
+      "nativeSha256": "80bb29deda0560d1f1f60c9d42f560d8a412999f8958a51a0d29eb74ef0b1a9d",
+      "speakerId": "RYO_",
+      "sourceText": "Damn!＆The money's gone!",
+      "displayText": "Damn!\nThe money's gone!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 23
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A001.wav",
+      "byteLength": 53036,
+      "sha256": "69080e667270040bcfb99577331b7ba3714f33f4222970cb1dfd1d7fbbee81d1"
+    },
+    {
+      "voiceId": "0014A002",
+      "sourcePath": "VOICE/0014/0014A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 2608,
+      "nativeSha256": "cf0107d69027aea7fd7017193d35ba1b93189a0a5dc4617da90b1d4e3ee8a001",
+      "speakerId": "RYO_",
+      "sourceText": "What?",
+      "displayText": "What?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A002.wav",
+      "byteLength": 13868,
+      "sha256": "ab23239a16c1d11ea227ff1debd4a6e01a17be67c0a5f0de5a9b5395701ce206"
+    },
+    {
+      "voiceId": "0014A003",
+      "sourcePath": "VOICE/0014/0014A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3411,
+      "nativeSha256": "c15f17793b2448be1b3d871307dd2fd22e21b5b2d445e72751f7ae1692337761",
+      "speakerId": "RYO_",
+      "sourceText": "Well then=@",
+      "displayText": "Well then...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A003.wav",
+      "byteLength": 18476,
+      "sha256": "2f9997be200cdfc243e4ff0cac5f89f9cb2fb3a7077a24ecdfd58ad8de2c03ae"
+    },
+    {
+      "voiceId": "0014A004",
+      "sourcePath": "VOICE/0014/0014A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 5481,
+      "nativeSha256": "29488c90b1fca647bf2875f735f74c8563c6a621569d076f8bf1a3dc524a3f3d",
+      "speakerId": "RYO_",
+      "sourceText": "I want to go here.",
+      "displayText": "I want to go here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A004.wav",
+      "byteLength": 29996,
+      "sha256": "fdcc90cf9bf082ddb3830ea5f8d5c900453bb0c7d558fc0d321ece100aae9d34"
+    },
+    {
+      "voiceId": "0014A005",
+      "sourcePath": "VOICE/0014/0014A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 4624,
+      "nativeSha256": "cd0f6d1b756081875ac486749f02abd0b0860eaa3cec0e853f2c8e7ae924409a",
+      "speakerId": "RYO_",
+      "sourceText": "Write it down here.",
+      "displayText": "Write it down here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A005.wav",
+      "byteLength": 25388,
+      "sha256": "c6c1559b0a312d5c54db003f6b9322cfc9b2cbe9d389bf62568695c3dcc6ac81"
+    },
+    {
+      "voiceId": "0014A006",
+      "sourcePath": "VOICE/0014/0014A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 3402,
+      "nativeSha256": "40d5fff2869ae559ebeba801e7e871952791941370269c0aa558039c35241d31",
+      "speakerId": "RYO_",
+      "sourceText": "Okay.",
+      "displayText": "Okay.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A006.wav",
+      "byteLength": 18476,
+      "sha256": "62eb7e7709ae88e9fe23b8d82637122d6601eb201cf74efd5165bd7833e9ec37"
+    },
+    {
+      "voiceId": "0014A007",
+      "sourcePath": "VOICE/0014/0014A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 4690,
+      "nativeSha256": "5f52b3e533d44a1763ec01d149b7757a65cdb75c374b93f216d10d15a2bcdaa7",
+      "speakerId": "RYO_",
+      "sourceText": "Take me to them!",
+      "displayText": "Take me to them!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 36
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A007.wav",
+      "byteLength": 25388,
+      "sha256": "630bfb7d257bc798c95fe08661727fc7d94787b99b0c4aed70384ece4bc6477b"
+    },
+    {
+      "voiceId": "0014A008",
+      "sourcePath": "VOICE/0014/0014A008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014A008.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 12166,
+      "nativeSha256": "2d26e364913954f07903a16cbb4ddbe31e583e42b1d246f361636d65685b2509",
+      "speakerId": "RYO_",
+      "sourceText": "Green Market Qr,＆Come Over Guest House.",
+      "displayText": "Green Market Qr,\nCome Over Guest House.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 18
+          },
+          {
+            "shape": 2,
+            "durationTicks": 34
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014A008.wav",
+      "byteLength": 66860,
+      "sha256": "c86bd6e99a19b6bbe75e596ac78861b02dd182b432f2995b60aaee4719bb50b6"
+    },
+    {
+      "voiceId": "0014B001",
+      "sourcePath": "VOICE/0014/0014B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B001.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 5917,
+      "nativeSha256": "7939e4edc3e24a9bc051e2d815dcca366e36ad289b25a14ab7fc7e7b6951ac04",
+      "speakerId": "WON_",
+      "sourceText": "The bag is here.",
+      "displayText": "The bag is here.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B001.wav",
+      "byteLength": 32300,
+      "sha256": "d0c76e88e6c5c4d5783efb7bebd4981444cbf911abf9122785b4fd52e7e353c0"
+    },
+    {
+      "voiceId": "0014B002",
+      "sourcePath": "VOICE/0014/0014B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B002.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 2567,
+      "nativeSha256": "a971feab5daca944b5d1c721293fc6f60107db8168d1cbf1c636d7438c2c32d0",
+      "speakerId": "WON_",
+      "sourceText": "Here!",
+      "displayText": "Here!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B002.wav",
+      "byteLength": 13868,
+      "sha256": "dd291f8a9a764f398cf95575455912712dc24678a9502788a34de6812910bb96"
+    },
+    {
+      "voiceId": "0014B003",
+      "sourcePath": "VOICE/0014/0014B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B003.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 8905,
+      "nativeSha256": "7bf7d0b248f5bda5aa5699d685f6cbcd1303e08d97fcb8cb87bd939c3dfc2836",
+      "speakerId": "WON_",
+      "sourceText": "They spent the money gambling.",
+      "displayText": "They spent the money gambling.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B003.wav",
+      "byteLength": 48428,
+      "sha256": "6835b80207ed54ff37dfa724168c298c22991ca15c9eeee66d2180f862e6600e"
+    },
+    {
+      "voiceId": "0014B004",
+      "sourcePath": "VOICE/0014/0014B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B004.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 16847,
+      "nativeSha256": "20f535b327a232f24274571af7e76e7d303fbf188a95c58289bb0588be401957",
+      "speakerId": "WON_",
+      "sourceText": "I'm sorry!＆I'll do anything if you'll forgive me!",
+      "displayText": "I'm sorry!\nI'll do anything if you'll forgive me!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 21
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B004.wav",
+      "byteLength": 92204,
+      "sha256": "156624a83cd087b75b7d4260f81b651f80ab2ad55c898f36f0ad22357176af95"
+    },
+    {
+      "voiceId": "0014B005",
+      "sourcePath": "VOICE/0014/0014B005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B005.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 2575,
+      "nativeSha256": "8492dd2824db9778a60f048bb437b38ef8c3ad346d5416030868b43dc4027823",
+      "speakerId": "WON_",
+      "sourceText": "Yeah?",
+      "displayText": "Yeah?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B005.wav",
+      "byteLength": 13868,
+      "sha256": "5abed5285961248d7eb735f34d91afd99550a8a2eab822c976a9f824f33d5c19"
+    },
+    {
+      "voiceId": "0014B007",
+      "sourcePath": "VOICE/0014/0014B007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B007.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 15179,
+      "nativeSha256": "f403a888d65028f5ba04af1f3be3f87ec0ca8066d1f5c67389b133b302d12190",
+      "speakerId": "WON_",
+      "sourceText": "Turn here and=@",
+      "displayText": "Turn here and...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 24
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 19
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 29
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B007.wav",
+      "byteLength": 85292,
+      "sha256": "50f881023fd685d18c7add113a096a4f4f1cdface2067528d2e8d2a757663a9c"
+    },
+    {
+      "voiceId": "0014B008",
+      "sourcePath": "VOICE/0014/0014B008.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B008.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 12971,
+      "nativeSha256": "dd56de90cc8b75a3c4c58214d554163bc829e2ff524b915ce794a71591dc71f2",
+      "speakerId": "WON_",
+      "sourceText": "Here you go.＆I think it's clear enough.",
+      "displayText": "Here you go.\nI think it's clear enough.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B008.wav",
+      "byteLength": 71468,
+      "sha256": "1397e793b2c8a7a9664852349eed9ceffba587b4c96403ea8d615bbf98d9aa97"
+    },
+    {
+      "voiceId": "0014B009",
+      "sourcePath": "VOICE/0014/0014B009.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B009.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 4259,
+      "nativeSha256": "a8232afaea02e4453e88149830906f7ff51f1ed0967a755982ec49df00a2a9b9",
+      "speakerId": "WON_",
+      "sourceText": "I'll go now.",
+      "displayText": "I'll go now.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B009.wav",
+      "byteLength": 23084,
+      "sha256": "7a79bb8904064fd2ea0d66c0c1ce84da3699e825c9de29ec0323465eb86ee78b"
+    },
+    {
+      "voiceId": "0014B010",
+      "sourcePath": "VOICE/0014/0014B010.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B010.ahx",
+      "nativeIndex": 17,
+      "nativeByteLength": 11766,
+      "nativeSha256": "d66394318c984a4844c4282d4200a5d9f4c425ed3c8c993e6ec2f464533109c2",
+      "speakerId": "WON_",
+      "sourceText": "It wasn't me!＆I swear!",
+      "displayText": "It wasn't me!\nI swear!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 17
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B010.wav",
+      "byteLength": 64556,
+      "sha256": "9f9cf05e8466856f75b4a78443bf63e83a42ce6b973a6404ed01f992c4ce195b"
+    },
+    {
+      "voiceId": "0014B011",
+      "sourcePath": "VOICE/0014/0014B011.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B011.ahx",
+      "nativeIndex": 18,
+      "nativeByteLength": 13050,
+      "nativeSha256": "82b344870b8c22f0e9796cb036cdfc48847ba763101f5cbcf5ba257498c5483a",
+      "speakerId": "WON_",
+      "sourceText": "Really,＆they spent it all just like that!",
+      "displayText": "Really,\nthey spent it all just like that!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B011.wav",
+      "byteLength": 71468,
+      "sha256": "c16fcb01b966d3fd9916aaf26e0cd40f9809f87a43917661e89a1a744c18a7c0"
+    },
+    {
+      "voiceId": "0014B013",
+      "sourcePath": "VOICE/0014/0014B013.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B013.ahx",
+      "nativeIndex": 19,
+      "nativeByteLength": 4123,
+      "nativeSha256": "83161a20ba850a3f09c57a2859da79afd2b93daa8ccdbfea0746f599c3f4dd64",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B013.wav",
+      "byteLength": 23084,
+      "sha256": "5135e064a3c745f108e50186e7fc0d90b2fd6e7ebcf138fe06905d9d15aa0acf"
+    },
+    {
+      "voiceId": "0014B014",
+      "sourcePath": "VOICE/0014/0014B014.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B014.ahx",
+      "nativeIndex": 20,
+      "nativeByteLength": 13736,
+      "nativeSha256": "b99ef2015818deed2e8015092a1de591e93eab0c13c9565bcec02fae6e21e8b1",
+      "speakerId": "WON_",
+      "sourceText": "I'm not too familiar with Wan Chai.",
+      "displayText": "I'm not too familiar with Wan Chai.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 21
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 20
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 19
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B014.wav",
+      "byteLength": 76076,
+      "sha256": "56f0ee60fbbfa06f4072b703bfbbaf21d3cc4635eefddb288aada06d7504954d"
+    },
+    {
+      "voiceId": "0014B015",
+      "sourcePath": "VOICE/0014/0014B015.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B015.ahx",
+      "nativeIndex": 21,
+      "nativeByteLength": 15553,
+      "nativeSha256": "c57e93563e943728e5d646cd9c1b719c9052274c8a1b6444519c3fe05f5777f4",
+      "speakerId": "WON_",
+      "sourceText": "Ask at the Come Over Guest House＆in the Green Market Qr.",
+      "displayText": "Ask at the Come Over Guest House\nin the Green Market Qr.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B015.wav",
+      "byteLength": 85292,
+      "sha256": "6211514700fe80d5b80a27899aeb7ef45473e1e573d49a85f05210e6c7724913"
+    },
+    {
+      "voiceId": "0014B016",
+      "sourcePath": "VOICE/0014/0014B016.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B016.ahx",
+      "nativeIndex": 22,
+      "nativeByteLength": 17936,
+      "nativeSha256": "ba461ebba33ec4523a6df0eceb6f57a6622bf68e8e365843eaa6633975a97eae",
+      "speakerId": "WON_",
+      "sourceText": "The guy there knows a lot.＆He can tell you, I'm sure.",
+      "displayText": "The guy there knows a lot.\nHe can tell you, I'm sure.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 20
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B016.wav",
+      "byteLength": 99116,
+      "sha256": "78554b8b02ebb72f4c20cd920b487bdb7b61a9f433d40e8596d5b3d9dbc60f14"
+    },
+    {
+      "voiceId": "0014B017",
+      "sourcePath": "VOICE/0014/0014B017.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B017.ahx",
+      "nativeIndex": 23,
+      "nativeByteLength": 9667,
+      "nativeSha256": "61dfed06de3502adfaef2bf4f221c81e66ad219a7c3be3318d64ba122ab2a992",
+      "speakerId": "WON_",
+      "sourceText": "I'll draw a map.＆Do you have a pen?",
+      "displayText": "I'll draw a map.\nDo you have a pen?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 14
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B017.wav",
+      "byteLength": 53036,
+      "sha256": "2baf0854395b17c7c0a7ac248530a6e489c0dc5ee966e640bf6e312093788e5f"
+    },
+    {
+      "voiceId": "0014B018",
+      "sourcePath": "VOICE/0014/0014B018.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B018.ahx",
+      "nativeIndex": 24,
+      "nativeByteLength": 5793,
+      "nativeSha256": "25abf0686217dec52e7e5b472022e606758c556d06e4b13b722304d6a91a5066",
+      "speakerId": "WON_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 24
+          },
+          {
+            "shape": 1,
+            "durationTicks": 20
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B018.wav",
+      "byteLength": 32300,
+      "sha256": "50e3665854e40c6dff6e69814d50bc01fe6ccd3301cdabe583163021c93587ad"
+    },
+    {
+      "voiceId": "0014B019",
+      "sourcePath": "VOICE/0014/0014B019.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/01/stream/0014.afs",
+      "nativeMember": "0014B019.ahx",
+      "nativeIndex": 25,
+      "nativeByteLength": 12924,
+      "nativeSha256": "b3ce4226e86517b0a17a41ffaee66c3ca134deb83bf92a6225d7005cf9b0018a",
+      "speakerId": "WON_",
+      "sourceText": "Wan Chai is on the other＆side of King's Road.",
+      "displayText": "Wan Chai is on the other\nside of King's Road.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 22
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 16
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 21
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-wong-chase/voice/0014B019.wav",
+      "byteLength": 71468,
+      "sha256": "feec365f4eac6430a5cde3a99711b71281b0993475dd340031b39315f64d652a"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "00070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi8.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/00070000.wav",
+      "byteLength": 11420,
+      "sha256": "a1d841b0cdc922773bed029f9ad4de93be3d8cba758faa3fb1d45002232b2479"
+    },
+    {
+      "commandHex": "02060000",
+      "sourcePath": "SE/otsuka_SE/o_eri.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/02060000.wav",
+      "byteLength": 9772,
+      "sha256": "619a32a4478ce266da4b146c50d37ff62ea9b5507e2a9c3b8cd933d2c194bbf7"
+    },
+    {
+      "commandHex": "03050000",
+      "sourcePath": "SE/otsuka_SE/o_tatsu.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 29,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/03050000.wav",
+      "byteLength": 30588,
+      "sha256": "1bbfb87ebbb6adbe2c858e0935798e197bba353cd8afefffb887705a349a44be"
+    },
+    {
+      "commandHex": "04050000",
+      "sourcePath": "SE/otsuka_SE/o_creak1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/04050000.wav",
+      "byteLength": 18708,
+      "sha256": "24ffb73ae0cdfe865e41af61d70851da4b7c86f1ecfd483c23393aea475bb90d"
+    },
+    {
+      "commandHex": "05050000",
+      "sourcePath": "SE/otsuka_SE/o_kinuz1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/05050000.wav",
+      "byteLength": 99060,
+      "sha256": "9482c7004799b6e1dae353d3dc33a3ccbef6d3f1fe2be973ecf24f95794debde"
+    },
+    {
+      "commandHex": "0a070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0a070000.wav",
+      "byteLength": 44140,
+      "sha256": "39c022bc77384212b441e3beb73077edcb3b8463809ac59a62d65380c918f252"
+    },
+    {
+      "commandHex": "0b060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoketout2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 17,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0b060000.wav",
+      "byteLength": 20636,
+      "sha256": "eab6cf50fa0a6a4c8a334f9f16fc60c662e2144edfe07ef846c1aa158051d989"
+    },
+    {
+      "commandHex": "0b070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi6.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 20,
+      "sampleId": 21,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0b070000.wav",
+      "byteLength": 27340,
+      "sha256": "bbf2be8201389dc3497c7daa23321b937d739cc8e43041d7f836d49ff30d8b9c"
+    },
+    {
+      "commandHex": "0c070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi7.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0c070000.wav",
+      "byteLength": 11748,
+      "sha256": "f1a2f53f7df48f86557386e181dbda2a0bb32008afe34d093cbf6635117b9e65"
+    },
+    {
+      "commandHex": "0e020000",
+      "sourcePath": "SE/otsuka_SE/wnkn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 36,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0e020000.wav",
+      "byteLength": 4380,
+      "sha256": "4a15f16d1653b539ba05be30c6c26496a6b7d74a6f32e132ad818b7bc3630324"
+    },
+    {
+      "commandHex": "0f020000",
+      "sourcePath": "SE/otsuka_SE/wnkn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 37,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0f020000.wav",
+      "byteLength": 3204,
+      "sha256": "5c3114559e3cbf8d39359a4cd5d88f04ec53d6d105e6b097c46b0f8633b651d7"
+    },
+    {
+      "commandHex": "0f070000",
+      "sourcePath": "SE/nitta_SE/n_clushrazikase.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/0f070000.wav",
+      "byteLength": 21068,
+      "sha256": "3dbe5ddfb6fd6d48243bdf060092345104babd50bbf62f3e2d0e4326bcbc4365"
+    },
+    {
+      "commandHex": "10050000",
+      "sourcePath": "SE/nitta_SE/n_boot22.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/10050000.wav",
+      "byteLength": 5292,
+      "sha256": "db3e7a138ed00bea7e323c6d422127b9b3d39e1b4bf47f7e5669f1bd2fe19c9a"
+    },
+    {
+      "commandHex": "10070000",
+      "sourcePath": "SE/nitta_SE/n_swing.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 24,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/10070000.wav",
+      "byteLength": 14972,
+      "sha256": "83fa9ab03c11cdf4377bf7905e4d50da6d95e171fee5cc2e26a49aca63337999"
+    },
+    {
+      "commandHex": "11000000",
+      "sourcePath": "SE/New_Auth_battle/kick2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/BATTLE_2.SND",
+      "dtpkCommandHex": "ab760300",
+      "playbackId": 3,
+      "sampleId": 32,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/11000000.wav",
+      "byteLength": 13236,
+      "sha256": "3d9e2db654ad18fdc6ebe938371ab33e8764d02a5fc38a1989ae083759aabcff"
+    },
+    {
+      "commandHex": "11050000",
+      "sourcePath": "SE/nitta_SE/n_boot24.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/11050000.wav",
+      "byteLength": 4004,
+      "sha256": "d93aeb490f221361660f0e83aaa56b8b451b3db51c000e430e0f020dd163a2c7"
+    },
+    {
+      "commandHex": "11070000",
+      "sourcePath": "SE/nitta_SE/n_bag1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/11070000.wav",
+      "byteLength": 17500,
+      "sha256": "1bf58a591c1409c0cfc79668b068babc5698928c139d80b5a551b952fbc0c7d1"
+    },
+    {
+      "commandHex": "12070000",
+      "sourcePath": "SE/nitta_SE/n_bagclose.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/12070000.wav",
+      "byteLength": 4212,
+      "sha256": "60fcf01237704668d85ea69ed835ac5cb2ec0fe74fc0865fd224ff4510e8367c"
+    },
+    {
+      "commandHex": "13070000",
+      "sourcePath": "SE/nitta_SE/n_bagopen.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/13070000.wav",
+      "byteLength": 87652,
+      "sha256": "96137619cb2b012d3970233ada4456d7f5ccc2a0e562d3bc9cbdaf4b1e96e00f"
+    },
+    {
+      "commandHex": "14070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/14070000.wav",
+      "byteLength": 9612,
+      "sha256": "e24cfa67c4c270c2eda618e13b8c3d058965832415fe872a235c6d0be5424caf"
+    },
+    {
+      "commandHex": "15070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/15070000.wav",
+      "byteLength": 21164,
+      "sha256": "20b727a268582dd74374e57f4f5f40bb14dacecea12627f63443d350b6857fab"
+    },
+    {
+      "commandHex": "16000000",
+      "sourcePath": "SE/New_Auth_battle/hiji1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/BATTLE_2.SND",
+      "dtpkCommandHex": "ab760800",
+      "playbackId": 8,
+      "sampleId": 19,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/16000000.wav",
+      "byteLength": 7932,
+      "sha256": "6263f7ef2c5a29701ca5b9d1b32fecd237010ff8c56d5224135cd69c2d0a38fa"
+    },
+    {
+      "commandHex": "16070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi9.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/AR02_FS0.SND",
+      "dtpkCommandHex": "a9033200",
+      "playbackId": 58,
+      "sampleId": 48,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/16070000.wav",
+      "byteLength": 14708,
+      "sha256": "a744bf995faf750508851dc4ef535330c57fe4c0f6179273969500e4ecd31f03"
+    },
+    {
+      "commandHex": "21050000",
+      "sourcePath": "SE/nitta_SE/n_bag2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/21050000.wav",
+      "byteLength": 13636,
+      "sha256": "a8e19d211afdea21ee00b8d28488a0050ffb6638beeb6f10f6cdc3af735c456f"
+    },
+    {
+      "commandHex": "25070000",
+      "sourcePath": "SE/nitta_SE/n_renclothboot3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/25070000.wav",
+      "byteLength": 13836,
+      "sha256": "7f632bda538e135ded03968189b3a0f2d2e8c8d4736eb28039269bec85064647"
+    },
+    {
+      "commandHex": "27000000",
+      "sourcePath": "SE/nitta_SE/down3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/BATTLE_2.SND",
+      "dtpkCommandHex": "ab761800",
+      "playbackId": 24,
+      "sampleId": 16,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/27000000.wav",
+      "byteLength": 40516,
+      "sha256": "7df2fe49f9610e0bb9505b11969017e94196751c60d36cbfd65e6e652d85d34d"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 27,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "b6a2c022fb5d6847a81bb60c27be26c1b4c212a9b811e132c8b24a4b205bde0d"
+    },
+    {
+      "commandHex": "33050000",
+      "sourcePath": "SE/nitta_SE/n_clo15.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/33050000.wav",
+      "byteLength": 20916,
+      "sha256": "8fa51de36d4de04d3dc0a92487649cddfd4ae4472a0181d060107016a7a22f14"
+    },
+    {
+      "commandHex": "34050000",
+      "sourcePath": "SE/nitta_SE/n_fkanf3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 14,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/34050000.wav",
+      "byteLength": 5924,
+      "sha256": "decd0916669833875968ff48e945771d327b158c895a22ad243f1b3ee7b7ad68"
+    },
+    {
+      "commandHex": "3b060000",
+      "sourcePath": "SE/nitta_SE/n_shoulder.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 23,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/3b060000.wav",
+      "byteLength": 4452,
+      "sha256": "8455ee13dbcf619e41d63df0fb462cdd23223df5f02fdc846222ecb506b0deed"
+    },
+    {
+      "commandHex": "4b0c0000",
+      "sourcePath": "SE/fumio_SE/f_hip1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 28,
+      "sampleId": 4,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/4b0c0000.wav",
+      "byteLength": 121700,
+      "sha256": "03e487128de814d9f6f9408a8aa2958840bbf72bcdd71fed2b3d6c741b487ca5"
+    },
+    {
+      "commandHex": "58030000",
+      "sourcePath": "SE/New_Auth_body/down5.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012A010.SND",
+      "dtpkCommandHex": "a91f0f00",
+      "playbackId": 15,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/58030000.wav",
+      "byteLength": 13308,
+      "sha256": "408c6a665bfbec83ad90bc6f54f3406ccf9d8f48e31765748a5e5aec5b5d55e8"
+    },
+    {
+      "commandHex": "5c020000",
+      "sourcePath": "SE/New_Auth_body/creak2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 8000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/5c020000.wav",
+      "byteLength": 29028,
+      "sha256": "f330f96cd5772c500ecd39f1d5ef1f57858bbd98c35064b835a4b30e19f65a0d"
+    },
+    {
+      "commandHex": "5d020000",
+      "sourcePath": "SE/New_Auth_small_object/gatya1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/5d020000.wav",
+      "byteLength": 13420,
+      "sha256": "2861ac8c046d32628727aa16d001b30d9d213f957a3e1a31d25f11f762324903"
+    },
+    {
+      "commandHex": "5f0a0000",
+      "sourcePath": "SE/nitta_SE/n_humikomi2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 25,
+      "sampleId": 15,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/5f0a0000.wav",
+      "byteLength": 11748,
+      "sha256": "21a442f0451b21860c24830e86115053a8015af48cd148cc0d3277e7966e569e"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 30,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "1e88cdd9871151a82fd2d693d29c9fd0b1ef51a3851333dddcf5e59547bbeb4f"
+    },
+    {
+      "commandHex": "69010000",
+      "sourcePath": "SE/nitta_SE/cloth02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/69010000.wav",
+      "byteLength": 16156,
+      "sha256": "fd02aede5530c615c7323dff553965a213cda648d1e5511e867472fc1bd589a0"
+    },
+    {
+      "commandHex": "69010000",
+      "sourcePath": "SE/otsuka_SE/cloth02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/69010000.wav",
+      "byteLength": 16156,
+      "sha256": "fd02aede5530c615c7323dff553965a213cda648d1e5511e867472fc1bd589a0"
+    },
+    {
+      "commandHex": "6a070000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 26,
+      "sampleId": 22,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/6a070000.wav",
+      "byteLength": 17260,
+      "sha256": "e7cc84fe9ee9f263a055009a800ba06065974462ae028e34cf0a294579ffb4d8"
+    },
+    {
+      "commandHex": "6d040000",
+      "sourcePath": "SE/nitta_SE/n_clo11.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/6d040000.wav",
+      "byteLength": 43628,
+      "sha256": "befef42e6040fdd632a21bcc65e33a44dac40a5c84024a03c3854ba9f3d13651"
+    },
+    {
+      "commandHex": "72020000",
+      "sourcePath": "SE/otsuka_SE/clsn01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 0,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/72020000.wav",
+      "byteLength": 4612,
+      "sha256": "cac18cbb0f5cc4afc410cf889f40066a16255742dba5606ae0d81f2bcdbcbf61"
+    },
+    {
+      "commandHex": "73020000",
+      "sourcePath": "SE/otsuka_SE/clsn02.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 1,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/73020000.wav",
+      "byteLength": 3140,
+      "sha256": "91ced0703fbf87de67f1de38bcde9231ff1286fc90c3bd675d42d20406eacd20"
+    },
+    {
+      "commandHex": "800b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 21,
+      "sampleId": 9,
+      "sampleRate": 19000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/800b0000.wav",
+      "byteLength": 12364,
+      "sha256": "78955bb6e58a5f1922fdb5d5c46511cb7315ef7c371f8a8b5006f2ebe758e077"
+    },
+    {
+      "commandHex": "810b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 22,
+      "sampleId": 10,
+      "sampleRate": 19000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/810b0000.wav",
+      "byteLength": 13020,
+      "sha256": "aa17e253ddbfae10f47e88651f9dd16fa6c050e16f16040f4306fad3adfada86"
+    },
+    {
+      "commandHex": "820b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 23,
+      "sampleId": 11,
+      "sampleRate": 19000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/820b0000.wav",
+      "byteLength": 13164,
+      "sha256": "4a97a1b84660cf3479efb7b600a4a8f49ffeaff34dd9f5817841f67518b9d5bb"
+    },
+    {
+      "commandHex": "830b0000",
+      "sourcePath": "SE/nitta_SE/n_exkanfu4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 24,
+      "sampleId": 12,
+      "sampleRate": 19000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/830b0000.wav",
+      "byteLength": 9596,
+      "sha256": "c107095890aac9b8d72ed7aba3848858b2fdb3f12a1b44a47ba189a7f17c3c7f"
+    },
+    {
+      "commandHex": "88000000",
+      "sourcePath": "SE/New_Auth_swing/swing01.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012A010.SND",
+      "dtpkCommandHex": "a91f1100",
+      "playbackId": 17,
+      "sampleId": 25,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/88000000.wav",
+      "byteLength": 18916,
+      "sha256": "7065ce423bed5ad96507d18944220706be8f68ee107832737bcbd14281f3e12f"
+    },
+    {
+      "commandHex": "88030000",
+      "sourcePath": "SE/New_Auth_small_object/o_kntn07.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 16,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/88030000.wav",
+      "byteLength": 90348,
+      "sha256": "42c33f7d9c292086226bd782cf847b097261083eff660eeb175250467ff5d27e",
+      "nativeSegments": [
+        {
+          "playbackId": 14,
+          "sampleId": 16,
+          "sampleRate": 6000,
+          "byteLength": 30260,
+          "sha256": "96a2802a81d489fc2c8be7c84ff6fd5fbaff3c13f847cb92f75e90af89ab50c4"
+        },
+        {
+          "playbackId": 15,
+          "sampleId": 17,
+          "sampleRate": 6000,
+          "byteLength": 30036,
+          "sha256": "d59eb0cfcca83bfbe611e1f65a07cf4886bb9b6b3509affd8b6561ba7b053e60"
+        },
+        {
+          "playbackId": 16,
+          "sampleId": 18,
+          "sampleRate": 6000,
+          "byteLength": 30140,
+          "sha256": "a6858d2529e349d2cd38a8b00e7d73a981edcb4ce6bca3e0bbf6328dc45076b4"
+        }
+      ]
+    },
+    {
+      "commandHex": "8b040000",
+      "sourcePath": "SE/nitta_SE/n_clo14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/8b040000.wav",
+      "byteLength": 33652,
+      "sha256": "ccbcbacf9280550bc71c4102da41184f57af2405dde3a51ae0ab21fb25790fb5"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/otsuka_SE/rysn13.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 28,
+      "sampleId": 32,
+      "sampleRate": 24000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/93000000.wav",
+      "byteLength": 14908,
+      "sha256": "46a583a6d8f4fdf8d1a8d8ebe93e219624e8321f2b91d6aba13fd64d45be6693"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/otsuka_SE/rysn14.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012E011.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 29,
+      "sampleId": 33,
+      "sampleRate": 17000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/94000000.wav",
+      "byteLength": 11188,
+      "sha256": "3ead76ca3162c50cd58661117335992b71d0c550abf8ec5720dd7e18db3beded"
+    },
+    {
+      "commandHex": "ae040000",
+      "sourcePath": "SE/nitta_SE/n_fkanf1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 13,
+      "sampleRate": 18000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/ae040000.wav",
+      "byteLength": 4356,
+      "sha256": "17c5086dcf0e625cef5ab22fcdf4b4f12f57289d6c54d851989aa46521dcfe75"
+    },
+    {
+      "commandHex": "b10a0000",
+      "sourcePath": "SE/nitta_SE/n_clo24.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0028A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/b10a0000.wav",
+      "byteLength": 27036,
+      "sha256": "607749334f2820c7c9b1350c8c3b34c299db67dd6ca3a3451a51d1b68ecb9fbd"
+    },
+    {
+      "commandHex": "b5050000",
+      "sourcePath": "SE/nitta_SE/n_boot30.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/b5050000.wav",
+      "byteLength": 6748,
+      "sha256": "c079acdfb853280a3ec945695929fbdf939b683a2da81ccaa8f440a5e6f8630e"
+    },
+    {
+      "commandHex": "bb060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/bb060000.wav",
+      "byteLength": 17684,
+      "sha256": "9f0860a70beefecb8f4d3678662688445414ff72bfbad53dd8e7c1e1b23f8bbc"
+    },
+    {
+      "commandHex": "bc060000",
+      "sourcePath": "SE/nitta_SE/n_ryoclothashi2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 19,
+      "sampleId": 20,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/bc060000.wav",
+      "byteLength": 14988,
+      "sha256": "b7249f204cb8b4ebafa87553bb05630209e3a79eadbb767673d03f5f69f0fb68"
+    },
+    {
+      "commandHex": "c7030000",
+      "sourcePath": "SE/otsuka_SE/o_hato2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012A010.SND",
+      "dtpkCommandHex": "a91f0200",
+      "playbackId": 2,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/c7030000.wav",
+      "byteLength": 35148,
+      "sha256": "552eaa5c99e6e492ed1b147fba2acbd34482ea85dbdf1c3fb86e16c40e8cce6b"
+    },
+    {
+      "commandHex": "c8030000",
+      "sourcePath": "SE/New_Auth_battle/bou.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/SAMRARY.SND",
+      "dtpkCommandHex": "a9201f00",
+      "playbackId": 31,
+      "sampleId": 0,
+      "sampleRate": 11025,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/c8030000.wav",
+      "byteLength": 13292,
+      "sha256": "91d6d63d9f1a9331b7de9ca984cdb3b9d3529c137decc4a50f111a988ac86258"
+    },
+    {
+      "commandHex": "d0030000",
+      "sourcePath": "SE/New_Auth_swing/swing06.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0012A010.SND",
+      "dtpkCommandHex": "a91f1200",
+      "playbackId": 18,
+      "sampleId": 26,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/d0030000.wav",
+      "byteLength": 26692,
+      "sha256": "e3fdddf645f598bec13a1cd5e91777eaa019844535097f1b79ef382155e8ddd9"
+    },
+    {
+      "commandHex": "d1060000",
+      "sourcePath": "SE/nitta_SE/n_paperpoketout1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 16,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/d1060000.wav",
+      "byteLength": 28084,
+      "sha256": "34ea759b5f376bf141decc39031a79cf2021139a0c256068f3edab0a52553ccd"
+    },
+    {
+      "commandHex": "eb010000",
+      "sourcePath": "SE/New_Auth_body/moufunag.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/eb010000.wav",
+      "byteLength": 21612,
+      "sha256": "6994280457d0131f26ab424c0b8a11b1573f24abc94b48b8e721b667ec81d900"
+    },
+    {
+      "commandHex": "f3060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0014A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f3060000.wav",
+      "byteLength": 17380,
+      "sha256": "cb2ee258633e4cf4a6a48cc3990918d9255072bf9095a9da13b2d82cd90a73bc"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/nitta_SE/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f4060000.wav",
+      "byteLength": 17516,
+      "sha256": "dc2585d99b032f42591b0e41f50f66addb153e1e60cf6a22dd5f7de113416555"
+    },
+    {
+      "commandHex": "f4060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki2.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f4060000.wav",
+      "byteLength": 17516,
+      "sha256": "dc2585d99b032f42591b0e41f50f66addb153e1e60cf6a22dd5f7de113416555"
+    },
+    {
+      "commandHex": "f5010000",
+      "sourcePath": "SE/New_Auth_body/shoulder.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0008A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 23,
+      "sampleId": 36,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f5010000.wav",
+      "byteLength": 4924,
+      "sha256": "0ce2df3d75129948b1af49f5aaabfcd11d4baeb13fe8fc34073ea72beace927f"
+    },
+    {
+      "commandHex": "f5040000",
+      "sourcePath": "SE/New_Auth_body/crwood1.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f5040000.wav",
+      "byteLength": 68340,
+      "sha256": "7ccbc8129ad274f37d244ccec43437c35f1b2498d7418ba1ecce07ba9aa66ba7"
+    },
+    {
+      "commandHex": "f5060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki3.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f5060000.wav",
+      "byteLength": 16428,
+      "sha256": "2e2bfc1ddbf430f93d1cb9517a33f5a3245ac82405df8c980648d0f8be4ed26d"
+    },
+    {
+      "commandHex": "f6060000",
+      "sourcePath": "SE/Ryo_foot/n_ryoaruki4.aiff",
+      "sourceBank": "disc1/data/SCENE/01/SOUND/0013A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 18,
+      "sampleId": 19,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-wong-chase/sfx/f6060000.wav",
+      "byteLength": 14220,
+      "sha256": "b02a0fe51d509f2533cf411e8f819bd3f87bf8f6ff34c494bd475fff7d0ee87a"
+    }
+  ]
+}

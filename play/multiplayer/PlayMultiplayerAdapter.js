@@ -159,7 +159,9 @@ export class PlayMultiplayerAdapter {
             && Number.isSafeInteger(paidDay) && paidDay > (character.allowanceLastPaidDay ?? 0)
             && state.revision > (character.scriptStateRevision ?? -1)
             && state.yen === character.yen + 500;
-          this.accountSession.applyWelcome({ yen: state.yen, storyFlags: state.flags,
+          this.accountSession.applyWelcome({ yen: state.yen,
+            ...(Number.isSafeInteger(state.hkd) ? { hkd: state.hkd } : {}),
+            storyFlags: state.flags,
             scriptStateRevision: state.revision,
             ...(state.progress ? {allowanceLastPaidDay: Number.isSafeInteger(paidDay) ? paidDay : 0} : {}),
             ...(Number.isSafeInteger(state.storyTimeMs) ? { storyTimeMs:state.storyTimeMs } : {}) }, this.accountSession.inventory);

@@ -1,0 +1,1668 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0056",
+      "path": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "sha256": "3b9721e58b9ef01ce6b2dea0411374e735dd02665ec1e48726e9e4a10ba78401"
+    },
+    "soundBank": {
+      "disc": 2,
+      "path": "disc2/data/SCENE/02/SOUND/0010E010.SND",
+      "sha256": "a565bf0a36e5343c5f048589c9352fb109bac220b0f5b3a335948a5ebae008c8"
+    },
+    "additionalSoundBanks": [
+      {
+        "disc": 2,
+        "path": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+        "sha256": "f24745f4356651a6abec63ab644f46aed836e1d795f4bd6d5367bc3d65339200"
+      }
+    ],
+    "authManifest": "play/assets/shenmue2/beverly-hills-wharf/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0056A001",
+      "sourcePath": "VOICE/0056/0056A001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A001.ahx",
+      "nativeIndex": 0,
+      "nativeByteLength": 9713,
+      "nativeSha256": "1cdf6d35e9559d999616732e4f04aef150b9f0e21d763f81c8c97b0791d35609",
+      "speakerId": "RYO_",
+      "sourceText": "I've got no business with you guys.",
+      "displayText": "I've got no business with you guys.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A001.wav",
+      "byteLength": 53036,
+      "sha256": "8890dbb89e7724c2299ca912854037633e2eaba608e71f28443e39cead85c9d0"
+    },
+    {
+      "voiceId": "0056A002",
+      "sourcePath": "VOICE/0056/0056A002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A002.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 3833,
+      "nativeSha256": "9e64b0e16403c819f1d486d69b0c743d50fd1b5e829b46d7d7fe5c7ef9c7b683",
+      "speakerId": "RYO_",
+      "sourceText": "Where's Ren?",
+      "displayText": "Where's Ren?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 4,
+            "durationTicks": 11
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A002.wav",
+      "byteLength": 20780,
+      "sha256": "38b8806f83f93849cdb4dc07d7dd4cdc095ad5eef3df117b7a27f8abe11a9943"
+    },
+    {
+      "voiceId": "0056A003",
+      "sourcePath": "VOICE/0056/0056A003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A003.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 5058,
+      "nativeSha256": "d21849f50304a0620126bd5582cb3b29c8dc6eeb3957e44f40e3d8406294c94e",
+      "speakerId": "RYO_",
+      "sourceText": "Where can I meet him?",
+      "displayText": "Where can I meet him?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A003.wav",
+      "byteLength": 27692,
+      "sha256": "f916236ab0612050b78bd8da2292275b1f4ebcffd3cf5634fdc97a1cec2d24f1"
+    },
+    {
+      "voiceId": "0056A004",
+      "sourcePath": "VOICE/0056/0056A004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A004.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 5941,
+      "nativeSha256": "9e5c75e3cdf33b791df97ef3f4d3985de1a173616ef545d4ee9b18550c97e439",
+      "speakerId": "RYO_",
+      "sourceText": "$500?",
+      "displayText": "$500?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A004.wav",
+      "byteLength": 32300,
+      "sha256": "f12b264ea91d9bf789c6160e995cddf87c11c7ca780c7edbe753305cd4e56ac2"
+    },
+    {
+      "voiceId": "0056A005",
+      "sourcePath": "VOICE/0056/0056A005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A005.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 8428,
+      "nativeSha256": "88bbb58f4f3ef35cc78425282ae793f02221c41a42669adfad70394349993e0d",
+      "speakerId": "RYO_",
+      "sourceText": "I've got $500.",
+      "displayText": "I've got $500.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 11
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A005.wav",
+      "byteLength": 46124,
+      "sha256": "6a3c159cc1e1964ca15d35f8eb372b97305d327dd1020048b9da285b6776b780"
+    },
+    {
+      "voiceId": "0056A006",
+      "sourcePath": "VOICE/0056/0056A006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A006.ahx",
+      "nativeIndex": 5,
+      "nativeByteLength": 7604,
+      "nativeSha256": "96aec3a7e09adbba185632deff4a249a3295791057cfd22cc36cdbd86b95f88d",
+      "speakerId": "RYO_",
+      "sourceText": "I'll give it to him in person.",
+      "displayText": "I'll give it to him in person.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 41
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A006.wav",
+      "byteLength": 41516,
+      "sha256": "845194ddd3849a6e0ca9baaa0540dd61477fd62b4a81dc3c6620a66304902041"
+    },
+    {
+      "voiceId": "0056A007",
+      "sourcePath": "VOICE/0056/0056A007.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056A007.ahx",
+      "nativeIndex": 6,
+      "nativeByteLength": 7997,
+      "nativeSha256": "4d33ee047c4591627625f1c1ce9ca6273352d98e06f8d188976c57a3bc736cf7",
+      "speakerId": "RYO_",
+      "sourceText": "I've got $500 ready.",
+      "displayText": "I've got $500 ready.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 9
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056A007.wav",
+      "byteLength": 43820,
+      "sha256": "b1e78e57a8fdee7a944ce60f5f1c6419ca77c871b1a5cbd0f947ab3365c9ab34"
+    },
+    {
+      "voiceId": "0056B001",
+      "sourcePath": "VOICE/0056/0056B001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056B001.ahx",
+      "nativeIndex": 7,
+      "nativeByteLength": 5525,
+      "nativeSha256": "e1484b1b6ac6c29b797d0b6aec01f23178cc0a77b5cf3494de3a56d61afb0eac",
+      "speakerId": "SAM_",
+      "sourceText": "What do you want?",
+      "displayText": "What do you want?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 10
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056B001.wav",
+      "byteLength": 29996,
+      "sha256": "6198e4853c5e4b1eae665abbc4b0f6276eadeb0828ea3d09ff8790b2b2375a24"
+    },
+    {
+      "voiceId": "0056B002",
+      "sourcePath": "VOICE/0056/0056B002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056B002.ahx",
+      "nativeIndex": 8,
+      "nativeByteLength": 6685,
+      "nativeSha256": "53a696e05ad5173f2fbd42ff34fad79aa74a2edf69f38831860b66694032b29d",
+      "speakerId": "SAM_",
+      "sourceText": "You got any money?",
+      "displayText": "You got any money?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 11
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056B002.wav",
+      "byteLength": 36908,
+      "sha256": "f861043cd960f5dfb6ea42b723e92fb411ed1bc973c475f88aa673cb3862c1c3"
+    },
+    {
+      "voiceId": "0056B003",
+      "sourcePath": "VOICE/0056/0056B003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056B003.ahx",
+      "nativeIndex": 9,
+      "nativeByteLength": 17509,
+      "nativeSha256": "398b430434f69d5470a928abd0769175ac4d5a5947abeb68f1bac6e257e08730",
+      "speakerId": "SAM_",
+      "sourceText": "If you want to see him,＆bring $500.",
+      "displayText": "If you want to see him,\nbring $500.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 9
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 8
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056B003.wav",
+      "byteLength": 96812,
+      "sha256": "676ea9f660339e89dc3615ee5a18e8e83312abd7b6cf28c05e60665ca4c7407b"
+    },
+    {
+      "voiceId": "0056B004",
+      "sourcePath": "VOICE/0056/0056B004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056B004.ahx",
+      "nativeIndex": 10,
+      "nativeByteLength": 21159,
+      "nativeSha256": "313ce05959762fe9b02d4f4e23880cc16721633ac62216fe7540d3daa44de00e",
+      "speakerId": "SAM_",
+      "sourceText": "Ren only meets those who make donations.",
+      "displayText": "Ren only meets those who make donations.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 32
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 3,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 3,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 1,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 3
+          },
+          {
+            "shape": 2,
+            "durationTicks": 13
+          },
+          {
+            "shape": 4,
+            "durationTicks": 13
+          },
+          {
+            "shape": 1,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056B004.wav",
+      "byteLength": 117548,
+      "sha256": "d6fda2ac8212dc8ef5deb1c82bfb1352e8f337ba40c9951341ef4858413ef98e"
+    },
+    {
+      "voiceId": "0056C001",
+      "sourcePath": "VOICE/0056/0056C001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C001.ahx",
+      "nativeIndex": 11,
+      "nativeByteLength": 7055,
+      "nativeSha256": "fe03c855d3d9032a10e9d9af0d6d01859bbf5792d5bebf141de28776cd02982e",
+      "speakerId": "CLJ_",
+      "sourceText": "Hand the money over.",
+      "displayText": "Hand the money over.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C001.wav",
+      "byteLength": 39212,
+      "sha256": "aff344a4678481e86123b81867521c15edcc9d9bd4dd550ad58bea672de035bf"
+    },
+    {
+      "voiceId": "0056C002",
+      "sourcePath": "VOICE/0056/0056C002.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C002.ahx",
+      "nativeIndex": 12,
+      "nativeByteLength": 8710,
+      "nativeSha256": "bdff9c12f829852c7f2b3b0863a338f4593bb45335346566213fb4f7689cd0ef",
+      "speakerId": "CLJ_",
+      "sourceText": "Well, all right.",
+      "displayText": "Well, all right.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 21
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 1,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 12
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C002.wav",
+      "byteLength": 48428,
+      "sha256": "c080922ec84862d03ae8fad55e4ecd092171822d63bee5f9aaf5c397e88f825f"
+    },
+    {
+      "voiceId": "0056C003",
+      "sourcePath": "VOICE/0056/0056C003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C003.ahx",
+      "nativeIndex": 13,
+      "nativeByteLength": 5812,
+      "nativeSha256": "27108b535b26732d4c5a139ed250598b2422986104cdbecd9cb8f31ed785162a",
+      "speakerId": "CLJ_",
+      "sourceText": "Follow me.",
+      "displayText": "Follow me.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 12
+          },
+          {
+            "shape": 1,
+            "durationTicks": 5
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 34
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C003.wav",
+      "byteLength": 32300,
+      "sha256": "de8b8fef141215a43ccfcb5c6186e80f978ce212e68fd5c3c07e0bc235456236"
+    },
+    {
+      "voiceId": "0056C004",
+      "sourcePath": "VOICE/0056/0056C004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C004.ahx",
+      "nativeIndex": 14,
+      "nativeByteLength": 5458,
+      "nativeSha256": "0721e24d531ff0b2539c071c11331ed424320fdcca5b24afc079c6c14025cce2",
+      "speakerId": "CLJ_",
+      "sourceText": "What?",
+      "displayText": "What?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 26
+          },
+          {
+            "shape": 2,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C004.wav",
+      "byteLength": 29996,
+      "sha256": "d81b970ee1895915c6a8a34b0494ca7fe54e6d20885d0e27cad8f5bd5a1340af"
+    },
+    {
+      "voiceId": "0056C005",
+      "sourcePath": "VOICE/0056/0056C005.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C005.ahx",
+      "nativeIndex": 15,
+      "nativeByteLength": 6309,
+      "nativeSha256": "22d13acbcd6975d5caaeb9118383e18eefc2ac9ef9c4a94e878d7b9b849d4cd3",
+      "speakerId": "CLJ_",
+      "sourceText": "Sam, Larry=@",
+      "displayText": "Sam, Larry...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 17
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 1,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C005.wav",
+      "byteLength": 34604,
+      "sha256": "68a2c7755b0d38bf558404888fb71641e0f2da20987e3d67a2192344ee5384dc"
+    },
+    {
+      "voiceId": "0056C006",
+      "sourcePath": "VOICE/0056/0056C006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/02/stream/0056.afs",
+      "nativeMember": "0056C006.ahx",
+      "nativeIndex": 16,
+      "nativeByteLength": 4610,
+      "nativeSha256": "b285af2df139f6b83d399610bf0cf06cf2bcd85d8fc14182df73228fcbc2398b",
+      "speakerId": "CLJ_",
+      "sourceText": "We're leaving.",
+      "displayText": "We're leaving.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 1,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 23
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/voice/0056C006.wav",
+      "byteLength": 25388,
+      "sha256": "700db5758c097189260be9198bba8ff141c944515947d46189e98686c172fc65"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "03050000",
+      "sourcePath": "SE/otsuka_SE/o_tatsu.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 21,
+      "sampleId": 35,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/03050000.wav",
+      "byteLength": 30588,
+      "sha256": "6feb2eda1ba66111e06813600a868ce39281de7083a10ddb1772db53d9f0ea26"
+    },
+    {
+      "commandHex": "09050000",
+      "sourcePath": "SE/nitta_SE/n_boot12.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 8,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/09050000.wav",
+      "byteLength": 8028,
+      "sha256": "312335c2fc2e606b0d1147527e9284521d1a4269c5c72c231aeddba8a661fabf"
+    },
+    {
+      "commandHex": "0b050000",
+      "sourcePath": "SE/nitta_SE/n_boot15.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 10,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/0b050000.wav",
+      "byteLength": 3596,
+      "sha256": "2a8be3c13f9871c9f2392f0a9d2849dc77f62eeba7eff5cc8f2d240a4b265d91"
+    },
+    {
+      "commandHex": "0d050000",
+      "sourcePath": "SE/nitta_SE/n_boot17.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1800",
+      "playbackId": 28,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/0d050000.wav",
+      "byteLength": 39092,
+      "sha256": "e3bfa81a8c84e42866241b145cabee2ca769c6744ca6eb18ef658fe976066ae4"
+    },
+    {
+      "commandHex": "0e050000",
+      "sourcePath": "SE/nitta_SE/n_boot19.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 11,
+      "sampleId": 9,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/0e050000.wav",
+      "byteLength": 10812,
+      "sha256": "afc3834f6a4ba17f6f2a8ba3b0e2ec62c46878e656c698096e83408e94d79aec"
+    },
+    {
+      "commandHex": "0f050000",
+      "sourcePath": "SE/nitta_SE/n_boot20.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 12,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/0f050000.wav",
+      "byteLength": 5196,
+      "sha256": "240de0cdcc11b3e42b4266c581cd69c123bd8b6056d6bb95ca75d0d1b7833f3e"
+    },
+    {
+      "commandHex": "10050000",
+      "sourcePath": "SE/nitta_SE/n_boot22.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 14,
+      "sampleId": 12,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/10050000.wav",
+      "byteLength": 5292,
+      "sha256": "de52a0d2f1f361e70bd7805a0c5fc83420190ec7bf6b49bff957f1c24736a8d8"
+    },
+    {
+      "commandHex": "14050000",
+      "sourcePath": "SE/nitta_SE/n_boot28.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 15,
+      "sampleId": 13,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/14050000.wav",
+      "byteLength": 6636,
+      "sha256": "84bc6d39c7c5d9d4254681a7713cbbf819e4586e2cc55f3e722e7fc26734af95"
+    },
+    {
+      "commandHex": "15050000",
+      "sourcePath": "SE/nitta_SE/n_boot29.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 16,
+      "sampleId": 14,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/15050000.wav",
+      "byteLength": 6748,
+      "sha256": "fb148c0de0faef274cf58861c443d701e0e3e1cad3dfe54a7a7421d4d1241f19"
+    },
+    {
+      "commandHex": "16050000",
+      "sourcePath": "SE/nitta_SE/n_boot31.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1900",
+      "playbackId": 29,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/16050000.wav",
+      "byteLength": 17988,
+      "sha256": "fbe95d4112c48f20e50df93770322a16571c8b9b83d8fda92aec651962dd8b4f"
+    },
+    {
+      "commandHex": "17050000",
+      "sourcePath": "SE/nitta_SE/n_boot32.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1a00",
+      "playbackId": 30,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/17050000.wav",
+      "byteLength": 14964,
+      "sha256": "75b5bba3096be74bed180f599bebdda8e12520887bc3546192dd274abe145fc4"
+    },
+    {
+      "commandHex": "21050000",
+      "sourcePath": "SE/nitta_SE/n_bag2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1600",
+      "playbackId": 26,
+      "sampleId": 2,
+      "sampleRate": 20000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/21050000.wav",
+      "byteLength": 13636,
+      "sha256": "987fcf0ea0a55c498ba4b4da62e0887bf190242e5fb48e214ffb2bf8c1ba8861"
+    },
+    {
+      "commandHex": "32050000",
+      "sourcePath": "SE/nitta_SE/n_paper1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 19,
+      "sampleId": 30,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/32050000.wav",
+      "byteLength": 14068,
+      "sha256": "b6eca1fbf8679dc39490d27cf372dd28aa1ac9907697f31782cefd3bda687338"
+    },
+    {
+      "commandHex": "33050000",
+      "sourcePath": "SE/nitta_SE/n_clo15.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 18,
+      "sampleId": 18,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/33050000.wav",
+      "byteLength": 20916,
+      "sha256": "3ad423b767b228f68c06f65efc3e8d7c46f71bbea1f2fd73c45f6812e7fede09"
+    },
+    {
+      "commandHex": "5b000000",
+      "sourcePath": "SE/Ryo_foot/rysn02.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1200",
+      "playbackId": 22,
+      "sampleId": 36,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/5b000000.wav",
+      "byteLength": 4084,
+      "sha256": "6753b04c172032b178055290663d076f7e6bf82e2fbb6b85f01c278c33ec5e9d"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1c00",
+      "playbackId": 32,
+      "sampleId": 34,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "852a8a595f1ee031e6d338ba5732fd0358ad7cd7218f286c04bc5641e8219873"
+    },
+    {
+      "commandHex": "69010000",
+      "sourcePath": "SE/otsuka_SE/cloth02.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0010E010.SND",
+      "dtpkCommandHex": "a91f0800",
+      "playbackId": 8,
+      "sampleId": 1,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/69010000.wav",
+      "byteLength": 34652,
+      "sha256": "c029d3de1f77c646f5b99ec4e91e00d39c54431c4793db8d273e8aab50a28cc9"
+    },
+    {
+      "commandHex": "7f050000",
+      "sourcePath": "SE/nitta_SE/n_boot07.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1700",
+      "playbackId": 27,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/7f050000.wav",
+      "byteLength": 5916,
+      "sha256": "1dc54ddab16e70c94acbc0693495ceeae400bdfb9c0094b7f26f2af577f29ec5"
+    },
+    {
+      "commandHex": "81000000",
+      "sourcePath": "SE/Ryo_foot/rysn03.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1300",
+      "playbackId": 23,
+      "sampleId": 37,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/81000000.wav",
+      "byteLength": 9884,
+      "sha256": "d0adbbc8c2b3a7c753b9b12aff80acb5a81ee5e363331bbcbdf32a3c8ceb5cd2"
+    },
+    {
+      "commandHex": "82030000",
+      "sourcePath": "SE/New_Auth_small_object/n_swich.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 31,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/82030000.wav",
+      "byteLength": 13452,
+      "sha256": "a1eb75696b39cb6c45b385bd66882d8b2c2fd618191dc1922e4661f3ad3dd052"
+    },
+    {
+      "commandHex": "b5050000",
+      "sourcePath": "SE/nitta_SE/n_boot30.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 17,
+      "sampleId": 15,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/b5050000.wav",
+      "byteLength": 6748,
+      "sha256": "171ff286b30da7e5a824b5d15952c5b763f1759729122552f98f32a9441bc243"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1400",
+      "playbackId": 24,
+      "sampleId": 38,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/be040000.wav",
+      "byteLength": 10804,
+      "sha256": "db667ed87f2b00f9a6c8075c10fa7e75d869c910cc09a6aa184ccadc5908db4a"
+    },
+    {
+      "commandHex": "c8050000",
+      "sourcePath": "SE/nitta_SE/n_hippop.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0100",
+      "playbackId": 1,
+      "sampleId": 19,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/c8050000.wav",
+      "byteLength": 226620,
+      "sha256": "7604552c4df3a9bcffadb483aa1afc6587d62f5ccb62cfc04af1808581974b3c",
+      "nativeSegments": [
+        {
+          "playbackId": 1,
+          "sampleId": 19,
+          "sampleRate": 6000,
+          "byteLength": 55748,
+          "sha256": "2e5fc89e564b1d8f1e90cfc7144e0a98a08ddc4354dd9584b5cef70e45091b89"
+        },
+        {
+          "playbackId": 2,
+          "sampleId": 20,
+          "sampleRate": 6000,
+          "byteLength": 56372,
+          "sha256": "5773e508bbab25025846489455fc05affff54510166314c9f6f0041e7e26a68e"
+        },
+        {
+          "playbackId": 3,
+          "sampleId": 21,
+          "sampleRate": 6000,
+          "byteLength": 55260,
+          "sha256": "29525a4efbd17a7ef68fb2bb40c7bf910f0e3089602b9e99a773f7f810f957ff"
+        },
+        {
+          "playbackId": 4,
+          "sampleId": 22,
+          "sampleRate": 6000,
+          "byteLength": 56372,
+          "sha256": "19c30c8584973f3b6db174d7f8841c50bc5d1cc02bc64b6f06563288a4c3d3b6"
+        },
+        {
+          "playbackId": 5,
+          "sampleId": 23,
+          "sampleRate": 6000,
+          "byteLength": 3044,
+          "sha256": "bc1810d8fb5b35bad794558f77c21cb4e3aa89cac67b50cfc40c444487bef84c"
+        }
+      ]
+    },
+    {
+      "commandHex": "cd050000",
+      "sourcePath": "SE/New_Auth_small_object/gatya2.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 6,
+      "sampleId": 1,
+      "sampleRate": 8000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/cd050000.wav",
+      "byteLength": 8948,
+      "sha256": "a3d8f74e8b5bfc74b53027bfbe135eb847ad06ab58eac98e465a61dd94636d05"
+    },
+    {
+      "commandHex": "ce050000",
+      "sourcePath": "SE/nitta_SE/n_boot11.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 7,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/ce050000.wav",
+      "byteLength": 4908,
+      "sha256": "c38d1cb89754ec6342ad17f35e9cc26595fcdd4d115bed8ea621f7dadb1c47f6"
+    },
+    {
+      "commandHex": "cf050000",
+      "sourcePath": "SE/nitta_SE/n_boot13.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0500",
+      "playbackId": 9,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/cf050000.wav",
+      "byteLength": 11244,
+      "sha256": "4ef66cf86e44eaae869748fb7d4034b369c82e439ae02e80865a773b5d6fbec3"
+    },
+    {
+      "commandHex": "d0050000",
+      "sourcePath": "SE/nitta_SE/n_boot21.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 13,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/d0050000.wav",
+      "byteLength": 5084,
+      "sha256": "d57982488f2016579f1de73b2a901893010ec99cc24ff385beacd5d80649e98a"
+    },
+    {
+      "commandHex": "d5050000",
+      "sourcePath": "SE/nitta_SE/n_tetugasya.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1b00",
+      "playbackId": 31,
+      "sampleId": 32,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/d5050000.wav",
+      "byteLength": 18812,
+      "sha256": "fa4e88a5e7c4ec3dc216bca9f4b1fbfac32da82a9052fb5ed20a67babfbb2008"
+    },
+    {
+      "commandHex": "de070000",
+      "sourcePath": "SE/nitta_SE/n_hippoplong.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1d00",
+      "playbackId": 33,
+      "sampleId": 24,
+      "sampleRate": 6000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/de070000.wav",
+      "byteLength": 424220,
+      "sha256": "feae49d0a2c7c5b68498876f8bff8eaa3486f3ea4d8cee2e0a016590dcb7e86a",
+      "nativeSegments": [
+        {
+          "playbackId": 33,
+          "sampleId": 24,
+          "sampleRate": 6000,
+          "byteLength": 77332,
+          "sha256": "d1ab2b2b8096825dd48fc8839f48c4e306bf263cb10e2426d938c57aa6887df2"
+        },
+        {
+          "playbackId": 34,
+          "sampleId": 25,
+          "sampleRate": 6000,
+          "byteLength": 79556,
+          "sha256": "37fd38d0c3cd56d69ba0532b1bdf0463d3e2f933e8107733b4643db35f81edea"
+        },
+        {
+          "playbackId": 35,
+          "sampleId": 26,
+          "sampleRate": 6000,
+          "byteLength": 77516,
+          "sha256": "8935edd9380628e65ee051669274077fc5fbbff1c7e8b39ac0d1898bb0935b9d"
+        },
+        {
+          "playbackId": 36,
+          "sampleId": 27,
+          "sampleRate": 6000,
+          "byteLength": 76588,
+          "sha256": "8e4aab42d7a1cad7c032e8c9dfd103f7b0460b25cf1bf96f5696a11fb6c06214"
+        },
+        {
+          "playbackId": 37,
+          "sampleId": 28,
+          "sampleRate": 6000,
+          "byteLength": 79556,
+          "sha256": "d178239ffee2533d48f20180786888a3943e9d861b3c15a716ee2fbde95f38d7"
+        },
+        {
+          "playbackId": 38,
+          "sampleId": 29,
+          "sampleRate": 6000,
+          "byteLength": 33892,
+          "sha256": "aaa9b0202591480181ced5490ba54125381b6a7f77481d173d313e477ed5bdcd"
+        }
+      ]
+    },
+    {
+      "commandHex": "ed010000",
+      "sourcePath": "SE/New_Auth_cloths/furimuk4.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1500",
+      "playbackId": 25,
+      "sampleId": 0,
+      "sampleRate": 14000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/ed010000.wav",
+      "byteLength": 17972,
+      "sha256": "8637cd94884d559c0c24fe666e54095794a048775ceed4c92acc79b4a9b5e337"
+    },
+    {
+      "commandHex": "ff040000",
+      "sourcePath": "SE/otsuka_SE/o_ita1.aiff",
+      "sourceBank": "disc2/data/SCENE/02/SOUND/0056A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 20,
+      "sampleId": 33,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-beverly-hills-wharf/sfx/ff040000.wav",
+      "byteLength": 17188,
+      "sha256": "fdf6bfc0fcbd9b0d2b3b5c9a190baef4ac49a52ed14e48ccc549a6624f4fc525"
+    }
+  ]
+}

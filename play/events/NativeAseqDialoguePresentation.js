@@ -77,7 +77,18 @@ export class NativeAseqDialoguePresentation {
     return true;
   }
 
+  reset() {
+    this.active = null;
+    this.hide();
+    return true;
+  }
+
   hide() {
+    this.dom.speaker.textContent = "";
+    this.dom.sourceText.textContent = "";
+    this.dom.japaneseText.textContent = "";
+    this.dom.japaneseText.hidden = true;
+    this.clearOptions();
     this.dom.root.hidden = true;
     this.dom.root.setAttribute("aria-hidden", "true");
   }

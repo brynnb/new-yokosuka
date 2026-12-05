@@ -3691,6 +3691,158 @@
         "attackMoveId": "tigerKnuckle",
         "instruction": "Counter the approaching punch. Your partner will keep trying; mistakes cannot kill you."
       }
+    },
+    {
+      "id": "s2.d1.wude-jianmin.spar",
+      "label": "Wude Sparring — Master Jianmin",
+      "area": "WK00",
+      "worldId": "s2wk00",
+      "provenance": "Authored Shenmue II Disc 1 Wude sparring encounter with Master Jianmin in South Carmain Quarter / Lotus Park (WK00, world s2wk00). Arena center (-90, 102.25, 232) and 7m x 7m bounds verified against public/data/native-collisions/WK00.json on dead-flat walkable terrain (y = 102.25, span 0.0m, zero wall/riser overlap).",
+      "actors": [
+        {
+          "tag": "AKIR",
+          "x": -91.2,
+          "y": 102.25,
+          "z": 232,
+          "health": 200
+        },
+        {
+          "tag": "JIAN",
+          "x": -88.8,
+          "y": 102.25,
+          "z": 232,
+          "health": 45
+        }
+      ],
+      "actorDefinitions": [
+        {
+          "actorCode": "JIAN",
+          "label": "Master Jianmin",
+          "modelCode": "YAA_L",
+          "activityOnly": true
+        }
+      ],
+      "bounds": {
+        "minX": -93.5,
+        "maxX": -86.5,
+        "minZ": 228.5,
+        "maxZ": 235.5
+      },
+      "playerSpeed": 2.4,
+      "enemySpeed": 2.2,
+      "maxAttackers": 1,
+      "timeoutMs": 180000,
+      "musicTrack": "bgm013"
+    },
+    {
+      "id": "s2.d2.wharf-ambush",
+      "label": "Beverly Hills Wharf — Heavens ambush",
+      "area": "AB00",
+      "worldId": "s2d2ab00",
+      "provenance": "Authored Shenmue II Disc 2 Heavens ambush at Beverly Hills Wharf (AB00, world s2d2ab00). Arena center (-282, 100, 480) and 7m x 7m bounds verified against public/data/native-collisions/AB00.json on flat walkable wharf terrain inside the Beverly Hills Wharf story region (y = 100, zero wall/riser overlap).",
+      "actors": [
+        {
+          "tag": "AKIR",
+          "x": -283.5,
+          "y": 100,
+          "z": 480,
+          "health": 200
+        },
+        {
+          "tag": "WHF1",
+          "x": -280.8,
+          "y": 100,
+          "z": 478.8,
+          "health": 40
+        },
+        {
+          "tag": "WHF2",
+          "x": -280.8,
+          "y": 100,
+          "z": 481.2,
+          "health": 40
+        }
+      ],
+      "actorDefinitions": [
+        {
+          "actorCode": "WHF1",
+          "label": "Heavens member",
+          "modelCode": "YAB_L",
+          "activityOnly": true
+        },
+        {
+          "actorCode": "WHF2",
+          "label": "Heavens member",
+          "modelCode": "YAC_L",
+          "activityOnly": true
+        }
+      ],
+      "bounds": {
+        "minX": -285.5,
+        "maxX": -278.5,
+        "minZ": 476.5,
+        "maxZ": 483.5
+      },
+      "playerSpeed": 2.4,
+      "enemySpeed": 2.2,
+      "maxAttackers": 2,
+      "timeoutMs": 180000,
+      "musicTrack": "bgm013"
+    },
+    {
+      "id": "s2.d3.yellow-head-rooftop",
+      "label": "Yellow Head Building Rooftop — Dou Niu's men",
+      "area": "QFRR",
+      "worldId": "s2d3qfrr",
+      "provenance": "Authored Shenmue II Disc 3 Yellow Head Building Rooftop encounter against Dou Niu's men (QFRR, world s2d3qfrr). Arena center (-258, 244, 137) and 7m x 7m bounds verified against public/data/native-collisions/QFRR.json on dead-flat rooftop terrain (y = 244, span 0.0m, zero wall/riser overlap).",
+      "actors": [
+        {
+          "tag": "AKIR",
+          "x": -259.5,
+          "y": 244,
+          "z": 137,
+          "health": 200
+        },
+        {
+          "tag": "YHD1",
+          "x": -256.8,
+          "y": 244,
+          "z": 135.8,
+          "health": 45
+        },
+        {
+          "tag": "YHD2",
+          "x": -256.8,
+          "y": 244,
+          "z": 138.2,
+          "health": 45
+        }
+      ],
+      "actorDefinitions": [
+        {
+          "actorCode": "YHD1",
+          "label": "Dou Niu's enforcer",
+          "modelCode": "YAA_L",
+          "activityOnly": true
+        },
+        {
+          "actorCode": "YHD2",
+          "label": "Dou Niu's enforcer",
+          "modelCode": "YAB_L",
+          "activityOnly": true
+        }
+      ],
+      "bounds": {
+        "minX": -261.5,
+        "maxX": -254.5,
+        "minZ": 133.5,
+        "maxZ": 140.5
+      },
+      "playerSpeed": 2.4,
+      "enemySpeed": 2.2,
+      "maxAttackers": 2,
+      "timeoutMs": 180000,
+      "musicTrack": "bgm013"
     }
   ]
 }

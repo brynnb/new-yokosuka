@@ -76,6 +76,15 @@ import {
 import { createTelephoneReceiverBabylonAdapter } from "../scripts/TelephoneReceiverBabylonAdapter.js";
 import { createTelephonePresentationRuntime } from "../scripts/TelephonePresentationRuntime.js";
 import { createNativeScrollSpriteControlState } from "../events/NativeScrollSpriteControlRuntime.js";
+import {
+  createShenmue2CutsceneActivityRuntime,
+  createShenmue2CutsceneMotionRuntime,
+  createShenmue2CutscenePresentationRuntime,
+  isShenmue2CutscenePackage,
+} from "./Shenmue2CutscenePlaybackAdapter.js";
+import {
+  createShenmue2Mt7HandPresentation,
+} from "./Shenmue2Mt7HandPresentation.js";
 
 function hasDefinitions(value) {
   return value && Object.keys(value).length > 0;
@@ -158,6 +167,8 @@ export class NativeCutscenePackageRuntime {
       throw new TypeError("native cutscene package runtime dependencies are incomplete");
     }
     this.definition = definition;
+    const isShenmue2 = isShenmue2CutscenePackage(definition);
+    this.isShenmue2 = isShenmue2;
     this.onComplete = onComplete;
     this.onStopped = onStopped;
     this.activeCutsceneId = null;
@@ -234,7 +245,9 @@ export class NativeCutscenePackageRuntime {
       getPlayerModel,
       syncPlayerTransform,
       scheduledActors,
-      motionRuntime,
+      motionRuntime: isShenmue2
+        ? createShenmue2CutsceneMotionRuntime({ fallbackMotionRuntime: motionRuntime })
+        : motionRuntime,
       sceneObjects: this.sceneObjects,
       packageActors: this.packageActors,
       resolveObjectWorldPosition: objectTag => {
@@ -281,10 +294,14 @@ export class NativeCutscenePackageRuntime {
     }
 
     const presentation = definition.presentation || {};
-    const facialAssets = resolveNativeCutsceneFacialAssets(
-      presentation.facialAssets,
-      presentation.facialActorAliases,
-    );
+    // Shenmue II cutscenes animate MT7 character heads directly via
+    // Shenmue2Mt7LipSync rather than Shenmue I MT5 FACE/FTBL overlays.
+    const facialAssets = isShenmue2
+      ? {}
+      : resolveNativeCutsceneFacialAssets(
+          presentation.facialAssets,
+          presentation.facialActorAliases,
+        );
     this.facialAssets = facialAssets;
     this.programFaceTable = new Map();
     // Even packages without separate FACE/FTBL assets can have native mouth
@@ -296,14 +313,22 @@ export class NativeCutscenePackageRuntime {
       loadAsset: this.loadAsset,
     });
     const hands = hasDefinitions(presentation.handAssets)
-      ? createNativeAseqHandPresentation({
-          scene,
-          actors: this.actors,
-          definitions: presentation.handAssets,
-          handMotionArchives: presentation.handMotionArchives,
-          loadAsset: this.loadAsset,
-        })
+      ? (isShenmue2
+          ? createShenmue2Mt7HandPresentation({
+              scene,
+              actors: this.actors,
+              definitions: presentation.handAssets,
+              loadAsset: this.loadAsset,
+            })
+          : createNativeAseqHandPresentation({
+              scene,
+              actors: this.actors,
+              definitions: presentation.handAssets,
+              handMotionArchives: presentation.handMotionArchives,
+              loadAsset: this.loadAsset,
+            }))
       : null;
+    this.hands = hands;
     this.audio = createNativeAseqAudioPresentation({
       preferences: audioPreferences,
       dialogueAudio,
@@ -312,7 +337,10 @@ export class NativeCutscenePackageRuntime {
         speakerNameForId: createSpeakerNameResolver(definition.actorDefinitions, environment.packageActors),
       }),
     });
-    this.presentation = createNativeAseqPresentationRuntime({
+    const createPresentation = isShenmue2
+      ? createShenmue2CutscenePresentationRuntime
+      : createNativeAseqPresentationRuntime;
+    this.presentation = createPresentation({
       actors: this.actors,
       camera: createNativeAseqBabylonCamera(camera, {
         readCameraShake: () => this.programSceneState?.nativeCameraShakeState?.read?.() || null,
@@ -370,12 +398,18 @@ export class NativeCutscenePackageRuntime {
       { getFrame: () => this.audio.active?.frame ?? 0 },
     );
 
-    this.activityRuntime = createNativeAseqActivityRuntime({
+    const createActivityRuntime = isShenmue2
+      ? createShenmue2CutsceneActivityRuntime
+      : createNativeAseqActivityRuntime;
+    this.activityRuntime = createActivityRuntime({
       manifest: definition.playback.manifest,
       audioManifest: definition.playback.audioManifest,
       audioManifests: definition.playback.audioManifests,
       loadAsset: this.loadAsset,
       presentation: this.presentation,
+      ...(isShenmue2
+        ? { nativeMotionBanks: motionRuntime?.shenmue2Runtime?.sequences || null }
+        : {}),
       onActivityPreparing: activity => {
         if (this.telephone?.beginActivity(activity, this) === false) return false;
         if ((this.scrollSprites?.beginActivity?.(activity) ?? true) !== true) {
@@ -988,6 +1022,13 @@ export class NativeCutscenePackageRuntime {
     return this.#endProgram(owner, reason);
   }
 
+  clearSubtitles() {
+    if (this.audio?.active && !this.programLease && !this.presentation?.active) {
+      this.audio.end(this.audio.active.owner);
+    }
+    this.audio?.voicePresentation?.hide?.();
+  }
+
   clearWorld() {
     if (this.programLease) {
       try {
@@ -999,6 +1040,7 @@ export class NativeCutscenePackageRuntime {
     }
     // A retained Story soundtrack cannot outlive the world that owns it.
     this.music?.clear?.();
+    this.clearSubtitles();
     // Release borrowed prop presentation before the scene owner disposes roots.
     this.telephone?.cancel(this);
     this.telephoneReceiver?.restoreActive();
@@ -1012,11 +1054,16 @@ export class NativeCutscenePackageRuntime {
   }
 
   dispose() {
-    this.stop("disposed");
-    this.clearWorld();
-    this.audio.dispose();
-    this.stageWeather?.dispose();
-    this.presentation.faces?.clear();
+    try {
+      this.stop("disposed");
+    } finally {
+      this.clearWorld();
+      this.audio?.dispose?.();
+      this.clearSubtitles();
+      this.stageWeather?.dispose();
+      this.presentation?.faces?.clear();
+      this.hands?.clear?.();
+    }
   }
 
   nativeActivityAdapter() {
@@ -1182,6 +1229,9 @@ export class NativeCutscenePackageRuntime {
       () => completedActivity
         ? this.music.endActivity({ programActive: Boolean(this.programLease) })
         : this.music.reset(),
+      () => completedActivity && this.programLease
+        ? true
+        : this.clearSubtitles(),
     ]) {
       try {
         cleanup();
@@ -1201,6 +1251,7 @@ export class NativeCutscenePackageRuntime {
     if (this.programLease !== owner) return false;
     this.#releaseCompletedActivity();
     if (this.activityRuntime?.active || this.presentation.active) {
+      this.audio?.voicePresentation?.hide?.();
       throw new Error(
         `cutscene package ${this.id} cannot end a native program during AUTH presentation`,
       );

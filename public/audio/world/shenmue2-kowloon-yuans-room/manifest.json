@@ -1,0 +1,1025 @@
+{
+  "schema": "new-yokosuka-aseq-audio-pack-v2",
+  "generatedBy": "tools/audio/build_shenmue2_story_audio_packs.mjs",
+  "sources": {
+    "stream": {
+      "origin": "xbox",
+      "streamId": "0237",
+      "path": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "sha256": "ba357de5f55b5b04dd7b7cb3fb030dce5a130497c48ed0502b23fe8a8cf32558"
+    },
+    "soundBank": {
+      "disc": 3,
+      "path": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "sha256": "1215634806c63a03ade69dda3a81aaa08cbe977f5970e66110af0c027701c6cd"
+    },
+    "authManifest": "play/assets/shenmue2/kowloon-yuans-room/manifest.json",
+    "resourceBindingEvidence": "tools/evidence/shenmue2-opening-dialogue.json"
+  },
+  "voices": [
+    {
+      "voiceId": "0237A025",
+      "sourcePath": "VOICE/0237/0237A025.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237A025.ahx",
+      "nativeIndex": 1,
+      "nativeByteLength": 5874,
+      "nativeSha256": "2dfab7058c532f1910b99dea77110eb59b18027339b87338e7e0151c68023252",
+      "speakerId": "RYO_",
+      "sourceText": "Hey!＆Are you all right?",
+      "displayText": "Hey!\nAre you all right?",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 19
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237A025.wav",
+      "byteLength": 32300,
+      "sha256": "ce67580e4fcd4e95a39c8c3bc6cb86ce205f911ee6c81635d893e6e60eed5cd8"
+    },
+    {
+      "voiceId": "0237A026",
+      "sourcePath": "VOICE/0237/0237A026.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237A026.ahx",
+      "nativeIndex": 2,
+      "nativeByteLength": 3404,
+      "nativeSha256": "8ef8887983c2f33258df9ba916e150918653aeae8ed634d5871615cfe020908a",
+      "speakerId": "RYO_",
+      "sourceText": "Zhang!",
+      "displayText": "Zhang!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 14
+          },
+          {
+            "shape": 2,
+            "durationTicks": 12
+          },
+          {
+            "shape": 0,
+            "durationTicks": 7
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237A026.wav",
+      "byteLength": 18476,
+      "sha256": "9974de986fb64633d3cf80790087aac399d670fadf9a3c34ca4393589455639a"
+    },
+    {
+      "voiceId": "0237A027",
+      "sourcePath": "VOICE/0237/0237A027.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237A027.ahx",
+      "nativeIndex": 3,
+      "nativeByteLength": 2158,
+      "nativeSha256": "e6d8034cd8c03322c83ebe79c2e39b36f0872efc5e6b7a527e99b1676d826085",
+      "speakerId": "RYO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 2,
+            "durationTicks": 14
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237A027.wav",
+      "byteLength": 11564,
+      "sha256": "807fea0ab0ae3f55945ed773523629af18af8d76a850146ad7b99dd79232a3d5"
+    },
+    {
+      "voiceId": "0237A028",
+      "sourcePath": "VOICE/0237/0237A028.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237A028.ahx",
+      "nativeIndex": 4,
+      "nativeByteLength": 3845,
+      "nativeSha256": "b7ca21d0319808185ee95bd4e7eaa90be133f0ea3c2bfb9e5f0296ad5f242c15",
+      "speakerId": "RYO_",
+      "sourceText": "Lie still.",
+      "displayText": "Lie still.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 10
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237A028.wav",
+      "byteLength": 20780,
+      "sha256": "61dd71d956ddb0ff7566db36c8cfcccf96c0b5c2a95a903fe7bb72ca042f7176"
+    },
+    {
+      "voiceId": "0237C038",
+      "sourcePath": "VOICE/0237/0237C038.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C038.ahx",
+      "nativeIndex": 30,
+      "nativeByteLength": 7085,
+      "nativeSha256": "03d633b7ff1013ecc6e2deab477ad39a09e4b8e6f392f0c02f862081358a9d93",
+      "speakerId": "REN_",
+      "sourceText": "He's still alive.",
+      "displayText": "He's still alive.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 34
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C038.wav",
+      "byteLength": 39212,
+      "sha256": "47a7fa28187dd1f4b81ec5fc1cd208a027b819363e70eb62aaa46bde84cf1e08"
+    },
+    {
+      "voiceId": "0237C039",
+      "sourcePath": "VOICE/0237/0237C039.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C039.ahx",
+      "nativeIndex": 31,
+      "nativeByteLength": 8329,
+      "nativeSha256": "cac4c47112028ccf1ebf2e7afb0393e4f303441abb6a747b8d9be0ddfe4b2c34",
+      "speakerId": "REN_",
+      "sourceText": "Damn.＆Dou Niu's here!",
+      "displayText": "Damn.\nDou Niu's here!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 10
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C039.wav",
+      "byteLength": 46124,
+      "sha256": "da8cc383f1c4b43fd350cd5d4d9c3413e503dc4a2d87bb2cbd115070164b595e"
+    },
+    {
+      "voiceId": "0237C040",
+      "sourcePath": "VOICE/0237/0237C040.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C040.ahx",
+      "nativeIndex": 32,
+      "nativeByteLength": 6754,
+      "nativeSha256": "900c74e21fdacffd6d96c5cd560a8faa6c5bd6c0ebfb2d490fa5eaabfa7688f3",
+      "speakerId": "REN_",
+      "sourceText": "We'll take care of him later.",
+      "displayText": "We'll take care of him later.",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 3,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 8
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 8
+          },
+          {
+            "shape": 5,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 5,
+            "durationTicks": 9
+          },
+          {
+            "shape": 4,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C040.wav",
+      "byteLength": 36908,
+      "sha256": "fed7ac8b230d6121f543c0214f884fe003375c16819d660328aa362be4b80fd8"
+    },
+    {
+      "voiceId": "0237C041",
+      "sourcePath": "VOICE/0237/0237C041.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C041.ahx",
+      "nativeIndex": 33,
+      "nativeByteLength": 7937,
+      "nativeSha256": "950163b3e184e0cd7d77e2744759a8c007fa57e9914d381360192010c5a26978",
+      "speakerId": "REN_",
+      "sourceText": "Hide in the closet!",
+      "displayText": "Hide in the closet!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 15
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 5
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 7
+          },
+          {
+            "shape": 5,
+            "durationTicks": 11
+          },
+          {
+            "shape": 3,
+            "durationTicks": 4
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 2
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C041.wav",
+      "byteLength": 43820,
+      "sha256": "5372401761585c0ca66dcbde983d0149f9754405e69e79c1ea5e145b1239305b"
+    },
+    {
+      "voiceId": "0237C042",
+      "sourcePath": "VOICE/0237/0237C042.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C042.ahx",
+      "nativeIndex": 34,
+      "nativeByteLength": 9656,
+      "nativeSha256": "002e72439b8e494a7a6a91699be095efb74644ef76153efcf87a0733a07e91cc",
+      "speakerId": "REN_",
+      "sourceText": "Hey!＆You gotta hide too!",
+      "displayText": "Hey!\nYou gotta hide too!",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 4,
+            "durationTicks": 12
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 0,
+            "durationTicks": 22
+          },
+          {
+            "shape": 2,
+            "durationTicks": 8
+          },
+          {
+            "shape": 3,
+            "durationTicks": 9
+          },
+          {
+            "shape": 5,
+            "durationTicks": 18
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 4,
+            "durationTicks": 4
+          },
+          {
+            "shape": 3,
+            "durationTicks": 10
+          },
+          {
+            "shape": 1,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C042.wav",
+      "byteLength": 53036,
+      "sha256": "ae48d822edca9b789579d032e7a18770fca70a5e00a970a2c7c050c2c146722e"
+    },
+    {
+      "voiceId": "0237C062",
+      "sourcePath": "VOICE/0237/0237C062.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237C062.ahx",
+      "nativeIndex": 54,
+      "nativeByteLength": 7537,
+      "nativeSha256": "6d652202dee8d9a9b9db47e6f92bd7f6092b72a9fef7fd2e190fe31ca09ba8e2",
+      "speakerId": "REN_",
+      "sourceText": "Hide in the closet! ",
+      "displayText": "Hide in the closet! ",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 1
+          },
+          {
+            "shape": 5,
+            "durationTicks": 23
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 5,
+            "durationTicks": 6
+          },
+          {
+            "shape": 3,
+            "durationTicks": 18
+          },
+          {
+            "shape": 5,
+            "durationTicks": 15
+          },
+          {
+            "shape": 2,
+            "durationTicks": 7
+          },
+          {
+            "shape": 4,
+            "durationTicks": 5
+          },
+          {
+            "shape": 2,
+            "durationTicks": 3
+          },
+          {
+            "shape": 0,
+            "durationTicks": 1
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237C062.wav",
+      "byteLength": 41516,
+      "sha256": "2b5e19b532b903c86aee049fd6f3325fb94ba595b34569c7b51ac82e12e78669"
+    },
+    {
+      "voiceId": "0237F001",
+      "sourcePath": "VOICE/0237/0237F001.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237F001.ahx",
+      "nativeIndex": 75,
+      "nativeByteLength": 7806,
+      "nativeSha256": "4b5c3fe8ed602b4c4bb2d4a6038fd71b292907d2ce4f1b597f4efcb535b29571",
+      "speakerId": "CHO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 5
+          },
+          {
+            "shape": 5,
+            "durationTicks": 22
+          },
+          {
+            "shape": 4,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 0,
+            "durationTicks": 10
+          },
+          {
+            "shape": 5,
+            "durationTicks": 31
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 5
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237F001.wav",
+      "byteLength": 43820,
+      "sha256": "c20f66d320a99a5e71d9005c976780fdc7c75c403826ed09fbf6e09f5171a670"
+    },
+    {
+      "voiceId": "0237F003",
+      "sourcePath": "VOICE/0237/0237F003.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237F003.ahx",
+      "nativeIndex": 77,
+      "nativeByteLength": 5386,
+      "nativeSha256": "fbcb5797e4e2729b0c553b96f53d3b9f786e86ea285958b7c8c4cfd63ad695ee",
+      "speakerId": "CHO_",
+      "sourceText": null,
+      "displayText": null,
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 2,
+            "durationTicks": 2
+          },
+          {
+            "shape": 0,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 13
+          },
+          {
+            "shape": 2,
+            "durationTicks": 4
+          },
+          {
+            "shape": 5,
+            "durationTicks": 16
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 15
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237F003.wav",
+      "byteLength": 29996,
+      "sha256": "001dff9c357f8cb2bf2b5ac83a91590849b6b43619727efd684fe23e4a2d4691"
+    },
+    {
+      "voiceId": "0237F004",
+      "sourcePath": "VOICE/0237/0237F004.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237F004.ahx",
+      "nativeIndex": 78,
+      "nativeByteLength": 9909,
+      "nativeSha256": "4ce10077942b9d4b7c1c2d635c7c1fc94dec98d7d3eb350e27d419d239987b4e",
+      "speakerId": "CHO_",
+      "sourceText": "Y-you are=@",
+      "displayText": "Y-you are...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 18
+          },
+          {
+            "shape": 1,
+            "durationTicks": 11
+          },
+          {
+            "shape": 0,
+            "durationTicks": 6
+          },
+          {
+            "shape": 2,
+            "durationTicks": 5
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          },
+          {
+            "shape": 5,
+            "durationTicks": 25
+          },
+          {
+            "shape": 4,
+            "durationTicks": 6
+          },
+          {
+            "shape": 0,
+            "durationTicks": 19
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237F004.wav",
+      "byteLength": 55340,
+      "sha256": "f02bceb8d26961fc373c150c7b46cd8d172996456872d473a189dbf017d9b163"
+    },
+    {
+      "voiceId": "0237F006",
+      "sourcePath": "VOICE/0237/0237F006.aiff",
+      "nativeArchive": "xbox/Shenmue II/scene/03/stream/0237.afs",
+      "nativeMember": "0237F006.ahx",
+      "nativeIndex": 80,
+      "nativeByteLength": 4215,
+      "nativeSha256": "cfcc4cc22bc6346b1393f4494cf1781a7fb01e85834cf3d2ec8e97e091e08f6d",
+      "speakerId": "CHO_",
+      "sourceText": "Yes=@",
+      "displayText": "Yes...",
+      "lipSync": {
+        "format": "shenmue-srf-mouth-cues-v1",
+        "tickRate": 60,
+        "cues": [
+          {
+            "shape": 0,
+            "durationTicks": 7
+          },
+          {
+            "shape": 2,
+            "durationTicks": 6
+          },
+          {
+            "shape": 4,
+            "durationTicks": 8
+          },
+          {
+            "shape": 2,
+            "durationTicks": 15
+          },
+          {
+            "shape": 0,
+            "durationTicks": 13
+          }
+        ]
+      },
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/voice/0237F006.wav",
+      "byteLength": 23084,
+      "sha256": "3ac6d0d60f0a5f0f33bbe89ffdfbfcfba2cc9f79a677fb40bf8f82c672e88753"
+    }
+  ],
+  "sounds": [
+    {
+      "commandHex": "15080000",
+      "sourcePath": "SE/nitta_SE/n_clo25.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0600",
+      "playbackId": 6,
+      "sampleId": 2,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/15080000.wav",
+      "byteLength": 21396,
+      "sha256": "aff4ef89ef3ee63a29e227f3107574fb118a3df287fad613b40c5ad14fd7d558"
+    },
+    {
+      "commandHex": "2d060000",
+      "sourcePath": "SE/nitta_SE/n_clo16.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0400",
+      "playbackId": 4,
+      "sampleId": 0,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/2d060000.wav",
+      "byteLength": 34676,
+      "sha256": "2f855be67770cd095cf711620df0a98971ee412842b3ecb5f6ff5be9684a56a3"
+    },
+    {
+      "commandHex": "5a070000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot3.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0a00",
+      "playbackId": 10,
+      "sampleId": 6,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/5a070000.wav",
+      "byteLength": 9500,
+      "sha256": "e0dffb7b0f102968b8742dc3a601736a5e5ebd0a3986ed6b57e4df9e35a577ac"
+    },
+    {
+      "commandHex": "5b070000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot4.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0b00",
+      "playbackId": 11,
+      "sampleId": 7,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/5b070000.wav",
+      "byteLength": 10844,
+      "sha256": "ec2b6302675773c5de78c858cd2a83f475622872f52612011b446d9cee145252"
+    },
+    {
+      "commandHex": "600a0000",
+      "sourcePath": "SE/nitta_SE/n_clo27.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0700",
+      "playbackId": 7,
+      "sampleId": 3,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/600a0000.wav",
+      "byteLength": 38396,
+      "sha256": "83e40c119b382f46c175d930501e1cc3b42638f5763a4bd1629e2dfe39127735"
+    },
+    {
+      "commandHex": "68040000",
+      "sourcePath": "SE/otsuka_SE/o_kinu01.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0000",
+      "playbackId": 0,
+      "sampleId": 8,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/68040000.wav",
+      "byteLength": 16156,
+      "sha256": "b08319ffef938810466f337be134e24b4973fb2dde7229a06a51191c259e60ca"
+    },
+    {
+      "commandHex": "76070000",
+      "sourcePath": "SE/otsuka_SE/tokn1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e1000",
+      "playbackId": 16,
+      "sampleId": 16,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/76070000.wav",
+      "byteLength": 30020,
+      "sha256": "d29a8bd06e2d3786bfa01f51115091f0ced2af9d29629c424410c0f03c47551d"
+    },
+    {
+      "commandHex": "77070000",
+      "sourcePath": "SE/otsuka_SE/tokn2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e1100",
+      "playbackId": 17,
+      "sampleId": 17,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/77070000.wav",
+      "byteLength": 31020,
+      "sha256": "35afcdb210d7420d554d019f569d0f8d3cedaa686be06f446329376ae16c0909"
+    },
+    {
+      "commandHex": "82000000",
+      "sourcePath": "SE/Ryo_foot/rysn04.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0c00",
+      "playbackId": 12,
+      "sampleId": 12,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/82000000.wav",
+      "byteLength": 14476,
+      "sha256": "480b0b2542fe20d2eb5b59f04abe6a1fd8e596e6c883fd03be10a4efce2e27b9"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/otsuka_SE/rysn13.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 14,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "93000000",
+      "sourcePath": "SE/Ryo_foot/rysn13.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0e00",
+      "playbackId": 14,
+      "sampleId": 14,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/93000000.wav",
+      "byteLength": 6636,
+      "sha256": "24b12747a3bcd53fe5ee5d585d86390aeb2fc93286dd0aa073f3dda1cedd4fb1"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/otsuka_SE/rysn14.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 15,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/94000000.wav",
+      "byteLength": 6524,
+      "sha256": "7a46ffa41ce488271505cb6e7c414207521effd0cfa4ba6bfd42850697512362"
+    },
+    {
+      "commandHex": "94000000",
+      "sourcePath": "SE/Ryo_foot/rysn14.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0f00",
+      "playbackId": 15,
+      "sampleId": 15,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/94000000.wav",
+      "byteLength": 6524,
+      "sha256": "7a46ffa41ce488271505cb6e7c414207521effd0cfa4ba6bfd42850697512362"
+    },
+    {
+      "commandHex": "be040000",
+      "sourcePath": "SE/Ryo_foot/rysn06.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0d00",
+      "playbackId": 13,
+      "sampleId": 13,
+      "sampleRate": 22050,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/be040000.wav",
+      "byteLength": 12692,
+      "sha256": "30b118d90fdb864199a72fbef5591f1dad60845d9ddcc5ea98840013e951c24f"
+    },
+    {
+      "commandHex": "d4060000",
+      "sourcePath": "SE/otsuka_SE/o_stndup.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0300",
+      "playbackId": 3,
+      "sampleId": 11,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/d4060000.wav",
+      "byteLength": 50756,
+      "sha256": "7450e9ad001948a4abad6d1e17010a91ec815639b85a43b7857e210bd3b0749b"
+    },
+    {
+      "commandHex": "ea060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot1.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0800",
+      "playbackId": 8,
+      "sampleId": 4,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/ea060000.wav",
+      "byteLength": 10060,
+      "sha256": "b09121d1b4ea983b3bdbaf1db19ce7bb51c29cc27d9048d1e7fa0030a9421b83"
+    },
+    {
+      "commandHex": "eb060000",
+      "sourcePath": "SE/nitta_SE/n_renrunboot2.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0900",
+      "playbackId": 9,
+      "sampleId": 5,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/eb060000.wav",
+      "byteLength": 10140,
+      "sha256": "87253c065975dfee4c89bf7d231500384fdbe47e8e2f5a25a7113695106f3e32"
+    },
+    {
+      "commandHex": "f2050000",
+      "sourcePath": "SE/otsuka_SE/o_oyajitatsu.aiff",
+      "sourceBank": "disc3/data/SCENE/03/SOUND/0237A000.SND",
+      "dtpkCommandHex": "a91e0200",
+      "playbackId": 2,
+      "sampleId": 10,
+      "sampleRate": 16000,
+      "asset": "public/audio/world/shenmue2-kowloon-yuans-room/sfx/f2050000.wav",
+      "byteLength": 19548,
+      "sha256": "e4728947103910843c52ac2093837b44392168410b72f2f6e8d9e8ca73d63e6d"
+    }
+  ]
+}

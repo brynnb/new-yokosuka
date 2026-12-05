@@ -6,7 +6,12 @@ import authoredStoryObjects from "../data/authored-story-objects.json" with {typ
 import shenmue2BoundaryTransitions, {
   SHENMUE2_TRAVERSABLE_WORLD_DATA,
 } from "../../src/Shenmue2BoundaryTransitionData.js";
-import { nativeLightingArea, sceneWaterHeight, shenmue2TimedMapLayers } from "../../src/rendering/SceneEnvironmentProfiles.js";
+import {
+  nativeLightingArea,
+  sceneWaterHeight,
+  shenmue2LightingProfile,
+  shenmue2TimedMapLayers,
+} from "../../src/rendering/SceneEnvironmentProfiles.js";
 import {
   includeDobuitaMapFile,
   includeForkliftRaceMapFile,
@@ -531,6 +536,8 @@ function shenmue2OutdoorWorld({
     assetArea: area,
     assetFormat: "MT7",
     prefix,
+    waterHeight: sceneWaterHeight(area, "shenmue2"),
+    lightingProfile: shenmue2LightingProfile({ area, interior: false }),
     timedMapLayers: shenmue2TimedMapLayers(area, prefix),
     spawn: BABYLON.Vector3.FromArray(browserSpawn.position),
     yaw: browserSpawn.yaw,
@@ -566,6 +573,13 @@ const SHENMUE2_TRAVERSABLE_WORLDS = Object.freeze(Object.fromEntries(
       assetArea: definition.area,
       assetFormat: "MT7",
       prefix: definition.prefix,
+      waterHeight: definition.interior
+        ? undefined
+        : sceneWaterHeight(definition.area, "shenmue2"),
+      lightingProfile: shenmue2LightingProfile({
+        area: definition.area,
+        interior: Boolean(definition.interior),
+      }),
       timedMapLayers: shenmue2TimedMapLayers(
         definition.area,
         definition.prefix,
@@ -967,6 +981,13 @@ export const WORLDS = Object.freeze({
       assetFormat: 'MT7',
       prefix: definition.prefix,
       scenePrefixes: Object.freeze(definition.scenePrefixes),
+      waterHeight: definition.interior
+        ? undefined
+        : sceneWaterHeight(definition.area, 'shenmue2'),
+      lightingProfile: shenmue2LightingProfile({
+        area: definition.area,
+        interior: Boolean(definition.interior),
+      }),
       nativeCollisionField: definition.nativeCollisionField,
       collisionDisc: definition.disc,
       requireNativeCollision: true,

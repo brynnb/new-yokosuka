@@ -1,8 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { StoryExplorationMusic, storyMusicSelection, nativeSelectMusicBank, STORY_MUSIC_STAGES } from "../play/audio/StoryExplorationMusic.js";
+import {
+  StoryExplorationMusic,
+  storyMusicSelection,
+  shenmue2MusicSelection,
+  SHENMUE2_NIGHT_SELECTION_BY_WORLD,
+  nativeSelectMusicBank,
+  STORY_MUSIC_STAGES,
+} from "../play/audio/StoryExplorationMusic.js";
 import { PlayMusicDirector } from "../play/audio/MusicDirector.js";
 
 const manifest = JSON.parse(readFileSync("public/music/manifest.json", "utf8"));
@@ -49,9 +56,12 @@ test("all generated Story selections reference exact published, locally restored
   const assets = JSON.parse(readFileSync("src/runtime-assets.generated.json", "utf8")).assets;
   for (const id of new Set(Object.values(manifest.selections))) {
     const track = manifest.tracks[id];
-    const path = `public${track.url}`;
-    assert.equal(createHash("sha256").update(readFileSync(path)).digest("hex"), track.sha256, id);
-    assert.equal(assets[path].sha256, track.sha256, id);
+    const assetPath = `public${track.url}`;
+    assert.ok(assets[assetPath], `${assetPath} missing from runtime-assets.generated.json`);
+    assert.equal(assets[assetPath].sha256, track.sha256, id);
+    if (existsSync(assetPath)) {
+      assert.equal(createHash("sha256").update(readFileSync(assetPath)).digest("hex"), track.sha256, id);
+    }
   }
 });
 
@@ -146,4 +156,54 @@ test("Story's accelerated 250ms observer cannot miss Nightfall, but time skips d
   music.update(date("18:00:00"), "dobuita");
   music.update(date("19:00:01"), "dobuita");
   assert.equal(director.getState().temporary, false);
+});
+
+test("Shenmue II day/night selection resolves every night-capable district and switches at 19:00 and 06:00", () => {
+  for (const [worldId, selectionKey] of Object.entries(SHENMUE2_NIGHT_SELECTION_BY_WORLD)) {
+    assert.equal(shenmue2MusicSelection(worldId, date("12:00:00")), undefined, `${worldId} day`);
+    assert.equal(shenmue2MusicSelection(worldId, date("19:00:00")), selectionKey, `${worldId} evening`);
+    assert.equal(shenmue2MusicSelection(worldId, date("05:59:59")), selectionKey, `${worldId} pre-dawn`);
+    assert.equal(shenmue2MusicSelection(worldId, date("06:00:00")), undefined, `${worldId} dawn`);
+    const trackId = manifest.selections[selectionKey];
+    assert.ok(trackId && manifest.tracks[trackId], `${selectionKey} missing from manifest`);
+  }
+  assert.equal(shenmue2MusicSelection("s2wb01", date("21:00:00")), undefined);
+  assert.equal(shenmue2MusicSelection("s2d4krh1", date("21:00:00")), undefined);
+});
+
+test("StoryExplorationMusic plays Shenmue II Hong Kong, Kowloon, and Guilin tracks with day/night transitions", () => {
+  const { music, director, audio, character } = harness();
+  music.setWorld("s2ar01");
+  assert.equal(director.getState().trackId, "s2-workers-pier-day");
+  assert.equal(director.getState().label, "Worker's Pier (Day)");
+  music.setWorld("s2ar02");
+  assert.equal(audio.length, 1, "AR01 and AR02 share Worker's Pier (Day) without restarting");
+
+  music.update(date("18:59:00"), "s2ar02");
+  assert.equal(director.getState().trackId, "s2-workers-pier-day");
+  music.update(date("19:00:00"), "s2ar02");
+  assert.equal(director.getState().trackId, "s2-workers-pier-night");
+  assert.equal(director.getState().label, "Worker's Pier (Night)");
+
+  // Moving to another district while it is night starts directly on its night track
+  music.setWorld("s2ar03");
+  assert.equal(director.getState().trackId, "s2-queens-street-night");
+
+  // Entering an interior at night uses its interior track
+  music.setWorld("s2wb01");
+  assert.equal(director.getState().trackId, "s2-man-mo-temple");
+
+  // Kowloon and Guilin work identically in Free Roam mode too
+  character.playMode = "free_roam";
+  character.modeRevision++;
+  music.setWorld("s2d3q100");
+  assert.equal(director.getState().trackId, "s2-thousand-white-quarter-night");
+  music.update(date("06:00:00"), "s2d3q100");
+  assert.equal(director.getState().trackId, "s2-thousand-white-quarter-day");
+  music.setWorld("s2d4krh1");
+  assert.equal(director.getState().trackId, "s2-langhuishan");
+  music.setWorld("s2d4ksh1");
+  assert.equal(director.getState().trackId, "s2-shenhuas-house-day");
+  music.update(date("21:30:00"), "s2d4ksh1");
+  assert.equal(director.getState().trackId, "s2-shenhuas-house-night");
 });

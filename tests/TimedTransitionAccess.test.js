@@ -100,7 +100,11 @@ test("generic time variants cannot block Shenmue II native doors", () => {
   const nativeDoors = OUTDOOR_BOUNDARY_TRANSITIONS.filter(
     (transition) => transition.source.nativeDoor,
   );
-  assert.equal(nativeDoors.length, 17);
+  const disc1NativeDoors = nativeDoors.filter(
+    (transition) => !transition.source.worldId.startsWith("s2d"),
+  );
+  assert.equal(disc1NativeDoors.length, 39);
+  assert.ok(nativeDoors.length >= 39);
   for (const transition of nativeDoors) {
     for (let layer = 0; layer <= 22; layer += 1) {
       assert.equal(
