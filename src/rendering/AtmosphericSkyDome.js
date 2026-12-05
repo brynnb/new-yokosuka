@@ -117,9 +117,9 @@ export const SKY_MODE_PRESETS = Object.freeze({
     starIntensity: 0.0,
   }),
   menuSunset: Object.freeze({
-    zenithColor: Object.freeze([0.14, 0.09, 0.32]),
-    midSkyColor: Object.freeze([0.66, 0.22, 0.36]),
-    horizonColor: Object.freeze([0.92, 0.34, 0.10]),
+    zenithColor: Object.freeze([0.24, 0.24, 0.56]),
+    midSkyColor: Object.freeze([0.64, 0.24, 0.44]),
+    horizonColor: Object.freeze([0.94, 0.35, 0.12]),
     horizonBandColor: Object.freeze([0.18, 0.05, 0.01]),
     nadirColor: Object.freeze([0.24, 0.10, 0.16]),
     horizonFalloff: 2.25,
@@ -135,17 +135,17 @@ export const SKY_MODE_PRESETS = Object.freeze({
     moonDirection: Object.freeze([-0.62, 0.42, -0.66]),
     moonColor: Object.freeze([0.78, 0.84, 0.96]),
     moonIntensity: 0.0,
-    cloudLitColor: Object.freeze([0.92, 0.30, 0.44]),
-    cloudShadowColor: Object.freeze([0.20, 0.10, 0.34]),
-    cloudRimColor: Object.freeze([1.0, 0.64, 0.18]),
-    cloudCoverage: 0.56,
-    cloudOpacity: 0.95,
-    cloudHorizonBoost: 0.14,
-    cloudShadowStrength: 1.85,
-    cloudSilverLining: 0.82,
+    cloudLitColor: Object.freeze([1.0, 0.26, 0.44]),
+    cloudShadowColor: Object.freeze([0.13, 0.06, 0.26]),
+    cloudRimColor: Object.freeze([1.0, 0.56, 0.16]),
+    cloudCoverage: 0.58,
+    cloudOpacity: 0.97,
+    cloudHorizonBoost: 0.10,
+    cloudShadowStrength: 2.35,
+    cloudSilverLining: 0.95,
     cloudSpeed: 0.00072,
-    cloudScale: 0.062,
-    cloudDetailContrast: 1.50,
+    cloudScale: 0.088,
+    cloudDetailContrast: 1.85,
     starIntensity: 0.0,
   }),
   evening: Object.freeze({
@@ -549,10 +549,20 @@ ${volumeSamplerFns}
     float h = max(elev, 0.0);
 
     // --- 1. Base Sky Gradient (matched to Shenmue sky palette) ---
+    vec3 sunDir = normalize(uSunDirection);
+    float viewDotSun = dot(dir, sunDir);
     float horizonCurve = pow(1.0 - h, uHorizonFalloff);
     float zenithCurve = smoothstep(0.16, 0.88, h);
     vec3 skyColor = mix(uMidSkyColor, uZenithColor, zenithCurve);
-    skyColor = mix(skyColor, uHorizonColor, horizonCurve);
+    vec3 horizonBase = uHorizonColor;
+    if (uSunRayStrength > 0.001) {
+      // Smooth azimuthal sunset horizon gradient tuned to reach the full
+      // deeper coral-salmon (#db7058) by the right edge of the viewport (~18–20°
+      // from the sun) while warming to golden-apricot (#fbb96a) around the sun.
+      float sunWarmth = smoothstep(0.94, 0.996, max(0.0, viewDotSun));
+      horizonBase = mix(vec3(0.76, 0.14, 0.11), vec3(1.0, 0.56, 0.18), pow(sunWarmth, 1.15));
+    }
+    skyColor = mix(skyColor, horizonBase, horizonCurve);
 
     // Low atmospheric horizon glow band (dawn peach-mist / sunset ember)
     float horizonBand = uSunRayStrength > 0.001
@@ -561,8 +571,6 @@ ${volumeSamplerFns}
     skyColor += uHorizonBandColor * horizonBand;
 
     // --- 2. Unreal SkyAtmosphere Rayleigh + Mie Scattering & Soft Sun Disc ---
-    vec3 sunDir = normalize(uSunDirection);
-    float viewDotSun = dot(dir, sunDir);
     float rayleighBoost = 0.90 + 0.18 * (rayleighPhase(viewDotSun) / (3.0 / (16.0 * PI)));
     skyColor *= mix(1.0, rayleighBoost, smoothstep(0.0, 0.35, h));
 
@@ -792,13 +800,14 @@ ${volumeSamplerFns}
               vec3 dynLitColor = uCloudLitColor;
               vec3 dynShadowColor = uCloudShadowColor;
               if (uSunRayStrength > 0.001) {
-                // Rich sunset cloud gradient: fiery peach-gold near the low sun,
-                // rosy pink-magenta across mid-sky, deep purple-indigo overhead.
-                float sunProx = pow(max(0.0, cloudCosTheta), 3.0) * (1.0 - smoothstep(0.05, 0.42, elev));
-                float highViolet = smoothstep(0.14, 0.52, elev);
-                dynLitColor = mix(uCloudLitColor, vec3(0.62, 0.34, 0.62), highViolet * 0.58);
-                dynLitColor = mix(dynLitColor, vec3(1.0, 0.66, 0.32), sunProx * 0.85);
-                dynShadowColor = mix(uCloudShadowColor, vec3(0.15, 0.12, 0.28), highViolet * 0.55);
+                // Dramatic broken-stratocumulus sunset shading: deep plum-purple
+                // undersides contrasting sharply with hot coral-pink & fiery gold edges.
+                litMix = smoothstep(0.16, 0.86, sunTerm * 0.78 + heightLight * 0.22);
+                float sunProx = pow(max(0.0, cloudCosTheta), 2.8) * (1.0 - smoothstep(0.06, 0.36, elev));
+                float highViolet = smoothstep(0.16, 0.44, elev);
+                dynLitColor = mix(uCloudLitColor, vec3(0.56, 0.24, 0.58), highViolet * 0.55);
+                dynLitColor = mix(dynLitColor, vec3(1.0, 0.54, 0.20), sunProx * 0.88);
+                dynShadowColor = mix(uCloudShadowColor, vec3(0.10, 0.07, 0.26), highViolet * 0.65);
               }
               vec3 sampleCol = mix(dynShadowColor, dynLitColor, litMix);
               sampleCol += uCloudRimColor * silverBase * (0.24 + 0.76 * beer) * (0.45 + 0.55 * heightLight);
@@ -818,13 +827,18 @@ ${volumeSamplerFns}
           vec3 cloudRgb = cloudLightAccum / max(1e-4, 1.0 - transmittance);
 
           // Distance aerial perspective blends distant clouds smoothly into horizon haze
-          float aerialHaze = exp(-max(0.0, firstHitDist - 8.0) * 0.048);
+          // (keep aerial haze much lighter on menuSunset so cloud shapes & purple/pink
+          // contrast stay crisp and dramatic instead of washing out into flat orange)
+          float aerialHaze = uSunRayStrength > 0.001
+            ? exp(-max(0.0, firstHitDist - 12.0) * 0.020)
+            : exp(-max(0.0, firstHitDist - 8.0) * 0.048);
+          float hazeFloor = uSunRayStrength > 0.001 ? 0.58 : 0.20;
           // When the sun sits low beneath the clouds, keep a clean glowing band
           // above the sea horizon so the sun shines unobstructed under the cloud deck.
           float horizonFade = uSunRayStrength > 0.001
-            ? smoothstep(0.052, 0.145, elev)
+            ? smoothstep(0.055, 0.135, elev)
             : smoothstep(0.015, 0.11, elev);
-          vec3 finalCloud = mix(uHorizonColor, cloudRgb, mix(0.20, 1.0, aerialHaze));
+          vec3 finalCloud = mix(uHorizonColor, cloudRgb, mix(hazeFloor, 1.0, aerialHaze));
           color = mix(color, finalCloud, cloudAlpha * horizonFade);
           // Let crepuscular sun shafts stream across cloud breaks & glowing undersides
           color += sunRaysColor * mix(0.32, 1.0, transmittance);

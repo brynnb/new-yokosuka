@@ -311,30 +311,33 @@ vec3 sampleSunsetSkyReflection(vec3 reflDir, float t) {
   vec3 d = normalize(vec3(reflDir.x, max(reflDir.y, 0.004), reflDir.z));
   float elev = clamp(d.y, 0.0, 1.0);
 
-  vec3 horizon = vec3(0.78, 0.28, 0.22);
-  vec3 lowSky = vec3(0.62, 0.22, 0.36);
-  vec3 midSky = vec3(0.34, 0.16, 0.38);
-  vec3 zenith = vec3(0.12, 0.10, 0.30);
-
-  vec3 sky = mix(horizon, lowSky, smoothstep(0.0, 0.09, elev));
-  sky = mix(sky, midSky, smoothstep(0.07, 0.28, elev));
-  sky = mix(sky, zenith, smoothstep(0.24, 0.72, elev));
-
   float sunDot = max(dot(d, uSunDir), 0.0);
-  sky += vec3(1.0, 0.68, 0.18) * pow(sunDot, 12.0) * 0.55;
-  sky += vec3(1.0, 0.94, 0.48) * pow(sunDot, 48.0) * 0.75;
+  float sunWarmth = smoothstep(0.94, 0.996, sunDot);
+  vec3 horizon = mix(vec3(0.76, 0.14, 0.13), vec3(1.0, 0.52, 0.14), pow(sunWarmth, 1.15));
+  vec3 lowSky = vec3(0.68, 0.16, 0.38);
+  vec3 midSky = vec3(0.28, 0.11, 0.42);
+  vec3 zenith = vec3(0.07, 0.08, 0.28);
+
+  vec3 sky = mix(horizon, lowSky, smoothstep(0.0, 0.08, elev));
+  sky = mix(sky, midSky, smoothstep(0.06, 0.24, elev));
+  sky = mix(sky, zenith, smoothstep(0.22, 0.68, elev));
+
+  // Keep sky reflection glow tight around the sun so the surrounding ocean stays
+  // richly colored (indigo, magenta, coral) instead of washing out pale.
+  sky += vec3(1.0, 0.52, 0.14) * pow(sunDot, 22.0) * 0.42;
+  sky += vec3(1.0, 0.88, 0.36) * pow(sunDot, 72.0) * 0.65;
 
   // Reflected drifting pink & purple sunset clouds projected onto a high cloud dome
   vec2 cloudUv = d.xz / (d.y + 0.16) * 0.28 + vec2(t * 0.014, t * 0.005);
   float cA = texture2D(uFftTexA, cloudUv).b;
   float cB = texture2D(uFftTexB, cloudUv * 1.7 - vec2(t * 0.008, -t * 0.004)).b;
-  float cloud = smoothstep(0.34, 0.76, cA * 0.65 + cB * 0.35);
-  vec3 cloudDark = vec3(0.22, 0.14, 0.30);
-  vec3 cloudPink = vec3(0.92, 0.38, 0.48);
-  vec3 cloudGold = vec3(1.0, 0.68, 0.34);
-  vec3 cloudLit = mix(cloudPink, cloudGold, pow(sunDot, 2.4));
-  vec3 cloudCol = mix(cloudDark, cloudLit, 0.32 + 0.68 * pow(sunDot, 1.8));
-  sky = mix(sky, cloudCol, cloud * 0.50 * smoothstep(0.01, 0.16, elev));
+  float cloud = smoothstep(0.32, 0.74, cA * 0.65 + cB * 0.35);
+  vec3 cloudDark = vec3(0.13, 0.07, 0.25);
+  vec3 cloudPink = vec3(0.94, 0.24, 0.46);
+  vec3 cloudGold = vec3(1.0, 0.56, 0.18);
+  vec3 cloudLit = mix(cloudPink, cloudGold, pow(sunDot, 3.0));
+  vec3 cloudCol = mix(cloudDark, cloudLit, 0.28 + 0.72 * pow(sunDot, 1.6));
+  sky = mix(sky, cloudCol, cloud * 0.56 * smoothstep(0.01, 0.15, elev));
 
   return sky;
 }
@@ -384,28 +387,44 @@ void main(void) {
   float NdotH = max(dot(N, H), 0.0);
   float NdotL = max(dot(N, L), 0.0);
 
-  // Exact Schlick Fresnel for water (F0 = 0.02), lifted slightly for dusk grazing bounce
+  // Exact Schlick Fresnel for water (F0 = 0.02), kept balanced so deep twilight
+  // indigo water troughs stay rich between the pink/violet sky-lit wave faces.
   float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
-  fresnel = clamp(fresnel * 0.88 + 0.16, 0.0, 0.94);
+  fresnel = clamp(fresnel * 0.72 + 0.08, 0.08, 0.78);
 
-  // Luminous dusk harbor water body + Popov72/gasgiant subsurface crest scattering
+  // Rich twilight indigo-cobalt ocean body warming to deep plum near the sun path
   float sunAlign = max(dot(-V, L), 0.0);
-  vec3 deepColor = mix(vec3(0.11, 0.14, 0.20), vec3(0.24, 0.17, 0.16), pow(sunAlign, 1.6));
-  vec3 scatterColor = vec3(0.32, 0.28, 0.20);
+  float sunWarmth = smoothstep(0.94, 0.996, sunAlign);
+  vec3 deepColor = mix(vec3(0.035, 0.065, 0.20), vec3(0.18, 0.06, 0.13), pow(sunAlign, 1.8));
+  vec3 scatterColor = vec3(0.42, 0.18, 0.24);
   float waveHeight = clamp(c0.b * 0.55 + c1.b * 0.30 + vCrestHeight * 0.35, 0.0, 1.0);
   float sssView = pow(max(dot(V, -L + N * 0.42), 0.0), 3.5);
   float sss = (sssView * 0.78 + pow(1.0 - NdotV, 2.0) * 0.22) * waveHeight * (0.5 + 0.5 * NdotL);
-  vec3 waterBody = deepColor + scatterColor * sss * 0.55;
+  vec3 waterBody = deepColor + scatterColor * sss * 0.52;
 
   // Sunset sky + drifting cloud reflection
   vec3 skyRefl = sampleSunsetSkyReflection(R, t);
   vec3 color = mix(waterBody, skyRefl, fresnel);
 
-  // Dual-lobe GGX sun specular: fine sparkling harbor ripples + warm corridor sheen
-  float roughSharp = mix(0.042, 0.11, smoothstep(650.0, 8200.0, dist));
-  float specSharp = ggxDistribution(NdotH, roughSharp) * fresnel;
-  float specBroad = ggxDistribution(NdotH, 0.24) * fresnel;
-  color += vec3(0.98, 0.54, 0.22) * min(specBroad * 0.26, 0.48);
+  // Multi-band sun reflection column running down the water from the horizon:
+  // wider fiery coral-orange outer shimmer + golden-amber ribbon + sparkling yellow core,
+  // tapering softly as it approaches the horizon so there is no hard cutoff line.
+  float roughSharp = mix(0.056, 0.135, smoothstep(650.0, 8200.0, dist));
+  float roughMid = mix(0.13, 0.21, smoothstep(650.0, 8200.0, dist));
+  float specSharp = ggxDistribution(NdotH, roughSharp) * (0.35 + 0.65 * fresnel);
+  float specMid = ggxDistribution(NdotH, roughMid) * (0.35 + 0.65 * fresnel);
+  float specBroad = ggxDistribution(NdotH, 0.26) * fresnel;
+
+  vec2 viewAz = normalize(vec2(-V.x, -V.z) + vec2(1e-5));
+  vec2 sunAz = normalize(vec2(L.x, L.z) + vec2(1e-5));
+  float azDot = max(dot(viewAz, sunAz), 0.0);
+  float rippleBreakup = clamp(0.45 + 0.90 * smoothstep(-0.08, 0.14, dot(totalSlope, sunAz) + (c1.b - 0.45) * 0.35), 0.28, 1.32);
+  float beamHorizonSoft = 1.0 - smoothstep(4200.0, 14500.0, dist) * 0.78;
+  float sunColumnOuter = pow(azDot, 24.0) * rippleBreakup * beamHorizonSoft;
+  float sunColumnCore = pow(azDot, 76.0) * rippleBreakup * beamHorizonSoft;
+
+  color += vec3(1.0, 0.36, 0.16) * (min(specBroad * 0.32, 0.52) * beamHorizonSoft + sunColumnOuter * 0.40);
+  color += vec3(1.0, 0.70, 0.18) * (min(specMid * 0.18, 0.88) * beamHorizonSoft + sunColumnCore * 0.62);
 
   // Cheap planar reflections perturbed by live FFT ocean ripples:
   // 1) Static harbor & mountain reflection (rendered once at load = 0ms/frame),
@@ -440,18 +459,21 @@ void main(void) {
     color = mix(color, tintedRefl, shipRefl.a * reflMask);
   }
 
-  color += vec3(1.0, 0.72, 0.38) * min(specSharp * 0.075, 1.35);
+  // Crisp yellow-gold sun glitter highlights sparkling along the wave crests,
+  // softening gently into the sunset haze right at the horizon.
+  color += vec3(1.0, 0.90, 0.42) * min(specSharp * 0.28, 1.85) * beamHorizonSoft;
 
   // Subtle distant foam hints along sharpest sheltered harbor crests
   float foamRaw = (c0.a * 0.55 + c1.a * 0.45) * fade1;
   float foam = smoothstep(0.56, 0.88, foamRaw) * 0.14;
-  vec3 foamColor = mix(vec3(0.48, 0.40, 0.40), vec3(0.95, 0.72, 0.52), pow(sunAlign, 1.5));
+  vec3 foamColor = mix(vec3(0.42, 0.28, 0.48), vec3(1.0, 0.72, 0.44), pow(sunAlign, 1.5));
   color = mix(color, foamColor, foam);
 
-  // Atmospheric aerial haze smoothly merging the distant ocean into the sunset horizon
-  float horizonFog = smoothstep(3200.0, 16500.0, dist);
-  vec3 hazeColor = mix(vec3(0.46, 0.36, 0.38), vec3(0.92, 0.52, 0.24), pow(sunAlign, 1.4));
-  color = mix(color, hazeColor, horizonFog * 0.88);
+  // Smooth sunset horizon merge so the water and sun beam dissolve seamlessly
+  // into the sky horizon with no hard cutoff edge.
+  float horizonFog = smoothstep(4200.0, 16000.0, dist);
+  vec3 hazeColor = mix(vec3(0.66, 0.16, 0.16), vec3(1.0, 0.56, 0.20), pow(sunWarmth, 1.15));
+  color = mix(color, hazeColor, horizonFog * 0.92);
 
   gl_FragColor = vec4(color, 1.0);
 }
@@ -579,6 +601,16 @@ export function createMenuOceanWater(scene) {
     },
     refreshStaticReflection() {
       if (harborMirrorRegistered) {
+        harborMirrorTex.resetRefreshCounter();
+      }
+    },
+    setCameraMoving(moving) {
+      if (!harborMirrorRegistered) return;
+      const desired = moving
+        ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+        : 60;
+      if (harborMirrorTex.refreshRate !== desired) {
+        harborMirrorTex.refreshRate = desired;
         harborMirrorTex.resetRefreshCounter();
       }
     },

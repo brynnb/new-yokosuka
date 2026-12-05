@@ -145,7 +145,7 @@
   top: 14px;
   right: 14px;
   z-index: 10040;
-  width: 288px;
+  width: min(372px, calc(100vw - 28px));
   max-height: calc(100vh - 28px);
   overflow-y: auto;
   padding: 12px 14px;
@@ -175,7 +175,7 @@
 }
 .menu-diorama-debug-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 4px;
 }
 .menu-diorama-debug-tabs button {

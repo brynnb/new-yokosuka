@@ -9,7 +9,9 @@ export const MENU_DIORAMA_PLACEMENT_EVENT = "new-yokosuka:menu-diorama-placement
 export const MENU_HARBOR_PLACEMENT_EVENT = "new-yokosuka:menu-harbor-placement";
 export const MENU_MOUNTAIN_PLACEMENT_EVENT = "new-yokosuka:menu-mountain-placement";
 export const MENU_SHIP_PLACEMENT_EVENT = "new-yokosuka:menu-ship-placement";
+export const MENU_SHRINE_PLACEMENT_EVENT = "new-yokosuka:menu-shrine-placement";
 export const MENU_WIND_SETTINGS_EVENT = "new-yokosuka:menu-wind-settings";
+export const MENU_CHARACTER_PREVIEW_EVENT = "new-yokosuka:menu-character-preview";
 
 let menuHarborLoadState = {
   ready: false,
@@ -50,6 +52,16 @@ let menuShipPlacement = {
   offsetX: 400.97,
   offsetY: -165,
   offsetZ: 261.74,
+};
+
+let menuShrinePlacement = {
+  scale: 20,
+  yaw: 2.9758,
+  pitch: -0.0262,
+  roll: 0.0349,
+  offsetX: -4.87,
+  offsetY: -19.2,
+  offsetZ: 40.08,
 };
 
 let menuWindSettings = {
@@ -119,6 +131,21 @@ export function setMenuShipPlacement(partial) {
   return menuShipPlacement;
 }
 
+export function getMenuShrinePlacement() {
+  return menuShrinePlacement;
+}
+
+export function setMenuShrinePlacement(partial) {
+  menuShrinePlacement = {
+    ...menuShrinePlacement,
+    ...partial,
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_SHRINE_PLACEMENT_EVENT, {
+    detail: menuShrinePlacement,
+  }));
+  return menuShrinePlacement;
+}
+
 export function getMenuWindSettings() {
   return menuWindSettings;
 }
@@ -151,6 +178,26 @@ export function setMenuHarborLoadState(partial) {
 
 export function accountMenuIsVisible() {
   return document.body.classList.contains("account-menu-visible");
+}
+
+let menuCharacterPreview = {
+  character: null,
+  zoomed: false,
+};
+
+export function getMenuCharacterPreview() {
+  return menuCharacterPreview;
+}
+
+export function setMenuCharacterPreview(next = {}) {
+  menuCharacterPreview = {
+    character: next.character ?? null,
+    zoomed: Boolean(next.zoomed),
+  };
+  globalThis.window?.dispatchEvent(new CustomEvent(MENU_CHARACTER_PREVIEW_EVENT, {
+    detail: menuCharacterPreview,
+  }));
+  return menuCharacterPreview;
 }
 
 export function setAccountMenuVisible(visible) {

@@ -27,23 +27,9 @@
   isolation: isolate;
 }
 
-/* Soft edge shading keeps side panels legible while leaving the center stage open. */
+/* Keep the live 3D sunset harbor background completely clear and untinted. */
 .ny-character-screen::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      to right,
-      rgb(18 14 10 / 0.72) 0%,
-      rgb(18 14 10 / 0.16) 28%,
-      transparent 48%,
-      rgb(18 14 10 / 0.16) 72%,
-      rgb(18 14 10 / 0.72) 100%
-    ),
-    radial-gradient(ellipse at 50% 82%, rgb(15 11 7 / 0.42) 0%, transparent 56%);
+  content: none;
 }
 
 .ny-character-header {
@@ -107,7 +93,7 @@
   mask: url('../assets/account/menu-brush-white.png') center / 100% 240% no-repeat;
 }
 
-/* Full-bleed 3D character stage centered behind side panels */
+/* Open center stage (the live 3D character stands in the main harbor scene) */
 .ny-character-stage {
   grid-column: 1 / -1;
   grid-row: 2 / 4;
@@ -922,6 +908,8 @@
   }
 
   .ny-character-stage {
+    position: relative;
+    inset: auto;
     grid-column: 1;
     grid-row: 2;
     height: clamp(160px, 24dvh, 220px);
@@ -935,7 +923,11 @@
 
   .ny-character-stage .character-preview {
     inset: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
     height: 100%;
+    transform: none;
   }
 
   .ny-character-roster,
@@ -1232,6 +1224,10 @@
   z-index: -1;
   pointer-events: none;
   background: rgb(20 17 13 / 0.38);
+}
+
+.ny-guest-notice-screen::before {
+  content: none;
 }
 
 .ny-auth-header {

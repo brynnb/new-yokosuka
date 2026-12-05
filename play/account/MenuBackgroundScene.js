@@ -3,9 +3,10 @@ import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js"
 import { OFFLINE_MODE, R2_PREFIX, R2_URL } from "../../src/constants.js";
 import phoenixLogoUrl from "../assets/account/phoenix-logo.png?url";
 import newYokosukaLogoUrl from "../assets/account/new-yokosuka-logo.png?url";
-import dioramaForestUrl from "../assets/account/diorama-forest-overlook.glb?url";
-import distantMountainUrl from "../assets/account/menu-distant-mountain.glb?url";
-import ussObrienUrl from "../assets/account/uss-obrien-dd975.glb?url";
+import dioramaForestUrl from "../assets/account/diorama-forest-overlook-opt.glb?url";
+import distantMountainUrl from "../assets/account/menu-distant-mountain-opt.glb?url";
+import ussObrienUrl from "../assets/account/uss-obrien-dd975-opt.glb?url";
+import asianSmallShrineUrl from "../assets/account/asian-small-shrine-opt.glb?url";
 import {
   UE_SKY_TEXTURES,
   createAtmosphericSkyDome,
@@ -31,9 +32,12 @@ import {
   MENU_HARBOR_PLACEMENT_EVENT,
   MENU_MOUNTAIN_PLACEMENT_EVENT,
   MENU_SHIP_PLACEMENT_EVENT,
+  MENU_SHRINE_PLACEMENT_EVENT,
   MENU_WIND_SETTINGS_EVENT,
+  MENU_CHARACTER_PREVIEW_EVENT,
   accountMenuIsVisible,
   getEntryTheme,
+  getMenuCharacterPreview,
   getMenuWindSettings,
   readStoredEntryTheme,
   setMenuDioramaPlacement,
@@ -41,6 +45,7 @@ import {
   setMenuHarborPlacement,
   setMenuMountainPlacement,
   setMenuShipPlacement,
+  setMenuShrinePlacement,
   setMenuWindSettings,
 } from "./AccountMenuPresentation.js";
 
@@ -228,6 +233,38 @@ const MENU_DIORAMA_PLACEMENT = {
   offsetY: -74,
   offsetZ: 10.46,
 };
+// Foreground roadside shrine tucked toward the left side of the hillside overlook.
+const MENU_SHRINE_PLACEMENT = {
+  scale: 20,
+  yaw: 2.9758,
+  pitch: -0.0262,
+  roll: 0.0349,
+  offsetX: -4.87,
+  offsetY: -19.2,
+  offsetZ: 40.08,
+};
+// 3D standing spot on the dirt landing at the top of the hillside stairs
+// (matching diorama scale = 6.0 so the character is life-sized next to the fence).
+const MENU_STAGE_CHAR_POS = new BABYLON.Vector3(16.65, -18.93, 36.46);
+const MENU_STAGE_CHAR_SCALE = 6.0;
+const MENU_CAM_DEFAULT_POS = new BABYLON.Vector3(0, 0, 0);
+const MENU_CAM_DEFAULT_TARGET = new BABYLON.Vector3(0.525, -0.096, 0.846);
+const STAGE_IDLE_MOTION_BY_FAMILY = new Map([
+  [3, "DEB_TATI_LP_F"],
+  [4, "GAK_TATI_LP_F"],
+  [7, "JIJ_TATI_LP_F"],
+  [8, "KOD_TATI_LP_F"],
+  [10, "OTH_TATI_LP_F"],
+  [12, "SYP_TATI_LP_F"],
+  [15, "SIN_TATI_LP_F"],
+  [16, "CAT_CAT_TATI_LP"],
+  [18, "DOG_DOG_TATI_LP"],
+  [19, "PNW_TATI_LP_F"],
+]);
+const STAGE_IDLE_MOTION_NAMES = [
+  "YKI_TATI_LP_F",
+  ...new Set(STAGE_IDLE_MOTION_BY_FAMILY.values()),
+];
 // Remaining foreground overlook trees replaced with the enhanced in-game fir/pine
 // templates (omitting the two trees that previously blocked the sun & harbor).
 // Each tree uses its natural in-game width/height ratio (0.54–0.59 for tall/med,
@@ -274,11 +311,16 @@ function stripOldPineTrunksFromMesh(mesh) {
     const gz = ((positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3) * 0.01;
     const gy = -((positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3) * 0.01;
     // Remove all cliff-side old pine trunks (gx > 7.8), the far-right pine trunk
-    // around (6.0, 8.1), and any upper trunk geometry above fence height (gy > 10.8).
+    // around (6.0, 8.1), any upper trunk geometry above fence height (gy > 10.8),
+    // and the wooden fence post/rail fragments intersecting the foreground shrine.
     const isOldPineTrunk = gx > 7.8
       || Math.hypot(gx - 6.0, gz - 8.1) < 1.6
       || gy > 10.8;
-    if (!isOldPineTrunk) {
+    const isShrineFenceFragment = gx >= 2.1
+      && gx <= 4.5
+      && gz <= -7.38
+      && gy >= 8.85;
+    if (!isOldPineTrunk && !isShrineFenceFragment) {
       kept.push(indices[i], indices[i + 1], indices[i + 2]);
     }
   }
@@ -525,11 +567,14 @@ function createCloudMaterial(scene, starTexture) {
           );
           float twinkle = 0.82 + 0.18 * sin(time * (1.2 + starHash * 1.4) + starHash * TWO_PI);
           vec3 starTint = mix(vec3(0.84, 0.90, 1.0), vec3(1.0, 0.94, 0.82), starHash);
-          float starHorizonFade = smoothstep(0.02, 0.26, elev);
+          // Keep twinkling stars visible all the way down to the bottom of the screen.
+          float starHorizonFade = 0.58 + 0.42 * smoothstep(0.0, 0.28, elev);
 
-          // Sparse moonlit wisps of night cloud gently veiling stars behind them
-          float sparseVolume = smoothstep(0.34, 0.88, volume);
-          float nightCloudAlpha = 0.42 * (1.0 - exp(-sparseVolume * 1.85));
+          // Sparse moonlit wisps of night cloud, thinned out toward the bottom
+          // so they never form a solid blanket over the lower starfield.
+          float nightBottomThin = 0.36 + 0.64 * smoothstep(0.0, 0.48, elev);
+          float sparseVolume = smoothstep(0.42, 0.90, volume);
+          float nightCloudAlpha = 0.34 * nightBottomThin * (1.0 - exp(-sparseVolume * 1.65));
           vec3 nightCloudShadow = vec3(0.045, 0.072, 0.165);
           vec3 nightCloudLit = vec3(0.145, 0.205, 0.350);
           vec3 nightCloudColor = mix(
@@ -539,7 +584,7 @@ function createCloudMaterial(scene, starTexture) {
           );
 
           vec3 nightFinal = nightSky;
-          nightFinal += starTint * stars * twinkle * starHorizonFade * 1.15 * (1.0 - nightCloudAlpha * 0.88);
+          nightFinal += starTint * stars * twinkle * starHorizonFade * 1.15 * (1.0 - nightCloudAlpha * 0.68);
           nightFinal = mix(nightFinal, nightCloudColor, nightCloudAlpha);
 
           gl_FragColor = vec4(mix(dayFinal, nightFinal, darkMode), opacity);
@@ -955,14 +1000,23 @@ export class MenuBackgroundScene {
     this.windSettings = { ...getMenuWindSettings() };
     this.windElapsedSeconds = 0;
     this.dioramaPlacement = { ...MENU_DIORAMA_PLACEMENT };
+    this.shrineRoot = new BABYLON.TransformNode(
+      "menu_shrine_root",
+      this.skyDomeScene,
+    );
+    this.shrineRoot.setEnabled(false);
+    this.shrineMeshes = [];
+    this.shrinePlacement = { ...MENU_SHRINE_PLACEMENT };
     this.harborAbortController = new AbortController();
     this.harborPlacement = { ...MENU_HARBOR_PLACEMENT };
     this.applyHarborPlacement();
     this.applyDioramaPlacement();
+    this.applyShrinePlacement();
     this.applyMountainPlacement();
     this.applyShipPlacement();
     if (import.meta.env.DEV) {
       setMenuDioramaPlacement(this.dioramaPlacement);
+      setMenuShrinePlacement(this.shrinePlacement);
       setMenuHarborPlacement(this.harborPlacement);
       setMenuMountainPlacement(this.mountainPlacement);
       setMenuShipPlacement(this.shipPlacement);
@@ -971,6 +1025,11 @@ export class MenuBackgroundScene {
         if (!event.detail) return;
         this.dioramaPlacement = { ...this.dioramaPlacement, ...event.detail };
         this.applyDioramaPlacement();
+      };
+      this.onShrinePlacementChange = (event) => {
+        if (!event.detail) return;
+        this.shrinePlacement = { ...this.shrinePlacement, ...event.detail };
+        this.applyShrinePlacement();
       };
       this.onHarborPlacementChange = (event) => {
         if (!event.detail) return;
@@ -1000,6 +1059,10 @@ export class MenuBackgroundScene {
       window.addEventListener(
         MENU_DIORAMA_PLACEMENT_EVENT,
         this.onDioramaPlacementChange,
+      );
+      window.addEventListener(
+        MENU_SHRINE_PLACEMENT_EVENT,
+        this.onShrinePlacementChange,
       );
       window.addEventListener(
         MENU_HARBOR_PLACEMENT_EVENT,
@@ -1038,6 +1101,71 @@ export class MenuBackgroundScene {
       ACCOUNT_MENU_VISIBILITY_EVENT,
       this.onAccountMenuVisibility,
     );
+
+    // 3D Character Select / Creation stage avatar standing on the dirt landing
+    // at the top of the stairs + smooth camera zoom-in.
+    this.stageCharAnchor = new BABYLON.TransformNode(
+      "menu_stage_character_anchor",
+      this.skyDomeScene,
+    );
+    this.stageCharAnchor.position.copyFrom(MENU_STAGE_CHAR_POS);
+    this.stageCharAnchor.scaling.set(
+      MENU_STAGE_CHAR_SCALE,
+      MENU_STAGE_CHAR_SCALE,
+      MENU_STAGE_CHAR_SCALE,
+    );
+    // Dedicated avatar-only lighting so characters stay bright and legible
+    // in front of the backlit sunset without altering hillside/harbor lighting.
+    this.stageCharHemiLight = new BABYLON.HemisphericLight(
+      "menu_stage_character_hemi",
+      new BABYLON.Vector3(0, 1, -0.4),
+      this.skyDomeScene,
+    );
+    this.stageCharHemiLight.intensity = 1.45;
+    this.stageCharHemiLight.diffuse = new BABYLON.Color3(1.0, 0.94, 0.88);
+    this.stageCharHemiLight.groundColor = new BABYLON.Color3(0.62, 0.56, 0.52);
+    this.stageCharHemiLight.specular = new BABYLON.Color3(0.25, 0.22, 0.18);
+    this.stageCharHemiLight.includedOnlyMeshes = [];
+    this.stageCharHemiLight.setEnabled(false);
+    this.stageCharKeyLight = new BABYLON.DirectionalLight(
+      "menu_stage_character_key",
+      new BABYLON.Vector3(0.42, -0.45, 0.78).normalize(),
+      this.skyDomeScene,
+    );
+    this.stageCharKeyLight.intensity = 1.05;
+    this.stageCharKeyLight.diffuse = new BABYLON.Color3(1.0, 0.92, 0.82);
+    this.stageCharKeyLight.specular = new BABYLON.Color3(0.32, 0.28, 0.24);
+    this.stageCharKeyLight.includedOnlyMeshes = [];
+    this.stageCharKeyLight.setEnabled(false);
+    this.stageCharRoot = null;
+    this.stageCharMeshes = [];
+    this.stageCharFade = 0;
+    this.stageCharFadeDuration = 0.28;
+    this.fadingOutStageChar = null;
+    this.stageCharModel = null;
+    this.stageCharSelection = null;
+    this.stageCharMotionElapsed = 0;
+    this.stageCharRuntime = null;
+    this.stageCharMotionRuntime = null;
+    this.stageCharLoaderPromise = null;
+    this.stageCharRevision = 0;
+    this.stageCharCurrentId = null;
+    this.stageCamZoomTarget = 0;
+    this.stageCamZoomBlend = 0;
+    this.stageCamZoomPos = new BABYLON.Vector3(9.79, -13.13, 21.45);
+    this.stageCamZoomLook = new BABYLON.Vector3(16.65, -13.73, 36.46);
+    this.onCharacterPreviewChange = (event) => {
+      const detail = event.detail || getMenuCharacterPreview();
+      this.setStageCharacterPreview(detail.character || null, Boolean(detail.zoomed));
+    };
+    window.addEventListener(
+      MENU_CHARACTER_PREVIEW_EVENT,
+      this.onCharacterPreviewChange,
+    );
+    const initialCharPreview = getMenuCharacterPreview();
+    if (initialCharPreview?.character || initialCharPreview?.zoomed) {
+      this.setStageCharacterPreview(initialCharPreview.character, initialCharPreview.zoomed);
+    }
 
     this.onEntryThemeChange = (event) => {
       const nextTheme = event.detail?.theme || getEntryTheme();
@@ -1256,6 +1384,23 @@ export class MenuBackgroundScene {
     this.dioramaRoot.rotation.set(pitch, yaw, roll);
     this.dioramaRoot.position.set(offsetX, offsetY, offsetZ);
     this.dioramaRoot.computeWorldMatrix(true);
+  }
+
+  applyShrinePlacement() {
+    if (!this.shrineRoot) return;
+    const {
+      scale,
+      yaw,
+      pitch = 0,
+      roll = 0,
+      offsetX,
+      offsetY,
+      offsetZ,
+    } = this.shrinePlacement;
+    this.shrineRoot.scaling.set(scale, scale, scale);
+    this.shrineRoot.rotation.set(pitch, yaw, roll);
+    this.shrineRoot.position.set(offsetX, offsetY, offsetZ);
+    this.shrineRoot.computeWorldMatrix(true);
   }
 
   applyWindSettings() {
@@ -1535,6 +1680,8 @@ export class MenuBackgroundScene {
       return;
     }
     this.dioramaMeshes = result.meshes;
+    let dirtMat = null;
+    let rockMat = null;
     for (const mesh of result.meshes) {
       mesh.isPickable = false;
       if (!mesh.parent) {
@@ -1542,6 +1689,11 @@ export class MenuBackgroundScene {
       }
       const mat = mesh.material;
       const matName = mat?.name || "";
+      if (/^dirt$/i.test(matName) && !dirtMat) {
+        dirtMat = mat;
+      } else if (/^rock$/i.test(matName) && !rockMat) {
+        rockMat = mat;
+      }
       // Hide old diorama pine branches and strip old pine tree trunks while
       // preserving the wooden split-rail fence and ground logs.
       if (/^branshes$/i.test(matName)) {
@@ -1585,10 +1737,95 @@ export class MenuBackgroundScene {
         }
       }
     }
+    this.buildShrineWalkwayExtension(dirtMat, rockMat);
     await this.loadEnhancedFirTrees(signal);
     if (signal?.aborted) return;
     this.applyDioramaPlacement();
     this.dioramaRoot.setEnabled(true);
+  }
+
+  buildShrineWalkwayExtension(dirtMat, rockMat) {
+    if (!dirtMat || !this.dioramaRoot) return;
+    // Extend the hillside dirt ground under the shrine and slightly out in
+    // front of it as a narrow overlook walkway, with a sloped rock bluff
+    // underneath so it blends naturally into the cliff edge.
+    // Coordinates are in diorama glTF space (gx, gy, gz) mapped to (-gx, gy, gz).
+    const stations = [
+      { gz: -12.9, inX: 1.55, inY: 9.02, outX: 7.40, outY: 8.84, botX: 8.20, botY: 3.8 },
+      { gz: -11.3, inX: 1.85, inY: 9.02, outX: 7.85, outY: 8.84, botX: 8.65, botY: 3.6 },
+      { gz: -9.7, inX: 2.25, inY: 8.98, outX: 8.15, outY: 8.82, botX: 8.95, botY: 3.6 },
+      { gz: -8.1, inX: 2.65, inY: 8.94, outX: 7.95, outY: 8.82, botX: 8.75, botY: 3.8 },
+      { gz: -6.8, inX: 3.25, inY: 8.92, outX: 6.45, outY: 8.84, botX: 7.20, botY: 4.3 },
+      { gz: -5.9, inX: 3.60, inY: 8.90, outX: 5.05, outY: 8.86, botX: 5.75, botY: 4.9 },
+    ];
+
+    const dirtPos = [];
+    const dirtUvs = [];
+    const dirtIdx = [];
+    const dirtUvScale = 0.43;
+    for (let i = 0; i < stations.length; i += 1) {
+      const s = stations[i];
+      dirtPos.push(-s.inX, s.inY, s.gz);
+      dirtUvs.push(s.inX * dirtUvScale, s.gz * dirtUvScale);
+      dirtPos.push(-s.outX, s.outY, s.gz);
+      dirtUvs.push(s.outX * dirtUvScale, s.gz * dirtUvScale);
+      if (i < stations.length - 1) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        dirtIdx.push(a, c, b, b, c, d);
+      }
+    }
+    const dirtNormals = [];
+    BABYLON.VertexData.ComputeNormals(dirtPos, dirtIdx, dirtNormals);
+    const walkwayMesh = new BABYLON.Mesh("menu_shrine_walkway_dirt", this.skyDomeScene);
+    const dirtVd = new BABYLON.VertexData();
+    dirtVd.positions = dirtPos;
+    dirtVd.normals = dirtNormals;
+    dirtVd.uvs = dirtUvs;
+    dirtVd.indices = dirtIdx;
+    dirtVd.applyToMesh(walkwayMesh, false);
+    walkwayMesh.material = dirtMat;
+    walkwayMesh.parent = this.dioramaRoot;
+    walkwayMesh.isPickable = false;
+    walkwayMesh.receiveShadows = true;
+    this.dioramaFirResources.push(walkwayMesh);
+
+    if (rockMat) {
+      const rockPos = [];
+      const rockUvs = [];
+      const rockIdx = [];
+      const rockUvScale = 0.17;
+      for (let i = 0; i < stations.length; i += 1) {
+        const s = stations[i];
+        rockPos.push(-s.outX, s.outY, s.gz);
+        rockUvs.push(s.gz * rockUvScale, s.outY * rockUvScale);
+        rockPos.push(-s.botX, s.botY, s.gz);
+        rockUvs.push(s.gz * rockUvScale, s.botY * rockUvScale);
+        if (i < stations.length - 1) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          rockIdx.push(a, c, b, b, c, d);
+        }
+      }
+      const rockNormals = [];
+      BABYLON.VertexData.ComputeNormals(rockPos, rockIdx, rockNormals);
+      const skirtMesh = new BABYLON.Mesh("menu_shrine_walkway_rock", this.skyDomeScene);
+      const rockVd = new BABYLON.VertexData();
+      rockVd.positions = rockPos;
+      rockVd.normals = rockNormals;
+      rockVd.uvs = rockUvs;
+      rockVd.indices = rockIdx;
+      rockVd.applyToMesh(skirtMesh, false);
+      skirtMesh.material = rockMat;
+      skirtMesh.parent = this.dioramaRoot;
+      skirtMesh.isPickable = false;
+      skirtMesh.receiveShadows = true;
+      this.dioramaFirResources.push(skirtMesh);
+    }
   }
 
   applyMountainPlacement() {
@@ -1696,6 +1933,59 @@ export class MenuBackgroundScene {
     this.shipRoot.rotation.set(0, yaw, 0);
     this.shipRoot.scaling.set(scale, scale, scale);
     this.shipRoot.computeWorldMatrix(true);
+  }
+
+  async loadShrine(signal) {
+    await import("@babylonjs/loaders/glTF/index.js");
+    if (signal?.aborted) return;
+    const result = await BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      "",
+      asianSmallShrineUrl,
+      this.skyDomeScene,
+      undefined,
+      ".glb",
+    );
+    if (signal?.aborted) {
+      for (const mesh of result.meshes) mesh.dispose();
+      return;
+    }
+    this.shrineMeshes = result.meshes;
+    const tunedMats = new Set();
+    for (const mesh of result.meshes) {
+      mesh.isPickable = false;
+      if (!mesh.parent) {
+        mesh.parent = this.shrineRoot;
+      }
+      if (mesh.getTotalVertices() > 0) {
+        mesh.receiveShadows = true;
+        this.foregroundShadowGenerator?.addShadowCaster(mesh, false);
+      }
+      const mat = mesh.material;
+      if (mat && !tunedMats.has(mat)) {
+        tunedMats.add(mat);
+        if ("metallic" in mat) mat.metallic = Math.min(mat.metallic ?? 0.15, 0.15);
+        if ("roughness" in mat) mat.roughness = Math.max(mat.roughness ?? 0.78, 0.78);
+        if ("ambientColor" in mat) {
+          mat.ambientColor = new BABYLON.Color3(0.42, 0.36, 0.30);
+        }
+        // Gentle warm sunset fill so backlit wood, stone, and roof details read
+        // cleanly against the bright horizon without looking self-lit.
+        if ("albedoTexture" in mat && mat.albedoTexture && "emissiveTexture" in mat && !mat.emissiveTexture) {
+          mat.emissiveTexture = mat.albedoTexture;
+          mat.emissiveColor = new BABYLON.Color3(0.18, 0.15, 0.12);
+        } else if ("emissiveColor" in mat) {
+          const base = mat.albedoColor || mat.diffuseColor || new BABYLON.Color3(0.45, 0.42, 0.38);
+          mat.emissiveColor = new BABYLON.Color3(
+            base.r * 0.18,
+            base.g * 0.15,
+            base.b * 0.12,
+          );
+        }
+      }
+    }
+    this.applyShrinePlacement();
+    this.shrineRoot.setEnabled(true);
   }
 
   async loadMilitaryShip(signal) {
@@ -1916,6 +2206,13 @@ export class MenuBackgroundScene {
       if (signal?.aborted) return;
 
       setMenuHarborLoadState({
+        progress: 0.82,
+        status: "Loading roadside shrine...",
+      });
+      await this.loadShrine(signal);
+      if (signal?.aborted) return;
+
+      setMenuHarborLoadState({
         progress: 0.85,
         status: "Loading distant mountain...",
       });
@@ -2048,6 +2345,7 @@ export class MenuBackgroundScene {
           this.elapsedSeconds,
         );
       }
+      this.updateStageCharacterAndCamera(frameSeconds);
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
@@ -2092,6 +2390,343 @@ export class MenuBackgroundScene {
     this.wordmarkScene.render();
   }
 
+  async ensureStageCharacterRuntime() {
+    if (this.stageCharRuntime && this.stageCharMotionRuntime) return;
+    if (!this.stageCharLoaderPromise) {
+      this.stageCharLoaderPromise = (async () => {
+        const [
+          { runtimeAssetUrl },
+          { MotnLoader },
+          { RYO_YK_RENDER_MATRIX_ROUTES },
+          { CharacterRuntime },
+          { ScheduledActorMotionRuntime },
+        ] = await Promise.all([
+          import("../../src/RuntimeAssets.js"),
+          import("../../src/MotnLoader.js"),
+          import("../../src/RuntimeMatrixRecording.js"),
+          import("../characters/CharacterRuntime.js"),
+          import("../characters/ScheduledActorMotionRuntime.js"),
+        ]);
+        const fetchArrayBuffer = async (url) => {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`${url} returned HTTP ${res.status}`);
+          return res.arrayBuffer();
+        };
+        const runtime = new CharacterRuntime({
+          scene: this.skyDomeScene,
+          renderMatrixByKey: new Map(RYO_YK_RENDER_MATRIX_ROUTES),
+          fetchArrayBuffer,
+        });
+        const motionRuntime = new ScheduledActorMotionRuntime({
+          renderMatrixByKey: new Map(RYO_YK_RENDER_MATRIX_ROUTES),
+          characterRuntime: runtime,
+          fetchArrayBuffer,
+          bankUrls: {},
+        });
+        const motionUrl = runtimeAssetUrl("play/assets/scheduled-actors/M_MOBJ.BIN");
+        const buf = await fetchArrayBuffer(motionUrl);
+        const motion = MotnLoader.parse(buf, { sequenceNames: STAGE_IDLE_MOTION_NAMES });
+        for (const name of STAGE_IDLE_MOTION_NAMES) {
+          const seq = motion.getSequence(name);
+          if (seq?.valid && seq.valueData?.complete) {
+            motionRuntime.sequences.set(`menuStage:${name}`, seq);
+          }
+        }
+        this.stageCharRuntime = runtime;
+        this.stageCharMotionRuntime = motionRuntime;
+      })();
+    }
+    await this.stageCharLoaderPromise;
+  }
+
+  syncStageCharLights() {
+    const meshes = [
+      ...this.stageCharMeshes,
+      ...(this.fadingOutStageChar?.meshes || []),
+    ];
+    const hasMeshes = meshes.length > 0;
+    this.stageCharHemiLight.includedOnlyMeshes = meshes;
+    this.stageCharHemiLight.setEnabled(hasMeshes);
+    this.stageCharKeyLight.includedOnlyMeshes = meshes;
+    this.stageCharKeyLight.setEnabled(hasMeshes);
+  }
+
+  disposeFadingOutStageChar() {
+    if (!this.fadingOutStageChar) return;
+    this.fadingOutStageChar.root?.dispose(false, true);
+    this.fadingOutStageChar = null;
+    this.syncStageCharLights();
+  }
+
+  beginFadeOutCurrentStageChar(duration = 0.14) {
+    if (!this.stageCharRoot) return;
+    this.disposeFadingOutStageChar();
+    const startAlpha = this.stageCharFade > 0 ? this.stageCharFade : 1;
+    if (this.reducedInterfaceMotion || startAlpha <= 0.01) {
+      this.stageCharRoot.dispose(false, true);
+    } else {
+      this.fadingOutStageChar = {
+        root: this.stageCharRoot,
+        meshes: this.stageCharMeshes,
+        alpha: startAlpha,
+        duration,
+      };
+    }
+    this.stageCharRoot = null;
+    this.stageCharMeshes = [];
+    this.stageCharModel = null;
+    this.stageCharSelection = null;
+    this.stageCharCurrentId = null;
+    this.stageCharFade = 0;
+    this.syncStageCharLights();
+  }
+
+  async setStageCharacterPreview(character, zoomed) {
+    this.stageCamZoomTarget = zoomed ? 1 : 0;
+    const nextId = character?.id || null;
+    if (!character || !zoomed) {
+      if (!zoomed && this.stageCharRoot) {
+        this.beginFadeOutCurrentStageChar(0.16);
+      }
+      return;
+    }
+    if (nextId && nextId === this.stageCharCurrentId && this.stageCharRoot) {
+      return;
+    }
+    const hadPrevious = Boolean(this.stageCharRoot);
+    if (hadPrevious) {
+      this.beginFadeOutCurrentStageChar(0.13);
+    }
+    const revision = ++this.stageCharRevision;
+    this.stageCharCurrentId = nextId;
+    try {
+      await this.ensureStageCharacterRuntime();
+      if (revision !== this.stageCharRevision || !this.stageCamZoomTarget) return;
+      const [{ playableLocomotionModelYawOffset }, { loader, root, presentationModel }] = await Promise.all([
+        import("../characters/PlayableLocomotionRuntime.js"),
+        this.stageCharRuntime.createModel(character),
+      ]);
+      if (revision !== this.stageCharRevision || !this.stageCamZoomTarget) {
+        root.dispose(false, true);
+        return;
+      }
+      if (this.stageCharRoot) {
+        this.beginFadeOutCurrentStageChar(0.13);
+      }
+      this.stageCharRoot = root;
+      this.stageCharRuntime.setReferenceBind(loader, root);
+      this.stageCharModel = presentationModel;
+      const idleName = STAGE_IDLE_MOTION_BY_FAMILY.get(character.controllerFamily) || "YKI_TATI_LP_F";
+      this.stageCharSelection = {
+        bank: "menuStage",
+        name: idleName,
+        loop: true,
+      };
+      this.stageCharMotionElapsed = 0;
+      this.stageCharMotionRuntime.applyNamed(
+        this.stageCharModel,
+        this.stageCharSelection,
+        0,
+      );
+      this.stageCharRuntime.setOutdoorFootwear(root, character.id === "ryo");
+
+      // Keep root at 1.0x scale and apply MENU_STAGE_CHAR_SCALE only on the
+      // anchor so native cloth physics simulates at exact 1.0m scale.
+      root.parent = this.stageCharAnchor;
+      root.scaling.set(1, 1, 1);
+      // Face toward the zoomed camera with a natural 12-degree heroic angle.
+      // Characters face local -Z (shifted by playableLocomotionModelYawOffset),
+      // so adding PI aligns their front directly toward the camera.
+      const toCamYaw = Math.atan2(
+        this.stageCamZoomPos.x - MENU_STAGE_CHAR_POS.x,
+        this.stageCamZoomPos.z - MENU_STAGE_CHAR_POS.z,
+      );
+      root.rotation.set(
+        0,
+        toCamYaw + Math.PI - playableLocomotionModelYawOffset(character) - 0.22,
+        0,
+      );
+      root.position.set(0, 0, 0);
+      this.stageCharAnchor.scaling.set(
+        MENU_STAGE_CHAR_SCALE,
+        MENU_STAGE_CHAR_SCALE,
+        MENU_STAGE_CHAR_SCALE,
+      );
+      this.stageCharAnchor.computeWorldMatrix(true);
+      root.computeWorldMatrix(true);
+
+      // Compute skinned pose world bounds so shoes rest flush on the dirt ground
+      // and the zoomed camera frames every character at ~74% of viewport height.
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const charMeshes = [];
+      for (const node of [root, ...root.getDescendants(false)]) {
+        if (
+          !node.isEnabled()
+          || typeof node.getBoundingInfo !== "function"
+          || typeof node.getTotalVertices !== "function"
+          || node.getTotalVertices() <= 0
+        ) {
+          continue;
+        }
+        charMeshes.push(node);
+        node.isPickable = false;
+        node.receiveShadows = true;
+        node.visibility = this.reducedInterfaceMotion ? 1 : 0;
+        this.foregroundShadowGenerator?.addShadowCaster(node, false);
+        node.computeWorldMatrix(true);
+        node.skeleton?.prepare(true);
+        node.refreshBoundingInfo({ applySkeleton: true, applyMorph: true });
+        const bb = node.getBoundingInfo().boundingBox;
+        if (bb.minimumWorld.y < minY) minY = bb.minimumWorld.y;
+        if (bb.maximumWorld.y > maxY) maxY = bb.maximumWorld.y;
+      }
+      this.stageCharMeshes = charMeshes;
+      this.stageCharFade = this.reducedInterfaceMotion ? 1 : 0;
+      this.stageCharFadeDuration = hadPrevious ? 0.16 : 0.30;
+      // Skip 1 render tick before advancing fade-in so initial shader compilation
+      // never consumes the fade animation and causes a pop-in.
+      this.stageCharFadeHoldFrames = this.reducedInterfaceMotion ? 0 : 1;
+      if (this.fadingOutStageChar && !this.reducedInterfaceMotion) {
+        root.setEnabled(false);
+      }
+      this.syncStageCharLights();
+      if (Number.isFinite(minY) && Number.isFinite(maxY)) {
+        const dy = MENU_STAGE_CHAR_POS.y + 0.08 - minY;
+        root.position.y += dy / MENU_STAGE_CHAR_SCALE;
+        root.computeWorldMatrix(true);
+        const charHeight = Math.max(3.5, maxY - minY);
+        const midY = MENU_STAGE_CHAR_POS.y + charHeight * 0.52;
+        const dist = (charHeight / (2 * Math.tan(this.skyDomeCamera.fov / 2))) * 1.36;
+        const dx = -MENU_STAGE_CHAR_POS.x;
+        const dz = -MENU_STAGE_CHAR_POS.z;
+        const dLen = Math.max(1e-4, Math.hypot(dx, dz));
+        this.stageCamZoomPos.set(
+          MENU_STAGE_CHAR_POS.x + (dx / dLen) * dist,
+          midY + charHeight * 0.04,
+          MENU_STAGE_CHAR_POS.z + (dz / dLen) * dist,
+        );
+        this.stageCamZoomLook.set(
+          MENU_STAGE_CHAR_POS.x,
+          midY,
+          MENU_STAGE_CHAR_POS.z,
+        );
+      }
+      // Run one initial cloth step at 1.0x scale so jackets/coats settle immediately.
+      this.stageCharAnchor.scaling.set(1, 1, 1);
+      this.stageCharAnchor.computeWorldMatrix(true);
+      this.stageCharRuntime.updateSecondaryMotion(this.stageCharRoot, 1 / 60);
+      this.stageCharAnchor.scaling.set(
+        MENU_STAGE_CHAR_SCALE,
+        MENU_STAGE_CHAR_SCALE,
+        MENU_STAGE_CHAR_SCALE,
+      );
+      this.stageCharAnchor.computeWorldMatrix(true);
+    } catch (error) {
+      if (revision !== this.stageCharRevision) return;
+      console.error("[MenuBackgroundScene] Failed to load stage character:", error);
+    }
+  }
+
+  updateStageCharacterAndCamera(frameSeconds) {
+    const dt = this.reducedInterfaceMotion ? 0 : frameSeconds;
+    const fadeDt = Math.min(frameSeconds, 0.04);
+    if (this.fadingOutStageChar) {
+      const f = this.fadingOutStageChar;
+      f.alpha = Math.max(0, f.alpha - fadeDt / Math.max(0.05, f.duration));
+      const vis = f.alpha * f.alpha * (3 - 2 * f.alpha);
+      for (const mesh of f.meshes) {
+        mesh.visibility = vis;
+      }
+      if (f.alpha <= 0.001) {
+        this.disposeFadingOutStageChar();
+        if (this.stageCharRoot && !this.stageCharRoot.isEnabled()) {
+          this.stageCharRoot.setEnabled(true);
+        }
+      }
+    } else if (this.stageCharRoot && this.stageCharFade < 1) {
+      if (!this.stageCharRoot.isEnabled()) {
+        this.stageCharRoot.setEnabled(true);
+      }
+      if (this.stageCharFadeHoldFrames > 0) {
+        this.stageCharFadeHoldFrames -= 1;
+        for (const mesh of this.stageCharMeshes) {
+          mesh.visibility = 0;
+        }
+      } else {
+        this.stageCharFade = this.reducedInterfaceMotion
+          ? 1
+          : Math.min(1, this.stageCharFade + fadeDt / Math.max(0.05, this.stageCharFadeDuration));
+        const t = this.stageCharFade;
+        const vis = t >= 1 ? 1 : t * t * (3 - 2 * t);
+        for (const mesh of this.stageCharMeshes) {
+          mesh.visibility = vis;
+        }
+      }
+    }
+    if (this.stageCharModel && this.stageCharSelection && this.stageCharMotionRuntime) {
+      this.stageCharMotionElapsed += dt;
+      this.stageCharMotionRuntime.applyNamed(
+        this.stageCharModel,
+        this.stageCharSelection,
+        this.stageCharMotionElapsed,
+      );
+      if (this.stageCharRuntime && this.stageCharRoot) {
+        // Step native cloth physics at 1.0x scale so rest edge lengths and
+        // body colliders stay physically accurate, then restore 6.0x render scale.
+        this.stageCharAnchor.scaling.set(1, 1, 1);
+        this.stageCharAnchor.computeWorldMatrix(true);
+        this.stageCharRuntime.updateSecondaryMotion(this.stageCharRoot, dt);
+        this.stageCharAnchor.scaling.set(
+          MENU_STAGE_CHAR_SCALE,
+          MENU_STAGE_CHAR_SCALE,
+          MENU_STAGE_CHAR_SCALE,
+        );
+        this.stageCharAnchor.computeWorldMatrix(true);
+      }
+    }
+    const target = this.stageCamZoomTarget;
+    let cameraMoving = false;
+    if (Math.abs(this.stageCamZoomBlend - target) > 0.0005) {
+      cameraMoving = true;
+      if (this.reducedInterfaceMotion) {
+        this.stageCamZoomBlend = target;
+      } else {
+        const alpha = 1 - Math.exp(-frameSeconds * 5.2);
+        this.stageCamZoomBlend += (target - this.stageCamZoomBlend) * alpha;
+        if (Math.abs(this.stageCamZoomBlend - target) <= 0.0005) {
+          this.stageCamZoomBlend = target;
+        }
+      }
+    }
+    this.harborWater?.setCameraMoving?.(cameraMoving);
+    const b = this.stageCamZoomBlend;
+    if (b > 0.0001) {
+      const s = b * b * (3 - 2 * b);
+      BABYLON.Vector3.LerpToRef(
+        MENU_CAM_DEFAULT_POS,
+        this.stageCamZoomPos,
+        s,
+        this.skyDomeCamera.position,
+      );
+      const look = BABYLON.Vector3.Lerp(
+        MENU_CAM_DEFAULT_TARGET,
+        this.stageCamZoomLook,
+        s,
+      );
+      this.skyDomeCamera.setTarget(look);
+      if (this.skyDome) {
+        this.skyDome.position.copyFrom(this.skyDomeCamera.position);
+      }
+    } else if (this.skyDomeCamera.position.lengthSquared() > 0.0001) {
+      this.skyDomeCamera.position.copyFrom(MENU_CAM_DEFAULT_POS);
+      this.skyDomeCamera.setTarget(MENU_CAM_DEFAULT_TARGET);
+      if (this.skyDome) {
+        this.skyDome.position.set(0, 0, 0);
+      }
+    }
+  }
+
   dispose() {
     this.readinessRevision += 1;
     this.harborAbortController?.abort();
@@ -2107,6 +2742,22 @@ export class MenuBackgroundScene {
       this.onAccountMenuVisibility,
     );
     window.removeEventListener(
+      MENU_CHARACTER_PREVIEW_EVENT,
+      this.onCharacterPreviewChange,
+    );
+    this.stageCharRevision += 1;
+    this.fadingOutStageChar?.root?.dispose(false, true);
+    this.fadingOutStageChar = null;
+    this.stageCharRoot?.dispose(false, true);
+    this.stageCharRoot = null;
+    this.stageCharMeshes = [];
+    this.stageCharAnchor?.dispose();
+    this.stageCharAnchor = null;
+    this.stageCharHemiLight?.dispose();
+    this.stageCharHemiLight = null;
+    this.stageCharKeyLight?.dispose();
+    this.stageCharKeyLight = null;
+    window.removeEventListener(
       ENTRY_THEME_CHANGE_EVENT,
       this.onEntryThemeChange,
     );
@@ -2116,6 +2767,13 @@ export class MenuBackgroundScene {
         this.onDioramaPlacementChange,
       );
       this.onDioramaPlacementChange = null;
+    }
+    if (this.onShrinePlacementChange) {
+      window.removeEventListener(
+        MENU_SHRINE_PLACEMENT_EVENT,
+        this.onShrinePlacementChange,
+      );
+      this.onShrinePlacementChange = null;
     }
     if (this.onHarborPlacementChange) {
       window.removeEventListener(
@@ -2178,6 +2836,12 @@ export class MenuBackgroundScene {
     this.dioramaFirResources = [];
     this.dioramaRoot?.dispose();
     this.dioramaRoot = null;
+    for (const mesh of this.shrineMeshes) {
+      mesh.dispose();
+    }
+    this.shrineMeshes = [];
+    this.shrineRoot?.dispose();
+    this.shrineRoot = null;
     this.menuPostPipeline?.dispose();
     this.menuPostPipeline = null;
     this.harborShadowGenerator?.dispose();
