@@ -1154,6 +1154,8 @@ export class MenuBackgroundScene {
     this.stageCamZoomBlend = 0;
     this.stageCamZoomPos = new BABYLON.Vector3(9.79, -13.13, 21.45);
     this.stageCamZoomLook = new BABYLON.Vector3(16.65, -13.73, 36.46);
+    this.stageCamZoomTargetPos = this.stageCamZoomPos.clone();
+    this.stageCamZoomTargetLook = this.stageCamZoomLook.clone();
     this.onCharacterPreviewChange = (event) => {
       const detail = event.detail || getMenuCharacterPreview();
       this.setStageCharacterPreview(detail.character || null, Boolean(detail.zoomed));
@@ -2601,16 +2603,20 @@ export class MenuBackgroundScene {
         const dx = -MENU_STAGE_CHAR_POS.x;
         const dz = -MENU_STAGE_CHAR_POS.z;
         const dLen = Math.max(1e-4, Math.hypot(dx, dz));
-        this.stageCamZoomPos.set(
+        this.stageCamZoomTargetPos.set(
           MENU_STAGE_CHAR_POS.x + (dx / dLen) * dist,
           midY + charHeight * 0.04,
           MENU_STAGE_CHAR_POS.z + (dz / dLen) * dist,
         );
-        this.stageCamZoomLook.set(
+        this.stageCamZoomTargetLook.set(
           MENU_STAGE_CHAR_POS.x,
           midY,
           MENU_STAGE_CHAR_POS.z,
         );
+        if (this.stageCamZoomBlend < 0.05 || this.reducedInterfaceMotion) {
+          this.stageCamZoomPos.copyFrom(this.stageCamZoomTargetPos);
+          this.stageCamZoomLook.copyFrom(this.stageCamZoomTargetLook);
+        }
       }
       // Run one initial cloth step at 1.0x scale so jackets/coats settle immediately.
       this.stageCharAnchor.scaling.set(1, 1, 1);
@@ -2687,6 +2693,35 @@ export class MenuBackgroundScene {
     }
     const target = this.stageCamZoomTarget;
     let cameraMoving = false;
+    const posDiffSq = BABYLON.Vector3.DistanceSquared(
+      this.stageCamZoomPos,
+      this.stageCamZoomTargetPos,
+    );
+    const lookDiffSq = BABYLON.Vector3.DistanceSquared(
+      this.stageCamZoomLook,
+      this.stageCamZoomTargetLook,
+    );
+    if (posDiffSq > 0.0001 || lookDiffSq > 0.0001) {
+      cameraMoving = true;
+      if (this.reducedInterfaceMotion) {
+        this.stageCamZoomPos.copyFrom(this.stageCamZoomTargetPos);
+        this.stageCamZoomLook.copyFrom(this.stageCamZoomTargetLook);
+      } else {
+        const framingAlpha = 1 - Math.exp(-frameSeconds * 6.0);
+        BABYLON.Vector3.LerpToRef(
+          this.stageCamZoomPos,
+          this.stageCamZoomTargetPos,
+          framingAlpha,
+          this.stageCamZoomPos,
+        );
+        BABYLON.Vector3.LerpToRef(
+          this.stageCamZoomLook,
+          this.stageCamZoomTargetLook,
+          framingAlpha,
+          this.stageCamZoomLook,
+        );
+      }
+    }
     if (Math.abs(this.stageCamZoomBlend - target) > 0.0005) {
       cameraMoving = true;
       if (this.reducedInterfaceMotion) {
