@@ -382,6 +382,19 @@ export class WorldLoader {
       // (such as Dobuita's DBN99* shop signs) and rigid scheduled shutters.
       await batchRigidPlacementRoots(this.scene, this.state.currentMeshes, {signal});
       ensureActive(signal);
+      // Load Hazuki winter ground (S3_BETD_MAP04.MT5) BEFORE Enhanced foliage
+      // partitioning so classic winter trees/bushes embedded in the winter
+      // overlay are hidden in Enhanced mode while keeping the snowy ground.
+      const winterGroundResult = await hazukiWinterGroundPrefetch;
+      await applyHazukiWinterGround({
+        scene: this.scene,
+        state: this.state,
+        world,
+        environment,
+        prefetchedBuffer: winterGroundResult?.value || null,
+        signal,
+      });
+      ensureActive(signal);
       await enhancedFoliagePrefetch;
       await applyEnhancedHazukiFoliage({
         scene: this.scene,
@@ -396,16 +409,6 @@ export class WorldLoader {
         scene: this.scene,
         state: this.state,
         world,
-        signal,
-      });
-      ensureActive(signal);
-      const winterGroundResult = await hazukiWinterGroundPrefetch;
-      await applyHazukiWinterGround({
-        scene: this.scene,
-        state: this.state,
-        world,
-        environment,
-        prefetchedBuffer: winterGroundResult?.value || null,
         signal,
       });
       ensureActive(signal);
