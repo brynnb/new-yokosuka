@@ -387,6 +387,7 @@ export class WorldLoader {
         scene: this.scene,
         state: this.state,
         world,
+        environment,
         signal,
       });
       ensureActive(signal);

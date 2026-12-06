@@ -639,14 +639,23 @@ export class NativeCutscenePackageRuntime {
       : [cutscene.activity];
     await this.presentation.prepareProgramAssets?.();
     signal?.throwIfAborted();
-    await this.activityRuntime.prepareActivities(selections, { signal });
-    signal?.throwIfAborted();
+    const tasks = [
+      Promise.resolve().then(() => this.activityRuntime.prepareActivities(selections, { signal })),
+    ];
     // Native owners can reference actors outside the selected AUTH's tags.
-    // Prepare that declared ownership set without warming other world NPCs.
+    // Prepare that declared ownership set in parallel without warming other world NPCs.
     if ((cutscene.program || cutscene.activityProgramPresentation) && this.presentation.prepareActors) {
-      await this.presentation.prepareActors({ actors: this.definition.actorTags }, { signal });
-      signal?.throwIfAborted();
+      tasks.push(
+        Promise.resolve().then(() => this.presentation.prepareActors(
+          { actors: this.definition.actorTags },
+          { signal },
+        )),
+      );
     }
+    const results = await Promise.allSettled(tasks);
+    const failed = results.find(result => result.status === "rejected");
+    if (failed) throw failed.reason;
+    signal?.throwIfAborted();
     return true;
   }
 

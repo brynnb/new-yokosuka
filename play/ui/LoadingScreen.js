@@ -222,8 +222,14 @@ export class LoadingScreen {
     overlay.setAttribute("aria-hidden", "false");
     // Unlike world loading, the current world must keep rendering so the
     // cutscene can acquire the camera and present its first frame.
+    // Wait for the fade-to-black CSS transition (240ms) to finish before
+    // returning ready so heavy model/audio decoding never stalls mid-fade.
+    const ready = (async () => {
+      if (!await this.waitUntilPainted(signal)) return false;
+      return this.wait(240, signal);
+    })();
     return {
-      ready: this.waitUntilPainted(signal),
+      ready,
       release: () => {
         if (this.cutsceneLoadingOwner === owner) this.clearCutsceneLoading();
       },

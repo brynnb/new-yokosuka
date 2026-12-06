@@ -1537,7 +1537,9 @@ function createPlayRuntime() {
     acquireThirdPersonView: acquireVignetteThirdPersonView,
   });
   everydayAuthVignettes = new EverydayAuthVignetteRuntime({
-    startCutscene: cutscene => nativeCutsceneDirector.start(cutscene),
+    startCutscene: cutscene => nativeCutsceneDirector.start(cutscene, {
+      beginLoading: signal => loadingScreen.beginCutsceneLoading(signal),
+    }),
     canPlay: () => Boolean(
       accountSession.character
       && worldRuntime.ready
@@ -2492,7 +2494,10 @@ function createPlayRuntime() {
     captureGameplay: () => worldLifecycle.capturePlayerReturnState(),
     restoreGameplay: (snapshot, options) => worldLifecycle.restorePlayerReturnState(snapshot, options),
     showRecoveryError: setLoadingError,
-    startDirector: (cutscene, options) => nativeCutsceneDirector.start(cutscene, options),
+    startDirector: (cutscene, options) => nativeCutsceneDirector.start(cutscene, {
+      beginLoading: signal => loadingScreen.beginCutsceneLoading(signal),
+      ...options,
+    }),
     startAuthored: (cutscene, options) => {
       // Some staging commands wait for a motion to finish. The frame loop
       // must already be running before we can reveal their first posed frame.

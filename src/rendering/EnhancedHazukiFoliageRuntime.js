@@ -642,13 +642,13 @@ export function resolveSeasonalFoliageConfig(manifestData, isWinter = false) {
   return { replacedMaterialNames, replacedHashPrefixes, placements };
 }
 
-export async function applyEnhancedHazukiFoliage({ scene, state, world, signal }) {
+export async function applyEnhancedHazukiFoliage({ scene, state, world, environment = null, signal }) {
   const manifestData = world?.id ? MANIFESTS_BY_WORLD[world.id] : null;
   if (!manifestData || !scene || !state?.currentMeshes?.length) {
     return null;
   }
 
-  const isWinter = state.currentSeason === 1;
+  const isWinter = (environment?.seasonIndex ?? state.currentSeason) === 1;
   const [decodedImages, templates] = await Promise.all([
     preloadDecodedImages(isWinter),
     loadTemplateGeometries(scene),

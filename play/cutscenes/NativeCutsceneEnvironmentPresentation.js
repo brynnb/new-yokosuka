@@ -744,6 +744,7 @@ export class NativeCutsceneEnvironmentPresentation {
     const key = JSON.stringify(resolved);
     if (this.postProcess && this.postProcessKey === key) return true;
     this.#disposePostProcess();
+    const engine = this.scene.getEngine();
     const pp = new BABYLON.PostProcess(
       `cutscene_color_grade_${this.packageId || "default"}`,
       GRADE_SHADER_NAME,
@@ -752,8 +753,19 @@ export class NativeCutsceneEnvironmentPresentation {
       1.0,
       this.camera,
       BABYLON.Texture.BILINEAR_SAMPLINGMODE,
-      this.scene.getEngine(),
+      engine,
     );
+    // Preserve MSAA samples on the post-process render target so hardware
+    // SAMPLE_ALPHA_TO_COVERAGE on foliage/fence cards stays active during
+    // color-graded / flashback cutscenes instead of writing solid z-blocks.
+    const maxSamples = engine?.getCaps?.()?.maxMSAASamples || 1;
+    const targetSamples = Math.max(
+      1,
+      Math.min(maxSamples, this.scene._effectiveRenderSampleCount || engine?.currentSampleCount || 1),
+    );
+    if (targetSamples > 1) {
+      pp.samples = targetSamples;
+    }
     pp.onApply = (effect) => {
       effect.setFloat("desaturation", resolved.desaturation ?? 0);
       effect.setFloat("sepia", resolved.sepia ?? 0);

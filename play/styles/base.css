@@ -246,7 +246,7 @@ h1 {
 .story-cutscene-loading {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 80;
   display: grid;
   place-items: center;
   background: #000;
@@ -254,7 +254,7 @@ h1 {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 250ms ease, visibility 0s linear 250ms;
+  transition: opacity 240ms ease, visibility 0s linear 240ms;
 }
 
 .story-cutscene-loading[data-active] {

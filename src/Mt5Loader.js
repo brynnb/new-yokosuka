@@ -238,6 +238,9 @@ export class Mt5Loader {
 
     supportsAlphaToCoverage() {
         const engine = this.scene?.getEngine?.();
+        const effectiveSamples = this.scene?._effectiveRenderSampleCount
+            ?? engine?.currentSampleCount
+            ?? 1;
         return Boolean(
             this.alphaToCoverage
             // Character hair/eyelash textures (and HD character overlays) carry
@@ -246,7 +249,7 @@ export class Mt5Loader {
             // alpha-test for characters and hardware alpha-to-coverage for world
             // foliage, fences, and props.
             && !this.mirrorCharacterX
-            && (engine?.currentSampleCount || 1) > 1
+            && effectiveSamples > 1
             && typeof engine?.setAlphaToCoverage === "function"
         );
     }

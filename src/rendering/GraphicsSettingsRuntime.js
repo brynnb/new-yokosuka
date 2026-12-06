@@ -45,6 +45,14 @@ export class GraphicsSettingsRuntime {
       this.#applyMipmaps(texture);
       this.#applyTextureFiltering(texture);
     });
+    this.materialObserver = scene.onNewMaterialAddedObservable.add((mat) => {
+      if (!mat || !mat._mt5PreservesAlphaForCoverage) return;
+      const effectiveSamples = this.scene._effectiveRenderSampleCount ?? 1;
+      if (effectiveSamples < 2) {
+        mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST;
+        if (!(mat.alphaCutOff > 0)) mat.alphaCutOff = 0.5;
+      }
+    });
     this.unsubscribe = preferences.subscribe((state) => this.apply(state));
     this.apply(preferences.getState());
   }
@@ -92,6 +100,7 @@ export class GraphicsSettingsRuntime {
   }
 
   #syncAlphaToCoverageFallback(effectiveSamples) {
+    this.scene._effectiveRenderSampleCount = effectiveSamples;
     const allowCoverage = effectiveSamples >= 2;
     const changedFrozen = new Set();
     for (const mat of this.scene.materials) {
@@ -183,6 +192,9 @@ export class GraphicsSettingsRuntime {
     this.unsubscribe?.();
     if (this.textureObserver) {
       this.scene.onNewTextureAddedObservable.remove(this.textureObserver);
+    }
+    if (this.materialObserver) {
+      this.scene.onNewMaterialAddedObservable.remove(this.materialObserver);
     }
     if (this.pipeline) {
       this.pipeline.dispose();

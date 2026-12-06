@@ -131,6 +131,7 @@ export class CutsceneDepthHaze {
     this.depthMode = this.depthRenderer._storeCameraSpaceZ
       ? 0
       : (this.depthRenderer._storeNonLinearDepth ? 1 : 2);
+    const engine = scene.getEngine();
     this.postProcess = new BABYLON.PostProcess(
       "cutscene_depth_haze",
       SHADER_NAME,
@@ -150,9 +151,17 @@ export class CutsceneDepthHaze {
       1,
       camera,
       BABYLON.Texture.BILINEAR_SAMPLINGMODE,
-      scene.getEngine(),
+      engine,
       false,
     );
+    const maxSamples = engine?.getCaps?.()?.maxMSAASamples || 1;
+    const targetSamples = Math.max(
+      1,
+      Math.min(maxSamples, scene._effectiveRenderSampleCount || engine?.currentSampleCount || 1),
+    );
+    if (targetSamples > 1) {
+      this.postProcess.samples = targetSamples;
+    }
     this.applyObserver = this.postProcess.onApplyObservable.add((effect) => {
       effect.setTexture("depthMap", this.depthRenderer.getDepthMap());
       effect.setColor3("hazeColor", BABYLON.Color3.FromArray(this.options.color));
