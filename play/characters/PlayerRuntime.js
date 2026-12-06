@@ -35,7 +35,7 @@ import {
 } from "./PlayerMotionLibrary.js";
 import { PlayerCombatRuntime } from "./PlayerCombatRuntime.js";
 import { createCombatRootMotionApplier } from "../combat/CombatRootMotion.js";
-import { Vector3 } from "@babylonjs/core";
+import { Vector3 } from "../../src/rendering/babylonCore.js";
 
 export class PlayerRuntime {
   constructor({

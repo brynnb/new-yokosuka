@@ -1,4 +1,4 @@
-import * as BABYLON from '@babylonjs/core';
+import * as BABYLON from './rendering/babylonCore.js';
 import { BinaryReader } from './BinaryReader.js';
 import * as Mt5CharacterRig from './Mt5CharacterRig.js';
 import {

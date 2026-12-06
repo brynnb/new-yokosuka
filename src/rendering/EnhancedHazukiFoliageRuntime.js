@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
 import { R2_URL, R2_PREFIX, OFFLINE_MODE } from "../constants.js";
 import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";

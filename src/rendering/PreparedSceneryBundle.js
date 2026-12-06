@@ -1,6 +1,10 @@
-import * as B from "@babylonjs/core";
+import * as B from "./babylonCore.js";
 import { Mt5Loader, Mt5AlphaToCoverageMaterial } from "../Mt5Loader.js";
-import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
+import {
+  bleedTransparentEdgeRgb,
+  buildAlphaAwareMipChain,
+  uploadMipChain,
+} from "../PvrDecoder.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { SceneryTextureArrayMaterial } from "./SceneryTextureArrayMaterial.js";
 import {
@@ -372,7 +376,13 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
     if (textures.has(id)) return textures.get(id);
     const record = manifest.textures[id];
     if (!record) throw new Error("Invalid scenery texture reference");
-    const pixels = readSpan(binary, record.pixels);
+    const rawPixels = readSpan(binary, record.pixels);
+    const pixels = (record.hasAlpha || record.alphaAware)
+      ? bleedTransparentEdgeRgb(rawPixels.slice(), record.width, record.height, {
+          passes: 3,
+          alphaThreshold: record.gradientAlpha ? 8 : 56,
+        })
+      : rawPixels;
     const texture = new B.RawTexture(pixels, record.width, record.height, B.Constants.TEXTUREFORMAT_RGBA,
       scene, record.generateMipMaps, record.invertY, record.samplingMode);
     ownedTextures.push(texture);
@@ -399,7 +409,17 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       record.textures.forEach((id, layer) => {
         const texture = manifest.textures[id];
         if (!texture || texture.width !== record.width || texture.height !== record.height) throw new Error("Invalid scenery array layer");
-        pixels.set(readSpan(binary, texture.pixels), layer * record.width * record.height * 4);
+        const layerOffset = layer * record.width * record.height * 4;
+        const layerBytes = record.width * record.height * 4;
+        pixels.set(readSpan(binary, texture.pixels), layerOffset);
+        if (texture.hasAlpha || texture.alphaAware) {
+          bleedTransparentEdgeRgb(
+            pixels.subarray(layerOffset, layerOffset + layerBytes),
+            record.width,
+            record.height,
+            { passes: 3, alphaThreshold: texture.gradientAlpha ? 8 : 56 },
+          );
+        }
         layerHashes.push(texture.hash || null);
       });
       const texture = new B.RawTexture2DArray(pixels, record.width, record.height, record.textures.length,
@@ -550,6 +570,14 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
                 ? srcPixels
                 : resampleRgbaWrapAware(srcPixels, t.width, t.height, dstW, dstH, group.texRec.wrapU, group.texRec.wrapV);
               packedPixels.set(layerData, layerIdx * layerBytes);
+              if (t.hasAlpha || t.alphaAware || group.isAlphaTest) {
+                bleedTransparentEdgeRgb(
+                  packedPixels.subarray(layerIdx * layerBytes, (layerIdx + 1) * layerBytes),
+                  dstW,
+                  dstH,
+                  { passes: 3, alphaThreshold: t.gradientAlpha ? 8 : 56 },
+                );
+              }
               layerHashes.push(t.hash || null);
             });
             const arrayTex = new B.RawTexture2DArray(
@@ -753,6 +781,7 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
         return mesh;
       } catch (error) { mesh.dispose(false, false); throw error; }
     };
+    let sliceStart = performance.now();
     for (const record of manifest.roots) {
       signal?.throwIfAborted();
       const root = new B.TransformNode(record.name, scene);
@@ -780,14 +809,20 @@ export async function loadSceneryBundle(scene, manifest, binary, {signal} = {}) 
       }
       root._mt7MapEffectDefinition = record.mapEffect;
       installWorldMt7MapEffect(root);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      if (performance.now() - sliceStart >= 16) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
     }
     for (const record of manifest.hierarchies) {
       // Keep native pivots and node-address lookup for AUTH, attachments and
       // seasonal surface selectors. Do not flatten these transforms or batch
       // them again when WorldLoader finishes loading the remaining owners.
       roots.push(...instantiateModelTemplate(scene, record, createMesh, signal));
-      await new Promise(resolve => setTimeout(resolve, 0));
+      if (performance.now() - sliceStart >= 16) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
     }
     signal?.throwIfAborted();
     const templates = new Map(manifest.templates.map(template => [template.model, template]));

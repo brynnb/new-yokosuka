@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { formatControlBinding } from "../settings/GeneralPreferences.js";
 
 export const ITEM_INSPECTION_STATES = Object.freeze({

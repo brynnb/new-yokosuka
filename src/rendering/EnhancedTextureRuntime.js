@@ -1,7 +1,11 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import { R2_URL, R2_PREFIX, OFFLINE_MODE } from "../constants.js";
 import { fetchAssetResponse } from "../AssetCache.js";
-import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
+import {
+  bleedTransparentEdgeRgb,
+  buildAlphaAwareMipChain,
+  uploadMipChain,
+} from "../PvrDecoder.js";
 
 export const ENHANCED_TEXTURE_MANIFEST_SCHEMA = "new-yokosuka-enhanced-textures-v1";
 export const ENHANCED_TEXTURE_MANIFEST_URL = "/textures/hd/manifest.json";
@@ -247,6 +251,12 @@ function createEnhancedBabylonTexture(scene, bitmap, {
     imageData.data.byteOffset,
     imageData.data.byteLength,
   );
+  if (hasAlpha) {
+    bleedTransparentEdgeRgb(pixels, width, height, {
+      passes: 3,
+      alphaThreshold: gradientAlpha ? 8 : 56,
+    });
+  }
   const mipChain = generateMipMaps && alphaAware && hasAlpha
     ? buildAlphaAwareMipChain(pixels, width, height, {
         preserveCoverage: !gradientAlpha && preserveCoverage,
@@ -618,7 +628,14 @@ export class EnhancedTextureRuntime {
             ctx.drawImage(bmp, 0, 0, width, height);
           }
           const img = ctx.getImageData(0, 0, width, height);
-          pixels.set(img.data, i * layerByteSize);
+          const layerOffset = i * layerByteSize;
+          pixels.set(img.data, layerOffset);
+          bleedTransparentEdgeRgb(
+            pixels.subarray(layerOffset, layerOffset + layerByteSize),
+            width,
+            height,
+            { passes: 3, alphaThreshold: 56 },
+          );
           if (i + 1 < record.hdLayers.length && performance.now() - sliceStarted >= MAIN_THREAD_UPLOAD_BUDGET_MS) {
             await yieldToNextFrame();
             sliceStarted = performance.now();
@@ -965,6 +982,17 @@ export class EnhancedTextureRuntime {
       if (material.isDisposed?.() || !this.scene.materials.includes(material)) {
         this.#untrackArrayMaterial(material);
       }
+    }
+    // Drop queued HD texture jobs belonging to materials disposed during a zone transition.
+    if (this.pendingQueue.length > 0) {
+      this.pendingQueue = this.pendingQueue.filter((item) => (
+        item && (!item.material || !item.material.isDisposed?.())
+      ));
+    }
+    if (this.pendingArrayQueue.length > 0) {
+      this.pendingArrayQueue = this.pendingArrayQueue.filter((record) => (
+        record && record.material && !record.material.isDisposed?.()
+      ));
     }
     for (const [cacheKey, entry] of Array.from(this.hdCache.entries())) {
       if (entry.refCount <= 0 && entry.pendingRecords.size === 0) {

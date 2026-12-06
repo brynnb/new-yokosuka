@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { staticBatchSourceForFace } from "../../src/rendering/StaticWorldBatching.js";
 
 export class TrianglePicker {

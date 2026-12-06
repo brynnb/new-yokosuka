@@ -1,4 +1,4 @@
-import { Vector3 } from "@babylonjs/core";
+import { Vector3 } from "../../../../src/rendering/babylonCore.js";
 import type LightProbe from "./LightProbe.ts";
 
 export default class LightProbeGroupCube {

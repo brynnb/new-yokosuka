@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { vertexSkinMatrix } from "../../src/NativeAttachmentSeam.js";
 import { NATIVE_RADIAL_SURFACE_LENGTH_FLOOR } from "../data/native-articulated-surface.web.js";
 import { NATIVE_OSAG_RADIAL_SURFACE_NODE_TYPE } from "./NativeSecondaryMotionProfiles.js";

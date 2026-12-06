@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 export const MAXIMUM_DEPTH_OVERLAY_RANK = 8;
 

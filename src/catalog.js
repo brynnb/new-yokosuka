@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { findInteriorViewpoint } from "./AssetViewerInteriorCamera.js";
 import state from "./state.js";
 import { assetLabel, browserSection, mainViewList, mainViewButton, nestedBrowserSection, refreshBrowserSearch } from "./AssetBrowser.js";

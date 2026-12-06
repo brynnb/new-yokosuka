@@ -1,5 +1,5 @@
 import { runtimeAssetGroup } from "../../src/RuntimeAssets.js";
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import {
   configureMt5TexturePack,

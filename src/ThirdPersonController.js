@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import {
     DEFAULT_THIRD_PERSON_CONTROLLER_OPTIONS,
     actorTurningSince,
@@ -12,6 +12,7 @@ import {
     defaultStepSurfacePredicate,
     defaultTerrainPredicate,
     exponentialResponse,
+    findNativeBoundaryTrap,
     firstPersonMovement,
     firstPersonTurnInput,
     hasCommandModifier,
@@ -801,6 +802,84 @@ export class ThirdPersonController {
         return position;
     }
 
+    setWorldSpawn(position) {
+        this.worldSpawn = position
+            ? new BABYLON.Vector3(position.x, position.y, position.z)
+            : null;
+    }
+
+    isPositionInPlayableBounds(position, referenceSafePoint = this.worldSpawn) {
+        if (!position || ![position.x, position.y, position.z].every(Number.isFinite)) {
+            return false;
+        }
+        if (!this.nativeCollisionPositionClear(position)) return false;
+        if (referenceSafePoint) {
+            const candidates = this.collisionCandidates(
+                position,
+                position,
+                this.options.playerRadius + 0.05,
+            );
+            const trap = findNativeBoundaryTrap(candidates, position, referenceSafePoint);
+            if (trap) return false;
+        }
+        return true;
+    }
+
+    findNearestClearPosition(position, {
+        fallbackPosition = this.worldSpawn,
+        maxRadius = 6,
+    } = {}) {
+        const refSafe = fallbackPosition || this.worldSpawn || null;
+        const validatePoint = (x, z, refY) => {
+            const candidate = this.recoveryCandidateAt(x, z, refY, { constrainHeight: false });
+            if (!candidate) return null;
+            if (refSafe) {
+                const candidates = this.collisionCandidates(
+                    candidate,
+                    candidate,
+                    this.options.playerRadius + 0.05,
+                );
+                if (findNativeBoundaryTrap(candidates, candidate, refSafe)) return null;
+            }
+            return candidate;
+        };
+
+        const searchRings = (center, radii, stepsPerRing) => {
+            if (!center) return null;
+            const direct = validatePoint(center.x, center.z, center.y ?? 0);
+            if (direct) return direct;
+            for (const r of radii) {
+                if (r > maxRadius) continue;
+                for (let i = 0; i < stepsPerRing; i += 1) {
+                    const angle = (i / stepsPerRing) * Math.PI * 2;
+                    const hit = validatePoint(
+                        center.x + Math.cos(angle) * r,
+                        center.z + Math.sin(angle) * r,
+                        center.y ?? 0,
+                    );
+                    if (hit) return hit;
+                }
+            }
+            return null;
+        };
+
+        const nearTarget = searchRings(position, [0.75, 1.5, 2.5, 4.0, 6.0], 12);
+        if (nearTarget) return nearTarget;
+
+        if (fallbackPosition) {
+            const nearSpawn = searchRings(fallbackPosition, [0.75, 1.5, 2.5, 4.0], 8);
+            if (nearSpawn) return nearSpawn;
+            const terrain = this.sampleTerrain(fallbackPosition.x, fallbackPosition.z, fallbackPosition.y ?? 0);
+            return new BABYLON.Vector3(
+                fallbackPosition.x,
+                terrain && Number.isFinite(terrain.height) ? terrain.height : (fallbackPosition.y ?? 0),
+                fallbackPosition.z,
+            );
+        }
+
+        return position;
+    }
+
     recordSafePosition(deltaSeconds = 0, force = false) {
         if (!Array.isArray(this.safePositionHistory)) {
             this.safePositionHistory = [];
@@ -814,7 +893,7 @@ export class ThirdPersonController {
         if (
             this.noClip
             || this.airborne
-            || !this.nativeCollisionPositionClear(position)
+            || !this.isPositionInPlayableBounds(position)
             || !this.recoveryHeadroomClear(position)
         ) return false;
         const previous = this.safePositionHistory.at(-1);
@@ -848,6 +927,7 @@ export class ThirdPersonController {
 
     recoverFromCollision({ fallbackPosition = null, now = performance.now() } = {}) {
         const origin = this.collider.position.clone();
+        const effectiveFallback = fallbackPosition || this.worldSpawn || null;
         const repeated = Number.isFinite(this.lastRecoveryRequestAt)
             && now >= this.lastRecoveryRequestAt
             && now - this.lastRecoveryRequestAt < RECOVERY_REPEAT_WINDOW_MS;
@@ -865,25 +945,48 @@ export class ThirdPersonController {
                 saved.y,
                 { constrainHeight: false },
             );
-            if (!candidate) continue;
+            if (!candidate || !this.isPositionInPlayableBounds(candidate, effectiveFallback)) continue;
             this.applyRecoveryPosition(candidate);
             return { recovered: true, source: "recent-safe" };
         }
 
-        if (fallbackPosition) {
-            const candidate = this.recoveryCandidateAt(
-                fallbackPosition.x,
-                fallbackPosition.z,
-                fallbackPosition.y,
+        if (effectiveFallback) {
+            const direct = this.recoveryCandidateAt(
+                effectiveFallback.x,
+                effectiveFallback.z,
+                effectiveFallback.y,
                 { constrainHeight: false },
             );
-            if (candidate) {
-                this.applyRecoveryPosition(candidate);
+            if (direct) {
+                this.applyRecoveryPosition(direct);
                 return { recovered: true, source: "world-spawn" };
             }
-            // A spawn can be obstructed by current doors/vehicles. Never claim
-            // success by teleporting to a position that failed validation.
-            return { recovered: false, source: "blocked-spawn" };
+            // Search expanding rings around the entrance so a nearby NPC or open
+            // door never causes Unstuck to give up.
+            for (const r of [0.75, 1.5, 2.5, 4.0]) {
+                for (let i = 0; i < 8; i += 1) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const candidate = this.recoveryCandidateAt(
+                        effectiveFallback.x + Math.cos(angle) * r,
+                        effectiveFallback.z + Math.sin(angle) * r,
+                        effectiveFallback.y,
+                        { constrainHeight: false },
+                    );
+                    if (candidate && this.isPositionInPlayableBounds(candidate, effectiveFallback)) {
+                        this.applyRecoveryPosition(candidate);
+                        return { recovered: true, source: "world-spawn-ring" };
+                    }
+                }
+            }
+            // Ultimate hard fallback: place at the area's entrance spawn itself.
+            const terrain = this.sampleTerrain(effectiveFallback.x, effectiveFallback.z, effectiveFallback.y ?? 0);
+            const hardPos = new BABYLON.Vector3(
+                effectiveFallback.x,
+                terrain && Number.isFinite(terrain.height) ? terrain.height : (effectiveFallback.y ?? 0),
+                effectiveFallback.z,
+            );
+            this.applyRecoveryPosition(hardPos);
+            return { recovered: true, source: "world-spawn-fallback" };
         }
 
         return { recovered: false, source: "none" };
@@ -949,18 +1052,36 @@ export class ThirdPersonController {
         // evaluation. Keep collision queries anchored to the current authored
         // position after spawns, warps, and terrain snaps.
         this.collider.computeWorldMatrix(true);
-        this.moveColliderWithCollisions(displacement);
-        let collisionDisplacement = constrainCollisionDisplacement(
-            this.collider.position.subtract(previous),
-            displacement,
-        );
-        if (!nativeCollisionDisplacementAllowed(
-            this.collisionCandidates(previous, previous.add(collisionDisplacement)),
-            previous,
-            collisionDisplacement,
-            this.options.playerRadius,
-        )) {
-            collisionDisplacement.setAll(0);
+        const candidatesBefore = this.collisionCandidates(previous, previous.add(displacement));
+        const boundaryTrap = this.worldSpawn
+            ? findNativeBoundaryTrap(candidatesBefore, previous, this.worldSpawn)
+            : null;
+        let collisionDisplacement;
+        if (boundaryTrap) {
+            const startDistSq = (previous.x - this.worldSpawn.x) ** 2
+                + (previous.z - this.worldSpawn.z) ** 2;
+            const endDistSq = (previous.x + displacement.x - this.worldSpawn.x) ** 2
+                + (previous.z + displacement.z - this.worldSpawn.z) ** 2;
+            if (boundaryTrap.kind === "inside-obstacle" || endDistSq < startDistSq) {
+                collisionDisplacement = displacement.clone();
+            }
+        }
+        if (!collisionDisplacement) {
+            this.moveColliderWithCollisions(displacement);
+            collisionDisplacement = constrainCollisionDisplacement(
+                this.collider.position.subtract(previous),
+                displacement,
+            );
+            if (!nativeCollisionDisplacementAllowed(
+                this.collisionCandidates(previous, previous.add(collisionDisplacement)),
+                previous,
+                collisionDisplacement,
+                this.options.playerRadius,
+                1e-4,
+                { referenceSafePoint: this.worldSpawn },
+            )) {
+                collisionDisplacement.setAll(0);
+            }
         }
         this.collider.position.copyFrom(
             previous.add(collisionDisplacement),
@@ -1198,12 +1319,16 @@ export class ThirdPersonController {
         const keyboardForward = inputSnapshot
             ? movementInput.y > this.options.touchDeadZone
             : keyboardForwardActive(movementKeys);
+        const touchStickActive = (
+            !movementLocked
+            && this.touchInput.magnitude > 0
+        );
         const backpedaling = (
             !keyboardForward
             && (
                 (
                     touchActive
-                    && this.firstPerson
+                    && (!touchStickActive || this.firstPerson)
                     && movementInput.y < -this.options.touchDeadZone
                 )
                 || (

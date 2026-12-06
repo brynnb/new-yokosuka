@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 // Vanguard renders one 20,000,000-unit plane with Godot's large-world
 // precision. A triangle that large jitters in WebGL, so use a camera-following
@@ -411,6 +411,20 @@ export function createGlobalWater(
     )
     : null;
   const depthMap = depthRenderer?.getDepthMap?.() || null;
+  let lastDepthWidth = 0;
+  let lastDepthHeight = 0;
+  const syncHalfResDepthSize = () => {
+    if (!depthMap || existingDepthRenderer) return;
+    const rw = scene.getEngine().getRenderWidth();
+    const rh = scene.getEngine().getRenderHeight();
+    const tw = Math.max(256, Math.round(rw * 0.5));
+    const th = Math.max(144, Math.round(rh * 0.5));
+    if (tw !== lastDepthWidth || th !== lastDepthHeight) {
+      lastDepthWidth = tw;
+      lastDepthHeight = th;
+      depthMap.resize({ width: tw, height: th });
+    }
+  };
   if (depthMap) {
     // Packed RGBA depth cannot be interpolated safely. Float depth can, and
     // bilinear filtering removes the crawling one-pixel stair steps seen at
@@ -420,6 +434,42 @@ export function createGlobalWater(
         ? BABYLON.Texture.NEAREST_SAMPLINGMODE
         : BABYLON.Texture.BILINEAR_SAMPLINGMODE,
     );
+    // Shoreline contact foam only needs half-res depth of static meshes whose
+    // bounds span near the waterline — skipping NPCs, sky, and high/inland
+    // geometry cuts depth-pass pixels 4x and draw calls by ~80%.
+    if (!existingDepthRenderer) {
+      syncHalfResDepthSize();
+      const shorelineMeshes = [];
+      for (const m of scene.meshes) {
+        if (
+          !m
+          || m === waterMesh
+          || !m.isVisible
+          || !m.isEnabled?.()
+          || m._isSkyDome
+          || m.infiniteDistance
+          || m.skeleton
+          || m.metadata?.scheduledActor
+          || m.metadata?.nativeCollision === true
+          || typeof m.getTotalVertices !== "function"
+          || m.getTotalVertices() < 3
+        ) {
+          continue;
+        }
+        const mat = m.material;
+        if (mat && mat.needAlphaBlending?.() && !mat._mt5PreservesAlphaForCoverage) continue;
+        const bi = m.getBoundingInfo?.();
+        const bb = bi?.boundingBox;
+        const bs = bi?.boundingSphere;
+        if (!bb || !bs || bs.radiusWorld < 1.2) continue;
+        if (bb.minimumWorld.y <= height + 1.5 && bb.maximumWorld.y >= height - 12.0) {
+          shorelineMeshes.push(m);
+        }
+      }
+      if (shorelineMeshes.length > 0) {
+        depthMap.renderList = shorelineMeshes;
+      }
+    }
     material.setTexture("sceneDepthTexture", depthMap);
     material.setFloat("depthIsPacked", depthRenderer.isPacked ? 1 : 0);
     material.setFloat(
@@ -441,6 +491,7 @@ export function createGlobalWater(
   const renderObserver = scene.onBeforeRenderObservable.add(() => {
     elapsedTime += scene.getEngine().getDeltaTime() / 1000;
     material.setFloat("iGlobalTime", elapsedTime);
+    syncHalfResDepthSize();
     const cameraPosition = scene.activeCamera?.globalPosition;
     if (cameraPosition) {
       waterMesh.position.x = Math.round(

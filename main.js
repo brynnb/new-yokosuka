@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./src/rendering/babylonCore.js";
 import { createSceneLoaders } from "./src/rendering/SceneResources.js";
 import { AssetViewerEnvironment } from "./src/AssetViewerEnvironment.js";
 import { GraphicsSettingsRuntime } from "./src/rendering/GraphicsSettingsRuntime.js";

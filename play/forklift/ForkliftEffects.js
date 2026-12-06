@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 const MAX_TIRE_MARK_STRIPS = 24000;
 const TIRE_MARK_TRIM_COUNT = 60;

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import { NATIVE_CLOTH_SOLVER_PROFILE } from "../data/native-cloth-profiles.web.js";
 import { nativeClothCharacterProfile } from "./NativeClothProfiles.js";

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import {
   YOU_ARCADE_BACKLIT_SIGNS,
   YOU_ARCADE_DIGITAL_DISPLAYS,

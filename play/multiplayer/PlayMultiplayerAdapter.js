@@ -187,7 +187,7 @@ export class PlayMultiplayerAdapter {
     };
   }
 
-  recoverFromCollision() {
+  recoverFromCollision({ enforceCooldown = false } = {}) {
     const controller = this.playerRuntime.controller;
     if (!controller || !this.worldRuntime.ready || this.worldRuntime.switching) {
       return { recovered: false, message: "The world is still loading." };
@@ -195,20 +195,32 @@ export class PlayMultiplayerAdapter {
     if (this.forkliftAssembly.mode.driving) {
       return {
         recovered: false,
-        message: "Exit the forklift before using /stuck.",
+        message: "Exit the forklift before using Unstuck.",
+      };
+    }
+    const now = performance.now();
+    if (enforceCooldown && this.lastUnstuckAt && now - this.lastUnstuckAt < 5000) {
+      const remaining = Math.ceil((5000 - (now - this.lastUnstuckAt)) / 1000);
+      return {
+        recovered: false,
+        message: `Unstuck is ready again in ${remaining}s.`,
       };
     }
     const result = controller.recoverFromCollision({
       fallbackPosition: this.worldRuntime.spawn,
+      now,
     });
     if (result.recovered) {
+      this.lastUnstuckAt = now;
       this.multiplayerRuntime.markPresenceDirty();
       this.multiplayerRuntime.publishPresence(true);
     }
     const messages = {
-      "recent-safe": "Moved you back to an earlier clear position. Still stuck? Use /stuck again to return to this area's entrance.",
+      "recent-safe": "Moved you back to an earlier clear spot. Still stuck? Use Unstuck again to return to this area's entrance.",
       "world-spawn": "Moved you back to this area's entrance.",
-      "blocked-spawn": "This area's entrance is obstructed or has no safe ground. Please try /stuck again in a moment.",
+      "world-spawn-ring": "Moved you to a clear spot near this area's entrance.",
+      "world-spawn-fallback": "Moved you back to this area's entrance.",
+      "blocked-spawn": "This area's entrance is obstructed. Please try Unstuck again in a moment.",
     };
     return { ...result, message: messages[result.source] };
   }

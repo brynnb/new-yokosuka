@@ -326,6 +326,10 @@ export class PlayWorldLifecycle {
       this.lightDebugger.show();
     }
     this.arcade.audioControls.setWorld(this.worldRuntime.activeWorld.id);
+    if (typeof document !== "undefined") {
+      const worldLabel = this.worldRuntime.activeWorld?.label;
+      document.title = worldLabel ? `${worldLabel} — New Yokosuka` : "Play — New Yokosuka";
+    }
     this.audio.musicControls.setWorld(
       this.worldRuntime.activeWorld.cutsceneOnly
         || this.worldRuntime.activeWorld.id === this.worlds.arcade.id
@@ -342,10 +346,21 @@ export class PlayWorldLifecycle {
   resetPlayer(position = this.worldRuntime.spawn, yaw = this.worldRuntime.spawnYaw, {
     persist = true,
     snapToTerrain = true,
+    validateSpawn = true,
   } = {}) {
     const controller = this.getController();
     if (!controller) return;
-    this.playerRuntime.reset(position, yaw, { persist: false, snapToTerrain });
+    controller.setWorldSpawn?.(this.worldRuntime.spawn);
+    const resolvedPosition = (
+      snapToTerrain
+      && validateSpawn
+      && typeof controller.findNearestClearPosition === "function"
+    )
+      ? controller.findNearestClearPosition(position, {
+          fallbackPosition: this.worldRuntime.spawn,
+        })
+      : position;
+    this.playerRuntime.reset(resolvedPosition, yaw, { persist: false, snapToTerrain });
     this.travelTransitions.resetBoundary(
       this.worldRuntime.activeWorld.id,
       controller.collider.position,
@@ -394,6 +409,21 @@ export class PlayWorldLifecycle {
 
   persistPlayerLocation() {
     if (!this.persistentPlayerWorld(this.worldRuntime.activeWorld)) return false;
+    const controller = this.getController();
+    if (
+      controller
+      && !this.forkliftAssembly?.mode?.driving
+      && (
+        controller.noClip
+        || controller.airborne
+        || (
+          typeof controller.isPositionInPlayableBounds === "function"
+          && !controller.isPositionInPlayableBounds(controller.collider.position)
+        )
+      )
+    ) {
+      return false;
+    }
     this.multiplayerRuntime.markPresenceDirty();
     return this.multiplayerRuntime.publishPresence(true);
   }

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { rowMultiply, rowRotationX, rowRotationY, rowRotationZ } from "./Mt5Transform.js";
 
 export function nativeHandAttachmentMatrix(attachment, rotationRaw) {

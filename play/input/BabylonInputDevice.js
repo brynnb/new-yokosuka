@@ -1,7 +1,7 @@
 import {
   DeviceSourceManager,
   DeviceType,
-} from "@babylonjs/core";
+} from "../../src/rendering/babylonCore.js";
 
 function isEditableTarget(target) {
   return ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(

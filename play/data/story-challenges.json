@@ -1,68 +1,1191 @@
 {
   "schema": "new-yokosuka-story-challenges-v1",
-  "buttonCodes": ["A","B","X","Left","Right","Up","Down"],
+  "buttonCodes": [
+    "A",
+    "B",
+    "X",
+    "Left",
+    "Right",
+    "Up",
+    "Down"
+  ],
   "challenges": [
-    {"id":"s1.d000.enoki-street","label":"Dodge and counter Enoki and Nagashima","provenance":"D000 DEQB clean prompt calls 0x95bda, 0x961ba, 0x968c2; on a miss 0x95d8c, 0x96324, 0x96a8c. Each recovery returns to the original success path or resolves the failed ending. Worker 0x91b58 uses row words 2+3 for input (16+4 at 30 Hz, rounded to 667 milliseconds).","steps":[{"buttons":["Left"],"recoveryButton":"Left","windowMs":667},{"buttons":["A"],"recoveryButton":"A","windowMs":667},{"buttons":["B"],"recoveryButton":"A","windowMs":667}]},
-    {"id":"s1.mfsy.mai-alley.first","label":"Dodge to the left","buttons":["Left"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.mfsy.mai-alley.second","label":"Evade the attack","buttons":["A"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.mfsy.mai-alley.second-retry","label":"Try to evade again","buttons":["A"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.mfsy.mai-alley.final","label":"Dodge to the left","buttons":["Left"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.mfsy.mai-alley.final-retry","label":"Dodge to the left again","buttons":["Left"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.mfsy.mai-alley.final-last","label":"Make the last dodge","buttons":["Left"],"windowMs":800,"provenance":"E1036 command table and original shared input helper: (20+4)/30 seconds."},
-    {"id":"s1.d000.drunkard.front","label":"Dodge the drunkard","buttons":["A"],"windowMs":600,"provenance":"Original E1005 control record, 30 ticks per second."},
-    {"id":"s1.d000.drunkard.grapple","label":"Break free","buttons":["B"],"windowMs":600,"provenance":"Original E1005 control record, 30 ticks per second."},
-    {"id":"s1.d000.drunkard.rear","label":"Dodge the bottle","buttons":["Left"],"windowMs":667,"provenance":"Original E1005 control record, 30 ticks per second."},
-    {"id":"s1.ju00.football","label":"Catch the football","buttons":["A"],"windowMs":2000,"provenance":"The walkthrough identifies the A-button catch; the two-second window is an authored approximation."},
-    {"id":"s1.mend.chai-last-attack","label":"Chai's last attack — counter","buttons":["Down","A","A","B"],"windowMs":2000,"provenance":"GameSpot p65 original Down,A,A,B order after separately won final battle. Original short attack/water-fall films; held source poses, generic two-second windows and fresh retries are authored, not native QTE-controller reconstruction."},
-    {"id":"s1.mend.swallow-flip","label":"Learn the Swallow Flip","kind":"training"},
-    {"id":"s1.mfbt.terry-finisher","label":"Stop Terry's final attack — kick","buttons":["A"],"windowMs":2000,"provenance":"GameSpot p65 requires A after the70-man victory. Original TERY outcome motions; frozen source poses, two-second window and retry are authored adaptations. Film completion cannot win."},
-    {"id":"s1.mfbt.terry-pipe","label":"Protect Gui Zhang — dodge Terry's pipe","buttons":["Right"],"windowMs":2000,"provenance":"GameSpot guide p64 directional Right. Original KISY rescue motions supply presentation; generic two-second input window is an authored adaptation."},
-    {"id":"s1.mfsy.tornado-kick","label":"Learn the Tornado Kick","kind":"training"},
-    {"id":"s1.nbik.nozomi-ride","label":"Reach the harbor","kind":"driving"},
-    {"id":"s1.mfsy.workday-five-afternoon","label":"Afternoon cargo — finish the final five deliveries","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":5,"durationSeconds":1800}},
-    {"id":"s1.mfsy.sailor-chase.left","label":"Follow the sailors — left","buttons":["Left"],"windowMs":2000},
-    {"id":"s1.mfsy.sailor-chase.right","label":"Follow the sailors — right","buttons":["Right"],"windowMs":2000},
-    {"id":"s1.mfsy.sailor-chase.a","label":"Clear the obstacle","buttons":["A"],"windowMs":2000},
-    {"id":"s1.mfsy.sailor-chase.b","label":"Avoid the obstruction","buttons":["B"],"windowMs":2000},
-    {"id":"s1.mfsy.workday-five-morning","label":"Morning cargo — Warehouse No. 8 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":5,"durationSeconds":1800}},
-    {"id":"s1.mfsy.goro-trap.b","label":"Escape the Mad Angels' trap","buttons":["B"],"windowMs":2000},
-    {"id":"s1.mfsy.goro-trap.a","label":"Escape the Mad Angels' trap","buttons":["A"],"windowMs":2000},
-    {"id":"s1.mfsy.goro-trap.finisher","label":"Get past the last two attackers","buttons":["Left","Down","A"],"windowMs":2000},
-    {"id":"s1.mfsy.workday-four-afternoon","label":"Afternoon cargo — Warehouse No. 15 to No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-four-morning","label":"Morning cargo — Warehouse No. 15 to No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.biker-chase.left","label":"Follow the bike — left","buttons":["Left"],"windowMs":2000},
-    {"id":"s1.mfsy.biker-chase.right","label":"Follow the bike — right","buttons":["Right"],"windowMs":2000},
-    {"id":"s1.mfsy.biker-chase.a","label":"Clear the obstacle","buttons":["A"],"windowMs":2000},
-    {"id":"s1.mfsy.workday-three-morning","label":"Morning cargo — Warehouse No. 11 to No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-three-afternoon","label":"Afternoon cargo — Warehouse No. 11 to No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-two-morning","label":"Morning cargo — Warehouse No. 3 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-two-afternoon","label":"Afternoon cargo — Warehouse No. 3 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":4,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-one-afternoon","label":"Afternoon cargo — Warehouse No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":5,"durationSeconds":1800}},
-    {"id":"s1.mfsy.workday-one-morning","label":"Morning cargo — Warehouse No. 18 dispatch","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":5,"durationSeconds":1800}},
-    {"id":"s1.ma00.morning-race","label":"Morning forklift race","kind":"race","race":{"worldId":"ma00race","vehicle":[66,0,105,1.5707963267948966],"durationSeconds":1800}},
-    {"id":"s1.mfsy.chicken-race","label":"Protect Shozo — chicken race","buttons":["A","Down","Left","Right"],"windowMs":2000,"scoring":{"successAt":2,"partialAt":1}},
-    {"id":"s1.mfsy.forklift-training","label":"Forklift training — loading area","kind":"delivery","delivery":{"worldId":"mfsy","vehicle":[-15.821,0,118.673,1.3021669961391247],"pickup":[-11.964,0.6,119.735],"dropMin":[-3.323,-0.2,120.889],"dropMax":[-1.323,2,123.889],"count":3,"durationSeconds":900}},
-    {"id":"s1.d000.jimmy-chase.left","label":"Catch Jimmy — turn left","buttons":["Left"],"windowMs":2000},
-    {"id":"s1.d000.jimmy-chase.right","label":"Catch Jimmy — turn right","buttons":["Right"],"windowMs":2000},
-    {"id":"s1.d000.jimmy-chase.a","label":"Catch Jimmy — clear the obstacle","buttons":["A"],"windowMs":2000},
-    {"id":"s1.ms08.save-mirror","label":"Save the Phoenix Mirror","buttons":["Left"],"windowMs":2000},
-    {"id":"s1.mksg.patrols","label":"Reach Old Warehouse No. 8 unseen","kind":"navigation"},
-    {"id":"s1.mfsy.old-district-flashlight","label":"Catch the flashlight quietly","buttons":["Right"],"windowMs":1000,"ignoreWrongButtons":true},
-    {"id":"s1.mfsy.goro","label":"Stop the blackmailers","buttons":["Left","A","B"],"windowMs":2000},
-    {"id":"s1.jd00.gao-ball","label":"Kick the ball — save Gao Wen","buttons":["A"],"windowMs":2000},
-    {"id":"s1.heartbeats.alley.defend","label":"Defend yourself","buttons":["B"],"windowMs":2000},
-    {"id":"s1.heartbeats.alley.finish","label":"Defend yourself","buttons":["A"],"windowMs":2000},
-    {"id":"s1.heartbeats.bar","label":"Defend yourself","buttons":["B","A","B","A"],"windowMs":2000},
-    {"id":"s1.tatq.charlie","label":"Defend yourself","buttons":["Left","A"],"windowMs":2000},
-    {"id":"s1.jhd0.pit-blow","label":"Learn Pit Blow","kind":"training"},
-    {"id":"s1.d000.double-blow","label":"Learn Double Blow","kind":"training"},
-    {"id":"s1.mfsy.swallow-dive","label":"Learn Swallow Dive","kind":"training"},
-    {"id":"s1.mfsy.shadow-step","label":"Learn Shadow Step","kind":"training"},
-    {"id":"s1.mfsy.shadow-blade","label":"Learn Shadow Blade","kind":"training"},
-    {"id":"s1.mfsy.cross-charge","label":"Learn Cross Charge","kind":"training"},
-    {"id":"s2.ar02.wong-chase.qte","label":"Catch Wong — chase through Worker's Pier","buttons":["Left","Right","A"],"windowMs":2500},
-    {"id":"s2.d2.wharf-chase.qte","label":"Dodge the Beverly Hills Wharf ambush","buttons":["Right","Down","B"],"windowMs":2500},
-    {"id":"s2.d3.yellow-head-rooftop.qte","label":"Yellow Head Rooftop — counter Dou Niu","buttons":["Up","A","B","A"],"windowMs":2500}
+    {
+      "id": "s1.d000.enoki-street",
+      "label": "Dodge and counter Enoki and Nagashima",
+      "provenance": "D000 DEQB clean prompt calls 0x95bda, 0x961ba, 0x968c2; on a miss 0x95d8c, 0x96324, 0x96a8c. Each recovery returns to the original success path or resolves the failed ending. Worker 0x91b58 uses row words 2+3 for input (16+4 at 30 Hz, rounded to 667 milliseconds).",
+      "steps": [
+        {
+          "buttons": [
+            "Left"
+          ],
+          "recoveryButton": "Left",
+          "windowMs": 667
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "recoveryButton": "A",
+          "windowMs": 667
+        },
+        {
+          "buttons": [
+            "B"
+          ],
+          "recoveryButton": "A",
+          "windowMs": 667
+        }
+      ]
+    },
+    {
+      "id": "s1.mfsy.mai-alley.first",
+      "label": "Dodge to the left",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.mfsy.mai-alley.second",
+      "label": "Evade the attack",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.mfsy.mai-alley.second-retry",
+      "label": "Try to evade again",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.mfsy.mai-alley.final",
+      "label": "Dodge to the left",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.mfsy.mai-alley.final-retry",
+      "label": "Dodge to the left again",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.mfsy.mai-alley.final-last",
+      "label": "Make the last dodge",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 800,
+      "provenance": "E1036 command table and original shared input helper: (20+4)/30 seconds."
+    },
+    {
+      "id": "s1.d000.drunkard.front",
+      "label": "Dodge the drunkard",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 600,
+      "provenance": "Original E1005 control record, 30 ticks per second."
+    },
+    {
+      "id": "s1.d000.drunkard.grapple",
+      "label": "Break free",
+      "buttons": [
+        "B"
+      ],
+      "windowMs": 600,
+      "provenance": "Original E1005 control record, 30 ticks per second."
+    },
+    {
+      "id": "s1.d000.drunkard.rear",
+      "label": "Dodge the bottle",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 667,
+      "provenance": "Original E1005 control record, 30 ticks per second."
+    },
+    {
+      "id": "s1.ju00.football",
+      "label": "Catch the football",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000,
+      "provenance": "The walkthrough identifies the A-button catch; the two-second window is an authored approximation."
+    },
+    {
+      "id": "s1.mend.chai-last-attack",
+      "label": "Chai's last attack — counter",
+      "buttons": [
+        "Down",
+        "A",
+        "A",
+        "B"
+      ],
+      "windowMs": 2000,
+      "provenance": "GameSpot p65 original Down,A,A,B order after separately won final battle. Original short attack/water-fall films; held source poses, generic two-second windows and fresh retries are authored, not native QTE-controller reconstruction."
+    },
+    {
+      "id": "s1.mend.swallow-flip",
+      "label": "Learn the Swallow Flip",
+      "kind": "training"
+    },
+    {
+      "id": "s1.mfbt.terry-finisher",
+      "label": "Stop Terry's final attack — kick",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000,
+      "provenance": "GameSpot p65 requires A after the70-man victory. Original TERY outcome motions; frozen source poses, two-second window and retry are authored adaptations. Film completion cannot win."
+    },
+    {
+      "id": "s1.mfbt.terry-pipe",
+      "label": "Protect Gui Zhang — dodge Terry's pipe",
+      "buttons": [
+        "Right"
+      ],
+      "windowMs": 2000,
+      "provenance": "GameSpot guide p64 directional Right. Original KISY rescue motions supply presentation; generic two-second input window is an authored adaptation."
+    },
+    {
+      "id": "s1.mfsy.tornado-kick",
+      "label": "Learn the Tornado Kick",
+      "kind": "training"
+    },
+    {
+      "id": "s1.nbik.nozomi-ride",
+      "label": "Reach the harbor",
+      "kind": "driving"
+    },
+    {
+      "id": "s1.mfsy.workday-five-afternoon",
+      "label": "Afternoon cargo — finish the final five deliveries",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          -0.5,
+          -0.2,
+          135.5
+        ],
+        "dropMax": [
+          4.5,
+          2.2,
+          140.5
+        ],
+        "dropLabel": "Warehouse No. 8",
+        "crateStyle": "standard",
+        "legs": [
+          {
+            "pickup": [
+              -11.964,
+              0.6,
+              119.735
+            ],
+            "pickupLabel": "Cargo Yard",
+            "dropMin": [
+              -0.5,
+              -0.2,
+              135.5
+            ],
+            "dropMax": [
+              4.5,
+              2.2,
+              140.5
+            ],
+            "dropLabel": "Warehouse No. 8",
+            "crateStyle": "standard",
+            "waypoints": [
+              [
+                -12,
+                120
+              ],
+              [
+                -4,
+                130
+              ],
+              [
+                2,
+                138
+              ]
+            ]
+          },
+          {
+            "pickup": [
+              -4,
+              0.6,
+              130
+            ],
+            "pickupLabel": "Warehouse No. 8 (Red Crate)",
+            "dropMin": [
+              93.5,
+              -0.2,
+              55.5
+            ],
+            "dropMax": [
+              98.5,
+              2.2,
+              60.5
+            ],
+            "dropLabel": "Warehouse No. 18",
+            "crateStyle": "red-marked",
+            "waypoints": [
+              [
+                -4,
+                130
+              ],
+              [
+                8,
+                112
+              ],
+              [
+                35,
+                105
+              ],
+              [
+                63,
+                106
+              ],
+              [
+                96,
+                107
+              ],
+              [
+                114,
+                82
+              ],
+              [
+                96,
+                58
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.sailor-chase.left",
+      "label": "Follow the sailors — left",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.sailor-chase.right",
+      "label": "Follow the sailors — right",
+      "buttons": [
+        "Right"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.sailor-chase.a",
+      "label": "Clear the obstacle",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.sailor-chase.b",
+      "label": "Avoid the obstruction",
+      "buttons": [
+        "B"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.workday-five-morning",
+      "label": "Morning cargo — Warehouse No. 8 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          -0.5,
+          -0.2,
+          135.5
+        ],
+        "dropMax": [
+          4.5,
+          2.2,
+          140.5
+        ],
+        "dropLabel": "Warehouse No. 8",
+        "crateStyle": "standard",
+        "legs": [
+          {
+            "pickup": [
+              -11.964,
+              0.6,
+              119.735
+            ],
+            "pickupLabel": "Cargo Yard",
+            "dropMin": [
+              -0.5,
+              -0.2,
+              135.5
+            ],
+            "dropMax": [
+              4.5,
+              2.2,
+              140.5
+            ],
+            "dropLabel": "Warehouse No. 8",
+            "crateStyle": "standard",
+            "waypoints": [
+              [
+                -12,
+                120
+              ],
+              [
+                -4,
+                130
+              ],
+              [
+                2,
+                138
+              ]
+            ]
+          },
+          {
+            "pickup": [
+              -4,
+              0.6,
+              130
+            ],
+            "pickupLabel": "Warehouse No. 8 (Red Crate)",
+            "dropMin": [
+              93.5,
+              -0.2,
+              55.5
+            ],
+            "dropMax": [
+              98.5,
+              2.2,
+              60.5
+            ],
+            "dropLabel": "Warehouse No. 18",
+            "crateStyle": "red-marked",
+            "waypoints": [
+              [
+                -4,
+                130
+              ],
+              [
+                8,
+                112
+              ],
+              [
+                35,
+                105
+              ],
+              [
+                63,
+                106
+              ],
+              [
+                96,
+                107
+              ],
+              [
+                114,
+                82
+              ],
+              [
+                96,
+                58
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.goro-trap.b",
+      "label": "Escape the Mad Angels' trap",
+      "buttons": [
+        "B"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.goro-trap.a",
+      "label": "Escape the Mad Angels' trap",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.goro-trap.finisher",
+      "label": "Get past the last two attackers",
+      "buttons": [
+        "Left",
+        "Down",
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.workday-four-afternoon",
+      "label": "Afternoon cargo — Warehouse No. 15 to No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -58.5,
+          0,
+          59.5,
+          0.7853981633974483
+        ],
+        "pickup": [
+          -56,
+          0.6,
+          62
+        ],
+        "pickupLabel": "Warehouse No. 15",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -56,
+            62
+          ],
+          [
+            -34,
+            74
+          ],
+          [
+            -8,
+            80
+          ],
+          [
+            30,
+            65
+          ],
+          [
+            62,
+            50
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-four-morning",
+      "label": "Morning cargo — Warehouse No. 15 to No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -58.5,
+          0,
+          59.5,
+          0.7853981633974483
+        ],
+        "pickup": [
+          -56,
+          0.6,
+          62
+        ],
+        "pickupLabel": "Warehouse No. 15",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -56,
+            62
+          ],
+          [
+            -34,
+            74
+          ],
+          [
+            -8,
+            80
+          ],
+          [
+            30,
+            65
+          ],
+          [
+            62,
+            50
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.biker-chase.left",
+      "label": "Follow the bike — left",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.biker-chase.right",
+      "label": "Follow the bike — right",
+      "buttons": [
+        "Right"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.biker-chase.a",
+      "label": "Clear the obstacle",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mfsy.workday-three-morning",
+      "label": "Morning cargo — Warehouse No. 11 to No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -45.207,
+          0,
+          97.621,
+          0.7853981633974483
+        ],
+        "pickup": [
+          -42,
+          0.6,
+          98
+        ],
+        "pickupLabel": "Warehouse No. 11",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -42,
+            98
+          ],
+          [
+            -8,
+            80
+          ],
+          [
+            30,
+            65
+          ],
+          [
+            62,
+            50
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-three-afternoon",
+      "label": "Afternoon cargo — Warehouse No. 11 to No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -45.207,
+          0,
+          97.621,
+          0.7853981633974483
+        ],
+        "pickup": [
+          -42,
+          0.6,
+          98
+        ],
+        "pickupLabel": "Warehouse No. 11",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -42,
+            98
+          ],
+          [
+            -8,
+            80
+          ],
+          [
+            30,
+            65
+          ],
+          [
+            62,
+            50
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-two-morning",
+      "label": "Morning cargo — Warehouse No. 3 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          7.5,
+          -0.2,
+          109.5
+        ],
+        "dropMax": [
+          12.5,
+          2.2,
+          114.5
+        ],
+        "dropLabel": "Warehouse No. 3",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -12,
+            120
+          ],
+          [
+            0,
+            116
+          ],
+          [
+            10,
+            112
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-two-afternoon",
+      "label": "Afternoon cargo — Warehouse No. 3 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          7.5,
+          -0.2,
+          109.5
+        ],
+        "dropMax": [
+          12.5,
+          2.2,
+          114.5
+        ],
+        "dropLabel": "Warehouse No. 3",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -12,
+            120
+          ],
+          [
+            0,
+            116
+          ],
+          [
+            10,
+            112
+          ]
+        ],
+        "count": 4,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-one-afternoon",
+      "label": "Afternoon cargo — Warehouse No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -12,
+            120
+          ],
+          [
+            8,
+            112
+          ],
+          [
+            35,
+            105
+          ],
+          [
+            63,
+            106
+          ],
+          [
+            96,
+            107
+          ],
+          [
+            114,
+            82
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 5,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.workday-one-morning",
+      "label": "Morning cargo — Warehouse No. 18 dispatch",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Cargo Yard",
+        "dropMin": [
+          93.5,
+          -0.2,
+          55.5
+        ],
+        "dropMax": [
+          98.5,
+          2.2,
+          60.5
+        ],
+        "dropLabel": "Warehouse No. 18",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -12,
+            120
+          ],
+          [
+            8,
+            112
+          ],
+          [
+            35,
+            105
+          ],
+          [
+            63,
+            106
+          ],
+          [
+            96,
+            107
+          ],
+          [
+            114,
+            82
+          ],
+          [
+            96,
+            58
+          ]
+        ],
+        "count": 5,
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.ma00.morning-race",
+      "label": "Morning forklift race",
+      "kind": "race",
+      "race": {
+        "worldId": "ma00race",
+        "vehicle": [
+          66,
+          0,
+          105,
+          1.5707963267948966
+        ],
+        "durationSeconds": 1800
+      }
+    },
+    {
+      "id": "s1.mfsy.chicken-race",
+      "label": "Protect Shozo — chicken race",
+      "buttons": [
+        "A",
+        "Down",
+        "Left",
+        "Right"
+      ],
+      "windowMs": 2000,
+      "scoring": {
+        "successAt": 2,
+        "partialAt": 1
+      }
+    },
+    {
+      "id": "s1.mfsy.forklift-training",
+      "label": "Forklift training — loading area",
+      "kind": "delivery",
+      "delivery": {
+        "worldId": "mfsy",
+        "vehicle": [
+          -15.821,
+          0,
+          118.673,
+          1.3021669961391247
+        ],
+        "pickup": [
+          -11.964,
+          0.6,
+          119.735
+        ],
+        "pickupLabel": "Loading Area",
+        "dropMin": [
+          -3.323,
+          -0.2,
+          120.889
+        ],
+        "dropMax": [
+          -1.323,
+          2,
+          123.889
+        ],
+        "dropLabel": "Practice Bay",
+        "crateStyle": "standard",
+        "waypoints": [
+          [
+            -12,
+            120
+          ],
+          [
+            -2.3,
+            122.4
+          ]
+        ],
+        "count": 3,
+        "durationSeconds": 900
+      }
+    },
+    {
+      "id": "s1.d000.jimmy-chase.left",
+      "label": "Catch Jimmy — turn left",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.d000.jimmy-chase.right",
+      "label": "Catch Jimmy — turn right",
+      "buttons": [
+        "Right"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.d000.jimmy-chase.a",
+      "label": "Catch Jimmy — clear the obstacle",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.ms08.save-mirror",
+      "label": "Save the Phoenix Mirror",
+      "buttons": [
+        "Left"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.mksg.patrols",
+      "label": "Reach Old Warehouse No. 8 unseen",
+      "kind": "navigation"
+    },
+    {
+      "id": "s1.mfsy.old-district-flashlight",
+      "label": "Catch the flashlight quietly",
+      "buttons": [
+        "Right"
+      ],
+      "windowMs": 1000,
+      "ignoreWrongButtons": true
+    },
+    {
+      "id": "s1.mfsy.goro",
+      "label": "Stop the blackmailers",
+      "buttons": [
+        "Left",
+        "A",
+        "B"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.jd00.gao-ball",
+      "label": "Kick the ball — save Gao Wen",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.heartbeats.alley.defend",
+      "label": "Defend yourself",
+      "buttons": [
+        "B"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.heartbeats.alley.finish",
+      "label": "Defend yourself",
+      "buttons": [
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.heartbeats.bar",
+      "label": "Defend yourself",
+      "buttons": [
+        "B",
+        "A",
+        "B",
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.tatq.charlie",
+      "label": "Defend yourself",
+      "buttons": [
+        "Left",
+        "A"
+      ],
+      "windowMs": 2000
+    },
+    {
+      "id": "s1.jhd0.pit-blow",
+      "label": "Learn Pit Blow",
+      "kind": "training"
+    },
+    {
+      "id": "s1.d000.double-blow",
+      "label": "Learn Double Blow",
+      "kind": "training"
+    },
+    {
+      "id": "s1.mfsy.swallow-dive",
+      "label": "Learn Swallow Dive",
+      "kind": "training"
+    },
+    {
+      "id": "s1.mfsy.shadow-step",
+      "label": "Learn Shadow Step",
+      "kind": "training"
+    },
+    {
+      "id": "s1.mfsy.shadow-blade",
+      "label": "Learn Shadow Blade",
+      "kind": "training"
+    },
+    {
+      "id": "s1.mfsy.cross-charge",
+      "label": "Learn Cross Charge",
+      "kind": "training"
+    },
+    {
+      "id": "s2.ar02.wong-chase.qte",
+      "label": "Catch Wong — chase through Worker's Pier",
+      "buttons": [
+        "Left",
+        "Right",
+        "A"
+      ],
+      "windowMs": 2500
+    },
+    {
+      "id": "s2.d2.wharf-chase.qte",
+      "label": "Dodge the Beverly Hills Wharf ambush",
+      "buttons": [
+        "Right",
+        "Down",
+        "B"
+      ],
+      "windowMs": 2500
+    },
+    {
+      "id": "s2.d3.yellow-head-rooftop.qte",
+      "label": "Yellow Head Rooftop — counter Dou Niu",
+      "buttons": [
+        "Up",
+        "A",
+        "B",
+        "A"
+      ],
+      "windowMs": 2500
+    }
   ],
   "source": "Original winning button orders corroborated by https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Two-second windows and restart on a missed input are authored adaptations."
 }

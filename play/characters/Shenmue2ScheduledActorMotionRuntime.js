@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import {
   SHENMUE2_AREA_MOTION_BANK_FILES,
   Shenmue2MotLoader,

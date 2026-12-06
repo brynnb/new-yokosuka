@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 // Enhanced first-person allows looking nearly straight up (~87 deg) while
 // staying just shy of -PI/2 so the camera view matrix never hits gimbal flip.
@@ -535,6 +535,59 @@ function activeNativeCollisionSegments(
     return segments;
 }
 
+export function pointInPolygon2d(point, vertices) {
+    if (!vertices || vertices.length < 3) return false;
+    const px = point[0];
+    const pz = point[1];
+    let inside = false;
+    for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+        const xi = vertices[i][0];
+        const zi = vertices[i][1];
+        const xj = vertices[j][0];
+        const zj = vertices[j][1];
+        const intersects = ((zi > pz) !== (zj > pz))
+            && (px < ((xj - xi) * (pz - zi)) / ((zj - zi) || 1e-12) + xi);
+        if (intersects) inside = !inside;
+    }
+    return inside;
+}
+
+/**
+ * Detect if `position` is trapped on the wrong side of a closed native collision
+ * polygon compared to a known in-bounds `referenceSafePoint`:
+ * - "inside-obstacle": position is inside a closed polygon that does NOT contain referenceSafePoint
+ * - "outside-perimeter": position is outside a closed polygon that DOES contain referenceSafePoint
+ */
+export function findNativeBoundaryTrap(meshes, position, referenceSafePoint) {
+    if (!position || !referenceSafePoint) return null;
+    const pos2d = [position.x, position.z];
+    const safe2d = [referenceSafePoint.x, referenceSafePoint.z];
+    let outsidePerimeter = null;
+    for (const mesh of meshes || []) {
+        if (
+            !mesh?.checkCollisions
+            || !mesh.isEnabled?.()
+            || !mesh.metadata?.nativeCollision
+            || !mesh.metadata.nativeCollisionClosedPolygons?.length
+        ) continue;
+        const offsetX = Number(mesh.position?.x) || 0;
+        const offsetZ = Number(mesh.position?.z) || 0;
+        const adjPos = [pos2d[0] - offsetX, pos2d[1] - offsetZ];
+        const adjSafe = [safe2d[0] - offsetX, safe2d[1] - offsetZ];
+        for (const poly of mesh.metadata.nativeCollisionClosedPolygons) {
+            const posInside = pointInPolygon2d(adjPos, poly.vertices);
+            const safeInside = pointInPolygon2d(adjSafe, poly.vertices);
+            if (posInside && !safeInside) {
+                return { kind: "inside-obstacle", mesh, poly };
+            }
+            if (!posInside && safeInside && !outsidePerimeter) {
+                outsidePerimeter = { kind: "outside-perimeter", mesh, poly };
+            }
+        }
+    }
+    return outsidePerimeter;
+}
+
 export function nativeCollisionPositionClear(
     meshes,
     position,
@@ -563,6 +616,7 @@ export function nativeCollisionDisplacementAllowed(
     displacement,
     playerRadius,
     epsilon = 1e-4,
+    { referenceSafePoint = null } = {},
 ) {
     const start = [position.x, position.z];
     const end = [
@@ -589,6 +643,21 @@ export function nativeCollisionDisplacementAllowed(
             playerRadius,
             epsilon,
         );
+    }
+    if (referenceSafePoint) {
+        const trap = findNativeBoundaryTrap(meshes, position, referenceSafePoint);
+        if (trap) {
+            // Player is trapped inside a closed obstacle or outside the playable
+            // perimeter: allow walking back toward the playable interior so walls
+            // never seal the player out in both directions.
+            const startDistSq = (start[0] - referenceSafePoint.x) ** 2
+                + (start[1] - referenceSafePoint.z) ** 2;
+            const endDistSq = (end[0] - referenceSafePoint.x) ** 2
+                + (end[1] - referenceSafePoint.z) ** 2;
+            if (trap.kind === "inside-obstacle" || endDistSq < startDistSq) {
+                return true;
+            }
+        }
     }
     return segments.every((segment) => (
         segmentDistanceSquared2d(start, end, ...segment)
@@ -679,10 +748,11 @@ export function normalizedTouchInput(x, y, deadZone = 0.1) {
 export function defaultTerrainPredicate(mesh) {
     return Boolean(
         mesh?.isPickable
-        && mesh.isEnabled()
-        && mesh.metadata?.terrain === true,
+        && mesh.metadata?.terrain === true
+        && mesh.isEnabled(),
     );
 }
+defaultTerrainPredicate.useBlockingDynamicOnly = true;
 
 function belongsToCameraIgnoredActor(mesh) {
     for (let node = mesh; node; node = node.parent) {
@@ -701,29 +771,34 @@ function belongsToCameraIgnoredActor(mesh) {
 }
 
 export function defaultCameraBlockerPredicate(mesh) {
+    if (!mesh || !mesh.isPickable) return false;
+    const metadata = mesh.metadata;
+    if (
+        metadata?.cameraBlocker !== true
+        && metadata?.terrain !== true
+        && !mesh.checkCollisions
+    ) {
+        return false;
+    }
     return Boolean(
-        mesh?.isPickable
-        && mesh.isEnabled()
+        mesh.isEnabled()
         // Include attached click/occlusion boxes in the rejection. Some of
         // those proxies carry their own metadata instead of the NPC's.
-        && !belongsToCameraIgnoredActor(mesh)
-        && (
-            mesh.metadata?.cameraBlocker === true
-            || mesh.metadata?.terrain === true
-            || mesh.checkCollisions
-        ),
+        && !belongsToCameraIgnoredActor(mesh),
     );
 }
+defaultCameraBlockerPredicate.useBlockingDynamicOnly = true;
 
 export function defaultStepSurfacePredicate(mesh) {
-    return Boolean(
-        mesh?.isPickable
-        && mesh.isEnabled()
-        && !mesh.metadata?.controllerCollider
-        && !mesh.metadata?.collisionDebug
-        && (
-            mesh.metadata?.terrain === true
-            || mesh.checkCollisions
-        ),
-    );
+    if (!mesh || !mesh.isPickable) return false;
+    const metadata = mesh.metadata;
+    if (
+        metadata?.controllerCollider
+        || metadata?.collisionDebug
+        || (metadata?.terrain !== true && !mesh.checkCollisions)
+    ) {
+        return false;
+    }
+    return Boolean(mesh.isEnabled());
 }
+defaultStepSurfacePredicate.useBlockingDynamicOnly = true;

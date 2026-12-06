@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { telephoneReceiverBindingForTag } from "../scripts/TelephoneReceiverBindings.js";
 
 export const TELEPHONE_STATES = Object.freeze({

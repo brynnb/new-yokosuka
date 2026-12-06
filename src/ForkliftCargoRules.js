@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { FORKLIFT_MAXIMUM_LIFT } from "./ForkliftRig.js";
 
 export const CARGO_CONTACT_RELEASE_SECONDS = 0.5;

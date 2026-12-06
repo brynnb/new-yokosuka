@@ -1,4 +1,4 @@
-import { Axis, Quaternion } from '@babylonjs/core';
+import { Axis, Quaternion } from '../../src/rendering/babylonCore.js';
 import catalog from '../../src/data/collection-model-names.json' with {type: 'json'};
 import { fetchAsset, getTexturePack } from '../../src/assetLoader.js';
 import { Mt5Loader } from '../../src/Mt5Loader.js';

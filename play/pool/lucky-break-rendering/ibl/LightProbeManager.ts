@@ -1,4 +1,4 @@
-import { AbstractMesh, Scene, TransformNode } from "@babylonjs/core";
+import { AbstractMesh, Scene, TransformNode } from "../../../../src/rendering/babylonCore.js";
 import HdrCubeTexture from "./HdrCubeTexture.ts";
 import IBLMeshData from "./IBLMeshData.ts";
 import LightProbe from "./LightProbe.ts";

@@ -1,4 +1,4 @@
-import { BaseTexture, Vector3 } from "@babylonjs/core";
+import { BaseTexture, Vector3 } from "../../../../src/rendering/babylonCore.js";
 
 export default class LightProbe extends Vector3 {
   texture: BaseTexture | null;

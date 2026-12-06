@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { defaultCameraBlockerPredicate } from "../../src/ThirdPersonControllerRules.js";
 import { createNativeAseqBabylonCamera } from "../events/NativeAseqBabylonPresentation.js";
 import { resolveActorHeadPose } from "./ActorHeadPose.js";

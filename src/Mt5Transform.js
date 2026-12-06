@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 export function rowIdentity() {
   return [
@@ -164,53 +164,89 @@ export function transformRowVector(vector, matrix) {
 }
 
 export function sourceTransformMatrix(node, pose = null, options = {}) {
-  let { x: rotX, y: rotY, z: rotZ } = node.rot;
-  let { x: posX, y: posY, z: posZ } = node.pos;
+  let rotX = node.rot.x;
+  let rotY = node.rot.y;
+  let rotZ = node.rot.z;
+  let posX = node.pos.x;
+  let posY = node.pos.y;
+  let posZ = node.pos.z;
   if (pose) {
-    const rotationSigns = options.rotationSigns || [1, 1, 1];
-    const positionSigns = options.positionSigns || [1, 1, 1];
+    const rotationSigns = options.rotationSigns;
+    const rs0 = rotationSigns ? rotationSigns[0] : 1;
+    const rs1 = rotationSigns ? rotationSigns[1] : 1;
+    const rs2 = rotationSigns ? rotationSigns[2] : 1;
     const rotationScale = options.rotationScale ?? 1;
-    const poseRotation = ["rx", "ry", "rz"].map(
-      (key, index) => (pose[key] || 0) * rotationScale * rotationSigns[index],
-    );
+    const prx = (pose.rx || 0) * rotationScale * rs0;
+    const pry = (pose.ry || 0) * rotationScale * rs1;
+    const prz = (pose.rz || 0) * rotationScale * rs2;
     if (options.applyMode === "absolute") {
-      [rotX, rotY, rotZ] = poseRotation;
+      rotX = prx;
+      rotY = pry;
+      rotZ = prz;
     } else {
-      rotX += poseRotation[0];
-      rotY += poseRotation[1];
-      rotZ += poseRotation[2];
+      rotX += prx;
+      rotY += pry;
+      rotZ += prz;
     }
     if (options.useTranslations === true) {
-      const posePosition = ["tx", "ty", "tz"].map(
-        (key, index) => (pose[key] || 0) * positionSigns[index],
-      );
+      const positionSigns = options.positionSigns;
+      const ps0 = positionSigns ? positionSigns[0] : 1;
+      const ps1 = positionSigns ? positionSigns[1] : 1;
+      const ps2 = positionSigns ? positionSigns[2] : 1;
+      const ptx = (pose.tx || 0) * ps0;
+      const pty = (pose.ty || 0) * ps1;
+      const ptz = (pose.tz || 0) * ps2;
       if (options.applyMode === "absolute") {
-        [posX, posY, posZ] = posePosition;
+        posX = ptx;
+        posY = pty;
+        posZ = ptz;
       } else {
-        posX += posePosition[0];
-        posY += posePosition[1];
-        posZ += posePosition[2];
+        posX += ptx;
+        posY += pty;
+        posZ += ptz;
       }
     }
   }
-  return rowMultiply(
-    rowMultiply(
-      rowMultiply(
-        rowMultiply(
-          rowScale(node.scl.x, node.scl.y, node.scl.z),
-          rowRotationX(rotX),
-        ),
-        rowRotationY(rotY),
-      ),
-      rowRotationZ(rotZ),
-    ),
-    rowTranslation(posX, posY, posZ),
-  );
+  const cx = Math.cos(rotX);
+  const sx = Math.sin(rotX);
+  const cy = Math.cos(rotY);
+  const sy = Math.sin(rotY);
+  const cz = Math.cos(rotZ);
+  const sz = Math.sin(rotZ);
+  const sclX = node.scl.x;
+  const sclY = node.scl.y;
+  const sclZ = node.scl.z;
+  const sxsy = sx * sy;
+  const cxsy = cx * sy;
+  return [
+    sclX * cy * cz,
+    sclX * cy * sz,
+    -sclX * sy,
+    0,
+    sclY * (sxsy * cz - cx * sz),
+    sclY * (sxsy * sz + cx * cz),
+    sclY * sx * cy,
+    0,
+    sclZ * (cxsy * cz + sx * sz),
+    sclZ * (cxsy * sz - sx * cz),
+    sclZ * cx * cy,
+    0,
+    posX,
+    posY,
+    posZ,
+    1,
+  ];
 }
 
 export function browserTransformMatrix(node) {
-  const flipX = rowScale(-1, 1, 1);
-  return rowMultiply(rowMultiply(flipX, sourceTransformMatrix(node)), flipX);
+  const m = sourceTransformMatrix(node);
+  // Conjugating by diag(-1, 1, 1, 1) negates row 0 cols 1,2 and col 0 rows 1,2,3.
+  m[1] = -m[1];
+  m[2] = -m[2];
+  m[4] = -m[4];
+  m[8] = -m[8];
+  m[12] = -m[12];
+  return m;
 }
 
 export function sourceOrderQuaternion(rotX, rotY, rotZ) {

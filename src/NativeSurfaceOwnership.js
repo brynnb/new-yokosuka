@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 function attachmentSpaceMatrix(loader, modelRoot, mesh, attachmentNode) {
   const node = (modelRoot?._mt5Nodes || []).find(

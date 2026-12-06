@@ -1,4 +1,4 @@
-import {MeshBuilder,StandardMaterial,Color3,Ray,Vector3} from "@babylonjs/core";
+import {MeshBuilder,StandardMaterial,Color3,Ray,Vector3} from "../../src/rendering/babylonCore.js";
 import {HarborRouteMap} from "../ui/HarborRouteMap.js";
 
 function zoneKey(min,max){

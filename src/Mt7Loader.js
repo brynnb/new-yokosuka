@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { SceneStandardMaterial } from "./rendering/SceneStandardMaterial.js";
 import { parseMt7, mt7BatchTriangleIndices } from "./Mt7Parser.js";
 import {

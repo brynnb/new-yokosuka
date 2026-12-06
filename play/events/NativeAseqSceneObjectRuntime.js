@@ -1,10 +1,10 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { setSourceOrderRotation } from "../../src/Mt5InteractionRotation.js";
 import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
 
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
 
-import { Quaternion } from "@babylonjs/core";
+import { Quaternion } from "../../src/rendering/babylonCore.js";
 
 function requireText(value, label) {
   if (typeof value !== "string" || !value.trim()) {

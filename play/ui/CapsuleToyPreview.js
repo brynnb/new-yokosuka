@@ -1,5 +1,5 @@
 import { Color4, DirectionalLight, Engine, FreeCamera, HemisphericLight,
-  Quaternion, Scene, TransformNode, Vector3 } from '@babylonjs/core';
+  Quaternion, Scene, TransformNode, Vector3 } from '../../src/rendering/babylonCore.js';
 import { collectionToyModel, loadCapsuleToy, rotateCapsuleToy, untilAborted } from '../interactions/CapsuleToyModel.js';
 import { CapsuleInspectionControls } from '../interactions/CapsuleInspectionControls.js';
 
@@ -28,7 +28,7 @@ export class CapsuleToyPreview {
     signal?.addEventListener('abort', abort, {once: true});
     if (signal?.aborted) abort();
     const timer = setTimeout(() => controller.abort(new Error('Toy preview timed out. Please retry.')), 20000);
-    const scene = new Scene(this.engine);
+    const scene = new Scene(this.engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     this.scene = scene;
     scene.clearColor = new Color4(0, 0, 0, 0);
     const camera = new FreeCamera('collection-toy-camera', new Vector3(0, 0, -1), scene);

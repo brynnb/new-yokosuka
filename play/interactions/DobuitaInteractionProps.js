@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { CapsulePurchaseProps } from './CapsulePurchaseProps.js';
 import { interpolateAffineMatrix } from "../../src/AnimationMatrixInterpolation.js";
 import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";

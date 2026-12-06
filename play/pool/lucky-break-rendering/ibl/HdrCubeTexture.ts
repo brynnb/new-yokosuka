@@ -1,4 +1,4 @@
-import { BaseTexture, Engine, Scene, Texture } from "@babylonjs/core";
+import { BaseTexture, Engine, Scene, Texture } from "../../../../src/rendering/babylonCore.js";
 import CubeMapDataManager from "./CubeMapDataManager.ts";
 
 export default class HdrCubeTexture extends BaseTexture {

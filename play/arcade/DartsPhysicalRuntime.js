@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 const DART_MODEL = "S3_DGCT_DARK310G.MT5";
 const DART_TAGS = Object.freeze(["DRT1", "DRT2"]);

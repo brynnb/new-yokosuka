@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 export function cloneForkliftPose(pose) {
   if (!pose?.position || !pose?.orientation) return null;

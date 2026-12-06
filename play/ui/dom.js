@@ -48,6 +48,7 @@ export function queryPlayDom(root = document) {
   loadingCount: root.getElementById("loading-count"),
   loadingError: root.getElementById("loading-error"),
   settingsButton: root.getElementById("settings-button"),
+  unstuckButton: root.getElementById("unstuck-button"),
   logoutButton: root.getElementById("logout-button"),
   journalButton: root.getElementById("journal-button"),
   inventoryButton: root.getElementById("inventory-button"),

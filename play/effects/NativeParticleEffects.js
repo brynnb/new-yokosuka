@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import { NATIVE_PARTICLE_EFFECT_PRESETS } from "./NativeParticleCues.js";
 

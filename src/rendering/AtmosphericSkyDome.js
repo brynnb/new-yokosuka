@@ -331,7 +331,9 @@ const ATMOSPHERIC_SKY_VERTEX_SHADER = `
 //   T_NoiseShape64 (64^3) + T_NoiseErosion (32^3) on native WebGL2 sampler3D
 //   (with automatic 2D atlas fallback on WebGL1)
 // - Pole-free starfield from T_Sky_Stars + softly lit spherical moon disc
-function buildAtmosphericSkyFragmentShader(useNative3DTextures) {
+function buildAtmosphericSkyFragmentShader(useNative3DTextures, { isMobile = false } = {}) {
+  const cloudRaySteps = isMobile ? 20 : 56;
+  const cloudLightSteps = isMobile ? 2 : 5;
   const volumeSamplerDecls = useNative3DTextures
     ? `
   uniform highp sampler3D cloudShape3DTex;
@@ -736,7 +738,7 @@ ${volumeSamplerFns}
 
       if (tStart < 65.0) {
         float marchDist = min(tEnd - tStart, 22.0);
-        const int RAY_STEPS = 56;
+        const int RAY_STEPS = ${cloudRaySteps};
         float stepLen = marchDist / float(RAY_STEPS);
 
         // Soft jitter scaled gently near the horizon prevents both banding and edge grain
@@ -775,10 +777,10 @@ ${volumeSamplerFns}
                 hitCloud = true;
               }
 
-              // 5-step 3D light-march scaled to the 1.3 km cloud layer for crisp 3D self-shadowing
+              // 3D light-march scaled to the 1.3 km cloud layer for crisp 3D self-shadowing
               float lightOD = 0.0;
               float lStep = 0.09;
-              for (int j = 0; j < 5; j++) {
+              for (int j = 0; j < ${cloudLightSteps}; j++) {
                 vec3 lPos = posKm + cloudLightDir * lStep;
                 float lH = clamp((lPos.y - CLOUD_BOTTOM_KM) / (CLOUD_TOP_KM - CLOUD_BOTTOM_KM), 0.0, 1.0);
                 if (lH > 0.0 && lH < 1.0) {
@@ -1282,12 +1284,14 @@ export function createAtmosphericSkyDome(scene) {
 
   const textures = getSceneSkyTextures(scene);
 
+  const isMobile = typeof window !== "undefined"
+    && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
   const material = new BABYLON.ShaderMaterial(
     "atmosphericSkyMaterial",
     scene,
     {
       vertexSource: ATMOSPHERIC_SKY_VERTEX_SHADER,
-      fragmentSource: buildAtmosphericSkyFragmentShader(textures.useNative3DTextures),
+      fragmentSource: buildAtmosphericSkyFragmentShader(textures.useNative3DTextures, { isMobile }),
     },
     {
       attributes: ["position"],

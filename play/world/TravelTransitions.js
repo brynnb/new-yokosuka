@@ -13,6 +13,7 @@ export class TravelTransitions {
     getTransitionRestriction = () => null,
     onTransitionDenied = () => {},
     onTransitionArrived = null,
+    onApproachBoundary = null,
     vignettes = null,
   }) {
     this.worlds = worlds;
@@ -28,9 +29,13 @@ export class TravelTransitions {
     this.onTransitionArrived = typeof onTransitionArrived === "function"
       ? onTransitionArrived
       : null;
+    this.onApproachBoundary = typeof onApproachBoundary === "function"
+      ? onApproachBoundary
+      : null;
     this.vignettes = vignettes;
     this.boundaryDetector = new BoundaryTransitionDetector();
     this.pending = null;
+    this.lastApproachCheckMs = 0;
   }
 
   resetBoundary(worldId, position) {
@@ -256,8 +261,21 @@ export class TravelTransitions {
   }
 
   updateBoundary(worldId, position) {
-    return this.beginBoundary(
-      this.boundaryDetector.update(worldId, position),
-    );
+    const crossed = this.boundaryDetector.update(worldId, position);
+    if (crossed) {
+      return this.beginBoundary(crossed);
+    }
+    if (this.onApproachBoundary && !this.isSwitchingWorld() && !this.pending) {
+      const now = performance.now();
+      if (now - this.lastApproachCheckMs >= 400) {
+        this.lastApproachCheckMs = now;
+        const approaching = this.boundaryDetector.findApproaching(worldId, position, 14);
+        const targetId = approaching?.destination?.worldId;
+        if (targetId && this.worlds[targetId]) {
+          this.onApproachBoundary(this.worlds[targetId]);
+        }
+      }
+    }
+    return false;
   }
 }

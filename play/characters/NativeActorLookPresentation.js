@@ -1,4 +1,4 @@
-import { Matrix, Vector3 } from "@babylonjs/core";
+import { Matrix, Vector3 } from "../../src/rendering/babylonCore.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import { nativeFaceEyeTargetAngles } from "../../src/NativeFaceGaze.js";
 

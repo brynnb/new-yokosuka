@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import { fetchAsset } from "../assetLoader.js";
 import { readSceneResource, setLoaderTexturePackIndex } from "./SceneAssets.js";
 import { freezeSceneRoots } from "./SceneResources.js";

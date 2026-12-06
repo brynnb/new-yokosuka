@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import ms8sDoors from "../data/ms8s-static-doors.json" with { type: "json" };
 import shenmue2Exploration from '../data/shenmue2-exploration-worlds.json' with { type: 'json' };
 import storyDestinations from "../data/story-destinations.json" with {type: "json"};

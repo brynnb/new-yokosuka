@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import {
   mt5BrowserRotation,
   rotationWithAxis,
@@ -441,9 +441,99 @@ export class DoorInteractions {
     }
   }
 
+  findNearestDoor(position, maxDistance = 4.5) {
+    if (!position) return null;
+    const px = Array.isArray(position) ? position[0] : position.x;
+    const py = Array.isArray(position) ? position[1] : position.y;
+    const pz = Array.isArray(position) ? position[2] : position.z;
+    if (![px, py, pz].every(Number.isFinite)) return null;
+    const maxSq = maxDistance * maxDistance;
+    let best = null;
+    let bestDistSq = maxSq;
+    for (const door of this.entries) {
+      if (!door?.root || door.root.isDisposed?.()) continue;
+      const center = door.collisionBindCenter || door.root.getAbsolutePosition?.();
+      if (!center) continue;
+      if (Math.abs(center.y - py) > 2.8) continue;
+      const dx = center.x - px;
+      const dz = center.z - pz;
+      const dSq = dx * dx + dz * dz;
+      if (dSq <= bestDistSq) {
+        bestDistSq = dSq;
+        best = {
+          door,
+          position: [center.x, center.y, center.z],
+          distance: Math.sqrt(dSq),
+        };
+      }
+    }
+    return best;
+  }
+
+  openForNpc(door, actorPosition, holdSeconds = 1.8) {
+    if (!door || !door.root || door.root.isDisposed?.()) return false;
+    door.npcHoldRemaining = Math.max(door.npcHoldRemaining || 0, holdSeconds);
+    if (door.state === "open" || door.state === "opening") {
+      return true;
+    }
+    const posVec = Array.isArray(actorPosition)
+      ? new BABYLON.Vector3(actorPosition[0], actorPosition[1], actorPosition[2])
+      : (actorPosition || this.getActorPosition());
+    if (door.type === "d000-door" && door.state === "closed" && posVec) {
+      const inverseRoot = door.root.getWorldMatrix().clone().invert();
+      const actorLocal = BABYLON.Vector3.TransformCoordinates(posVec, inverseRoot);
+      const route = selectD000DoorRoute(actorLocal.z, door.routedNodes.keys());
+      door.activeRenderKey = route.renderNodeKey;
+      door.activeNode = door.routedNodes.get(route.renderNodeKey);
+      door.openDirection = route.browserTurnDirection;
+    }
+    if (door.type === "exterior-swing-door" && door.state === "closed" && posVec) {
+      const inverseRoot = door.root.getWorldMatrix().clone().invert();
+      const actorLocal = BABYLON.Vector3.TransformCoordinates(posVec, inverseRoot);
+      door.openSide = actorLocal.z <= 0 ? 1 : -1;
+    }
+    door.state = "opening";
+    door.elapsed = 0;
+    this.syncCollisionStates();
+    if (door.model) {
+      const position = door.root.getAbsolutePosition();
+      this.onAudioCue({
+        type: "nativeJomoDoorPhase",
+        model: door.model,
+        phase: "openingStart",
+        position: { x: position.x, y: position.y, z: position.z },
+      });
+    }
+    if (door.type === "d000-door") {
+      const position = door.root.getAbsolutePosition();
+      this.onAudioCue({
+        type: "nativeD000DoorOpening",
+        doorSelector: door.doorSelector,
+        position: { x: position.x, y: position.y, z: position.z },
+      });
+    }
+    return true;
+  }
+
   update(deltaSeconds) {
     let anyDoorActive = false;
     for (const door of this.entries) {
+      if (door.npcHoldRemaining > 0) {
+        door.npcHoldRemaining = Math.max(0, door.npcHoldRemaining - deltaSeconds);
+        if (door.npcHoldRemaining === 0 && door.state === "open" && !door.openedByPlayer) {
+          door.state = "closing";
+          door.elapsed = 0;
+          if (door.model) {
+            const position = door.root.getAbsolutePosition();
+            this.onAudioCue({
+              type: "nativeJomoDoorPhase",
+              model: door.model,
+              phase: "closingStart",
+              position: { x: position.x, y: position.y, z: position.z },
+            });
+          }
+        }
+      }
       if (door.state !== "opening" && door.state !== "closing") continue;
       anyDoorActive = true;
       door.elapsed += deltaSeconds;

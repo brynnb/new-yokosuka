@@ -1,4 +1,4 @@
-import { Vector3 } from "@babylonjs/core";
+import { Vector3 } from "./rendering/babylonCore.js";
 
 export const DOBUITA_GACHA_MACHINES = Object.freeze([
   Object.freeze({

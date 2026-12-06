@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import {
   nativeCollisionAdjustmentForRecord,
 } from "../config/nativeCollisionAdjustments.js";
@@ -83,6 +83,35 @@ export function ensureDeferredCollisionGpuBuffers(mesh) {
       `Geometry_${geometry.id}_IndexBuffer`,
     );
   }
+}
+
+export function nativeCollisionClosedPolygon(geometry) {
+  if (geometry?.kind === "circle") {
+    const [centerX, centerZ] = browserPoint(geometry.center);
+    return Array.from(
+      { length: CIRCLE_TESSELLATION },
+      (_, index) => {
+        const angle = (index / CIRCLE_TESSELLATION) * Math.PI * 2;
+        return [
+          centerX + Math.cos(angle) * geometry.radius,
+          centerZ + Math.sin(angle) * geometry.radius,
+        ];
+      },
+    );
+  }
+  if (geometry?.kind === "polygon" && Array.isArray(geometry.vertices) && geometry.vertices.length >= 3) {
+    return geometry.vertices.map(browserPoint);
+  }
+  if (geometry?.kind === "parallelogram") {
+    const { origin, edgeU, edgeV } = geometry;
+    return [
+      origin,
+      [origin[0] + edgeU[0], origin[1] + edgeU[1]],
+      [origin[0] + edgeU[0] + edgeV[0], origin[1] + edgeU[1] + edgeV[1]],
+      [origin[0] + edgeV[0], origin[1] + edgeV[1]],
+    ].map(browserPoint);
+  }
+  return null;
 }
 
 export function nativeCollisionSegments(geometry) {
@@ -605,12 +634,22 @@ export function createNativeWorldCollision({
     const indices = [];
     const segments = [];
     const segmentRecordOffsets = [];
+    const closedPolygons = [];
     for (const record of group.records) {
+      const polyVertices = nativeCollisionClosedPolygon(record.geometry);
+      const segStart = segments.length;
       for (const segment of nativeCollisionSegments(record.geometry)) {
         if (appendSegmentWall(positions, indices, segment, lowerY, upperY)) {
           segments.push(segment);
           segmentRecordOffsets.push(record.recordOffset);
         }
+      }
+      if (polyVertices && segments.length > segStart) {
+        closedPolygons.push({
+          vertices: polyVertices,
+          segmentStart: segStart,
+          segmentCount: segments.length - segStart,
+        });
       }
     }
     if (indices.length === 0) continue;
@@ -640,6 +679,7 @@ export function createNativeWorldCollision({
       ),
       nativeCollisionSegments: segments,
       nativeCollisionSegmentRecordOffsets: segmentRecordOffsets,
+      nativeCollisionClosedPolygons: closedPolygons,
       sourceModel: `${definition.area}/MAPINFO.BIN COLS/COLI`,
       terrain: false,
       cameraBlocker: false,

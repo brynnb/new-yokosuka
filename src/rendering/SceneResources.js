@@ -229,6 +229,7 @@ export function clearWorldSceneAssets(state) {
       .filter(texture => !texture.isRenderTarget),
   ]);
   const scenes = new Set();
+  if (state.scene) scenes.add(state.scene);
   const visitMaterial = (material, visit) => {
     if (!material) return;
     visit(material);
@@ -275,9 +276,21 @@ export function clearWorldSceneAssets(state) {
   state.loader?.textureCache?.clear?.();
   state.loader?.materialCache?.clear?.();
   state.mt7Loader?.clearCaches();
+  // Release previous district raw PKF/TEX binary packs so they do not accumulate in JS heap across zones.
+  state.texturePacks?.clear?.();
   // Geometry must be removed before clustered lights: Babylon otherwise
   // invalidates every remaining material once per light during teardown.
   state.sceneEnvironment?.clear();
+  // Drop stale Babylon internal smart-array references and CPU-side texture buffers
+  // so disposed district meshes, materials, and ArrayBuffers can be GC'd promptly.
+  for (const scene of scenes) {
+    scene.resetCachedMaterial?.();
+    scene.cleanCachedTextureBuffer?.();
+    scene.freeActiveMeshes?.();
+    scene.freeRenderingGroups?.();
+    scene.freeProcessedMaterials?.();
+  }
+  state.engine?.wipeCaches?.(true);
 }
 
 export function clearWorldSceneBeforeLighting(state, nativeSceneLighting) {

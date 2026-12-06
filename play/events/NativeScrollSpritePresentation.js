@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import { parseNativeScrollSprite } from "../../src/NativeScrollSprite.js";
 import { PvrDecoder } from "../../src/PvrDecoder.js";

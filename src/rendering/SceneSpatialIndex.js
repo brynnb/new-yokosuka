@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import "@babylonjs/core/Culling/Octrees/octreeSceneComponent.js";
 import { pickStaticBatchSources } from "./StaticWorldBatching.js";
 
@@ -22,6 +22,9 @@ function cellKey(x, z) {
   return `${x}:${z}`;
 }
 
+const _pickInverse = BABYLON.Matrix.Identity();
+const _pickLocalRay = BABYLON.Ray.Zero();
+
 /** Pick from an already spatially-filtered mesh collection. */
 export function pickMeshesWithRay(
   meshes,
@@ -31,8 +34,8 @@ export function pickMeshesWithRay(
 ) {
   const hits = [];
   let nearest = null;
-  const inverse = BABYLON.Matrix.Identity();
-  const localRay = BABYLON.Ray.Zero();
+  const inverse = _pickInverse;
+  const localRay = _pickLocalRay;
   for (const mesh of meshes || []) {
     if (predicate) {
       if (!predicate(mesh, -1)) continue;
@@ -40,6 +43,12 @@ export function pickMeshesWithRay(
       continue;
     }
     const world = mesh.computeWorldMatrix();
+    // Fast world-space AABB broad-phase: skip matrix inversion, ray transform,
+    // and static-batch sub-mesh checks when the ray misses the mesh's bounds.
+    const box = mesh.getBoundingInfo?.()?.boundingBox;
+    if (box && !ray.intersectsBoxMinMax(box.minimumWorld, box.maximumWorld)) {
+      continue;
+    }
     world.invertToRef(inverse);
     BABYLON.Ray.TransformToRef(ray, inverse, localRay);
     const batchHits = pickStaticBatchSources(mesh, ray, localRay, {
@@ -85,6 +94,7 @@ export class WorldRaycastIndex {
     this.dynamicListDirty = true;
     this.dynamicRenderList = [];
     this.interactiveDynamicMeshes = [];
+    this.blockingDynamicMeshes = [];
     this.interactiveDynamicDirty = true;
     this.interactiveDynamicSyncFrames = 2;
     this.selectionOctree = null;
@@ -104,13 +114,23 @@ export class WorldRaycastIndex {
 
   #refreshInteractiveDynamicMeshes() {
     const out = this.interactiveDynamicMeshes;
+    const blocking = this.blockingDynamicMeshes;
     out.length = 0;
+    blocking.length = 0;
     for (const mesh of this.dynamicMeshes) {
       if (mesh.isDisposed?.()) continue;
-      if (
-        (mesh.isPickable || mesh.checkCollisions || mesh.metadata?.nativeCollision === true)
-        && mesh.getTotalVertices() > 0
-      ) {
+      if (mesh.getTotalVertices() <= 0) continue;
+      const md = mesh.metadata;
+      const isBlocking = Boolean(
+        mesh.checkCollisions
+        || md?.cameraBlocker === true
+        || md?.terrain === true
+        || md?.nativeCollision === true,
+      );
+      if (isBlocking) {
+        blocking.push(mesh);
+        out.push(mesh);
+      } else if (mesh.isPickable) {
         out.push(mesh);
       }
     }
@@ -213,14 +233,26 @@ export class WorldRaycastIndex {
         renderList.length = 0;
         const interactive = this.interactiveDynamicMeshes;
         interactive.length = 0;
+        const blocking = this.blockingDynamicMeshes;
+        blocking.length = 0;
         for (const mesh of this.dynamicMeshes) {
           if (mesh._isDisposed) continue;
           const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
           const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
           if (!hasVerts) continue;
-          const isNativeColi = mesh.metadata?.nativeCollision === true;
-          const isHiddenNativeColi = isNativeColi && !mesh.metadata?.collisionDebug;
-          if (mesh.isPickable || mesh.checkCollisions || isNativeColi) {
+          const md = mesh.metadata;
+          const isNativeColi = md?.nativeCollision === true;
+          const isHiddenNativeColi = isNativeColi && !md?.collisionDebug;
+          const isBlocking = Boolean(
+            mesh.checkCollisions
+            || md?.cameraBlocker === true
+            || md?.terrain === true
+            || isNativeColi,
+          );
+          if (isBlocking) {
+            blocking.push(mesh);
+            interactive.push(mesh);
+          } else if (mesh.isPickable) {
             interactive.push(mesh);
           }
           if (!isHiddenNativeColi) renderList.push(mesh);
@@ -232,8 +264,9 @@ export class WorldRaycastIndex {
       const list = this.dynamicRenderList;
       for (let i = 0; i < list.length; i += 1) {
         const mesh = list[i];
-        if (mesh._isDisposed || !mesh.isEnabled()) continue;
+        if (mesh._isDisposed) continue;
         if (!mesh.isVisible && !(mesh.instances && mesh.instances.length > 0)) continue;
+        if (!mesh.isEnabled()) continue;
         dst.push(mesh);
       }
     });
@@ -260,22 +293,32 @@ export class WorldRaycastIndex {
     }
   }
 
-  candidatesForRay(ray) {
+  candidatesForRay(ray, { blockingOnly = false } = {}) {
     const finiteLength = Number.isFinite(ray.length) ? ray.length : 1000;
-    const end = ray.origin.add(ray.direction.scale(finiteLength));
-    return this.candidatesForBounds(ray.origin, end);
+    const ox = ray.origin.x;
+    const oy = ray.origin.y;
+    const oz = ray.origin.z;
+    const end = {
+      x: ox + ray.direction.x * finiteLength,
+      y: oy + ray.direction.y * finiteLength,
+      z: oz + ray.direction.z * finiteLength,
+    };
+    return this.candidatesForBounds(ray.origin, end, 0, { blockingOnly });
   }
 
-  candidatesForBounds(start, end, padding = 0) {
+  candidatesForBounds(start, end, padding = 0, { blockingOnly = false } = {}) {
     const minX = cellCoordinate(Math.min(start.x, end.x) - padding, this.cellSize);
     const maxX = cellCoordinate(Math.max(start.x, end.x) + padding, this.cellSize);
     const minZ = cellCoordinate(Math.min(start.z, end.z) - padding, this.cellSize);
     const maxZ = cellCoordinate(Math.max(start.z, end.z) + padding, this.cellSize);
     // In headless/non-rendering contexts where the render observer never fires,
     // refresh on demand; in live rendering the once-per-frame observer keeps it fresh.
-    const dynamicList = (this.selectionOctree && !this.interactiveDynamicDirty)
-      ? this.interactiveDynamicMeshes
-      : this.#refreshInteractiveDynamicMeshes();
+    if (!this.selectionOctree || this.interactiveDynamicDirty) {
+      this.#refreshInteractiveDynamicMeshes();
+    }
+    const dynamicList = blockingOnly
+      ? this.blockingDynamicMeshes
+      : this.interactiveDynamicMeshes;
 
     if (minX === maxX && minZ === maxZ) {
       const key = cellKey(minX, minZ);
@@ -309,7 +352,7 @@ export class WorldRaycastIndex {
     const maxX = Math.max(start.x, end.x) + padding;
     const minZ = Math.min(start.z, end.z) - padding;
     const maxZ = Math.max(start.z, end.z) + padding;
-    return this.candidatesForBounds(start, end, padding).filter(mesh => {
+    return this.candidatesForBounds(start, end, padding, { blockingOnly: true }).filter(mesh => {
       // Read collision flags and moving bounds at query time. Native door
       // panels can move or stop blocking without being recreated.
       if (!mesh.checkCollisions || !mesh.isEnabled()) return false;
@@ -325,14 +368,16 @@ export class WorldRaycastIndex {
   }
 
   pickWithRay(ray, predicate, fastCheck = false, trianglePredicate = null) {
-    return pickMeshesWithRay(this.candidatesForRay(ray), ray, predicate, {
+    const blockingOnly = predicate?.useBlockingDynamicOnly === true;
+    return pickMeshesWithRay(this.candidatesForRay(ray, { blockingOnly }), ray, predicate, {
       fastCheck,
       trianglePredicate,
     });
   }
 
   multiPickWithRay(ray, predicate, trianglePredicate = null) {
-    return pickMeshesWithRay(this.candidatesForRay(ray), ray, predicate, {
+    const blockingOnly = predicate?.useBlockingDynamicOnly === true;
+    return pickMeshesWithRay(this.candidatesForRay(ray, { blockingOnly }), ray, predicate, {
       multi: true,
       trianglePredicate,
     });

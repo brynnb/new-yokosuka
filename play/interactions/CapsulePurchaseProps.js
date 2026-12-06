@@ -1,4 +1,4 @@
-import * as B from '@babylonjs/core';
+import * as B from '../../src/rendering/babylonCore.js';
 import { GACHA_CAPSULE as SOURCE } from '../../src/DobuitaGachaInteraction.js';
 import { Mt5Loader } from '../../src/Mt5Loader.js';
 import { fetchAsset } from '../../src/assetLoader.js';

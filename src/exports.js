@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { GLTF2Export } from "@babylonjs/serializers/glTF";
 import { GLTFExporter } from "@babylonjs/serializers/glTF/2.0/glTFExporter.js";
 import { ASSET_VIEWER_MAIN_VIEWS } from "./AssetViewerMainViews.js";

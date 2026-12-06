@@ -14,8 +14,8 @@ import {
   StandardMaterial,
   SubMesh,
   VertexBuffer,
-} from "@babylonjs/core";
-import type { IAnimatable } from "@babylonjs/core";
+} from "../../../../src/rendering/babylonCore.js";
+import type { IAnimatable } from "../../../../src/rendering/babylonCore.js";
 import type LightProbeManager from "../ibl/LightProbeManager.ts";
 
 interface UniformDefinition {

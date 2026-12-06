@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 // Directly ported from Lucky Break's StickAssetRepository,
 // CueGeometryController, CueAnimation, and ShotPullback.

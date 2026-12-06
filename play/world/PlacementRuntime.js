@@ -154,6 +154,7 @@ export class PlacementRuntime {
       placementLoader = createPlacementModelLoader(this.scene, texturePack);
     }
 
+    let placementSliceStart = performance.now();
     for (const [index, placement] of modelPlacements.entries()) {
       signal?.throwIfAborted();
       const roots = prepared ? preparedModels.instantiate(model) : await placementLoader.load(modelBuffer, texturePack);
@@ -258,7 +259,10 @@ export class PlacementRuntime {
           materialsToFreeze,
         );
       }
-      if (prepared) await new Promise(resolve => setTimeout(resolve, 0));
+      if (prepared && performance.now() - placementSliceStart >= 16) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        placementSliceStart = performance.now();
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import * as BABYLON from '@babylonjs/core';
+import * as BABYLON from '../../src/rendering/babylonCore.js';
 import { CHARACTER_BY_ID } from '../config/characters.js';
 import { ScriptEventDialoguePresenter } from '../scripts/ScriptEventDialoguePresenter.js';
 import { runtimeAssetUrl } from '../../src/RuntimeAssets.js';

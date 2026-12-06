@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import {
   NATIVE_SECONDARY_MOTION_COLLISION_PROFILES,

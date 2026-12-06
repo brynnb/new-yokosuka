@@ -1,5 +1,5 @@
 import { runtimeAssetUrl } from "../../src/RuntimeAssets.js";
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { MotnLoader } from "../../src/MotnLoader.js";
 import {
   RYO_YK_RENDER_MATRIX_ROUTES,
@@ -116,7 +116,7 @@ export class CharacterPreview {
       preserveDrawingBuffer: false,
       stencil: false,
     });
-    this.scene = new BABYLON.Scene(this.engine);
+    this.scene = new BABYLON.Scene(this.engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     this.scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
     this.camera = new BABYLON.UniversalCamera(
       "account_character_camera",

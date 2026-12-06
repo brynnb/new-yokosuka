@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import state from "./state.js";
 import {
   timeOfDayPresets,
@@ -127,6 +127,9 @@ const CLASSIC_SKY_FRAGMENT_SHADER = `
 
 const classicSkyTextureCache = new Map();
 let lastSkyBlendArgs = null;
+let lastTodLightingArgs = null;
+let lastTodPresetArgs = null;
+let lastGraphicsMode = graphicsPreferences.getState().graphicsMode;
 
 function isEnhancedGraphicsMode() {
   return graphicsPreferences.getState().graphicsMode !== "classic";
@@ -314,8 +317,18 @@ export function refreshSkyboxForGraphicsMode() {
   applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl, brightness);
 }
 
-graphicsPreferences.subscribe(() => {
+graphicsPreferences.subscribe((prefs) => {
   refreshSkyboxForGraphicsMode();
+  if (prefs.graphicsMode !== lastGraphicsMode) {
+    lastGraphicsMode = prefs.graphicsMode;
+    if (state.scene && !state.scene.isDisposed) {
+      if (lastTodLightingArgs) {
+        applyTimeOfDayLighting(lastTodLightingArgs);
+      } else if (lastTodPresetArgs) {
+        applyTimeOfDay(lastTodPresetArgs.presetIndex, lastTodPresetArgs.options);
+      }
+    }
+  }
 });
 
 export function createLights(scene) {
@@ -429,6 +442,16 @@ export function applyTimeOfDayLighting({
   const from = timeOfDayPresets[fromIndex];
   const to = timeOfDayPresets[toIndex];
   if (!from || !to) return;
+  lastTodLightingArgs = {
+    fromIndex,
+    toIndex,
+    progress,
+    lightingOverride,
+    skyTextureUrl,
+    skyWeatherTexture,
+    storyAmbientFill,
+  };
+  lastTodPresetArgs = null;
   const lighting = {
     ...interpolateLightingPresets(
       from.lighting || DEFAULT_LIGHTING,
@@ -447,12 +470,15 @@ export function applyTimeOfDayLighting({
   applySkyBlend(fromIndex, toIndex, progress, skyTextureUrl,
     weatherSkyBrightness(lighting, skyWeatherTexture));
   state.hazukiNightLighting?.update({ fromIndex, toIndex, progress });
+  state.enhancedLighting?.onTimeOfDayUpdated({ fromIndex, toIndex, progress });
 }
 
 // Apply sky/time-of-day preset
 // NOTE: Caller is responsible for calling updateModelVisibility() after this
 export function applyTimeOfDay(presetIndex, { showSky = true } = {}) {
   const preset = timeOfDayPresets[presetIndex];
+  lastTodPresetArgs = { presetIndex, options: { showSky } };
+  lastTodLightingArgs = null;
 
   // Apply lighting preset (or restore defaults for Day)
   applyLightingPreset(preset.lighting || DEFAULT_LIGHTING);
@@ -466,6 +492,11 @@ export function applyTimeOfDay(presetIndex, { showSky = true } = {}) {
   const [r, g, b, a] = clearColor;
   state.scene.clearColor = new BABYLON.Color4(r, g, b, a);
   state.hazukiNightLighting?.update({
+    fromIndex: presetIndex,
+    toIndex: presetIndex,
+    progress: 0,
+  });
+  state.enhancedLighting?.onTimeOfDayUpdated({
     fromIndex: presetIndex,
     toIndex: presetIndex,
     progress: 0,

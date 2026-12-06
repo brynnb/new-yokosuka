@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
 import { clearWorldSceneAssets } from "../../src/rendering/SceneResources.js";
 import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";
@@ -34,6 +34,12 @@ import {
 } from "./ScheduledActorMotionRuntime.js";
 import scheduledActorLocalObjectModels
   from "../data/scheduledActorLocalObjectModels.js";
+import { MAP_TRANSITIONS } from "../../src/MapTransitions.js";
+
+const NPC_DOOR_MATCH_RADIUS = 4.5;
+const NPC_DOOR_INSIDE_DEPTH = 1.45;
+const NPC_DOOR_WALK_SPEED = 1.45;
+const NPC_DOOR_WORLD_WARMUP_SECONDS = 1.5;
 import {
   updateNativeCharacterSecondaryMotion,
   releaseNativeCharacterSecondaryMotion,
@@ -1344,9 +1350,73 @@ export class ScheduledActorRuntime {
     this.loadedWorldId = null;
     this.loadController = null;
     this.modelQueue = Promise.resolve();
+    this.doorInteractions = null;
+    this.worldWarmupElapsed = 0;
+  }
+
+  setDoorInteractions(doorInteractions) {
+    this.doorInteractions = doorInteractions || null;
+  }
+
+  resolveDoorwayForPosition(worldId, position, fallbackYaw = null) {
+    if (!worldId || !Array.isArray(position) || position.length < 3) return null;
+    const [px, py, pz] = position;
+    if (![px, py, pz].every(Number.isFinite)) return null;
+
+    const liveDoor = this.doorInteractions?.findNearestDoor(position, NPC_DOOR_MATCH_RADIUS) || null;
+    let bestTransition = null;
+    let bestTransitionDistSq = NPC_DOOR_MATCH_RADIUS * NPC_DOOR_MATCH_RADIUS;
+    for (const transition of MAP_TRANSITIONS) {
+      if (transition.destination?.worldId !== worldId) continue;
+      const spawn = transition.destination?.browserSpawn;
+      if (!Array.isArray(spawn?.position) || spawn.position.length < 3) continue;
+      if (Math.abs(spawn.position[1] - py) > 2.8) continue;
+      const dx = spawn.position[0] - px;
+      const dz = spawn.position[2] - pz;
+      const dSq = dx * dx + dz * dz;
+      if (dSq <= bestTransitionDistSq) {
+        bestTransitionDistSq = dSq;
+        bestTransition = spawn;
+      }
+    }
+    if (!liveDoor && !bestTransition) return null;
+
+    let outX = NaN;
+    let outZ = NaN;
+    if (bestTransition && Number.isFinite(bestTransition.yaw)) {
+      outX = Math.sin(bestTransition.yaw);
+      outZ = Math.cos(bestTransition.yaw);
+    } else if (liveDoor) {
+      const dx = px - liveDoor.position[0];
+      const dz = pz - liveDoor.position[2];
+      const len = Math.hypot(dx, dz);
+      if (len >= 0.25) {
+        outX = dx / len;
+        outZ = dz / len;
+      }
+    }
+    if ((!Number.isFinite(outX) || !Number.isFinite(outZ)) && Number.isFinite(fallbackYaw)) {
+      outX = -Math.sin(fallbackYaw);
+      outZ = -Math.cos(fallbackYaw);
+    }
+    if (!Number.isFinite(outX) || !Number.isFinite(outZ)) return null;
+
+    const anchorX = liveDoor ? liveDoor.position[0] : bestTransition.position[0];
+    const anchorZ = liveDoor ? liveDoor.position[2] : bestTransition.position[2];
+    const insidePos = [
+      anchorX - outX * NPC_DOOR_INSIDE_DEPTH,
+      py,
+      anchorZ - outZ * NPC_DOOR_INSIDE_DEPTH,
+    ];
+    return {
+      door: liveDoor?.door || null,
+      doorPos: [anchorX, py, anchorZ],
+      insidePos,
+    };
   }
 
   clear() {
+    this.worldWarmupElapsed = 0;
     this.loadController?.abort();
     for(const lease of this.activityActorSuppressions.values())lease.release();
     for (const owner of new Set(this.activityActorOwners.values())) {
@@ -2451,6 +2521,7 @@ export class ScheduledActorRuntime {
   }
 
   update(deltaSeconds) {
+    this.worldWarmupElapsed += Math.max(0, Number(deltaSeconds) || 0);
     const camera = this.scene?.activeCamera;
     const cameraPosition = camera?.globalPosition || camera?.position || null;
     const cameraOcclusionTarget = this.getCameraOcclusionTarget?.() || null;
@@ -2545,7 +2616,7 @@ export class ScheduledActorRuntime {
           localRouteDistance,
           gameSecond,
         );
-    const routeState = authoritativeState
+    let routeState = authoritativeState
       ? {
           ...(authoritativeState.visual || {}),
           actorCode: definition.actorCode,
@@ -2571,7 +2642,7 @@ export class ScheduledActorRuntime {
           authoritativeRevision: authoritativeState.revision,
         }
       : localRouteState;
-    const actorActive = definition.activityOnly
+    const rawActorActive = definition.activityOnly
       ? false
       : (definition.authoritative || definition.journeys)
       ? Boolean(
@@ -2581,9 +2652,142 @@ export class ScheduledActorRuntime {
       : definition.localLoopRoute
         ? Boolean(localRouteState)
         : Boolean(definition.position);
+
+    const activeWorldId = this.runtimeWorldId();
+    const prevActive = entry.wasActive === true;
+    const observedBefore = entry.hasObservedActivity === true;
+    const stepDt = Math.max(0, Number(deltaSeconds) || 0);
+
+    // Detect live doorway arrivals and departures after the initial district load settles.
+    if (this.worldWarmupElapsed >= NPC_DOOR_WORLD_WARMUP_SECONDS) {
+      if (observedBefore && !prevActive && rawActorActive && routeState?.position && !entry.doorTransit) {
+        const doorway = this.resolveDoorwayForPosition(
+          activeWorldId,
+          routeState.position,
+          routeState.rootYaw,
+        );
+        if (doorway) {
+          if (doorway.door) {
+            this.doorInteractions?.openForNpc(doorway.door, doorway.insidePos, 1.8);
+          }
+          entry.doorTransit = {
+            kind: "enter",
+            door: doorway.door,
+            doorPos: doorway.doorPos,
+            position: [...doorway.insidePos],
+            elapsed: 0,
+            maxDuration: 2.6,
+          };
+        }
+      } else if (
+        prevActive
+        && !rawActorActive
+        && !entry.doorTransit
+        && entry.lastActivePosition
+        && entry.lastActiveWorldId === activeWorldId
+      ) {
+        const doorway = this.resolveDoorwayForPosition(
+          activeWorldId,
+          entry.lastActivePosition,
+          entry.lastActiveYaw,
+        );
+        if (doorway) {
+          if (doorway.door) {
+            this.doorInteractions?.openForNpc(doorway.door, entry.lastActivePosition, 1.8);
+          }
+          entry.doorTransit = {
+            kind: "exit",
+            door: doorway.door,
+            doorPos: doorway.doorPos,
+            position: [...entry.lastActivePosition],
+            target: [...doorway.insidePos],
+            elapsed: 0,
+            maxDuration: 1.8,
+          };
+        }
+      }
+    }
+
+    let actorActive = rawActorActive;
+    let effectiveRouteState = routeState;
+    if (entry.doorTransit) {
+      const transit = entry.doorTransit;
+      transit.elapsed += stepDt;
+      if (transit.kind === "enter") {
+        if (!rawActorActive || !routeState?.position) {
+          entry.doorTransit = null;
+        } else {
+          const target = routeState.position;
+          const dx = target[0] - transit.position[0];
+          const dz = target[2] - transit.position[2];
+          const dist = Math.hypot(dx, dz);
+          const maxStep = NPC_DOOR_WALK_SPEED * stepDt;
+          if (dist <= 0.18 || transit.elapsed >= transit.maxDuration) {
+            entry.doorTransit = null;
+          } else {
+            const t = Math.min(1, maxStep / dist);
+            transit.position[0] += dx * t;
+            transit.position[1] = target[1];
+            transit.position[2] += dz * t;
+            if (transit.door && Math.hypot(transit.position[0] - transit.doorPos[0], transit.position[2] - transit.doorPos[2]) <= 1.8) {
+              this.doorInteractions?.openForNpc(transit.door, transit.position, 0.9);
+            }
+            const walkYaw = scheduledActorFacingYaw(transit.position, target);
+            effectiveRouteState = {
+              ...routeState,
+              position: [...transit.position],
+              moving: true,
+              operation: 1,
+              rootYaw: walkYaw ?? routeState.rootYaw,
+            };
+          }
+        }
+      } else if (transit.kind === "exit") {
+        if (rawActorActive) {
+          entry.doorTransit = null;
+        } else {
+          const target = transit.target;
+          const dx = target[0] - transit.position[0];
+          const dz = target[2] - transit.position[2];
+          const dist = Math.hypot(dx, dz);
+          const maxStep = NPC_DOOR_WALK_SPEED * stepDt;
+          if (dist <= 0.20 || transit.elapsed >= transit.maxDuration) {
+            entry.doorTransit = null;
+          } else {
+            const t = Math.min(1, maxStep / dist);
+            transit.position[0] += dx * t;
+            transit.position[1] = target[1];
+            transit.position[2] += dz * t;
+            if (transit.door && Math.hypot(transit.position[0] - transit.doorPos[0], transit.position[2] - transit.doorPos[2]) <= 1.8) {
+              this.doorInteractions?.openForNpc(transit.door, transit.position, 0.9);
+            }
+            const walkYaw = scheduledActorFacingYaw(transit.position, target);
+            actorActive = true;
+            effectiveRouteState = {
+              actorCode: definition.actorCode,
+              worldId: activeWorldId,
+              position: [...transit.position],
+              moving: true,
+              operation: 1,
+              rootYaw: walkYaw ?? entry.lastActiveYaw ?? 0,
+            };
+          }
+        }
+      }
+    }
+
+    entry.hasObservedActivity = true;
+    entry.wasActive = rawActorActive;
+    if (rawActorActive && routeState?.position) {
+      entry.lastActivePosition = [...routeState.position];
+      entry.lastActiveWorldId = activeWorldId;
+      entry.lastActiveYaw = routeState.rootYaw ?? entry.visualYaw ?? 0;
+    }
+    routeState = effectiveRouteState;
+
     const secondaryAttachmentActive = Boolean(
       entry.secondaryObject?.kind === "static-attachment"
-      && routeState?.secondaryAttachments?.some(
+      && effectiveRouteState?.secondaryAttachments?.some(
         (attachment) => (
           attachment.objectCode === entry.secondaryObject.objectCode
           && definition.areaWorlds?.[attachment.area]
@@ -2591,7 +2795,7 @@ export class ScheduledActorRuntime {
         ),
       ),
     );
-    const selectedCode = scheduledActorModelCode(definition, routeState);
+    const selectedCode = scheduledActorModelCode(definition, effectiveRouteState);
     if ((actorActive || secondaryAttachmentActive) && entry.pendingModels && !entry.models.has(selectedCode)) {
       entry.presentationClock = null;
       this.requestEntryModel(entry, selectedCode);
@@ -2599,7 +2803,7 @@ export class ScheduledActorRuntime {
       return;
     }
     const root = (
-      entry.modelRoots.get(scheduledActorModelCode(definition, routeState))
+      entry.modelRoots.get(scheduledActorModelCode(definition, effectiveRouteState))
       || entry.root
     );
     if (actorActive) entry.root = root;

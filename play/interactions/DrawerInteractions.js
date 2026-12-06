@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { containingJomoContainer } from "../../src/JomoContainerOwnership.js";
 import { jomoObjectBehavior } from "../../src/JomoObjectRegistry.js";
 import {runtimePlacementBounds} from "../../src/RuntimePlacementAudit.js";

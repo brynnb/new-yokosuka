@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./babylonCore.js";
 import { isWorldMapFile } from "../WorldMapFiles.js";
 import { Mt5AlphaToCoverageMaterial } from "../Mt5Loader.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
@@ -76,6 +76,8 @@ function sourceRanges(meshes) {
   return ranges;
 }
 
+const _sourceRayScratch = BABYLON.Ray.Zero();
+
 /**
  * Pick each original surface separately while rendering the batch as one draw.
  * This preserves both the source broad-phase bounds and multiple overlapping
@@ -88,10 +90,11 @@ export function pickStaticBatchSources(mesh, worldRay, localRay, {
   if (!sources?.length) return null;
   const renderSubMeshes = mesh.subMeshes;
   const hits = [];
+  const sourceRay = _sourceRayScratch;
   try {
     for (const source of sources) {
       const bounds = source.pickingBounds;
-      const sourceRay = BABYLON.Ray.Transform(worldRay, bounds.inverseWorld);
+      BABYLON.Ray.TransformToRef(worldRay, bounds.inverseWorld, sourceRay);
       if (!sourceRay.intersectsSphere(bounds.sphere)
         || !sourceRay.intersectsBoxMinMax(bounds.minimum, bounds.maximum)) continue;
       // A detached SubMesh restricts Babylon's triangle loop to this source.

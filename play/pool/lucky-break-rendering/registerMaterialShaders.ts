@@ -1,4 +1,4 @@
-import { Effect } from "@babylonjs/core";
+import { Effect } from "../../../src/rendering/babylonCore.js";
 import "@babylonjs/core/Shaders/ShadersInclude/lightsFragmentFunctions.js";
 
 const { IncludesShadersStore, ShadersStore } = Effect;

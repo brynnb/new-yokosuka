@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 function replaceVertexBuffer(mesh, kind, values) {
   const buffer = mesh.getVertexBuffer(kind);

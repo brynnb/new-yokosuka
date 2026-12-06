@@ -7,9 +7,23 @@ import {preparedSceneryKey, preparedScenerySpec} from "./PreparedSceneryPlan.js"
 import {fetchAsset, fetchShenmue2Catalog} from "../../src/assetLoader.js";
 import publishedCatalog from '../data/scenery-bundles.generated.json' with {type: 'json'};
 import {sceneryAssetUrl, SCENERY_CATALOG_SCHEMA} from '../../src/rendering/SceneryAssetCatalog.js';
+import {isMobileTouchDevice} from '../../src/rendering/GraphicsPreferences.js';
+
+const SCENERY_DISK_CACHE_NAME = "new-yokosuka-scenery-v1";
 
 const hash = async bytes => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
   .map(byte => byte.toString(16).padStart(2, "0")).join("");
+
+async function openSceneryDiskCache() {
+  try {
+    if (typeof globalThis.caches?.open === "function") {
+      return await globalThis.caches.open(SCENERY_DISK_CACHE_NAME);
+    }
+  } catch {
+    // Private browsing or restricted storage context; fall back silently.
+  }
+  return null;
+}
 
 /** Prepared scenery; all remaining world owners use the ordinary loader. */
 export class PreparedSceneryRuntime {
@@ -19,6 +33,8 @@ export class PreparedSceneryRuntime {
     this.allowMissing = allowMissing;
     if (catalog.schema !== SCENERY_CATALOG_SCHEMA) throw new Error('Invalid scenery catalog');
     this.catalog = catalog;
+    this.warmPrefetch = null; // 1-slot desktop-only adjacent/menu district prefetch
+    this.diskCachePromise = baseUrl === null ? openSceneryDiskCache() : Promise.resolve(null);
   }
 
   supports(world) {
@@ -32,23 +48,111 @@ export class PreparedSceneryRuntime {
     return {url: sceneryAssetUrl(key, filename, record), integrity: record};
   }
 
-  async read(path, signal, {allowMissing = false, integrity = null} = {}) {
-    return readSceneResource(async () => {
-      const response = await fetch(path, {signal, ...(this.baseUrl !== null ? {cache: 'no-store'} : {})});
-      if (allowMissing && response.status === 404) return null;
-      if (!response.ok) throw new Error(`Prepared scenery request failed (${response.status}): ${path}`);
-      const bytes = await response.arrayBuffer();
-      if (integrity && (bytes.byteLength !== integrity.size || await hash(bytes) !== integrity.sha256)) {
-        throw new Error(`Prepared scenery integrity check failed: ${path}`);
+  prefetchWorld(world) {
+    // Strictly desktop-only: never prefetch adjacent/menu district bundles on mobile or Save-Data.
+    if (isMobileTouchDevice() || globalThis.navigator?.connection?.saveData) return false;
+    if (!world || !this.supports(world)) return false;
+    const key = preparedSceneryKey(world);
+    if (!key) return false;
+    if (this.warmPrefetch?.key === key) return true;
+    this.warmPrefetch?.controller?.abort();
+    const controller = new AbortController();
+    const entry = { key, controller, files: new Map() };
+    this.warmPrefetch = entry;
+    for (const filename of ["world.json", "world.bin"]) {
+      const resource = this.resource(key, filename);
+      if (!resource?.url) continue;
+      const promise = this.#readRaw(resource.url, controller.signal, {
+        allowMissing: true,
+        integrity: resource.integrity,
+        priority: "low",
+      }).catch(() => null);
+      entry.files.set(resource.url, promise);
+    }
+    return true;
+  }
+
+  async #readRaw(path, signal, {allowMissing = false, integrity = null, priority = undefined} = {}) {
+    // Immutable published bundles (content-addressed by SHA-256) can be served
+    // directly from persistent browser Cache Storage with zero network I/O and
+    // zero redundant SHA-256 re-hashing.
+    const cache = integrity && this.baseUrl === null ? await this.diskCachePromise : null;
+    if (cache) {
+      try {
+        const cached = await cache.match(path);
+        if (cached) {
+          const bytes = await cached.arrayBuffer();
+          if (bytes.byteLength === integrity.size) {
+            return bytes;
+          }
+          void cache.delete(path).catch(() => {});
+        }
+      } catch {
+        // Ignore Cache Storage read failures and fall through to network.
       }
-      return bytes;
-    }, {signal});
+    }
+    const fetchOpts = {
+      signal,
+      ...(this.baseUrl !== null ? {cache: 'no-store'} : {}),
+      ...(priority ? {priority} : {}),
+    };
+    const response = await fetch(path, fetchOpts);
+    if (allowMissing && response.status === 404) return null;
+    if (!response.ok) throw new Error(`Prepared scenery request failed (${response.status}): ${path}`);
+    const bytes = await response.arrayBuffer();
+    if (integrity && (bytes.byteLength !== integrity.size || await hash(bytes) !== integrity.sha256)) {
+      throw new Error(`Prepared scenery integrity check failed: ${path}`);
+    }
+    if (cache && integrity) {
+      try {
+        const toStore = new Response(bytes.slice(0), {
+          headers: { "content-type": "application/octet-stream" },
+        });
+        void cache.put(path, toStore).catch(() => {});
+      } catch {
+        // Ignore quota errors cleanly.
+      }
+    }
+    return bytes;
+  }
+
+  async read(path, signal, {allowMissing = false, integrity = null} = {}) {
+    if (this.warmPrefetch?.files?.has(path)) {
+      const warmPromise = this.warmPrefetch.files.get(path);
+      this.warmPrefetch.files.delete(path);
+      if (this.warmPrefetch.files.size === 0) this.warmPrefetch = null;
+      const warmBytes = await warmPromise;
+      if (warmBytes && (!integrity || warmBytes.byteLength === integrity.size)) {
+        return warmBytes;
+      }
+    }
+    return readSceneResource(
+      () => this.#readRaw(path, signal, {allowMissing, integrity}),
+      {signal},
+    );
   }
 
   async plan(world, signal) {
     const key = preparedSceneryKey(world);
-    const resource = this.resource(key, 'world.json');
-    const bytes = await this.read(resource.url, signal, {allowMissing: this.allowMissing, integrity: resource.integrity});
+    const manifestResource = this.resource(key, 'world.json');
+    const binaryResource = this.resource(key, 'world.bin');
+    // Fire manifest, binary bundle, and model catalog fetches in parallel on
+    // millisecond 0 instead of waiting sequentially across 3 network round-trips.
+    const binaryPromise = this.read(binaryResource.url, signal, {
+      allowMissing: this.allowMissing,
+      integrity: binaryResource.integrity,
+    }).catch((error) => ({ __binaryError: error }));
+    const catalogPromise = readSceneResource(async () => {
+      if (world.assetFormat === "MT7") return fetchShenmue2Catalog();
+      const response = await fetchAsset("models.json");
+      if (!response.ok) throw new Error(`Model catalog request failed (${response.status})`);
+      return response.json();
+    }, {signal}).catch((error) => ({ __catalogError: error }));
+
+    const bytes = await this.read(manifestResource.url, signal, {
+      allowMissing: this.allowMissing,
+      integrity: manifestResource.integrity,
+    });
     // Fresh checkouts need not have compiled bundles. Only an absent manifest
     // selects the original loader; stale inputs, corrupt data and missing binary
     // payloads must remain visible errors instead of masking a broken build.
@@ -60,12 +164,8 @@ export class PreparedSceneryRuntime {
     if (manifest.schema !== SCENERY_BUNDLE_SCHEMA || manifest.provenance?.key !== key) {
       throw new Error(`Rebuild the local ${key} scenery bundle before loading this world`);
     }
-    const allFiles = await readSceneResource(async () => {
-      if (world.assetFormat === "MT7") return fetchShenmue2Catalog();
-      const response = await fetchAsset("models.json");
-      if (!response.ok) throw new Error(`Model catalog request failed (${response.status})`);
-      return response.json();
-    }, {signal});
+    const allFiles = await catalogPromise;
+    if (allFiles?.__catalogError) throw allFiles.__catalogError;
     const spec = preparedScenerySpec(world, allFiles);
     if (JSON.stringify(manifest.provenance.contract) !== JSON.stringify(spec.contract)) {
       throw new Error(`Prepared world definition changed; rebuild the bundle: ${key}`);
@@ -110,15 +210,29 @@ export class PreparedSceneryRuntime {
     if (JSON.stringify(manifest.hierarchies.map(row => row.model)) !== JSON.stringify(spec.ownership?.hierarchyFilenames || [])) {
       throw new Error("Prepared resident hierarchy coverage changed; rebuild the scenery bundle");
     }
-    return {manifest, spec, models: new Set(models), placements: world.placements.filter(row => !included.has(sceneryPlacementId(row)))};
+    return {
+      manifest,
+      spec,
+      binaryPromise,
+      models: new Set(models),
+      placements: world.placements.filter(row => !included.has(sceneryPlacementId(row))),
+    };
   }
 
-  async load({world, composition, manifest, signal, additionalProgressTotal, onProgress}) {
+  async load({world, composition, manifest, binaryPromise = null, signal, additionalProgressTotal, onProgress}) {
     const state = this.state;
     return runSceneLoad(state, {signal}, async cancelled => {
       onProgress({loaded: 0, total: additionalProgressTotal + 1});
-      const resource = this.resource(preparedSceneryKey(world), 'world.bin');
-      const bytes = new Uint8Array(await this.read(resource.url, signal, {integrity: resource.integrity}));
+      let rawBinary;
+      if (binaryPromise) {
+        const result = await binaryPromise;
+        if (result?.__binaryError) throw result.__binaryError;
+        rawBinary = result;
+      } else {
+        const resource = this.resource(preparedSceneryKey(world), 'world.bin');
+        rawBinary = await this.read(resource.url, signal, {integrity: resource.integrity});
+      }
+      const bytes = new Uint8Array(rawBinary);
       if (cancelled()) return false;
       const bundle = await loadSceneryBundle(state.scene, manifest, bytes, {signal});
       if (cancelled()) { bundle.dispose(); return false; }

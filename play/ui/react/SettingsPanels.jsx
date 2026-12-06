@@ -308,6 +308,8 @@ export function GamepadSettings() {
 const GRAPHICS_SELECTS = [
   { key: 'graphicsMode', label: 'Graphics mode', set: value => graphicsPreferences.setGraphicsMode(value),
     options: [['enhanced', 'Enhanced'], ['classic', 'Classic']] },
+  { key: 'enhancedShadows', label: 'Enhanced shadows', set: value => graphicsPreferences.setEnhancedShadows(value),
+    options: [['high', 'High'], ['medium', 'Medium'], ['off', 'Off']] },
   { key: 'antiAliasing', label: 'Anti-aliasing', set: value => graphicsPreferences.setAntiAliasing(value),
     options: [['off', 'Off'], ['fxaa', 'FXAA'], ['msaa2', '2× MSAA'], ['msaa4', '4× MSAA']] },
   { key: 'textureFiltering', label: 'Texture filtering', set: value => graphicsPreferences.setTextureFiltering(value),

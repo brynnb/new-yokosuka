@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import state from "./state.js";
 import { INTERIOR_SCENES } from "./constants.js";
 
@@ -238,7 +238,7 @@ function installAssetViewerFlyingControls(scene, orbitCamera) {
 }
 
 export function createScene() {
-  const scene = new BABYLON.Scene(state.engine);
+  const scene = new BABYLON.Scene(state.engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
   // Logarithmic depth is expensive (per-fragment math in every shader).
   // Disabled by default; enabled conditionally for large scenes in updateCameraSpeed().
   scene.useLogarithmicDepth = false;

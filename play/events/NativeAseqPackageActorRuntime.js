@@ -1,5 +1,5 @@
 const ACTOR_TAG = /^[A-Z0-9_]{4}$/;
-import { Quaternion } from "@babylonjs/core";
+import { Quaternion } from "../../src/rendering/babylonCore.js";
 
 const MODEL_CODE = /^[A-Z0-9_]{3,8}$/;
 

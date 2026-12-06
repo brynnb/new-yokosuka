@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 export const CINEMA_SEAT_NAME_PATTERN = /^Seat(?:\.\d+)?$/;
 export const CINEMA_SEAT_REFERENCE_NAME = "Seat.005";

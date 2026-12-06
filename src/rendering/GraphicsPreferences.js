@@ -1,9 +1,15 @@
 export const GRAPHICS_PREFERENCES_STORAGE_KEY =
   "new-yokosuka.graphics-preferences.v1";
 
+export function isMobileTouchDevice() {
+  return typeof window !== "undefined"
+    && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+}
+
 export const DEFAULT_GRAPHICS_PREFERENCES = Object.freeze({
   graphicsMode: "enhanced",
   rememberGraphicsMode: false,
+  enhancedShadows: "high",
   antiAliasing: "msaa4",
   textureFiltering: "high",
   mipmaps: true,
@@ -11,9 +17,27 @@ export const DEFAULT_GRAPHICS_PREFERENCES = Object.freeze({
   renderResolution: "highDpi",
 });
 
+export function defaultGraphicsPreferences() {
+  if (isMobileTouchDevice()) {
+    return {
+      ...DEFAULT_GRAPHICS_PREFERENCES,
+      enhancedShadows: "off",
+      antiAliasing: "fxaa",
+      textureFiltering: "balanced",
+      renderResolution: "standard",
+    };
+  }
+  return { ...DEFAULT_GRAPHICS_PREFERENCES };
+}
+
 const GRAPHICS_MODE_VALUES = new Set([
   "classic",
   "enhanced",
+]);
+const ENHANCED_SHADOWS_VALUES = new Set([
+  "high",
+  "medium",
+  "off",
 ]);
 const ANTI_ALIASING_VALUES = new Set([
   "off",
@@ -43,6 +67,7 @@ function allowed(value, choices, fallback) {
 }
 
 function readStoredState(storage) {
+  const defaults = defaultGraphicsPreferences();
   try {
     const saved = JSON.parse(
       storage?.getItem(GRAPHICS_PREFERENCES_STORAGE_KEY),
@@ -51,29 +76,34 @@ function readStoredState(storage) {
       graphicsMode: allowed(
         saved?.graphicsMode,
         GRAPHICS_MODE_VALUES,
-        DEFAULT_GRAPHICS_PREFERENCES.graphicsMode,
+        defaults.graphicsMode,
       ),
       rememberGraphicsMode: saved?.rememberGraphicsMode === true,
+      enhancedShadows: allowed(
+        saved?.enhancedShadows,
+        ENHANCED_SHADOWS_VALUES,
+        defaults.enhancedShadows,
+      ),
       antiAliasing: allowed(
         saved?.antiAliasing,
         ANTI_ALIASING_VALUES,
-        DEFAULT_GRAPHICS_PREFERENCES.antiAliasing,
+        defaults.antiAliasing,
       ),
       textureFiltering: allowed(
         saved?.textureFiltering,
         TEXTURE_FILTERING_VALUES,
-        DEFAULT_GRAPHICS_PREFERENCES.textureFiltering,
+        defaults.textureFiltering,
       ),
       mipmaps: saved?.mipmaps !== false,
       dynamicResolution: saved?.dynamicResolution !== false,
       renderResolution: allowed(
         saved?.renderResolution,
         RENDER_RESOLUTION_VALUES,
-        DEFAULT_GRAPHICS_PREFERENCES.renderResolution,
+        defaults.renderResolution,
       ),
     };
   } catch {
-    return { ...DEFAULT_GRAPHICS_PREFERENCES };
+    return defaults;
   }
 }
 
@@ -94,6 +124,10 @@ export class GraphicsPreferences {
 
   setRememberGraphicsMode(enabled) {
     this.#setBoolean("rememberGraphicsMode", enabled);
+  }
+
+  setEnhancedShadows(value) {
+    this.#set("enhancedShadows", value, ENHANCED_SHADOWS_VALUES);
   }
 
   chooseGraphicsMode(mode, { remember = false } = {}) {
@@ -138,7 +172,7 @@ export class GraphicsPreferences {
   }
 
   reset() {
-    this.state = { ...DEFAULT_GRAPHICS_PREFERENCES };
+    this.state = defaultGraphicsPreferences();
     this.#changed();
   }
 

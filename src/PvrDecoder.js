@@ -1,4 +1,4 @@
-import * as BABYLON from '@babylonjs/core';
+import * as BABYLON from './rendering/babylonCore.js';
 import { BinaryReader } from './BinaryReader.js';
 import { decodedAssetData, assetBufferId } from './AssetCache.js';
 
@@ -107,6 +107,87 @@ function downsampleAlphaAware(source, sourceWidth, sourceHeight) {
     return { pixels, width, height };
 }
 
+// Fill RGB of transparent/low-alpha pixels from neighboring opaque pixels
+// (in-place, alpha unchanged) so GPU bilinear filtering & mipmaps never
+// bleed bright white/sky-blue background colors onto alpha-cutout silhouettes
+// like skyline trees, chainlink fences, barbed wire, and steel trusses.
+export function bleedTransparentEdgeRgb(
+    pixelData,
+    width,
+    height,
+    { passes = 3, alphaThreshold = 48 } = {},
+) {
+    if (!pixelData || width <= 1 || height <= 1) return pixelData;
+    const count = width * height;
+    let hasTransparent = false;
+    let hasOpaque = false;
+    for (let i = 0; i < count; i += 1) {
+        const a = pixelData[i * 4 + 3];
+        if (a < alphaThreshold) hasTransparent = true;
+        else hasOpaque = true;
+        if (hasTransparent && hasOpaque) break;
+    }
+    if (!hasTransparent || !hasOpaque) return pixelData;
+
+    const valid = new Uint8Array(count);
+    for (let i = 0; i < count; i += 1) {
+        if (pixelData[i * 4 + 3] >= alphaThreshold) valid[i] = 1;
+    }
+    const nextValid = new Uint8Array(count);
+    const nextRgb = new Uint8Array(count * 3);
+
+    for (let pass = 0; pass < passes; pass += 1) {
+        let changed = false;
+        nextValid.set(valid);
+        for (let y = 0; y < height; y += 1) {
+            const y0 = Math.max(0, y - 1);
+            const y1 = Math.min(height - 1, y + 1);
+            for (let x = 0; x < width; x += 1) {
+                const idx = y * width + x;
+                if (valid[idx]) continue;
+                const x0 = Math.max(0, x - 1);
+                const x1 = Math.min(width - 1, x + 1);
+                let r = 0;
+                let g = 0;
+                let b = 0;
+                let n = 0;
+                for (let ny = y0; ny <= y1; ny += 1) {
+                    const row = ny * width;
+                    for (let nx = x0; nx <= x1; nx += 1) {
+                        const nIdx = row + nx;
+                        if (!valid[nIdx]) continue;
+                        const o = nIdx * 4;
+                        r += pixelData[o];
+                        g += pixelData[o + 1];
+                        b += pixelData[o + 2];
+                        n += 1;
+                    }
+                }
+                if (n > 0) {
+                    const o3 = idx * 3;
+                    nextRgb[o3] = Math.round(r / n);
+                    nextRgb[o3 + 1] = Math.round(g / n);
+                    nextRgb[o3 + 2] = Math.round(b / n);
+                    nextValid[idx] = 1;
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) break;
+        for (let i = 0; i < count; i += 1) {
+            if (nextValid[i] && !valid[i]) {
+                const o = i * 4;
+                const o3 = i * 3;
+                pixelData[o] = nextRgb[o3];
+                pixelData[o + 1] = nextRgb[o3 + 1];
+                pixelData[o + 2] = nextRgb[o3 + 2];
+            }
+        }
+        valid.set(nextValid);
+    }
+    return pixelData;
+}
+
 export function buildAlphaAwareMipChain(
     pixelData,
     width,
@@ -132,6 +213,10 @@ export function buildAlphaAwareMipChain(
         if (preserveCoverage) {
             scaleAlphaToCoverage(uploadedPixels, targetCoverage, cutoff);
         }
+        bleedTransparentEdgeRgb(uploadedPixels, filteredLevel.width, filteredLevel.height, {
+            passes: 2,
+            alphaThreshold: preserveCoverage ? 48 : 8,
+        });
         const level = { ...filteredLevel, pixels: uploadedPixels };
         levels.push(level);
         // Coverage correction is specific to one displayed mip. Feeding those
@@ -229,6 +314,12 @@ export class PvrDecoder {
         // RawTexture/mipmap policy can mutate pixels. Never lend a caller the
         // retained decode buffer (another scene may use a different policy).
         const pixelData = cachedPixels.slice();
+        if (hasAlpha) {
+            bleedTransparentEdgeRgb(pixelData, width, height, {
+                passes: 3,
+                alphaThreshold: hasGradientAlpha ? 8 : 56,
+            });
+        }
 
         const mipChain = generateMipMaps && hasAlpha
             ? buildAlphaAwareMipChain(pixelData, width, height, {

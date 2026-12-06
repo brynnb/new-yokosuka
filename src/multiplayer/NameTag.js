@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../rendering/babylonCore.js";
 
 const FONT = "600 42px Inter, Arial, sans-serif";
 const TEXTURE_HEIGHT = 128;

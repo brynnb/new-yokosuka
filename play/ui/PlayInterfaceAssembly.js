@@ -52,10 +52,12 @@ export class PlayInterfaceAssembly {
     getForkliftMode,
     getPoolRuntime,
     getStoryQtePresenter = () => null,
+    onUnstuck = null,
     resetAudio,
     mobileUiQuery = window.matchMedia("(max-width: 850px)"),
   }) {
     this.getArcadeGames = getArcadeGames;
+    this.onUnstuck = onUnstuck;
     this.mobileUiQuery = mobileUiQuery;
     this.dom = queryPlayDom();
     this.dom.noClipControlRow.hidden = !localDebug;
@@ -221,6 +223,21 @@ export class PlayInterfaceAssembly {
       event.stopPropagation();
       openSettings(this.dom.settingsButton);
     });
+    if (this.dom.unstuckButton) {
+      this.dom.unstuckButton.addEventListener("click", event => {
+        event.stopPropagation();
+        const result = this.onUnstuck?.();
+        if (result?.recovered) {
+          getMenuSounds().confirm();
+        } else {
+          getMenuSounds().blocked();
+        }
+        if (result?.message) {
+          this.transientNotice.show(result.message, 3200);
+        }
+        this.focusGameSurface();
+      });
+    }
     accountSession.setSettingsOpener(openSettings);
     this.onLogoutClick = async event => {
       event.stopPropagation();

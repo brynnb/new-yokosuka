@@ -1,4 +1,4 @@
-import { Vector3 } from "@babylonjs/core";
+import { Vector3 } from "../../src/rendering/babylonCore.js";
 import {
   VENDING_MANIFEST,
   VENDING_PRODUCTS,

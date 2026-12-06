@@ -1,4 +1,4 @@
-import * as B from "@babylonjs/core";
+import * as B from "./babylonCore.js";
 
 const SOURCE_FIELDS = ["addr", "flag", "modelAddr", "rot", "scl", "pos", "child",
   "sibling", "parentAddr", "unk1", "unk2"];

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 import { transformRowVector } from "./Mt5Transform.js";
 
 const FACE_PATCH_RENDER_KEY = -0x44;

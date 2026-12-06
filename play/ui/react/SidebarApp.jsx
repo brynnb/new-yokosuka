@@ -761,6 +761,16 @@ export function SidebarApp() {
               Settings
             </Button>
             <Button
+              id="unstuck-button"
+              type="button"
+              variant="soft"
+              data-tone="olive"
+              className="account-control menu-panel-button ny-esc-action-btn"
+              onClick={() => setEscMenuOpen(false)}
+            >
+              Unstuck
+            </Button>
+            <Button
               id="logout-button"
               type="button"
               variant="soft"

@@ -236,8 +236,15 @@ export class WorldLoader {
         progress.report();
       };
       const sceneLoaded = preparedPlan
-        ? await this.preparedScenery.load({world, composition, manifest: preparedPlan.manifest,
-          signal, additionalProgressTotal, onProgress: onSceneProgress})
+        ? await this.preparedScenery.load({
+          world,
+          composition,
+          manifest: preparedPlan.manifest,
+          binaryPromise: preparedPlan.binaryPromise,
+          signal,
+          additionalProgressTotal,
+          onProgress: onSceneProgress,
+        })
         : world.assetFormat === "MT7"
         ? await this.loadShenmue2Scene({
             world,
@@ -408,6 +415,7 @@ export class WorldLoader {
         signal,
       });
       ensureActive(signal);
+      this.state.enhancedLighting?.onWorldLoaded(world);
       let nativeCollisionMeshes = [];
       if (nativeCollisionDefinition) {
         nativeCollisionMeshes = createNativeWorldCollision({

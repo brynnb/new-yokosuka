@@ -1,4 +1,4 @@
-import { HDRTools, Scene, Tools } from "@babylonjs/core";
+import { HDRTools, Scene, Tools } from "../../../../src/rendering/babylonCore.js";
 import CubeMapData from "./CubeMapData.ts";
 
 export default class CubeMapDataManager {

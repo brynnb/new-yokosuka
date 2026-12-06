@@ -1,7 +1,7 @@
 import { getStandaloneTexturePack, getTexturePack } from "../../src/assetLoader.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import { Mt7Loader } from "../../src/Mt7Loader.js";
-import { Color3, Constants, TransformNode } from "@babylonjs/core";
+import { Color3, Constants, TransformNode } from "../../src/rendering/babylonCore.js";
 import { configureMt5TexturePack } from "../assets/configureMt5TexturePack.js";
 
 // Some original translucent effects are light overlays rather than surfaces

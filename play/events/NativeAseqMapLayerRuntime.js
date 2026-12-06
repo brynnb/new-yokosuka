@@ -1,4 +1,4 @@
-import { Color3, Color4, Layer, RawTexture } from "@babylonjs/core";
+import { Color3, Color4, Layer, RawTexture } from "../../src/rendering/babylonCore.js";
 import { validateLightingOverride } from "../../src/LightingInterpolation.js";
 import { acquireResidentStageIsolation } from "./ResidentStageIsolation.js";
 

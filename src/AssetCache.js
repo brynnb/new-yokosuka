@@ -142,7 +142,12 @@ export class AssetRequestCache {
   }
 }
 
-export const assetRequests = new AssetRequestCache();
+const IS_MOBILE_TOUCH_BUDGET = typeof window !== "undefined"
+  && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+
+export const assetRequests = new AssetRequestCache({
+  maxBytes: IS_MOBILE_TOUCH_BUDGET ? 24 * 1024 * 1024 : 64 * 1024 * 1024,
+});
 export async function fetchAssetBuffer(url, options) {
   return (await assetRequests.read(url, options)).buffer;
 }
@@ -156,7 +161,9 @@ export async function fetchAssetResponse(url, options) {
 
 // CPU-side decoded texture pixels survive scene disposal. No cached texture
 // objects retain a WebGL context, and callers receive their own mutable copy.
-export const decodedAssetData = new AssetDataCache(32 * 1024 * 1024);
+export const decodedAssetData = new AssetDataCache(
+  IS_MOBILE_TOUCH_BUDGET ? 12 * 1024 * 1024 : 32 * 1024 * 1024,
+);
 const bufferIds = new WeakMap();
 let nextBufferId = 0;
 export function assetBufferId(buffer) {

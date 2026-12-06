@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import { WORLD_WEATHER_NAMES } from "./WorldClock.js";
 import { prepareNativePrecipitationExclusion, nativePrecipitationExcluded } from "./NativePrecipitationFields.js";

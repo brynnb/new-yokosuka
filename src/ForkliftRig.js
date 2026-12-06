@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "./rendering/babylonCore.js";
 
 export const FORKLIFT_CRATE_HEIGHT = 1.02;
 export const FORKLIFT_ORIGINAL_MAXIMUM_LIFT = 2.1576;

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 import { decodeNativeEfptRecord } from "../effects/NativeParticleCues.js";
 import { createNativeParticleTexture } from "../effects/NativeParticleEffects.js";

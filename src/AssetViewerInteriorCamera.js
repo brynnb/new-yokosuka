@@ -1,4 +1,4 @@
-import { Ray, Vector3, Matrix } from '@babylonjs/core';
+import { Ray, Vector3, Matrix } from './rendering/babylonCore.js';
 
 // These are viewer safety distances in the same world units as the playable
 // character, not reconstructed Dreamcast camera settings.

@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../src/rendering/babylonCore.js";
 import { setCutsceneReviewSession, updateCutsceneReviewTransport } from "./ui/react/cutsceneReviewStore.js";
 import { configureCassettePlayerUi, syncCassettePlayerState } from "./ui/react/cassettePlayerStore.js";
 import { fetchAssetBuffer as fetchArrayBuffer } from "../src/AssetCache.js";
@@ -187,6 +187,7 @@ import {
 } from "./cutscenes/CutscenePreviewRuntime.js";
 import { CombatHud } from "./combat/CombatHud.js";
 import { accountSession } from "./account/AccountSession.js";
+import { useAccountStore } from "./account/react/accountStore.js";
 import { PlayModeSession } from "./account/PlayModeSession.js";
 import { NEW_CHARACTER_OPENING_ARRIVAL, needsNewCharacterOpening, playNewCharacterOpening } from "./cutscenes/NewCharacterOpening.js";
 import { PlayLoopRuntime } from "./PlayLoopRuntime.js";
@@ -229,6 +230,7 @@ function createPlayRuntime() {
     getForkliftMode: () => forkliftModeRuntime,
     getPoolRuntime: () => poolRuntime,
     getStoryQtePresenter: () => scriptEventDialoguePresenter,
+    onUnstuck: () => multiplayerAdapter?.recoverFromCollision({ enforceCooldown: true }),
     resetAudio: () => {
       audioRuntime.musicControls.reset();
       audioRuntime.dialogueAudioControls.reset();
@@ -810,6 +812,17 @@ function createPlayRuntime() {
     locomotionRuntime: playableLocomotionRuntime,
     scheduledActors,
   } = characterAssembly;
+  scheduledActors.setDoorInteractions(doorInteractions);
+  sceneRuntime.enhancedLighting?.setNpcPositionsProvider(() => {
+    const positions = [];
+    for (const entry of scheduledActors.entries || []) {
+      const root = entry?.model?.root;
+      if (root && !root.isDisposed?.() && root.isEnabled?.()) {
+        positions.push(root.position);
+      }
+    }
+    return positions;
+  });
   let genkanShoeChoreography = null;
   // Player construction must precede menus and story adapters that read its
   // initial character and animation state synchronously.
@@ -1363,6 +1376,22 @@ function createPlayRuntime() {
       arcadeCoordinator.redrawLoadedHighScores();
     },
   });
+
+  // Desktop-only lobby/menu preloading (inspired by TerraSunder's LobbyContinentPreload):
+  // quietly warm the selected character's destination scenery bundle while on
+  // Character Select or Graphics Mode so clicking Enter loads nearly instantly.
+  let lastLobbyPrefetchWorldId = null;
+  useAccountStore.subscribe((next) => {
+    if (next.screen !== "characters" && next.screen !== "graphicsMode") return;
+    const selectedChar = (next.characters || []).find((c) => c.id === next.selectedCharacterId)
+      || next.characters?.[0];
+    const targetWorldId = next.selectedDestinationWorldId || selectedChar?.worldId || null;
+    if (!targetWorldId || targetWorldId === lastLobbyPrefetchWorldId) return;
+    const targetWorld = WORLDS[targetWorldId];
+    if (targetWorld && worldLoader.preparedScenery?.prefetchWorld(targetWorld)) {
+      lastLobbyPrefetchWorldId = targetWorldId;
+    }
+  });
   function pickWorldWithRay(...args) {
     return (worldRuntime.raycastIndex || scene).pickWithRay(...args);
   }
@@ -1542,6 +1571,9 @@ function createPlayRuntime() {
     selectWorld: (...args) => selectWorld(...args),
     persistPlayerLocation,
     vignettes: transitionVignettes,
+    onApproachBoundary: destinationWorld => {
+      worldLoader?.preparedScenery?.prefetchWorld?.(destinationWorld);
+    },
     onTransitionArrived: transition => {
       everydayAuthVignettes?.onTransitionArrived(transition);
     },
@@ -2397,6 +2429,7 @@ function createPlayRuntime() {
 
   function updateRenderFrame(timing) {
     presentationRuntime.update(timing);
+    sceneRuntime.enhancedLighting?.updateFrame();
     genkanShoeChoreography?.update(timing.deltaSeconds);
     if (reviewControls && performance.now() - lastReviewClockUpdate >= 100) {
       lastReviewClockUpdate = performance.now();

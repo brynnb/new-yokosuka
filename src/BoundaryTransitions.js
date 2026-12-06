@@ -451,6 +451,41 @@ export class BoundaryTransitionDetector {
     this.position = positionComponents(position);
     return crossed;
   }
+
+  findApproaching(worldId, position, radius = 14) {
+    const pos = positionComponents(position);
+    if (!pos) return null;
+    const radiusSq = radius * radius;
+    let best = null;
+    let bestDistSq = radiusSq;
+    for (const transition of this.transitions) {
+      if (transition.source.worldId !== worldId) continue;
+      if (transition.activation === "interaction") continue;
+      const shape = transition.source.shape;
+      if (!shape) continue;
+      let cx = NaN;
+      let cz = NaN;
+      if (shape.kind === "directional-portal" && Array.isArray(shape.start) && Array.isArray(shape.end)) {
+        cx = (shape.start[0] + shape.end[0]) * 0.5;
+        cz = (shape.start[1] + shape.end[1]) * 0.5;
+      } else if (Array.isArray(shape.min) && Array.isArray(shape.max)) {
+        cx = (shape.min[0] + shape.max[0]) * 0.5;
+        cz = (shape.min[2] + shape.max[2]) * 0.5;
+      } else if (Array.isArray(shape.center)) {
+        cx = shape.center[0];
+        cz = shape.center.length >= 3 ? shape.center[2] : shape.center[1];
+      }
+      if (!Number.isFinite(cx) || !Number.isFinite(cz)) continue;
+      const dx = pos.x - cx;
+      const dz = pos.z - cz;
+      const dSq = dx * dx + dz * dz;
+      if (dSq <= bestDistSq) {
+        bestDistSq = dSq;
+        best = transition;
+      }
+    }
+    return best;
+  }
 }
 
 export {

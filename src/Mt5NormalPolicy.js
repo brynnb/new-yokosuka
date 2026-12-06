@@ -1,4 +1,4 @@
-import { Material, VertexBuffer } from "@babylonjs/core";
+import { Material, VertexBuffer } from "./rendering/babylonCore.js";
 
 // Choose a mesh's front side in bind space without rewriting authored strips
 // or smoothed normals. Babylon handles negative world determinants at draw

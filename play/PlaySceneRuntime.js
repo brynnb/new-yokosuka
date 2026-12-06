@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../src/rendering/babylonCore.js";
 import { createLights } from "../src/lighting.js";
 import { createSceneLoaders } from "../src/rendering/SceneResources.js";
 import state from "../src/state.js";
@@ -6,6 +6,7 @@ import { MenuBackgroundScene } from "./account/MenuBackgroundScene.js";
 import { hasPendingModeResume } from "./account/PlayModeSession.js";
 import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntime.js";
 import { EnhancedTextureRuntime } from "../src/rendering/EnhancedTextureRuntime.js";
+import { EnhancedInGameLightingRuntime } from "../src/rendering/EnhancedInGameLightingRuntime.js";
 import { installStaticRenderDispatch } from "../src/rendering/StaticRenderDispatch.js";
 
 export class PlaySceneRuntime {
@@ -40,7 +41,7 @@ export class PlaySceneRuntime {
       this.menuBackground.start();
     }
 
-    this.scene = new BABYLON.Scene(this.engine);
+    this.scene = new BABYLON.Scene(this.engine, { useMaterialMeshMap: true, useClonedMeshMap: true });
     // Gameplay interactions pick explicitly on clicks/actions through
     // WorldRaycastIndex; skip Babylon's brute-force scene.pick on every mousemove.
     this.scene.skipPointerMovePicking = true;
@@ -96,6 +97,14 @@ export class PlaySceneRuntime {
     createLights(this.scene);
 
     this.actorRoot = new BABYLON.TransformNode("ryo_actor_root", this.scene);
+    this.enhancedLighting = new EnhancedInGameLightingRuntime({
+      scene: this.scene,
+      camera: this.camera,
+      graphics: this.graphics,
+      preferences: graphicsPreferences,
+      getActorPosition: () => this.actorRoot?.position || null,
+    });
+    state.enhancedLighting = this.enhancedLighting;
     this.forkliftChassisPose = new BABYLON.TransformNode(
       "local_forklift_chassis_pose",
       this.scene,
@@ -125,6 +134,7 @@ export class PlaySceneRuntime {
   }
 
   dispose() {
+    this.enhancedLighting?.dispose();
     this.enhancedTextures?.dispose();
     this.graphics.dispose();
   }

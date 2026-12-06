@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 export const HAZUKI_EXTERIOR_PREFIX = "S1_JHD0";
 export const HAZUKI_INTERIOR_PREFIX = "S1_JOMO";
@@ -26,13 +26,10 @@ export const DOBUITA_SPAWN = new BABYLON.Vector3(
   61.92,
 );
 export const NEW_YOKOSUKA_HARBOR_SPAWN = new BABYLON.Vector3(53, 0, 42);
-// Settled native AKIR position near the entrance, not a guessed map center.
-// (60, 0, -9) has no floor in either the original or prepared map.
-// Provenance: tools/evidence/mksg-warehouse-door-transitions.json explorationSpawn.
-export const OLD_WAREHOUSE_DISTRICT_SPAWN = new BABYLON.Vector3(
-  -4.619426727294922, 0, -7.9173688888549805,
-);
-export const OLD_WAREHOUSE_DISTRICT_YAW = Math.PI / 4;
+// Main avenue inside the Old Warehouse District compound (previous -4.62, 0, -7.92
+// spawned outside the closed compound gate next to exterior crates/walls).
+export const OLD_WAREHOUSE_DISTRICT_SPAWN = new BABYLON.Vector3(27.5, 0, -26.5);
+export const OLD_WAREHOUSE_DISTRICT_YAW = Math.PI;
 export const FORKLIFT_PLAYGROUND_SPAWN = new BABYLON.Vector3(1.6, 0, 29);
 export const FORKLIFT_RACE_PLAYER_SPAWN = new BABYLON.Vector3(48, 0, 105);
 export const VOID_RESET_HEIGHT = -10;

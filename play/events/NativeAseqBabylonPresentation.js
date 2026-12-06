@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { setSourceOrderRotation } from "../../src/Mt5InteractionRotation.js";
 import { nativeEventCameraBrowserFrame } from "./NativeEventCameraRuntime.js";
 

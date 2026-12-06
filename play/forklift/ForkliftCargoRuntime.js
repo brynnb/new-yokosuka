@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";
 import { ForkliftCargoPhysics } from "../../src/ForkliftCargoPhysics.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";

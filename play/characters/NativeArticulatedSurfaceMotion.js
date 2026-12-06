@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { inverseAffineRow, rowMultiply, rowRotationX, rowRotationY,
   rowRotationZ, rowScale } from "../../src/Mt5Transform.js";
 

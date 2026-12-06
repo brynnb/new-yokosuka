@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 import { findCharacterRigSeamGroups, weldCharacterRigSeamPositions } from "../../src/Mt5CharacterRig.js";
 import { vertexSkinMatrix } from "../../src/NativeAttachmentSeam.js";
 

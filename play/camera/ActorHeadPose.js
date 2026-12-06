@@ -1,4 +1,4 @@
-import * as BABYLON from "@babylonjs/core";
+import * as BABYLON from "../../src/rendering/babylonCore.js";
 
 const DEFAULT_STANDING_EYE_HEIGHT = 1.54;
 const HEAD_RENDER_KEY = -67;

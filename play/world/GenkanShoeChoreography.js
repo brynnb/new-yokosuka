@@ -1,4 +1,4 @@
-import { Axis, Quaternion, Vector3 } from "@babylonjs/core";
+import { Axis, Quaternion, Vector3 } from "../../src/rendering/babylonCore.js";
 import { markWorldMeshDynamic } from "../../src/rendering/SceneSpatialIndex.js";
 
 // Native JOMO shoe placement (LKUT / RKUT) has toes pointing in source -Z (into
