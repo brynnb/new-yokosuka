@@ -1128,7 +1128,7 @@ function getSceneSkyTextures(scene) {
   );
 
   const weather = new BABYLON.Texture(
-    UE_SKY_TEXTURES.weather,
+    `${UE_SKY_TEXTURES.weather}?v=2`,
     scene,
     true,
     true,
@@ -1142,12 +1142,12 @@ function getSceneSkyTextures(scene) {
   let cloudShape3D;
   let cloudErosion3D;
   if (useNative3DTextures) {
-    cloudShape3D = createPackedVolume3DTexture(UE_SKY_TEXTURES.cloudShape3D, 64, 8, 8, scene);
-    cloudErosion3D = createPackedVolume3DTexture(UE_SKY_TEXTURES.cloudErosion3D, 32, 8, 4, scene);
+    cloudShape3D = createPackedVolume3DTexture(`${UE_SKY_TEXTURES.cloudShape3D}?v=2`, 64, 8, 8, scene);
+    cloudErosion3D = createPackedVolume3DTexture(`${UE_SKY_TEXTURES.cloudErosion3D}?v=2`, 32, 8, 4, scene);
   } else {
     // WebGL1 fallback using packed 2D slice atlases with anisotropy disabled
     cloudShape3D = new BABYLON.Texture(
-      UE_SKY_TEXTURES.cloudShape3D,
+      `${UE_SKY_TEXTURES.cloudShape3D}?v=2`,
       scene,
       true,
       false,
@@ -1159,7 +1159,7 @@ function getSceneSkyTextures(scene) {
     cloudShape3D.metadata = { preserveSampling: true, volumeLoaded: true };
 
     cloudErosion3D = new BABYLON.Texture(
-      UE_SKY_TEXTURES.cloudErosion3D,
+      `${UE_SKY_TEXTURES.cloudErosion3D}?v=2`,
       scene,
       true,
       false,
@@ -1176,7 +1176,7 @@ function getSceneSkyTextures(scene) {
   stars.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
 
   const moon = new BABYLON.Texture(
-    UE_SKY_TEXTURES.moon,
+    `${UE_SKY_TEXTURES.moon}?v=2`,
     scene,
     false,
     true,
