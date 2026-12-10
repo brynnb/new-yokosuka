@@ -13,6 +13,18 @@ import {
 
 export const COMBAT_SOUND_FRAMES_PER_SECOND = 30;
 
+// Verified BATTLE_1.SND DTPK impact/block/fall commands that are triggered
+// dynamically on hit/guard/knockdown contact rather than baked into attack
+// swing motion timelines.
+export const COMBAT_IMPACT_SOUND_COMMANDS = Object.freeze({
+  hitLight: "ab760000",
+  hitKick: "ab760200",
+  hitHeavy: "ab760100",
+  guard: "ab760e00",
+  guardHeavy: "ab760f00",
+  knockdown: "ab762600",
+});
+
 export class CombatSounds {
   constructor({
     audioFactory = (source) => createGameAudio(source),
@@ -51,6 +63,12 @@ export class CombatSounds {
     return this.timelines.delete(channel);
   }
 
+  playImpact(kind, { volumeScale = 1 } = {}) {
+    const commandHex = COMBAT_IMPACT_SOUND_COMMANDS[kind];
+    if (!commandHex) return false;
+    return this.#play(commandHex, volumeScale);
+  }
+
   update(deltaSeconds) {
     const frameDelta = Math.max(0, Number(deltaSeconds) || 0)
       * COMBAT_SOUND_FRAMES_PER_SECOND;
@@ -80,15 +98,21 @@ export class CombatSounds {
     }
   }
 
-  #play(commandHex) {
+  #play(commandHex, volumeScale = 1) {
     const state = this.preferences.getState();
-    if (state.masterMuted || state.effectsMuted) return;
+    if (state.masterMuted || state.effectsMuted) return false;
     const audio = this.audioFactory(
       `/audio/combat/${commandHex.toLowerCase()}.webm`,
     );
+    const scale = Number.isFinite(volumeScale) && volumeScale > 0
+      ? Math.min(1.5, volumeScale)
+      : 1;
     applyMediaElementAudio(audio, {
       muted: false,
-      volume: effectiveEffectsVolume(state) * (state.overallVolume ?? 1),
+      volume: Math.min(
+        1,
+        effectiveEffectsVolume(state) * (state.overallVolume ?? 1) * scale,
+      ),
     });
     this.activeAudio.add(audio);
     const release = () => this.activeAudio.delete(audio);
@@ -96,5 +120,6 @@ export class CombatSounds {
     audio.addEventListener?.("error", release, { once: true });
     const playback = audio.play();
     playback?.catch?.(release);
+    return true;
   }
 }

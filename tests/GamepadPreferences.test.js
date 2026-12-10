@@ -22,8 +22,9 @@ function storage(initial = null) {
 test("gamepad preferences persist and clamp analog settings", () => {
   const saved = storage();
   const preferences = new GamepadPreferences({ storage: saved });
-  assert.equal(preferences.getState().enabled, false);
+  assert.equal(preferences.getState().enabled, true);
   assert.equal(preferences.getState().invertLookY, true);
+  preferences.setEnabled(false);
   preferences.setEnabled(true);
   preferences.setMovementDeadzone(2);
   preferences.setLookDeadzone(0);
@@ -76,6 +77,13 @@ test("gamepad preferences restore valid saved values", () => {
     lookXAxisSign: -1,
     lookYAxisSign: 1,
   });
+});
+
+test("gamepad preferences preserve an explicitly disabled gamepad setting", () => {
+  const preferences = new GamepadPreferences({
+    storage: storage({ enabled: false }),
+  });
+  assert.equal(preferences.getState().enabled, false);
 });
 
 test("gamepad preferences preserve an explicitly disabled inverted look", () => {

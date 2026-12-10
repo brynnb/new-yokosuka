@@ -114,6 +114,15 @@ test("frontend releases stage, switch, roll back, and retain three builds", () =
       readFileSync(join(appDirectory, "dist/motion/MOTION.BIN"), "utf8"),
       "motion",
     );
+    assert.equal(existsSync(join(appDirectory, "dist/motion/M_FGT4.BIN")), false);
+
+    writeFileSync(join(assetsDirectory, "M_FGT4.BIN"), "chai motion");
+    run("stage", "five");
+    run("activate", "five");
+    assert.equal(
+      readFileSync(join(appDirectory, "dist/motion/M_FGT4.BIN"), "utf8"),
+      "chai motion",
+    );
   } finally {
     rmSync(testRoot, { recursive: true, force: true });
   }

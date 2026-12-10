@@ -119,7 +119,11 @@ export class PlayPresentationRuntime {
         && !story.talkCamera?.ownsPlayerCamera
         && !world.interactions?.inspectables?.ownsPlayerCamera
       ) {
-        controller.updateCamera(deltaSeconds);
+        const combatFraming = player.runtime.combat?.updateCameraFraming?.(
+          controller,
+          deltaSeconds,
+        ) || null;
+        controller.updateCamera(deltaSeconds, combatFraming);
       }
       story.talkCamera?.update();
       story.runtime.updateCutscenes(deltaSeconds);
@@ -208,8 +212,11 @@ export class PlayPresentationRuntime {
       ) {
         player.runtime.setModelVisible(!movement.firstPerson);
       }
+      const playerAnimationDt = player.runtime.combat?.hitstopActive
+        ? 0
+        : animationDeltaSeconds;
       player.updateAnimation(
-        animationDeltaSeconds,
+        playerAnimationDt,
         player.simulation.lastAnimationState,
       );
       player.runtime.updateSecondaryMotion(animationDeltaSeconds);

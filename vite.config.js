@@ -41,9 +41,20 @@ const fightMotionPath = [
   resolve(projectRoot, ".disc-work/runtime-motion/M_FGT1.BIN"),
   localFightMotionPath,
 ].filter(Boolean).find(existsSync) || localFightMotionPath;
+const localChaiMotionPath = resolve(
+  projectRoot,
+  "extracted_disc3_v2/data/SCENE/03/MEND/M_FGT4.BIN",
+);
+const chaiMotionPath = [
+  process.env.SHENMUE_CHAI_MOTION_PATH,
+  resolve(projectRoot, ".disc-work/runtime-motion/M_FGT4.BIN"),
+  localChaiMotionPath,
+  resolve(projectRoot, "extracted_disc2_v2/data/SCENE/02/GMCT/M_FGT4.BIN"),
+].filter(Boolean).find(existsSync) || null;
 const motionAssets = Object.freeze(new Map([
   ["/motion/MOTION.BIN", ryoMotionPath],
   ["/motion/M_FGT1.BIN", fightMotionPath],
+  ...(chaiMotionPath ? [["/motion/M_FGT4.BIN", chaiMotionPath]] : []),
 ]));
 const localModelRoots = [
   process.env.SHENMUE_MODEL_PATH,

@@ -1316,41 +1316,128 @@ test("idle crowd fighters separate without disturbing action-owned poses", () =>
   assert.deepEqual(busy.position(), originalBusy);
 });
 
-test("player commands are discarded until a knockdown recovery completes", () => {
+test("early knockdown commands are discarded while late wake-up and block-stun commands buffer cleanly", () => {
   const input = new Input();
   const runtime = new CombatEncounterRuntime({
     input,
     playerActor: actor(),
-    enemyActor: actor(),
+    enemyActor: actor(0, 1),
     enemyAI: { decide: () => ({ kind: "idle" }) },
   });
   runtime.setActive(true);
   runtime.player.reaction = {
     kind: "knockdown",
-    moveId: "shoulderBuster",
+    moveId: "bigWheel",
     attackerId: "enemy",
     tick: 0,
   };
-  runtime.player.knockdown = 2;
+  runtime.player.knockdown = 20;
 
+  // Early in a long knockdown, commands are discarded rather than buffered.
   input.commands.push("hand");
-  runtime.update(0);
+  runtime.update(1 / 30);
   assert.deepEqual(runtime.player.commandQueue, []);
   assert.deepEqual(runtime.snapshot().playerInputTokens, []);
 
+  // Inside the final wake-up buffer window, pressing an attack buffers and
+  // fires immediately when Ryo finishes getting up.
+  runtime.player.knockdown = 2;
   input.commands.push("leg");
-  runtime.update(2 / 30);
-  assert.equal(runtime.player.reaction, null);
-  assert.deepEqual(
-    runtime.player.commandQueue,
-    [],
-    "the key pressed before Ryo got up is not queued on the recovery frame",
-  );
+  runtime.update(1 / 30);
+  assert.equal(runtime.player.reaction?.kind, "knockdown");
   assert.deepEqual(runtime.playerActor.moves, []);
+  runtime.update(1 / 30);
+  assert.equal(runtime.player.reaction, null);
+  assert.deepEqual(runtime.playerActor.moves, ["crescentKick"]);
 
+  // Block stun also supports reversal buffering.
+  runtime.player.action = null;
+  runtime.player.commandQueue.length = 0;
+  runtime.player.reaction = { kind: "guard", moveId: "tigerKnuckle", attackerId: "enemy", tick: 0 };
+  runtime.player.guardStun = 2;
   input.commands.push("hand");
   runtime.update(1 / 30);
-  assert.deepEqual(runtime.playerActor.moves, ["tigerKnuckle"]);
+  assert.equal(runtime.player.reaction?.kind, "guard");
+  runtime.update(1 / 30);
+  assert.equal(runtime.player.reaction, null);
+  assert.equal(runtime.playerActor.moves.at(-1), "tigerKnuckle");
+});
+
+test("hit impacts dispatch contact audio, bone-based VFX, hitstop, and impact callbacks", () => {
+  const input = new Input();
+  const impacts = [];
+  const impactSounds = [];
+  const sparks = [];
+  const player = actor(0, 0, 0);
+  const enemy = actor(0, 1, Math.PI);
+  player.contactPointFor = ({ role }) => (role === "attack" ? { x: 0.1, y: 1.22, z: 0.78 } : null);
+  enemy.contactPointFor = ({ role }) => (role === "body" ? { x: 0, y: 1.18, z: 0.96 } : null);
+  const runtime = new CombatEncounterRuntime({
+    input,
+    playerActor: player,
+    enemyActor: enemy,
+    enemyAI: { decide: () => ({ kind: "idle" }) },
+    hitstopEnabled: true,
+    onImpact: (detail) => impacts.push(detail),
+    sounds: {
+      start() {},
+      stop() {},
+      reset() {},
+      update() {},
+      playImpact: (kind, opts) => impactSounds.push({ kind, ...opts }),
+    },
+    effects: {
+      spawnImpactSpark: (pos, opts) => sparks.push({ kind: "impact", pos, opts }),
+      spawnGuardSpark: (pos, opts) => sparks.push({ kind: "guard", pos, opts }),
+      spawnKnockdownDust: (pos, opts) => sparks.push({ kind: "dust", pos, opts }),
+    },
+    reactionSequences: {
+      hit: "AKI_SMALL_DAMAGE_MID",
+      hitTop: "AKI_SMALL_DAMAGE_TOP",
+      guard: "AKI_AKI_GUARD_MID",
+      getUp: "R_RISE_R_00",
+    },
+    reactionBanks: {
+      hit: "global",
+      hitTop: "global",
+      guard: "global",
+      getUp: "global",
+    },
+  });
+  runtime.setActive(true);
+  runtime.processEvent({
+    type: "hit",
+    attackerId: "ryo",
+    defenderId: "enemy",
+    moveId: "crescentKick",
+    damage: 10,
+    knockdown: false,
+    defeated: false,
+  });
+  assert.equal(impactSounds.length, 1);
+  assert.equal(impactSounds[0].kind, "hitKick");
+  assert.equal(sparks.length, 1);
+  assert.equal(sparks[0].kind, "impact");
+  // Contact point blended toward attacker's active limb rather than defender center (0, y, 1).
+  assert.ok(sparks[0].pos.z < 0.9, `expected contact point near limb, got z=${sparks[0].pos.z}`);
+  assert.equal(runtime.hitstopActive, true);
+  assert.equal(impacts.length, 1);
+  assert.equal(enemy.reactions.at(-1), "hitTop");
+
+  // During hitstop, simulation ticks pause while player inputs are still captured.
+  const tickBefore = runtime.combat.tick;
+  input.commands.push("hand");
+  runtime.update(0.02);
+  assert.equal(runtime.combat.tick, tickBefore);
+  assert.deepEqual(runtime.player.commandQueue, ["hand"]);
+  // Once hitstop expires, simulation resumes and starts the buffered move.
+  runtime.update(0.08);
+  assert.ok(runtime.combat.tick > tickBefore);
+  assert.equal(player.moves.at(-1), "tigerKnuckle");
+
+  // get-up-started plays the getUp reaction clip cleanly.
+  runtime.processEvent({ type: "get-up-started", combatantId: "enemy" });
+  assert.equal(enemy.reactions.at(-1), "getUp");
 });
 
 test("a resumed frame cannot replay loading time as enemy attacks", () => {
@@ -1364,4 +1451,98 @@ test("a resumed frame cannot replay loading time as enemy attacks", () => {
   runtime.update(10);
   assert.equal(runtime.combat.tick, 3);
   assert.equal(runtime.player.health, runtime.player.maxHealth);
+});
+
+test("encounter drives evades, throw escapes, wall-slams, dominoes, and per-move proficiency callbacks", () => {
+  const input = new Input();
+  input.evades = [];
+  input.consumeEvades = () => input.evades.splice(0);
+  const player = actor(0, 0, 0);
+  player.evadesPlayed = [];
+  player.throwEscapesPlayed = [];
+  player.playEvade = (id) => { player.evadesPlayed.push(id); return true; };
+  player.playThrowEscape = (id, role) => { player.throwEscapesPlayed.push([id, role]); return true; };
+  player.moveBy = (dx, dz) => {
+    player.x += dx;
+    player.z += dz;
+    return { x: player.x, z: player.z, hitWall: false, wallNormalX: 0, wallNormalZ: 0 };
+  };
+  const enemy = actor(0, 1.1, Math.PI);
+  enemy.throwEscapesPlayed = [];
+  enemy.playThrowEscape = (id, role) => { enemy.throwEscapesPlayed.push([id, role]); return true; };
+  enemy.moveBy = (dx, dz) => {
+    const nextZ = enemy.z + dz;
+    if (nextZ >= 1.55) {
+      enemy.z = 1.55;
+      return { x: enemy.x, z: enemy.z, hitWall: true, wallNormalX: 0, wallNormalZ: -1 };
+    }
+    enemy.x += dx;
+    enemy.z = nextZ;
+    return { x: enemy.x, z: enemy.z, hitWall: false, wallNormalX: 0, wallNormalZ: 0 };
+  };
+  const bystander = actor(0, 1.45, Math.PI);
+  bystander.moveBy = (dx, dz) => {
+    bystander.x += dx;
+    bystander.z += dz;
+    return { x: bystander.x, z: bystander.z, hitWall: false, wallNormalX: 0, wallNormalZ: 0 };
+  };
+  const savedProficiencies = [];
+  const runtime = new CombatEncounterRuntime({
+    input,
+    playerActor: player,
+    enemies: [
+      { id: "enemy", name: "Chai", archetypeLabel: "Chai (Acrobatic)", actor: enemy, ai: null },
+      { id: "bystander", name: "Thug", archetypeLabel: "Street Brawler", actor: bystander, ai: null },
+    ],
+    playerOptions: { proficiency: 0, trackProficiency: true },
+    preservePlacement: true,
+    onProficiencyChanged: (map) => savedProficiencies.push({ ...map }),
+  });
+  runtime.setActive(true);
+  assert.equal(runtime.snapshot().enemyArchetypeLabel, "Chai (Acrobatic)");
+
+  // 1. Evade input starts sidestep animation and bursts player laterally via moveBy.
+  input.evades.push("evadeRight");
+  runtime.update(0.1);
+  assert.deepEqual(player.evadesPlayed, ["evadeRight"]);
+  assert.ok(player.x > 0.05, "evadeRight translates player laterally");
+
+  // 2. Heavy knockdown kick lands -> builds per-move proficiency, launches knockback -> domino + wall-slam!
+  player.x = 0;
+  player.z = 0;
+  player.angle = 0;
+  runtime.player.action = null;
+  runtime.player.evadeCooldownTicks = 0;
+  runtime.player.targetId = "enemy";
+  startCombatMove(runtime.player, MARTIAL_ARTS_MOVES.sideReaperKick);
+  const events = [];
+  for (let i = 0; i < 40; i += 1) {
+    events.push(...(runtime.update(1 / 30) || []));
+  }
+  assert.ok(savedProficiencies.length >= 1);
+  assert.ok(savedProficiencies.at(-1).sideReaperKick > 0);
+  assert.ok(runtime.snapshot().playerMoveProficiency.sideReaperKick > 0);
+  assert.ok(
+    events.some((e) => e.type === "wall-slam") || events.some((e) => e.type === "domino-impact"),
+    "knockback against wall/teammate produces wall-slam or domino-impact",
+  );
+
+  // 3. Throw escape cue shows while grabbed and pressing throw escapes cleanly.
+  enemy.z = 1.0;
+  enemy.reactions.length = 0;
+  runtime.enemy.knockdown = 0;
+  runtime.enemy.hitStun = 0;
+  runtime.enemy.reaction = null;
+  runtime.enemy.defeated = false;
+  runtime.enemy.health = 100;
+  runtime.player.invulnerability = 0;
+  runtime.player.action = null;
+  runtime.player.reaction = null;
+  runtime.executeEnemyDecision({ kind: "move", moveId: "shoulderBuster" }, runtime.enemies[0], runtime.player);
+  assert.equal(runtime.snapshot().playerThrowEscapeActive, true);
+  input.commands.push("throw");
+  const escapeEvents = runtime.update(1 / 30) || [];
+  assert.ok(escapeEvents.some((e) => e.type === "throw-escaped"));
+  assert.equal(player.throwEscapesPlayed.length, 1);
+  assert.equal(runtime.snapshot().playerThrowEscapeActive, false);
 });

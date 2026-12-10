@@ -3,23 +3,42 @@ import test from "node:test";
 import {
   COMMAND_COMMIT_TICKS,
   COMMAND_BUFFER_TICKS,
+  COMBAT_CROUCH_MOVES,
+  COMBAT_EVASIVE_ACTIONS,
+  DEFAULT_GUARD_STABILITY,
+  ENEMY_GRAB_STARTUP_TICKS,
+  GUARD_BREAK_COOLDOWN_TICKS,
+  GUARD_BREAK_STUN_TICKS,
+  KNOCKDOWN_GETUP_TICKS,
   MARTIAL_ARTS_FOLLOWUP_STAGES,
   MARTIAL_ARTS_MOVES,
   MARTIAL_ARTS_STRINGS,
   MARTIAL_ARTS_STRING_STAGES,
   MartialArtsCombat,
   MartialArtsEnemyAI,
+  PROFICIENCY_EXPERT_THRESHOLD,
+  PROFICIENCY_INTERMEDIATE_THRESHOLD,
   THROW_ACQUISITION_NEAR_DISTANCE,
+  THROW_ESCAPE_WINDOW_TICKS,
+  WAKEUP_INVULNERABILITY_TICKS,
   actionPhase,
   applyCombatHit,
+  attemptThrowEscape,
   canAct,
+  canGuardAttack,
   combatActionDuration,
+  combatMoveTier,
+  combatantMoveProficiency,
   createCombatant,
   formatCombatCommand,
   opponentPosition,
   queueCombatCommand,
+  resolveDominoCollision,
+  resolveWallSlam,
   setCombatCommandOverride,
+  startCombatEvade,
   startCombatMove,
+  startEnemyGrabAcquisition,
   strikeCanConnect,
   synchronizeCombatVictim,
 } from "../src/MartialArtsCombat.js";
@@ -361,8 +380,40 @@ test("a third fighter cannot break either half of an acquired throw or steal its
   assert.equal(startCombatMove(ryo, throwMove, { lockedTargetId: enemy.id, defender: enemy }), false);
   for (let tick = 0; tick < 1000 && (ryo.action || enemy.reaction); tick++) combat.step();
   assert.equal(enemy.reaction, null);
+  assert.equal(
+    enemy.invulnerability,
+    WAKEUP_INVULNERABILITY_TICKS,
+    "unguarded wake-up grants brief invulnerability",
+  );
+  assert.equal(strikeCanConnect(ally, enemy, MARTIAL_ARTS_MOVES.tigerKnuckle), false);
+  for (let tick = 0; tick < WAKEUP_INVULNERABILITY_TICKS; tick++) combat.step();
+  assert.equal(enemy.invulnerability, 0);
   assert.equal(strikeCanConnect(ally, enemy, MARTIAL_ARTS_MOVES.tigerKnuckle), true,
-    "ownership ends with recovery, not permanent invulnerability");
+    "ownership and wake-up protection end cleanly, not permanent invulnerability");
+});
+
+test("standing strikes cannot hit a knocked-down fighter and knockdown emits get-up before wake-up protection", () => {
+  const { combat, ryo, enemy } = duel(0.9);
+  applyCombatHit(ryo, enemy, MARTIAL_ARTS_MOVES.sideReaperKick);
+  assert.equal(enemy.reaction.kind, "knockdown");
+  assert.ok(enemy.knockdown > KNOCKDOWN_GETUP_TICKS);
+  // Even after contact invulnerability expires, standing strikes cannot hit
+  // while the defender is knocked down on the ground.
+  for (let tick = 0; tick < 6; tick++) combat.step();
+  assert.equal(enemy.invulnerability, 0);
+  assert.ok(enemy.knockdown > 0);
+  assert.equal(strikeCanConnect(ryo, enemy, MARTIAL_ARTS_MOVES.tigerKnuckle), false);
+
+  const events = [];
+  for (let tick = 0; tick < 120 && enemy.reaction; tick++) {
+    events.push(...combat.step());
+  }
+  assert.ok(events.some((e) => e.type === "get-up-started" && e.combatantId === enemy.id));
+  assert.ok(events.some((e) => e.type === "recovered" && e.combatantId === enemy.id && e.reaction === "knockdown"));
+  assert.equal(enemy.invulnerability, WAKEUP_INVULNERABILITY_TICKS);
+  assert.equal(strikeCanConnect(ryo, enemy, MARTIAL_ARTS_MOVES.tigerKnuckle), false);
+  for (let tick = 0; tick < WAKEUP_INVULNERABILITY_TICKS; tick++) combat.step();
+  assert.equal(strikeCanConnect(ryo, enemy, MARTIAL_ARTS_MOVES.tigerKnuckle), true);
 });
 
 test("an acquired paired throw cannot become a phantom range miss", () => {
@@ -937,4 +988,198 @@ test("enemy AI approaches, guards, and selects attacks deterministically", () =>
   assert.equal(decision.moveId, "crescentKick");
   enemy.guardStun = 3;
   assert.equal(ai.decide(enemy, target).kind, "guard", "block recovery preserves defence instead of locomotion");
+});
+
+test("wide sweeping moves cleave multiple nearby opponents while single-target jabs hit only one", () => {
+  const combat = new MartialArtsCombat();
+  const ryo = combat.add(createCombatant({ id: "ryo", team: "player", x: 0, z: 0, yaw: 0 }));
+  const front = combat.add(createCombatant({ id: "e1", team: "enemy", x: 0, z: 1.1, yaw: Math.PI }));
+  const flank = combat.add(createCombatant({ id: "e2", team: "enemy", x: 0.9, z: 0.8, yaw: Math.PI }));
+  const rear = combat.add(createCombatant({ id: "e3", team: "enemy", x: 0, z: -1.1, yaw: 0 }));
+
+  // Crawl Cyclone is a 360-degree sweeping kick and cleaves all three nearby enemies once each.
+  startCombatMove(ryo, MARTIAL_ARTS_MOVES.crawlCyclone);
+  const hits = [];
+  for (let tick = 0; tick < 50; tick += 1) {
+    hits.push(...combat.step().filter((event) => event.type === "hit"));
+  }
+  assert.deepEqual(hits.map((event) => event.defenderId).sort(), ["e1", "e2", "e3"]);
+
+  // Single-target frontal Tiger Knuckle only hits the front enemy and misses flank/rear.
+  const singleCombat = new MartialArtsCombat();
+  const p = singleCombat.add(createCombatant({ id: "ryo", team: "player", x: 0, z: 0, yaw: 0 }));
+  singleCombat.add(createCombatant({ id: "front", team: "enemy", x: 0, z: 1.0, yaw: Math.PI }));
+  singleCombat.add(createCombatant({ id: "flank", team: "enemy", x: 1.0, z: 0.2, yaw: -Math.PI / 2 }));
+  singleCombat.add(createCombatant({ id: "rear", team: "enemy", x: 0, z: -1.0, yaw: 0 }));
+  startCombatMove(p, MARTIAL_ARTS_MOVES.tigerKnuckle);
+  const singleHits = [];
+  for (let tick = 0; tick < 30; tick += 1) {
+    singleHits.push(...singleCombat.step().filter((event) => event.type === "hit"));
+  }
+  assert.deepEqual(singleHits.map((event) => event.defenderId), ["front"]);
+});
+
+test("directional guard blocks frontal strikes, fails from behind, and breaks under sustained heavy pressure", () => {
+  const ryo = createCombatant({ id: "ryo", team: "player", x: 0, z: 0, yaw: 0 });
+  ryo.guardHeld = true;
+  const frontAttacker = createCombatant({ id: "front", team: "enemy", x: 0, z: 1.1, yaw: Math.PI });
+  const rearAttacker = createCombatant({ id: "rear", team: "enemy", x: 0, z: -1.1, yaw: 0 });
+
+  assert.equal(canGuardAttack(frontAttacker, ryo), true);
+  assert.equal(canGuardAttack(rearAttacker, ryo), false);
+
+  // Rear attack bypasses frontal guard completely.
+  const backHit = applyCombatHit(rearAttacker, ryo, MARTIAL_ARTS_MOVES.tigerKnuckle);
+  assert.equal(backHit.type, "hit");
+  assert.equal(ryo.health < ryo.maxHealth, true);
+
+  // Sustained heavy frontal strikes drain stability and shatter guard.
+  const fullGuardRyo = createCombatant({ id: "ryo2", team: "player", x: 0, z: 0, yaw: 0 });
+  fullGuardRyo.guardHeld = true;
+  let brokenEvent = null;
+  for (let i = 0; i < 4; i += 1) {
+    fullGuardRyo.guardStun = 0;
+    const ev = applyCombatHit(frontAttacker, fullGuardRyo, MARTIAL_ARTS_MOVES.sideReaperKick);
+    if (ev.type === "guard-broken") {
+      brokenEvent = ev;
+      break;
+    }
+    assert.equal(ev.type, "guarded");
+  }
+  assert.ok(brokenEvent, "expected sustained heavy kicks to break guard");
+  assert.equal(fullGuardRyo.hitStun, GUARD_BREAK_STUN_TICKS);
+  assert.equal(fullGuardRyo.guardBreakCooldown, GUARD_BREAK_COOLDOWN_TICKS);
+  assert.equal(canGuardAttack(frontAttacker, fullGuardRyo), false);
+});
+
+test("fair enemy grabs telegraph before connecting and cannot grab invulnerable or knocked-down fighters", () => {
+  const { combat, ryo, enemy } = duel(1.0);
+  ryo.invulnerability = 20;
+  assert.equal(
+    startCombatMove(enemy, MARTIAL_ARTS_MOVES.shoulderBuster, { enemyVariant: true, defender: ryo }),
+    false,
+    "invulnerable defender cannot be grabbed",
+  );
+  assert.equal(
+    startEnemyGrabAcquisition(enemy, MARTIAL_ARTS_MOVES.shoulderBuster, ryo),
+    null,
+    "enemy grab startup respects invulnerability",
+  );
+
+  // Vulnerable standing defender gets a fair ENEMY_GRAB_STARTUP_TICKS telegraph window.
+  ryo.invulnerability = 0;
+  const grabStart = startEnemyGrabAcquisition(enemy, MARTIAL_ARTS_MOVES.shoulderBuster, ryo);
+  assert.ok(grabStart && grabStart.type === "throw-acquisition-started" && grabStart.enemyGrab === true);
+  assert.equal(enemy.action.acquisitionStage, true);
+  assert.equal(enemy.action.enemyGrabAcquisition, true);
+  // Stepping past startup connects the paired throw if Ryo stayed in range.
+  const events = [];
+  for (let i = 0; i < ENEMY_GRAB_STARTUP_TICKS + 2; i += 1) {
+    events.push(...combat.step());
+  }
+  assert.ok(events.some((e) => e.type === "move-started" && e.moveId === "shoulderBuster"));
+  assert.equal(ryo.reaction?.kind, "paired");
+});
+
+test("evades grant brief invulnerability, ducking opens crouching attack cancels, and throws can be escaped", () => {
+  const { combat, ryo, enemy } = duel(1.1);
+  // Duck evade grants i-frames and opens crouch window for crouching sweep cancel.
+  const evadeEvent = startCombatEvade(ryo, "evadeDuck");
+  assert.ok(evadeEvent && evadeEvent.type === "evade-started");
+  assert.equal(ryo.invulnerability, COMBAT_EVASIVE_ACTIONS.evadeDuck.invulnerabilityTicks);
+  for (let i = 0; i < COMBAT_EVASIVE_ACTIONS.evadeDuck.duration + 1; i += 1) combat.step();
+  assert.ok(ryo.crouchWindowTicks > 0);
+  queueCombatCommand(ryo, "leg");
+  const crouchEvents = [];
+  for (let i = 0; i < 6; i += 1) crouchEvents.push(...combat.step());
+  assert.ok(
+    crouchEvents.some((e) => e.type === "move-started" && e.moveId === COMBAT_CROUCH_MOVES.crouchSweep.id),
+    "leg input after ducking triggers crouching sweep",
+  );
+
+  // Synchronized throw exposes a throw-escape window without mutating reaction shape.
+  const { ryo: p, enemy: e } = duel(1.0);
+  assert.equal(startCombatMove(e, MARTIAL_ARTS_MOVES.shoulderBuster, { enemyVariant: true, defender: p }), true);
+  assert.equal(p.throwEscapeTicks, THROW_ESCAPE_WINDOW_TICKS);
+  assert.deepEqual(Object.keys(p.reaction).sort(), [
+    "attackerId",
+    "kind",
+    "moveId",
+    "pairedAttackerId",
+    "tick",
+  ]);
+  const escaped = attemptThrowEscape(p, e);
+  assert.ok(escaped && escaped.type === "throw-escaped");
+  assert.equal(p.reaction?.kind, "throwEscape");
+  assert.equal(e.action, null);
+  assert.ok(p.invulnerability > 0);
+});
+
+test("disc-extracted expert timings, throw slam frames, and per-move proficiency growth work end-to-end", () => {
+  const novice = createCombatant({ id: "nov", proficiency: 0 });
+  const expert = createCombatant({ id: "exp", proficiency: PROFICIENCY_EXPERT_THRESHOLD });
+  assert.equal(MARTIAL_ARTS_MOVES.swallowDive.startup, 9);
+  assert.equal(MARTIAL_ARTS_MOVES.swallowDive.highProficiencyStartup, 18);
+  assert.equal(actionPhase({ tick: 9, highProficiency: false }, MARTIAL_ARTS_MOVES.swallowDive), "active");
+  assert.equal(actionPhase({ tick: 9, highProficiency: true }, MARTIAL_ARTS_MOVES.swallowDive), "startup");
+  assert.equal(actionPhase({ tick: 18, highProficiency: true }, MARTIAL_ARTS_MOVES.swallowDive), "active");
+  assert.equal(MARTIAL_ARTS_MOVES.overthrow.startup, 40);
+  assert.equal(combatMoveTier(0), "novice");
+  assert.equal(combatMoveTier(PROFICIENCY_INTERMEDIATE_THRESHOLD), "intermediate");
+  assert.equal(combatMoveTier(PROFICIENCY_EXPERT_THRESHOLD), "expert");
+
+  // Expert damage boost applies to disc-verified moves like Big Wheel.
+  const targetA = createCombatant({ id: "ta", team: "enemy" });
+  const targetB = createCombatant({ id: "tb", team: "enemy" });
+  const hitNovice = applyCombatHit(novice, targetA, MARTIAL_ARTS_MOVES.bigWheel);
+  const hitExpert = applyCombatHit(expert, targetB, MARTIAL_ARTS_MOVES.bigWheel);
+  assert.ok(hitExpert.damage > hitNovice.damage);
+
+  // Per-move proficiency tracks XP independently per move when trackProficiency is enabled.
+  const combat = new MartialArtsCombat();
+  const learner = combat.add(createCombatant({
+    id: "ryo",
+    team: "player",
+    proficiency: 0,
+    trackProficiency: true,
+    z: 0,
+    yaw: 0,
+  }));
+  combat.add(createCombatant({ id: "enemy", team: "enemy", z: 1.0, yaw: Math.PI }));
+  assert.equal(combatantMoveProficiency(learner, "tigerKnuckle"), 0);
+  startCombatMove(learner, MARTIAL_ARTS_MOVES.tigerKnuckle);
+  const profEvents = [];
+  for (let i = 0; i < 25; i += 1) profEvents.push(...combat.step());
+  assert.ok(profEvents.some((e) => e.type === "proficiency-gained" && e.moveId === "tigerKnuckle"));
+  assert.ok(combatantMoveProficiency(learner, "tigerKnuckle") > 0);
+  assert.equal(combatantMoveProficiency(learner, "crescentKick"), 0);
+});
+
+test("wall-slam and domino collisions deal bonus impact damage and knock down bystanders", () => {
+  const ryo = createCombatant({ id: "ryo", team: "player", z: 0, yaw: 0 });
+  const victim = createCombatant({ id: "v1", team: "enemy", z: 1.0, yaw: Math.PI });
+  const bystander = createCombatant({ id: "v2", team: "enemy", z: 1.5, yaw: Math.PI });
+
+  // Heavy kick launches knockback velocity.
+  applyCombatHit(ryo, victim, MARTIAL_ARTS_MOVES.crescentKick);
+  assert.ok(victim.knockbackTicks > 0);
+  assert.ok(Math.hypot(victim.knockbackVx, victim.knockbackVz) > 0);
+
+  // Wall collision triggers bonus wall-slam once per knockback.
+  const hpBeforeWall = victim.health;
+  const slam = resolveWallSlam(victim, ryo, { speed: 4.5, wallNormalX: 0, wallNormalZ: -1 });
+  assert.ok(slam && slam.type === "wall-slam");
+  assert.ok(victim.health < hpBeforeWall);
+  assert.equal(resolveWallSlam(victim, ryo, { speed: 4.5, wallNormalX: 0, wallNormalZ: -1 }), null, "wall slam fires once per launch");
+
+  // Flying fighter colliding with a standing teammate triggers a domino knockdown.
+  victim.knockbackVx = 0;
+  victim.knockbackVz = 3.5;
+  victim.knockbackTicks = 8;
+  const hpBeforeDomino = bystander.health;
+  const domino = resolveDominoCollision(victim, bystander);
+  assert.ok(domino && domino.type === "domino-impact");
+  assert.ok(bystander.health < hpBeforeDomino);
+  assert.ok(bystander.knockdown > 0);
+  assert.equal(resolveDominoCollision(victim, bystander), null, "domino immunity prevents double-hits");
 });

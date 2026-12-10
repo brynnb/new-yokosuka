@@ -119,15 +119,24 @@ export function cameraRelativeMovement(keys, cameraYaw) {
     return movement;
 }
 
-export function targetRelativeMovement(keys, targetYaw) {
-    const forwardInput = (
+export function targetRelativeMovement(keys, targetYaw, analogInput = null) {
+    const keyForward = (
         (keyActive(keys, "KeyW") || keyActive(keys, "ArrowUp") ? 1 : 0)
         - (keyActive(keys, "KeyS") || keyActive(keys, "ArrowDown") ? 1 : 0)
     );
-    const rightInput = (
+    const keyRight = (
         (keyActive(keys, "KeyD") || keyActive(keys, "ArrowRight") ? 1 : 0)
         - (keyActive(keys, "KeyA") || keyActive(keys, "ArrowLeft") ? 1 : 0)
     );
+    const analogX = Number.isFinite(analogInput?.x) ? analogInput.x : 0;
+    const analogY = Number.isFinite(analogInput?.y) ? analogInput.y : 0;
+    const useAnalog = (
+        keyForward === 0
+        && keyRight === 0
+        && (analogX * analogX + analogY * analogY) > 1e-6
+    );
+    const forwardInput = useAnalog ? analogY : keyForward;
+    const rightInput = useAnalog ? analogX : keyRight;
     const forward = new BABYLON.Vector3(
         Math.sin(targetYaw),
         0,

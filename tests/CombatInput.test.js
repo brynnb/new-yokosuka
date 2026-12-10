@@ -355,3 +355,88 @@ test("every native move resolves end-to-end from physical keyboard timing", () =
     );
   }
 });
+
+test("ShiftRight acts as run modifier, diagonal strafing skips spurious directions, and long spacing holds expire", () => {
+  const target = new FakeTarget();
+  const { input, advance } = timedInput(target, { spacingHoldMs: 200 });
+
+  target.dispatch("keydown", "ShiftRight");
+  target.dispatch("keydown", "KeyJ");
+  advance(75);
+  assert.deepEqual(input.consumeCommands(), ["run", "hand"]);
+  target.dispatch("keyup", "ShiftRight");
+
+  // Diagonal strafing (A held + W pressed) should not inject an "up" command.
+  target.dispatch("keydown", "KeyA");
+  target.dispatch("keydown", "KeyW");
+  assert.deepEqual(input.consumeCommands(), []);
+  target.dispatch("keyup", "KeyW");
+  target.dispatch("keyup", "KeyA");
+
+  // Holding W continuously beyond spacingHoldMs marks it as spacing movement.
+  target.dispatch("keydown", "KeyW");
+  assert.deepEqual(input.consumeCommands(), ["up"]);
+  assert.equal(input.staleSpacingDirection(), null);
+  advance(210);
+  assert.equal(input.staleSpacingDirection(), "up");
+  target.dispatch("keyup", "KeyW");
+  assert.equal(input.staleSpacingDirection(), null);
+
+  // Virtual gamepad API forms native simultaneous and guard chords.
+  input.setVirtualRun(true);
+  input.pressAttack("hand");
+  advance(20);
+  input.pressAttack("leg");
+  assert.deepEqual(input.consumeCommands(), ["run", "hand", "plus", "leg"]);
+  input.setVirtualRun(false);
+  input.setVirtualGuard(true);
+  assert.equal(input.guarding, true);
+  input.pressAttack("throw");
+  assert.deepEqual(input.consumeCommands(), ["guard", "plus", "throw"]);
+  input.clearVirtualState();
+  assert.equal(input.guarding, false);
+  input.dispose();
+});
+
+test("Space + held direction, double-tap A/D, and virtual evade emit combat evasive actions", () => {
+  const target = new FakeTarget();
+  const { input, advance } = timedInput(target, { targetingEnabled: () => true });
+
+  // Bare Space -> duck evade.
+  target.dispatch("keydown", "Space");
+  assert.deepEqual(input.consumeEvades(), ["evadeDuck"]);
+  target.dispatch("keyup", "Space");
+
+  // Space while holding A/D/W/S -> sidestep / forward dash / backstep.
+  target.dispatch("keydown", "KeyD");
+  target.dispatch("keydown", "Space");
+  assert.deepEqual(input.consumeEvades(), ["evadeRight"]);
+  target.dispatch("keyup", "Space");
+  target.dispatch("keyup", "KeyD");
+
+  target.dispatch("keydown", "KeyW");
+  target.dispatch("keydown", "Space");
+  assert.deepEqual(input.consumeEvades(), ["dashForward"]);
+  target.dispatch("keyup", "Space");
+  target.dispatch("keyup", "KeyW");
+
+  target.dispatch("keydown", "KeyS");
+  target.dispatch("keydown", "Space");
+  assert.deepEqual(input.consumeEvades(), ["evadeBack"]);
+  target.dispatch("keyup", "Space");
+  target.dispatch("keyup", "KeyS");
+
+  // Double-tap A within 240ms triggers evadeLeft cleanly.
+  target.dispatch("keydown", "KeyA");
+  target.dispatch("keyup", "KeyA");
+  advance(110);
+  target.dispatch("keydown", "KeyA");
+  assert.deepEqual(input.consumeEvades(), ["evadeLeft"]);
+  target.dispatch("keyup", "KeyA");
+
+  // Virtual gamepad RT evade forwards explicit evade IDs.
+  input.pressEvade("evadeRight");
+  input.pressEvade("evadeDuck");
+  assert.deepEqual(input.consumeEvades(), ["evadeRight", "evadeDuck"]);
+  input.dispose();
+});

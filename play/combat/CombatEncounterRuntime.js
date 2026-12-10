@@ -1,5 +1,7 @@
 import {
+  COMBAT_EVASIVE_ACTIONS,
   COMBAT_TICKS_PER_SECOND,
+  DEFAULT_GUARD_STABILITY,
   MARTIAL_ARTS_MOVES,
   MARTIAL_ARTS_STRINGS,
   MartialArtsCombat,
@@ -11,15 +13,138 @@ import {
   distanceAndFacing,
   opponentPosition,
   queueCombatCommand,
+  resolveDominoCollision,
+  resolveWallSlam,
   setCombatCommandOverride,
+  startCombatEvade,
   startCombatMove,
+  startEnemyGrabAcquisition,
 } from "../../src/MartialArtsCombat.js";
+import { COMBAT_ARCHETYPE_MOVES } from "../../src/CombatArchetypes.js";
 import {
   positionAuthoredCombatPair,
 } from "./CombatChoreography.js";
 import { adjacentCombatTarget } from "../../src/CombatTargetSelection.js";
 
 export const COMBAT_PRACTICE_PLAYER_MAX_HEALTH = 100;
+export const RECOVERY_BUFFER_WINDOW_TICKS = 6;
+export const COMBAT_HITSTOP_SECONDS = Object.freeze({
+  guard: 0.045,
+  light: 0.055,
+  heavy: 0.095,
+  ko: 0.135,
+});
+
+function selectHitImpactSound(event, move) {
+  if (event.type === "guard-broken") return "guardHeavy";
+  if (event.type === "guarded") {
+    return (move?.knockdown || move?.category === "leg" || (event.damage || 0) >= 16)
+      ? "guardHeavy"
+      : "guard";
+  }
+  if (
+    event.defeated
+    || event.knockdown
+    || move?.kind === "counter"
+    || move?.kind === "throw"
+    || (event.damage || 0) >= 18
+  ) {
+    return "hitHeavy";
+  }
+  return move?.category === "leg" ? "hitKick" : "hitLight";
+}
+
+function resolveImpactPosition(attackerActor, defenderActor, move, guarded) {
+  const defenderBase = defenderActor?.position?.();
+  if (
+    !defenderBase
+    || !Number.isFinite(defenderBase.x)
+    || !Number.isFinite(defenderBase.z)
+  ) {
+    return null;
+  }
+  const baseY = Number.isFinite(defenderBase.y) ? defenderBase.y : 0;
+  const attackerBase = attackerActor?.position?.();
+  const moveCategory = move?.category || "hand";
+  const bodyHeight = Number.isFinite(defenderActor.targetHeight) && defenderActor.targetHeight > 0
+    ? Math.max(0.7, defenderActor.targetHeight * (moveCategory === "leg" ? 0.56 : 0.68))
+    : (moveCategory === "leg" ? 0.95 : 1.18);
+  const defenderBody = defenderActor?.contactPointFor?.({
+    role: guarded ? "guard" : "body",
+    moveCategory,
+    towardPosition: attackerBase || null,
+  }) || { x: defenderBase.x, y: baseY + bodyHeight, z: defenderBase.z };
+  const attackLimb = attackerActor?.contactPointFor?.({
+    role: "attack",
+    moveCategory,
+    towardPosition: defenderBody,
+  });
+  if (attackLimb) {
+    // Blend toward the active limb while anchoring on the contact plane so
+    // sparks sit visibly right at the fist/foot or raised guard forearm.
+    const limbWeight = guarded ? 0.45 : 0.65;
+    return {
+      x: defenderBody.x + (attackLimb.x - defenderBody.x) * limbWeight,
+      y: defenderBody.y + (attackLimb.y - defenderBody.y) * limbWeight,
+      z: defenderBody.z + (attackLimb.z - defenderBody.z) * limbWeight,
+    };
+  }
+  // Geometric front-surface fallback when bone matrices are unavailable.
+  if (attackerBase && Number.isFinite(attackerBase.x) && Number.isFinite(attackerBase.z)) {
+    const dx = attackerBase.x - defenderBase.x;
+    const dz = attackerBase.z - defenderBase.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 1e-4) {
+      const surfaceOffset = Math.min(0.35, dist * 0.4);
+      return {
+        x: defenderBase.x + (dx / dist) * surfaceOffset,
+        y: baseY + bodyHeight,
+        z: defenderBase.z + (dz / dist) * surfaceOffset,
+      };
+    }
+  }
+  return { x: defenderBase.x, y: baseY + bodyHeight, z: defenderBase.z };
+}
+
+function selectReactionKey(event, move, attacker, defender, reactionSequences) {
+  if (event.defeated) return "defeated";
+  if (event.type === "guard-broken") {
+    return reactionSequences.guardBreak
+      ? "guardBreak"
+      : (reactionSequences.hitHeavy ? "hitHeavy" : "hit");
+  }
+  if (event.knockdown) return "knockdown";
+  if (event.type === "guarded") {
+    if ((move?.knockdown || move?.category === "leg") && reactionSequences.guardHeavy) {
+      return "guardHeavy";
+    }
+    return "guard";
+  }
+  if (attacker && defender) {
+    const sector = opponentPosition(attacker, defender);
+    if (sector === "back" && reactionSequences.hitBack) return "hitBack";
+    if (sector === "side") {
+      const dx = attacker.x - defender.x;
+      const dz = attacker.z - defender.z;
+      const rightX = Math.cos(defender.yaw);
+      const rightZ = -Math.sin(defender.yaw);
+      const sideKey = dx * rightX + dz * rightZ >= 0 ? "hitRight" : "hitLeft";
+      if (reactionSequences[sideKey]) return sideKey;
+    }
+  }
+  if ((event.damage || 0) >= 16 && reactionSequences.hitHeavy) return "hitHeavy";
+  if (move?.category === "leg" && reactionSequences.hitTop) return "hitTop";
+  return "hit";
+}
+
+function remainingRecoveryTicks(combatant) {
+  if (!combatant?.reaction || combatant.defeated) return 0;
+  return Math.max(
+    combatant.guardStun || 0,
+    combatant.hitStun || 0,
+    Number.isFinite(combatant.knockdown) ? combatant.knockdown : 0,
+  );
+}
 
 function syncCombatant(combatant, actor) {
   const position = actor.position();
@@ -65,10 +190,15 @@ export class CombatEncounterRuntime {
     projectTargets = () => [],
     onStateChanged = () => {},
     moves = MARTIAL_ARTS_MOVES,
+    extraMoves = COMBAT_ARCHETYPE_MOVES,
     enemyAI = new MartialArtsEnemyAI(),
     sounds = null,
     effects = null,
     reactionSequences = {},
+    reactionBanks = {},
+    hitstopEnabled = false,
+    onImpact = null,
+    onProficiencyChanged = null,
     playerOptions = {},
     autoRematch = true,
     allowControlExit = true,
@@ -84,8 +214,12 @@ export class CombatEncounterRuntime {
     this.sounds = sounds;
     this.effects = effects;
     this.reactionSequences = reactionSequences;
+    this.reactionBanks = reactionBanks;
+    this.hitstopEnabled = Boolean(hitstopEnabled);
+    this.onImpact = onImpact;
+    this.onProficiencyChanged = onProficiencyChanged;
     Object.assign(this, { autoRematch, allowControlExit, preservePlacement, waitForFirstAttack, maxAttackers });
-    this.combat = new MartialArtsCombat({ moves });
+    this.combat = new MartialArtsCombat({ moves, extraMoves });
     this.player = this.combat.add(createCombatant({
       id: "ryo",
       team: "player",
@@ -116,7 +250,13 @@ export class CombatEncounterRuntime {
     this.commandResultSeconds = 0;
     this.controlsActive = false;
     this.controlsExitRequested = false;
+    this.hitstopRemaining = 0;
+    this.bufferedRecoveryCommands = [];
     for (const entry of this.enemies) entry.actor.setEnabled(false);
+  }
+
+  get hitstopActive() {
+    return this.hitstopRemaining > 0;
   }
 
   get selectedEnemy() {
@@ -153,6 +293,8 @@ export class CombatEncounterRuntime {
     this.sounds?.reset();
     this.combat.accumulator = 0;
     this.aiAccumulator = 0;
+    this.hitstopRemaining = 0;
+    this.bufferedRecoveryCommands.length = 0;
     this.commandResult = null;
     this.commandResultSeconds = 0;
     // Let the player establish the first exchange. Without this gate Chai's
@@ -168,9 +310,20 @@ export class CombatEncounterRuntime {
       combatant.reaction = null;
       combatant.guardHeld = false;
       combatant.guardStun = 0;
+      combatant.guardStability = combatant.maxGuardStability || DEFAULT_GUARD_STABILITY;
+      combatant.guardBreakCooldown = 0;
       combatant.hitStun = 0;
       combatant.knockdown = 0;
       combatant.invulnerability = 0;
+      combatant.throwEscapeTicks = 0;
+      combatant.crouchWindowTicks = 0;
+      combatant.evadeCooldownTicks = 0;
+      combatant.knockbackVx = 0;
+      combatant.knockbackVz = 0;
+      combatant.knockbackTicks = 0;
+      combatant.knockbackAttackerId = null;
+      combatant.wallSlammed = false;
+      combatant.dominoImmunityTicks = 0;
       combatant.commandQueue.length = 0;
       combatant.commandIdleTicks = 0;
       combatant.stringCommands.length = 0;
@@ -252,6 +405,15 @@ export class CombatEncounterRuntime {
       enemyMaxHealth: this.enemy.maxHealth,
       playerGuarding: isGuarding(this.player),
       enemyGuarding: isGuarding(this.enemy),
+      playerGuardStability: this.player.guardStability ?? DEFAULT_GUARD_STABILITY,
+      playerMaxGuardStability: this.player.maxGuardStability ?? DEFAULT_GUARD_STABILITY,
+      playerGuardBroken: (this.player.guardBreakCooldown || 0) > 0,
+      playerThrowEscapeActive: Boolean(
+        this.player.reaction?.kind === "paired"
+        && (this.player.throwEscapeTicks || 0) > 0,
+      ),
+      playerMoveProficiency: { ...(this.player.moveProficiency || {}) },
+      enemyArchetypeLabel: this.selectedEnemy?.archetypeLabel || this.selectedEnemy?.archetype?.label || null,
       playerDefeated: this.player.defeated,
       enemyDefeated: this.enemy.defeated,
       playerMoveId: this.player.action?.moveId || null,
@@ -465,8 +627,21 @@ export class CombatEncounterRuntime {
     } else if (decision.kind === "retreat") {
       entry.movementState = "combatRetreat";
       enemyActor.moveFacing(-decision.distance * (entry.speedScale ?? 1));
+    } else if (decision.kind === "strafeLeft") {
+      entry.movementState = "combatStrafeLeft";
+      enemyActor.strafe?.(-decision.distance * (entry.speedScale ?? 1));
+    } else if (decision.kind === "strafeRight") {
+      entry.movementState = "combatStrafeRight";
+      enemyActor.strafe?.(decision.distance * (entry.speedScale ?? 1));
+    } else if (decision.kind === "evade") {
+      const evadeEvent = startCombatEvade(enemy, decision.evadeId);
+      if (evadeEvent) this.processEvent(evadeEvent);
+    } else if (decision.kind === "grab") {
+      const move = this.moves[decision.moveId] || this.combat.extraMoves[decision.moveId];
+      const grabEvent = startEnemyGrabAcquisition(enemy, move, target);
+      if (grabEvent) this.processEvent(grabEvent);
     } else if (decision.kind === "move") {
-      const move = this.moves[decision.moveId];
+      const move = this.moves[decision.moveId] || this.combat.extraMoves[decision.moveId];
       if (startCombatMove(enemy, move, {
         lockedTargetId: target.id,
         defender: target,
@@ -478,7 +653,7 @@ export class CombatEncounterRuntime {
           holdLastFrame: Boolean(move?.synchronizedVictim),
         });
         this.sounds?.start(enemy.id, {
-          bank: "battle",
+          bank: move?.bank === "global" ? "global" : "battle",
           sequence: move?.enemyAnimation || move?.animation,
         });
         if (move?.synchronizedVictim) {
@@ -494,7 +669,7 @@ export class CombatEncounterRuntime {
             holdLastFrame: true,
           });
           this.sounds?.start(target.id, {
-            bank: move?.enemyVictimAnimation ? "battle" : "global",
+            bank: move?.enemyVictimAnimation ? (move?.bank === "global" ? "global" : "battle") : "global",
             sequence: move?.enemyVictimAnimation || move?.victimAnimation,
           });
           alignSynchronizedPair(
@@ -541,12 +716,33 @@ export class CombatEncounterRuntime {
       }
       return;
     }
-    if (event.type === "throw-acquisition-started") {
+    if (event.type === "evade-started") {
       const actor = this.actors.get(event.combatantId);
-      actor.playFollowupStage?.(event.stageId, {
+      actor?.playEvade?.(event.evadeId, {
         blendSeconds: 2 / COMBAT_TICKS_PER_SECOND,
       });
-      const stage = this.combat.followupStages[event.stageId];
+      const base = actor?.position?.();
+      if (this.effects && base && Number.isFinite(base.x)) {
+        this.effects.spawnKnockdownDust?.(
+          { x: base.x, y: (base.y || 0) + 0.04, z: base.z },
+          { scope: "combat", scale: 0.65 },
+        );
+      }
+      return;
+    }
+    if (event.type === "throw-acquisition-started") {
+      const actor = this.actors.get(event.combatantId);
+      if (event.enemyGrab) {
+        actor?.playMove?.(event.stageId, {
+          blendSeconds: 2 / COMBAT_TICKS_PER_SECOND,
+        });
+      } else {
+        actor.playFollowupStage?.(event.stageId, {
+          blendSeconds: 2 / COMBAT_TICKS_PER_SECOND,
+        });
+      }
+      const stage = this.combat.followupStages[event.stageId]
+        || this.combat.actionDefinition({ moveId: event.stageId });
       this.sounds?.start(event.combatantId, {
         bank: "global",
         sequence: stage?.animation,
@@ -566,12 +762,28 @@ export class CombatEncounterRuntime {
     }
     if (event.type === "move-started") {
       const actor = this.actors.get(event.combatantId);
+      const combatant = this.combat.combatants.get(event.combatantId);
       const move = this.combat.actionDefinition({ moveId: event.moveId });
       const pairAnchor = actor.combatVisualPosition?.() || actor.position();
       actor.playMove(event.moveId, {
         highProficiency: event.highProficiency,
         holdLastFrame: Boolean(move?.synchronizedVictim),
       });
+      if (move?.synchronizedVictim && event.defenderId && combatant?.action?.enemyVariant) {
+        const defender = this.actors.get(event.defenderId);
+        defender?.alignPairedTo?.(actor);
+        const playVictim = defender?.playOpponentMoveVictim || defender?.playMoveVictim;
+        playVictim?.call(defender, event.moveId, {
+          highProficiency: event.highProficiency,
+          holdLastFrame: true,
+        });
+        this.sounds?.start(event.defenderId, {
+          bank: move?.enemyVictimAnimation ? (move?.bank === "global" ? "global" : "battle") : "global",
+          sequence: move?.enemyVictimAnimation || move?.victimAnimation,
+        });
+        alignSynchronizedPair(actor, defender, event.moveId, pairAnchor);
+        return;
+      }
       const actorIsPlayer = event.combatantId === this.player.id;
       this.sounds?.start(event.combatantId, {
         bank: actorIsPlayer ? "global" : "battle",
@@ -657,6 +869,17 @@ export class CombatEncounterRuntime {
       }
       return;
     }
+    if (event.type === "get-up-started") {
+      const actor = this.actors.get(event.combatantId);
+      if (this.reactionSequences.getUp) {
+        actor?.playReaction?.("getUp", event);
+        this.sounds?.start(event.combatantId, {
+          bank: this.reactionBanks.getUp || "global",
+          sequence: this.reactionSequences.getUp,
+        });
+      }
+      return;
+    }
     if (event.type === "recovered") {
       const actor = this.actors.get(event.combatantId);
       if (!actor.releasePaired?.()) actor.releaseReaction?.();
@@ -664,7 +887,11 @@ export class CombatEncounterRuntime {
       return;
     }
     if (event.type === "throw-acquisition-failed") {
-      const move = this.moves[event.moveId];
+      const actor = this.actors.get(event.combatantId);
+      const move = this.moves[event.moveId] || this.combat.extraMoves[event.moveId];
+      if (this.reactionSequences.missedThrow) {
+        actor?.playReaction?.("missedThrow", event);
+      }
       if (event.combatantId === this.player.id && move) {
         this.commandResult = {
           tokens: [...(move.nativeInput || move.input || [])],
@@ -678,29 +905,219 @@ export class CombatEncounterRuntime {
       }
       return;
     }
-    if (event.type !== "hit" && event.type !== "guarded") return;
-    const defender = this.actors.get(event.defenderId);
-    if (this.effects && defender?.position) {
-      const base = defender.position();
-      if (base && Number.isFinite(base.x) && Number.isFinite(base.y) && Number.isFinite(base.z)) {
-        const hitHeight = Number.isFinite(defender.targetHeight)
-          ? Math.max(0.7, defender.targetHeight * 0.65)
-          : 1.15;
-        const impactPosition = { x: base.x, y: base.y + hitHeight, z: base.z };
-        if (event.type === "guarded") {
-          this.effects.spawnGuardSpark?.(impactPosition, { scope: "combat" });
-        } else {
-          this.effects.spawnImpactSpark?.(impactPosition, { scope: "combat" });
-          if (event.knockdown || event.defeated) {
-            this.effects.spawnKnockdownDust?.(
-              { x: base.x, y: base.y + 0.05, z: base.z },
-              { scope: "combat" },
-            );
+    if (event.type === "throw-escaped") {
+      const attacker = this.actors.get(event.attackerId);
+      const defender = this.actors.get(event.defenderId);
+      attacker?.releasePaired?.();
+      defender?.releasePaired?.();
+      attacker?.playThrowEscape?.(event.moveId, "attacker", {
+        blendSeconds: 2 / COMBAT_TICKS_PER_SECOND,
+      });
+      defender?.playThrowEscape?.(event.moveId, "defender", {
+        blendSeconds: 2 / COMBAT_TICKS_PER_SECOND,
+      });
+      const pos = resolveImpactPosition(attacker, defender, null, true);
+      if (this.effects && pos) {
+        this.effects.spawnGuardSpark?.(pos, { scope: "combat", scale: 1.2 });
+      }
+      this.sounds?.playImpact?.("guard", { volumeScale: 1.1 });
+      this.onImpact?.({
+        type: "guarded",
+        attackerId: event.attackerId,
+        defenderId: event.defenderId,
+        moveId: event.moveId,
+        heavy: true,
+        counter: true,
+        damage: 0,
+        position: pos,
+      });
+      if (event.defenderId === this.player.id) {
+        this.commandResult = {
+          tokens: ["throw"],
+          moveLabel: "Throw Escape!",
+          locked: true,
+          connected: true,
+          missed: false,
+          damage: null,
+        };
+        this.commandResultSeconds = 0.7;
+      }
+      return;
+    }
+    if (event.type === "wall-slam") {
+      const actor = this.actors.get(event.combatantId);
+      const pos = actor?.position?.();
+      if (this.effects && pos) {
+        const contact = { x: pos.x, y: (pos.y || 0) + 0.9, z: pos.z };
+        this.effects.spawnImpactSpark?.(contact, { scope: "combat", scale: 1.25, intensity: 1.3 });
+        this.effects.spawnKnockdownDust?.(
+          { x: pos.x, y: (pos.y || 0) + 0.15, z: pos.z },
+          { scope: "combat", scale: 1.25 },
+        );
+      }
+      this.sounds?.playImpact?.("knockdown", { volumeScale: 1.15 });
+      this.onImpact?.({
+        type: "hit",
+        attackerId: event.attackerId,
+        defenderId: event.combatantId,
+        moveId: "wallSlam",
+        heavy: true,
+        knockdown: true,
+        defeated: Boolean(event.defeated),
+        damage: event.damage || 0,
+        position: pos,
+      });
+      if (event.defeated) {
+        actor?.playReaction?.("defeated", event);
+      } else if (this.reactionSequences.hitHeavy) {
+        actor?.playReaction?.("hitHeavy", event);
+      }
+      return;
+    }
+    if (event.type === "domino-impact") {
+      const defender = this.actors.get(event.defenderId);
+      const pos = defender?.position?.();
+      if (this.effects && pos) {
+        this.effects.spawnImpactSpark?.(
+          { x: event.x, y: (pos.y || 0) + 0.9, z: event.z },
+          { scope: "combat", scale: 1.15 },
+        );
+        this.effects.spawnKnockdownDust?.(
+          { x: pos.x, y: (pos.y || 0) + 0.08, z: pos.z },
+          { scope: "combat", scale: 1.1 },
+        );
+      }
+      this.sounds?.playImpact?.(event.knockdown ? "knockdown" : "hitHeavy", { volumeScale: 1.05 });
+      this.onImpact?.({
+        type: "hit",
+        attackerId: event.attackerId,
+        defenderId: event.defenderId,
+        moveId: "domino",
+        heavy: true,
+        knockdown: Boolean(event.knockdown),
+        defeated: Boolean(event.defeated),
+        damage: event.damage || 0,
+        position: pos,
+      });
+      const reaction = event.defeated
+        ? "defeated"
+        : event.knockdown
+          ? "knockdown"
+          : (this.reactionSequences.hitHeavy ? "hitHeavy" : "hit");
+      defender?.playReaction?.(reaction, event);
+      return;
+    }
+    if (event.type === "proficiency-gained") {
+      if (event.combatantId === this.player.id) {
+        this.onProficiencyChanged?.({ ...(this.player.moveProficiency || {}) }, event);
+        if (event.tierUp) {
+          const move = this.moves[event.moveId];
+          if (move) {
+            this.commandResult = {
+              tokens: [...(move.nativeInput || move.input || [])],
+              moveLabel: `${move.label} (${event.tier.toUpperCase()})`,
+              locked: true,
+              connected: true,
+              missed: false,
+              damage: null,
+            };
+            this.commandResultSeconds = 1.1;
           }
         }
       }
+      return;
     }
+    if (event.type !== "hit" && event.type !== "guarded" && event.type !== "guard-broken") return;
+    const attacker = this.actors.get(event.attackerId);
+    const defender = this.actors.get(event.defenderId);
     const move = this.combat.actionDefinition({ moveId: event.moveId });
+    const heavy = Boolean(
+      event.defeated
+      || event.knockdown
+      || event.guardBroken
+      || move?.kind === "counter"
+      || move?.kind === "throw"
+      || (event.damage || 0) >= 16,
+    );
+    const impactPosition = resolveImpactPosition(
+      attacker,
+      defender,
+      move,
+      event.type === "guarded" || event.type === "guard-broken",
+    );
+    if (event.type === "guard-broken" && event.attackerId === this.player.id) {
+      this.commandResult = {
+        tokens: [...(move?.nativeInput || move?.input || [])],
+        moveLabel: "Guard Break!",
+        locked: true,
+        connected: true,
+        missed: false,
+        damage: null,
+      };
+      this.commandResultSeconds = 0.7;
+    }
+    if (this.effects && impactPosition) {
+      const attackerBase = attacker?.position?.();
+      const defenderBase = defender?.position?.();
+      let sparkDirection = null;
+      if (
+        attackerBase && defenderBase
+        && Number.isFinite(attackerBase.x) && Number.isFinite(defenderBase.x)
+      ) {
+        const dx = defenderBase.x - attackerBase.x;
+        const dz = defenderBase.z - attackerBase.z;
+        const len = Math.hypot(dx, dz);
+        if (len > 1e-4) {
+          sparkDirection = { x: (dx / len) * 1.4, y: 0.45, z: (dz / len) * 1.4 };
+        }
+      }
+      if (event.type === "guarded") {
+        this.effects.spawnGuardSpark?.(impactPosition, {
+          scope: "combat",
+          direction: sparkDirection,
+          scale: heavy ? 1.15 : 0.95,
+        });
+      } else {
+        this.effects.spawnImpactSpark?.(impactPosition, {
+          scope: "combat",
+          direction: sparkDirection,
+          scale: event.defeated ? 1.5 : heavy ? 1.25 : 1,
+          intensity: event.defeated ? 1.5 : heavy ? 1.3 : 1,
+        });
+        if ((event.knockdown || event.defeated) && defenderBase) {
+          this.effects.spawnKnockdownDust?.(
+            { x: defenderBase.x, y: (defenderBase.y || 0) + 0.05, z: defenderBase.z },
+            { scope: "combat", scale: event.defeated ? 1.3 : 1 },
+          );
+        }
+      }
+    }
+    this.sounds?.playImpact?.(selectHitImpactSound(event, move), {
+      volumeScale: event.defeated ? 1.25 : heavy ? 1.1 : 1,
+    });
+    if (this.hitstopEnabled) {
+      const hitstopDuration = event.type === "guarded"
+        ? COMBAT_HITSTOP_SECONDS.guard
+        : event.defeated
+          ? COMBAT_HITSTOP_SECONDS.ko
+          : heavy
+            ? COMBAT_HITSTOP_SECONDS.heavy
+            : COMBAT_HITSTOP_SECONDS.light;
+      this.hitstopRemaining = Math.max(this.hitstopRemaining, hitstopDuration);
+    }
+    this.onImpact?.({
+      type: event.type,
+      attackerId: event.attackerId,
+      defenderId: event.defenderId,
+      moveId: event.moveId,
+      heavy,
+      knockdown: Boolean(event.knockdown),
+      defeated: Boolean(event.defeated),
+      counter: move?.kind === "counter",
+      paired: Boolean(move?.synchronizedVictim),
+      damage: event.damage || 0,
+      position: impactPosition,
+    });
     // A synchronized follow-up starts its victim clip alongside Ryo's clip.
     // Its later damage frame must not restart that paired animation.
     if (move?.synchronizedVictim) return;
@@ -724,16 +1141,16 @@ export class CombatEncounterRuntime {
       });
       return;
     }
-    const reaction = event.defeated
-      ? "defeated"
-      : event.knockdown
-        ? "knockdown"
-        : event.type === "guarded"
-          ? "guard"
-          : "hit";
+    const reaction = selectReactionKey(
+      event,
+      move,
+      this.combat.combatants.get(event.attackerId),
+      this.combat.combatants.get(event.defenderId),
+      this.reactionSequences,
+    );
     defender.playReaction(reaction, event);
     this.sounds?.start(event.defenderId, {
-      bank: reaction === "defeatedIdle" ? "global" : "battle",
+      bank: this.reactionBanks[reaction] || (reaction === "defeatedIdle" ? "global" : "battle"),
       sequence: this.reactionSequences[reaction],
     });
   }
@@ -815,19 +1232,57 @@ export class CombatEncounterRuntime {
     }
     const actionTarget = this.combat.combatants.get(this.player.action?.lockedTargetId);
     const playerFacing = distanceAndFacing(this.player, actionTarget || this.enemy);
-    // A synchronized victim clip can outlive the attacker's action: Chai
-    // finishes his punches, Ryo kicks him away, then Ryo still has to get
-    // back to his feet. Do not buffer commands anywhere in that complete
-    // reaction window or they will fire as soon as the recovery event lands.
     const playerRecovering = Boolean(
       this.player.reaction
       && !this.player.defeated
     );
-    if (playerRecovering) this.input.discardCommands?.();
+    const recoveryTicks = remainingRecoveryTicks(this.player);
+    // Allow late-recovery reversal/wake-up buffering during block stun, short
+    // hit stun, or the final wake-up frames of a knockdown, while still
+    // discarding early inputs during long knockdowns or paired throws.
+    const canEscapeThrow = Boolean(
+      this.player.reaction?.kind === "paired"
+      && (this.player.throwEscapeTicks || 0) > 0
+      && !this.player.defeated,
+    );
+    const canBufferRecovery = Boolean(
+      playerRecovering
+      && recoveryTicks > 0
+      && recoveryTicks <= RECOVERY_BUFFER_WINDOW_TICKS
+      && !this.player.reaction?.pairedAttackerId,
+    );
+    if (playerRecovering && !canBufferRecovery && !canEscapeThrow) {
+      this.input.discardCommands?.();
+      this.bufferedRecoveryCommands.length = 0;
+    }
     const consumedPlayerCommands = this.input.consumeCommands();
-    const playerCommands = playerRecovering
-      ? []
-      : consumedPlayerCommands;
+    const consumedEvades = this.input.consumeEvades?.() || [];
+    let playerCommands = [];
+    if (canEscapeThrow) {
+      playerCommands = consumedPlayerCommands.filter((cmd) => cmd === "throw");
+    } else if (canBufferRecovery) {
+      if (consumedPlayerCommands.length > 0) {
+        this.bufferedRecoveryCommands.push(...consumedPlayerCommands);
+        if (this.bufferedRecoveryCommands.length > 6) {
+          this.bufferedRecoveryCommands.splice(
+            0,
+            this.bufferedRecoveryCommands.length - 6,
+          );
+        }
+      }
+    } else if (!playerRecovering) {
+      playerCommands = this.bufferedRecoveryCommands.length > 0
+        ? [...this.bufferedRecoveryCommands.splice(0), ...consumedPlayerCommands]
+        : consumedPlayerCommands;
+    }
+    const immediateEvents = [];
+    if (consumedEvades.length > 0 && canAct(this.player)) {
+      const evadeEvent = startCombatEvade(this.player, consumedEvades.at(-1));
+      if (evadeEvent) {
+        immediateEvents.push(evadeEvent);
+        playerCommands = [];
+      }
+    }
     if (playerCommands.length > 0) {
       this.commandResult = null;
       this.commandResultSeconds = 0;
@@ -856,36 +1311,154 @@ export class CombatEncounterRuntime {
     for (const command of playerCommands) {
       queueCombatCommand(this.player, command);
     }
+    // Holding W/S continuously to close distance or back away is casual spacing
+    // movement, not a deliberate directional special-move prefix. Expire a lone
+    // held direction token once the tap window passes so a subsequent J/K press
+    // executes a clean base strike instead of an unintended directional move.
+    const staleDirection = this.input.staleSpacingDirection?.();
+    if (
+      staleDirection
+      && this.player.commandQueue.length === 1
+      && this.player.commandQueue[0] === staleDirection
+    ) {
+      this.player.commandQueue.length = 0;
+      this.player.commandIdleTicks = 0;
+    }
     // Keep physical intent through recovery. The simulation decides when it
     // can block; filtering here left a one-tick gap when recovery and a hit
     // occurred in the same update. Presentation uses isGuarding, not intent.
     this.player.guardHeld = this.input.guarding;
 
+    // Hitstop freezes simulation & fighter poses briefly on impact while still
+    // recording player commands pressed during the freeze frames.
+    let simSeconds = frameSeconds;
+    if (this.hitstopRemaining > 0) {
+      simSeconds = Math.max(0, frameSeconds - this.hitstopRemaining);
+      this.hitstopRemaining = Math.max(0, this.hitstopRemaining - frameSeconds);
+    }
+
     // Do not replay time spent on loading screens or suspended browser tabs
     // as a burst of attacks on the first visible frame.
-    if (this.enemyOffenseUnlocked) {
-      this.aiAccumulator += frameSeconds * COMBAT_TICKS_PER_SECOND;
+    if (this.enemyOffenseUnlocked && simSeconds > 0) {
+      this.aiAccumulator += simSeconds * COMBAT_TICKS_PER_SECOND;
       while (this.aiAccumulator >= 1) {
         this.aiAccumulator -= 1;
         let attackers = this.opponents.filter(entry => entry.combatant.action).length;
         for (const entry of this.enemies) {
           if (!entry.ai || entry.combatant.defeated) continue;
           syncCombatant(entry.combatant, entry.actor);
-          const target = this.combat.nearestOpponent(entry.combatant);
+          // Smart ally target selection: pick the nearest living enemy (preferring
+          // flankers not already locked by Ryo so Gui Zhang watches Ryo's back).
+          let target = this.combat.nearestOpponent(entry.combatant);
+          if (entry.combatant.team === this.player.team && this.opponents.length > 1) {
+            const flanker = this.opponents
+              .filter((opp) => !opp.combatant.defeated && opp.id !== this.player.targetId)
+              .sort((a, b) => (
+                Math.hypot(a.combatant.x - entry.combatant.x, a.combatant.z - entry.combatant.z)
+                - Math.hypot(b.combatant.x - entry.combatant.x, b.combatant.z - entry.combatant.z)
+              ))[0];
+            if (flanker) target = flanker.combatant;
+          }
           if (!target) continue;
-          let decision = entry.ai.decide(entry.combatant, target);
+          const waitingTurn = Boolean(
+            entry.combatant.team !== this.player.team
+            && canAct(entry.combatant)
+            && attackers >= this.maxAttackers,
+          );
+          const aiContext = {
+            waitingTurn,
+            targetActiveMove: this.combat.actionDefinition(target.action),
+            resolveMove: (id) => this.moves[id] || this.combat.extraMoves[id] || null,
+          };
+          let decision = entry.ai.decide(entry.combatant, target, aiContext);
           // Crowd spacing must not override an authored reaction/paired clip.
-          // A stunned actor previously retreated while its animation owned it.
-          if (entry.combatant.team !== this.player.team && canAct(entry.combatant) && attackers >= this.maxAttackers) {
+          // Tactical archetype AIs handle waitingTurn via flanking; legacy AI keeps retreat/guard.
+          if (waitingTurn && !entry.ai.archetype) {
             const relation = distanceAndFacing(entry.combatant, target);
             decision = { kind: relation.distance < 2 ? "retreat" : "guard", turnYaw: relation.targetYaw, distance: .05 };
-          } else if (decision.kind === "move" && entry.combatant.team !== this.player.team) attackers++;
+          } else if (
+            (decision.kind === "move" || decision.kind === "grab")
+            && entry.combatant.team !== this.player.team
+          ) {
+            attackers++;
+          }
           this.executeEnemyDecision(decision, entry, target);
         }
       }
     }
 
-    const events = this.combat.update(frameSeconds);
+    const events = [
+      ...immediateEvents,
+      ...(simSeconds > 0 ? this.combat.update(simSeconds) : []),
+    ];
+    // Apply smooth evade bursts and physical knockback with wall-slam & domino collisions.
+    if (simSeconds > 0) {
+      const tickScale = simSeconds * COMBAT_TICKS_PER_SECOND;
+      const allCombatants = [...this.combat.combatants.values()];
+      for (const combatant of allCombatants) {
+        const actor = this.actors.get(combatant.id);
+        if (!actor) continue;
+        if (combatant.action?.evasive) {
+          const evade = COMBAT_EVASIVE_ACTIONS[combatant.action.moveId];
+          if (evade && evade.duration > 0) {
+            const stepFrac = tickScale / evade.duration;
+            const yaw = actor.yaw();
+            const forward = (evade.burstForward || 0) * stepFrac;
+            const right = (evade.burstRight || 0) * stepFrac;
+            const dx = right * Math.cos(yaw) + forward * Math.sin(yaw);
+            const dz = -right * Math.sin(yaw) + forward * Math.cos(yaw);
+            if (Math.abs(dx) + Math.abs(dz) > 1e-6) {
+              actor.moveBy?.(dx, dz);
+              syncCombatant(combatant, actor);
+            }
+          }
+        }
+        if ((combatant.knockbackTicks || 0) > 0 && !combatant.reaction?.pairedAttackerId) {
+          const speed = Math.hypot(combatant.knockbackVx || 0, combatant.knockbackVz || 0);
+          const dx = (combatant.knockbackVx || 0) * simSeconds;
+          const dz = (combatant.knockbackVz || 0) * simSeconds;
+          const moved = actor.moveBy?.(dx, dz);
+          syncCombatant(combatant, actor);
+          const attacker = this.combat.combatants.get(combatant.knockbackAttackerId) || null;
+          if (moved?.hitWall) {
+            const wallEvent = resolveWallSlam(combatant, attacker, {
+              speed,
+              wallNormalX: moved.wallNormalX,
+              wallNormalZ: moved.wallNormalZ,
+            });
+            if (wallEvent) events.push(wallEvent);
+          }
+          for (const other of allCombatants) {
+            const dominoEvent = resolveDominoCollision(combatant, other, attacker);
+            if (dominoEvent) events.push(dominoEvent);
+          }
+          const decay = Math.pow(0.84, tickScale);
+          combatant.knockbackVx *= decay;
+          combatant.knockbackVz *= decay;
+          combatant.knockbackTicks = Math.max(0, combatant.knockbackTicks - tickScale);
+          if (combatant.knockbackTicks <= 0.01) {
+            combatant.knockbackTicks = 0;
+            combatant.knockbackVx = 0;
+            combatant.knockbackVz = 0;
+          }
+        }
+      }
+    }
+    // If recovery just completed on this update, flush buffered wake-up /
+    // block-stun reversal inputs so the fighter responds immediately.
+    if (
+      !this.player.reaction
+      && !this.player.defeated
+      && this.bufferedRecoveryCommands.length > 0
+    ) {
+      for (const command of this.bufferedRecoveryCommands.splice(0)) {
+        queueCombatCommand(this.player, command);
+      }
+      if (!this.player.action) {
+        const started = this.combat.startQueuedMove(this.player);
+        if (started) events.push(started);
+      }
+    }
     // A direction or the first half of a chord is not yet an attack. Let Ryo
     // visibly establish the first authored move before Chai's AI clock starts;
     // otherwise Chai can interrupt a still-buffered command and make the

@@ -28,7 +28,22 @@ const CHALLENGE_DISPLAY_LABELS = Object.freeze({
   Up: "↑",
   Down: "↓",
 });
+const CHALLENGE_GAMEPAD_LABELS = Object.freeze({
+  A: "A",
+  B: "B",
+  X: "X",
+  Left: "←",
+  Right: "→",
+  Up: "↑",
+  Down: "↓",
+});
 const CHALLENGE_DIRECTION_CODES = new Set(["Left", "Right", "Up", "Down"]);
+function challengeButtonLabel(buttonCode, inputDevice = "keyboard") {
+  if (inputDevice === "gamepad") {
+    return CHALLENGE_GAMEPAD_LABELS[buttonCode] || buttonCode;
+  }
+  return CHALLENGE_DISPLAY_LABELS[buttonCode] || CHALLENGE_KEYS[buttonCode];
+}
 if(storyChallenges.buttonCodes.some(code=>!CHALLENGE_KEYS[code]))throw new Error("Unmapped story challenge button");
 import {
   createNativeDialogueVoiceManifest,
@@ -139,6 +154,7 @@ export class ScriptEventDialoguePresenter {
     onChallengeResponse = () => {},
     qteSound = () => {},
     qteOptions = {},
+    getInputDevice = () => "keyboard",
     onCombatAction = () => {},
     onCombatGuard = () => {},
     onNavigationUse=()=>{},onNavigationHide=()=>{},onNavigationDirection=()=>{},
@@ -162,6 +178,9 @@ export class ScriptEventDialoguePresenter {
     this.onChallengeResponse = onChallengeResponse;
     this.qteSound = qteSound;
     this.qteOptions = qteOptions;
+    this.getInputDevice = getInputDevice;
+    this.inputDevice = null;
+    this.qteButtons = null;
     this.onCombatAction=onCombatAction;this.onCombatGuard=onCombatGuard;
     Object.assign(this,{onNavigationUse,onNavigationHide,onNavigationDirection});
     this.onDrivingControl=onDrivingControl;
@@ -482,10 +501,12 @@ export class ScriptEventDialoguePresenter {
         this.onChallengeResponse("challenge_result",prompt.token,outcome);
       }});
     const document=this.dom.options.ownerDocument;
+    const inputDevice = this.currentInputDevice();
+    this.dom.root.setAttribute?.("data-qte-input-device", inputDevice);
     for(const buttonCode of storyChallenges.buttonCodes) {
       const button=document.createElement("button");button.type="button";button.className="dialogue-option qte-key-cue";
       button.hidden=true;
-      button.textContent=CHALLENGE_DISPLAY_LABELS[buttonCode] || CHALLENGE_KEYS[buttonCode];
+      button.textContent=challengeButtonLabel(buttonCode, inputDevice);
       button.dataset.challengeButton=buttonCode;
       button.dataset.qteKind=CHALLENGE_DIRECTION_CODES.has(buttonCode) ? "direction" : "action";
       button.addEventListener("pointerdown",event=>{if(current()){event.preventDefault();button.setPointerCapture?.(event.pointerId);this.qte.press(buttonCode);}});
@@ -495,6 +516,7 @@ export class ScriptEventDialoguePresenter {
       this.dom.options.append(button);
       buttons.push(button);
     }
+    this.qteButtons = buttons;
     this.dom.options.hidden=true;
     const resolveKeyCode = (key) => {
       const lower = key?.toLowerCase?.();
@@ -504,6 +526,7 @@ export class ScriptEventDialoguePresenter {
     this.challengeKeyHandler=event=>{
       const code=resolveKeyCode(event.key);
       if(!code||event.repeat||!current())return;
+      this.setInputDevice("keyboard");
       event.preventDefault();event.stopImmediatePropagation();this.qte.press(code);
     };
     this.challengeKeyUpHandler=event=>{const code=resolveKeyCode(event.key);if(code&&current())this.qte.release(code);};
@@ -521,8 +544,25 @@ export class ScriptEventDialoguePresenter {
     return Boolean(this.active && this.qteToken && this.qte);
   }
 
+  currentInputDevice() {
+    const device = this.inputDevice || this.getInputDevice?.();
+    return device === "gamepad" ? "gamepad" : "keyboard";
+  }
+
+  setInputDevice(device) {
+    if (device !== "keyboard" && device !== "gamepad") return;
+    this.inputDevice = device;
+    if (!this.storyQteActive || !this.qteButtons) return;
+    this.dom.root.setAttribute?.("data-qte-input-device", device);
+    for (const button of this.qteButtons) {
+      const code = button.dataset?.challengeButton;
+      if (code) button.textContent = challengeButtonLabel(code, device);
+    }
+  }
+
   setStoryQteButton(code, pressed) {
     if (!this.storyQteActive || !storyChallenges.buttonCodes.includes(code)) return false;
+    this.setInputDevice("gamepad");
     if (pressed) return this.qte.press(code);
     this.qte.release(code);
     return true;
@@ -536,8 +576,9 @@ export class ScriptEventDialoguePresenter {
     clearTimeout(this.qteFlashTimer);
     this.dom.root.removeAttribute?.("data-qte-flash");
     this.dom.root.removeAttribute?.("data-qte-outcome");
+    this.dom.root.removeAttribute?.("data-qte-input-device");
     this.dom.options?.removeAttribute?.("data-qte-pop");
-    this.qte?.stop();this.qte=null;this.qteToken=null;this.qteId=null;
+    this.qte?.stop();this.qte=null;this.qteToken=null;this.qteId=null;this.qteButtons=null;
     if(this.challengeKeyHandler)this.challengeKeyTarget.removeEventListener("keydown",this.challengeKeyHandler,true);
     if(this.challengeKeyUpHandler)this.challengeKeyTarget.removeEventListener("keyup",this.challengeKeyUpHandler,true);
     this.challengeKeyHandler=null;

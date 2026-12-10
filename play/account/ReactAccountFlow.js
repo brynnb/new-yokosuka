@@ -232,8 +232,11 @@ export class ReactAccountFlow {
   }
 
   selectDestinationWorld(worldId) {
-    const next = worldId || null;
-    if (useAccountStore.getState().selectedDestinationWorldId === next) return;
+    const state = useAccountStore.getState();
+    const next = state.selectedCharacter?.playMode === "story"
+      ? null
+      : (worldId || null);
+    if (state.selectedDestinationWorldId === next) return;
     useAccountStore.setState({
       selectedDestinationWorldId: next,
     });
@@ -241,9 +244,10 @@ export class ReactAccountFlow {
   }
 
   enterWorldAt(worldId) {
-    const next = typeof worldId === "string" && worldId.trim()
-      ? worldId.trim()
-      : null;
+    const selected = useAccountStore.getState().selectedCharacter;
+    const next = selected?.playMode === "story"
+      ? null
+      : (typeof worldId === "string" && worldId.trim() ? worldId.trim() : null);
     useAccountStore.setState({
       selectedDestinationWorldId: next,
     });
@@ -273,7 +277,9 @@ export class ReactAccountFlow {
       openGraphics();
       return;
     }
-    const destinationWorldId = state.selectedDestinationWorldId;
+    const destinationWorldId = selected.playMode === "story"
+      ? null
+      : state.selectedDestinationWorldId;
     const launchCharacter = destinationWorldId
       ? { ...selected, worldId: destinationWorldId }
       : selected;

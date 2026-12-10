@@ -236,6 +236,10 @@ export class NativeParticleEffectsRuntime {
     const maxLifeTime = Math.max(minLifeTime, options.maxLifeTime ?? preset.maxLifeTime);
     system.minLifeTime = minLifeTime;
     system.maxLifeTime = maxLifeTime;
+    const burstCount = Math.round((options.burstCount ?? preset.burstCount ?? 0) * intensity);
+    if (burstCount > 0) {
+      system.manualEmitCount = Math.min(capacity, burstCount);
+    }
     system.emitRate = Math.max(
       4,
       Math.round((options.emitRate ?? preset.emitRate) * intensity),

@@ -149,6 +149,40 @@ test("gamepad QTE inputs use the current attempt and stop when presentation ends
   assert.equal(calls.length,1);
 });
 
+test("Story QTE button labels switch automatically between keyboard and gamepad", () => {
+  let device = "gamepad";
+  const root = element(), options = optionsElement();
+  const presenter = createScriptEventDialoguePresenter({
+    root,
+    speaker: element(),
+    sourceText: element(),
+    japaneseText: element(),
+    options,
+    getInputDevice: () => device,
+  });
+  const labelFor = (code) => options.children.find(b => b.dataset.challengeButton === code)?.textContent;
+  presenter.showChallenge({ id: "s1.heartbeats.bar", label: "Defend yourself", token: "e".repeat(32), ready: true });
+  assert.equal(root.attributes.get("data-qte-input-device"), "gamepad");
+  assert.equal(labelFor("A"), "A");
+  assert.equal(labelFor("B"), "B");
+  assert.equal(labelFor("X"), "X");
+  assert.equal(labelFor("Left"), "←");
+
+  // Switching to keyboard updates all QTE button labels live mid-challenge.
+  presenter.setInputDevice("keyboard");
+  assert.equal(root.attributes.get("data-qte-input-device"), "keyboard");
+  assert.equal(labelFor("A"), "ENTER");
+  assert.equal(labelFor("B"), "SHIFT");
+  assert.equal(labelFor("X"), "J");
+
+  // Pressing a gamepad QTE button switches labels right back to A/B/X.
+  presenter.setStoryQteButton("B", true);
+  assert.equal(root.attributes.get("data-qte-input-device"), "gamepad");
+  assert.equal(labelFor("A"), "A");
+  assert.equal(labelFor("B"), "B");
+  presenter.hide();
+});
+
 test("move lessons cannot silently fall back to QTE input",()=>{
   const calls=[],options=optionsElement();
   const presenter=createScriptEventDialoguePresenter({root:element(),speaker:element(),sourceText:element(),japaneseText:element(),options,

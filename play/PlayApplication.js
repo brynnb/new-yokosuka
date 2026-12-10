@@ -221,6 +221,8 @@ function createPlayRuntime() {
   let poolRuntime = null;
   let audioRuntime = null;
   let scriptEventDialoguePresenter = null;
+  let playerRuntime = null;
+  let scriptEventsRef = null;
   const interfaceRuntime = new PlayInterfaceAssembly({
     localDebug: LOCAL_DEBUG,
     getController: () => controller,
@@ -229,6 +231,23 @@ function createPlayRuntime() {
     getArcadeGames: () => arcadeGames,
     getForkliftMode: () => forkliftModeRuntime,
     getPoolRuntime: () => poolRuntime,
+    isCombatActive: () => Boolean(
+      scriptEventsRef?.combatRuntime?.controlsActive
+      || (playerRuntime?.combat?.active && playerRuntime.combat.controlsActive),
+    ),
+    getCombatInput: () => (
+      scriptEventsRef?.combatRuntime?.controlsActive
+        ? scriptEventsRef.combatRuntime.combatInput
+        : (playerRuntime?.combat?.active && playerRuntime.combat.controlsActive
+          ? playerRuntime.combat.encounter?.input
+          : null)
+    ),
+    onToggleCombat: () => {
+      if (scriptEventsRef?.combatRuntime?.controlsActive) return;
+      if (playerRuntime?.combat?.active) {
+        playerRuntime.combat.encounter?.input?.requestControlsToggle?.();
+      }
+    },
     getStoryQtePresenter: () => scriptEventDialoguePresenter,
     onUnstuck: () => multiplayerAdapter?.recoverFromCollision({ enforceCooldown: true }),
     resetAudio: () => {
@@ -823,10 +842,21 @@ function createPlayRuntime() {
     }
     return positions;
   });
+  const combatProficiencyScope = () => (
+    accountSession.character?.id != null
+      ? `char:${accountSession.character.id}`
+      : "local"
+  );
+  const getCombatMoveProficiency = () => (
+    playerPersistence.readMoveProficiency(combatProficiencyScope())
+  );
+  const saveCombatMoveProficiency = (map) => {
+    playerPersistence.saveMoveProficiency(combatProficiencyScope(), map);
+  };
   let genkanShoeChoreography = null;
   // Player construction must precede menus and story adapters that read its
   // initial character and animation state synchronously.
-  const playerRuntime = characterAssembly.createPlayer({
+  playerRuntime = characterAssembly.createPlayer({
     scene,
     camera,
     actorRoot,
@@ -840,6 +870,8 @@ function createPlayRuntime() {
     getRunSpeedMultiplier: () => debugRunSpeedMultiplier,
     getMouseSensitivity: () => generalPreferences.getState().mouseSensitivity,
     getBinding: action => generalPreferences.binding(action),
+    getMoveProficiency: getCombatMoveProficiency,
+    saveMoveProficiency: saveCombatMoveProficiency,
     noClipEnabled: LOCAL_DEBUG,
     presentationMotionDefinitions: scriptEventPlayerMotionDefinitions,
     applySupplementalPose: ({ frame, nextFrame, amount, state, tick }) => {
@@ -915,7 +947,6 @@ function createPlayRuntime() {
     onSelectionCommitted: focusGameSurface,
   });
   let nativeEventCameraRuntimeRef = null;
-  let scriptEventsRef = null;
   const talkCameraDirector = createTalkCameraDirector({
     camera,
     getRaycastTarget: () => worldRuntime.raycastIndex || scene,
@@ -1112,6 +1143,9 @@ function createPlayRuntime() {
     },
     acquireEnvironmentIsolation: () => worldEnvironment.acquireIsolatedStage(),
     getCharacter: () => accountSession.character,
+    getMoveProficiency: getCombatMoveProficiency,
+    saveMoveProficiency: saveCombatMoveProficiency,
+    getInputDevice: () => interfaceRuntime.playUi.activeControlHintDevice,
     menuSounds,
     playerRuntime,
     onCombatStateChanged: snapshot => combatHud.update(snapshot),
@@ -1120,6 +1154,8 @@ function createPlayRuntime() {
     getForklifts:()=>forkliftAssembly,
     getController:()=>controller,
     getBinding:action=>generalPreferences.binding(action),
+    playInput,
+    updateSecondaryMotion: (renderRoot, dt) => characterRuntime.updateSecondaryMotion(renderRoot, dt),
     camera,
     getPlayerModel: () => characterRuntime.presentationModel(playerRuntime.characterLoader, playerRuntime.modelRoot, actorRoot),
     syncPlayerTransform: () => controller?.collider?.position.copyFrom(actorRoot.position),
@@ -1284,6 +1320,13 @@ function createPlayRuntime() {
     );
     const stops = event.code === generalPreferences.binding("cancel");
     if (!advances && !stops) return;
+    // During active Free Battle, Space is dedicated to Evade/Sidestep rather than dialogue skipping.
+    if (advances && (
+      scriptEventsRef?.combatRuntime?.controlsActive
+      || (playerRuntime?.combat?.active && playerRuntime.combat.controlsActive)
+    )) {
+      return;
+    }
 
     event.preventDefault();
     event.stopImmediatePropagation();

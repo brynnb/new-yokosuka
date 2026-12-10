@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { CombatSounds } from "../play/audio/CombatSounds.js";
+import {
+  COMBAT_IMPACT_SOUND_COMMANDS,
+  CombatSounds,
+} from "../play/audio/CombatSounds.js";
 import {
   NATIVE_COMBAT_SOUND_CUES,
 } from "../play/data/native-combat-sound-cues.js";
@@ -153,4 +156,29 @@ test("every native combat cue resolves to a playable BATTLE_1 track", () => {
     }
   }
   assert.ok(used.size > 30);
+});
+
+test("event-driven impact and guard sounds resolve to verified BATTLE_1 tracks and respect mute", () => {
+  const { sounds, played, state } = harness();
+  for (const [kind, commandHex] of Object.entries(COMBAT_IMPACT_SOUND_COMMANDS)) {
+    assert.ok(
+      existsSync(new URL(`../public/audio/combat/${commandHex}.webm`, import.meta.url)),
+      `missing impact audio for ${kind}: ${commandHex}`,
+    );
+  }
+  assert.equal(sounds.playImpact("hitLight"), true);
+  assert.equal(sounds.playImpact("guard"), true);
+  assert.equal(sounds.playImpact("hitHeavy", { volumeScale: 1.2 }), true);
+  assert.equal(sounds.playImpact("unknownKind"), false);
+  assert.deepEqual(
+    played.map((entry) => entry.source),
+    [
+      `/audio/combat/${COMBAT_IMPACT_SOUND_COMMANDS.hitLight}.webm`,
+      `/audio/combat/${COMBAT_IMPACT_SOUND_COMMANDS.guard}.webm`,
+      `/audio/combat/${COMBAT_IMPACT_SOUND_COMMANDS.hitHeavy}.webm`,
+    ],
+  );
+  state.effectsMuted = true;
+  assert.equal(sounds.playImpact("hitKick"), false);
+  assert.equal(played.length, 3);
 });

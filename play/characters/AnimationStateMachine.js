@@ -239,10 +239,16 @@ export class AnimationStateMachine {
     combatFollowupMotion = combatMoveMotion,
     combatFollowupVictimMotion = combatVictimMotion,
     combatReactionMotionById = {},
+    combatGuardMotion = null,
+    combatStanceMotion = null,
+    combatLocomotionMotion = null,
+    combatBanks = null,
     combatStance = null,
     combatGuard = null,
     combatLocomotion = {},
     combatMoves = {},
+    combatExtraMoves = {},
+    combatEvades = {},
     combatStrings = {},
     combatFollowups = {},
     combatReactions = {},
@@ -250,6 +256,21 @@ export class AnimationStateMachine {
     deferOptional = false,
   }) {
     this.clips = {};
+    const bankReady = (bank) => Boolean(bank && (!("buffer" in bank) || bank.buffer));
+    const resolveCombatSource = (bankName, sequenceName, fallbackBankName, fallbackSequenceName) => {
+      const primaryBank = combatBanks?.[bankName]
+        || (bankName === "global" ? motion : bankName === "battle" ? combatMotion : null);
+      if (sequenceName && bankReady(primaryBank)) {
+        return { bank: primaryBank, sequenceName };
+      }
+      const fallbackBank = combatBanks?.[fallbackBankName]
+        || (fallbackBankName === "global" ? motion : combatMotion || motion);
+      const fallbackName = fallbackSequenceName || sequenceName;
+      if (fallbackName && bankReady(fallbackBank)) {
+        return { bank: fallbackBank, sequenceName: fallbackName };
+      }
+      return null;
+    };
     const addClip = (state, bank, name, options) => {
       const build = () => this.buildClip(bank, name, options);
       if (deferOptional) this.registerClip(state, build);
@@ -318,13 +339,13 @@ export class AnimationStateMachine {
     if (combatMotion) {
       if (combatStance) {
         addClip("combatStance",
-          combatMotion,
+          combatStanceMotion || combatMotion,
           combatStance,
         );
       }
       if (combatGuard) {
         addClip("combatGuard",
-          combatMotion,
+          combatGuardMotion || combatMotion,
           combatGuard,
         );
       }
@@ -332,7 +353,7 @@ export class AnimationStateMachine {
         combatLocomotion,
       )) {
         addClip(clipState,
-          combatMotion,
+          combatLocomotionMotion || combatMotion,
           sequenceName,
         );
       }
@@ -348,6 +369,85 @@ export class AnimationStateMachine {
           sequenceName,
           { settleLoop: false },
         );
+      }
+      for (const evade of Object.values(combatEvades)) {
+        const source = resolveCombatSource(
+          evade.bank || "global",
+          evade.animation,
+          evade.fallbackBank || "global",
+          evade.fallbackAnimation,
+        );
+        if (!source) continue;
+        addClip(`combat-evade:${evade.id}`,
+          source.bank,
+          source.sequenceName,
+          { settleLoop: false },
+        );
+      }
+      for (const move of Object.values(combatExtraMoves)) {
+        const source = resolveCombatSource(
+          move.bank || "battle",
+          move.animation,
+          move.fallbackBank || "battle",
+          move.fallbackAnimation,
+        );
+        if (source) {
+          addClip(`combat:${move.id}`,
+            source.bank,
+            source.sequenceName,
+            { settleLoop: false },
+          );
+        }
+        if (move.victimAnimation || move.fallbackVictimAnimation) {
+          const victimSource = resolveCombatSource(
+            move.bank || "battle",
+            move.victimAnimation,
+            move.fallbackBank || "battle",
+            move.fallbackVictimAnimation || move.victimAnimation,
+          );
+          if (victimSource) {
+            addClip(`combat:${move.id}:victim`,
+              victimSource.bank,
+              victimSource.sequenceName,
+              { settleLoop: false },
+            );
+            addClip(`combat:${move.id}:opponent-victim`,
+              victimSource.bank,
+              victimSource.sequenceName,
+              { settleLoop: false },
+            );
+          }
+        }
+        if (move.escapeAttackerAnimation) {
+          const escAtk = resolveCombatSource(
+            move.escapeBank || move.bank || "battle",
+            move.escapeAttackerAnimation,
+            "global",
+            combatReactions.throwEscapeAttacker || null,
+          );
+          if (escAtk) {
+            addClip(`combat-escape:${move.id}:attacker`,
+              escAtk.bank,
+              escAtk.sequenceName,
+              { settleLoop: false },
+            );
+          }
+        }
+        if (move.escapeDefenderAnimation) {
+          const escDef = resolveCombatSource(
+            move.escapeBank || move.bank || "battle",
+            move.escapeDefenderAnimation,
+            "global",
+            combatReactions.throwEscape || null,
+          );
+          if (escDef) {
+            addClip(`combat-escape:${move.id}:defender`,
+              escDef.bank,
+              escDef.sequenceName,
+              { settleLoop: false },
+            );
+          }
+        }
       }
     }
     if (combatMoveMotion) {
@@ -722,9 +822,19 @@ export class AnimationStateMachine {
     // state request replace a one-shot on the same frame it starts.
     const requestedState = this.activeOneShot ? this.state : nextState;
     if (requestedState !== this.state) {
-      const fromPose = this.locomotionStates.has(requestedState)
+      const isCombatBlendState = (
+        requestedState === "combatStance"
+        || requestedState === "combatGuard"
+      );
+      const fromPose = (
+        this.locomotionStates.has(requestedState)
+        || isCombatBlendState
+      )
         ? this.currentRoutes(this.accumulator).controllerMatrices
         : null;
+      const blendDuration = requestedState === "combatGuard"
+        ? Math.min(this.locomotionBlendSeconds, 4 / this.gameTicksPerSecond)
+        : this.locomotionBlendSeconds;
       this.state = requestedState;
       this.tick = 0;
       this.accumulator = 0;
@@ -732,7 +842,7 @@ export class AnimationStateMachine {
         ? {
           fromPose,
           elapsedSeconds: 0,
-          durationSeconds: this.locomotionBlendSeconds,
+          durationSeconds: blendDuration,
         }
         : null;
       this.emitActionCue();
@@ -954,6 +1064,21 @@ export class AnimationStateMachine {
 
   playCombatFollowupVictim(stageId, options = {}) {
     return this.playOneShot(`combat-followup:${stageId}:victim`, options);
+  }
+
+  playCombatEvade(evadeId, options = {}) {
+    return this.playOneShot(`combat-evade:${evadeId}`, options);
+  }
+
+  playCombatThrowEscape(moveId, role = "defender", options = {}) {
+    const specific = `combat-escape:${moveId}:${role}`;
+    if (this.clips?.[specific]) {
+      return this.playOneShot(specific, options);
+    }
+    return this.playCombatReaction(
+      role === "attacker" ? "throwEscapeAttacker" : "throwEscape",
+      options,
+    );
   }
 
   activeOneShotRootMotionKind() {

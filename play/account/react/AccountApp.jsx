@@ -304,15 +304,20 @@ function IntroPrompt({ onContinue }) {
       event.stopPropagation();
       onContinue();
     };
+    const continueFromGamepad = () => {
+      onContinue();
+    };
     window.addEventListener("keydown", continueToMenu, {
       capture: true,
     });
     window.addEventListener("click", continueToMenu, {
       capture: true,
     });
+    window.addEventListener("new-yokosuka:gamepad-continue", continueFromGamepad);
     return () => {
       window.removeEventListener("keydown", continueToMenu, true);
       window.removeEventListener("click", continueToMenu, true);
+      window.removeEventListener("new-yokosuka:gamepad-continue", continueFromGamepad);
     };
   }, [onContinue]);
 
@@ -537,6 +542,51 @@ function GuestWarningScreen() {
   );
 }
 
+let pendingAutofillCleanupTimers = [];
+
+function cancelPendingAutofillCleanup() {
+  for (const id of pendingAutofillCleanupTimers) {
+    window.clearTimeout(id);
+  }
+  pendingAutofillCleanupTimers = [];
+}
+
+/**
+ * Trigger KeePassXC-Browser's MutationObserver icon teardown when the
+ * credentials form unmounts. KeePassXC-Browser (1.9.x–1.10.4.x) ignores
+ * already-identified inputs inside a removed container node, but runs
+ * deleteAllHiddenIcons() when an <input> node itself is directly removed.
+ */
+function triggerPasswordManagerCleanup() {
+  if (typeof document === "undefined" || !document.body) return;
+  const probe = document.createElement("input");
+  probe.type = "text";
+  probe.className = "autofill-cleanup-probe";
+  probe.setAttribute("aria-hidden", "true");
+  probe.tabIndex = -1;
+  probe.style.cssText =
+    "position:fixed;left:-9999px;top:-9999px;width:0;height:0;opacity:0;pointer-events:none;";
+  document.body.appendChild(probe);
+  probe.remove();
+}
+
+function schedulePasswordManagerCleanup(capturedInputs) {
+  cancelPendingAutofillCleanup();
+  const runCleanup = () => {
+    if (capturedInputs.some((input) => input.isConnected)) return;
+    for (const input of capturedInputs) {
+      input.blur();
+      input.disabled = true;
+    }
+    triggerPasswordManagerCleanup();
+  };
+  queueMicrotask(runCleanup);
+  pendingAutofillCleanupTimers = [
+    window.setTimeout(runCleanup, 80),
+    window.setTimeout(runCleanup, 350),
+  ];
+}
+
 function CredentialsScreen() {
   const controller = useAccountStore((state) => state.controller);
   const mode = useAccountStore((state) => state.credentialMode);
@@ -546,8 +596,17 @@ function CredentialsScreen() {
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const formRef = useRef(null);
   const login = mode === "login";
   const title = login ? "Sign In" : "Create Account";
+
+  useEffect(() => {
+    cancelPendingAutofillCleanup();
+    const capturedInputs = Array.from(formRef.current?.querySelectorAll("input") ?? []);
+    return () => {
+      schedulePasswordManagerCleanup(capturedInputs);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -611,6 +670,7 @@ function CredentialsScreen() {
 
           <div className="ny-auth-panel menu-framed-surface">
             <form
+              ref={formRef}
               className="ny-auth-form"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -795,10 +855,13 @@ function CharacterSelectScreen() {
   const avatar = selected
     ? avatarFor(selected, controller.playableCharacters)
     : null;
+  const isStoryCharacter = selected?.playMode === "story";
+  const isNewStoryCharacter = isStoryCharacter && selected?.openingCompleted === false;
+  const showLocationCards = !isStoryCharacter;
 
   useEffect(() => {
     const list = destinationsRef.current;
-    if (!list) return undefined;
+    if (!list || !showLocationCards) return undefined;
     const onWheel = (event) => {
       if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
       const maximum = Math.max(0, list.scrollHeight - list.clientHeight);
@@ -812,15 +875,15 @@ function CharacterSelectScreen() {
     };
     list.addEventListener("wheel", onWheel, { passive: false });
     return () => list.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [showLocationCards]);
 
   const [mobileStep, setMobileStep] = useState("character");
 
   useEffect(() => {
-    if (!selected && mobileStep !== "character") {
+    if ((!selected || isStoryCharacter) && mobileStep !== "character") {
       setMobileStep("character");
     }
-  }, [selected, mobileStep]);
+  }, [selected, isStoryCharacter, mobileStep]);
 
   useEffect(() => {
     const host = selectionRef.current;
@@ -910,7 +973,9 @@ function CharacterSelectScreen() {
                   )}
                 </span>
                 <span className="ny-character-card-location">
-                  {worldLabelForId(character.worldId)}
+                  {character.playMode === "story" && character.openingCompleted === false
+                    ? "Story Mode"
+                    : worldLabelForId(character.worldId)}
                 </span>
               </button>
             );
@@ -932,9 +997,13 @@ function CharacterSelectScreen() {
           tone="burgundy"
           className="ny-character-primary-btn"
           disabled={!selected}
-          onClick={() => setMobileStep("location")}
+          onClick={() => (
+            isStoryCharacter
+              ? controller.enterWorldAt(null)
+              : setMobileStep("location")
+          )}
         >
-          Choose Location →
+          {isStoryCharacter ? "Enter World" : "Choose Location →"}
         </PeriodPanelButton>
       </div>
 
@@ -955,29 +1024,34 @@ function CharacterSelectScreen() {
         </PeriodPanelButton>
       </div>
 
-      <aside className="ny-character-details-panel" aria-label="Locations">
-        <div
-          ref={destinationsRef}
-          className="ny-location-cards"
-          aria-label="Major areas, arcade, and cinema"
-        >
-          {CHARACTER_SELECT_DESTINATIONS.map((destination) => (
-            <button
-              key={destination.id}
-              type="button"
-              disabled={!selected}
-              className="account-menu-card account-menu-card-welcome menu-framed-surface ny-location-card account-control"
-              style={{
-                "--ny-location-card-image": `url("${destination.image}")`,
-              }}
-              onClick={() => controller.enterWorldAt(destination.id)}
-            >
-              <strong className="ny-location-card-title">
-                {destination.title}
-              </strong>
-            </button>
-          ))}
-        </div>
+      <aside
+        className={`ny-character-details-panel${isStoryCharacter ? " is-story-only" : ""}`}
+        aria-label={isStoryCharacter ? "Enter World" : "Locations"}
+      >
+        {showLocationCards && (
+          <div
+            ref={destinationsRef}
+            className="ny-location-cards"
+            aria-label="Major areas, arcade, and cinema"
+          >
+            {CHARACTER_SELECT_DESTINATIONS.map((destination) => (
+              <button
+                key={destination.id}
+                type="button"
+                disabled={!selected}
+                className="account-menu-card account-menu-card-welcome menu-framed-surface ny-location-card account-control"
+                style={{
+                  "--ny-location-card-image": `url("${destination.image}")`,
+                }}
+                onClick={() => controller.enterWorldAt(destination.id)}
+              >
+                <strong className="ny-location-card-title">
+                  {destination.title}
+                </strong>
+              </button>
+            ))}
+          </div>
+        )}
 
         <button
           type="button"
@@ -985,12 +1059,22 @@ function CharacterSelectScreen() {
           className="account-menu-card account-menu-card-parchment ny-character-journey-card account-control"
           onClick={() => controller.enterWorldAt(null)}
         >
-          <span className="ny-character-journey-kicker">
-            Last Known Location
+          <span
+            className="ny-character-journey-kicker"
+            data-badge={isNewStoryCharacter ? "Start" : "Continue"}
+          >
+            {isStoryCharacter ? "Story Mode" : "Last Known Location"}
           </span>
           <strong className="ny-character-journey-location">
-            {selected ? worldLabelForId(selected.worldId) : "Yokosuka"}
+            {isStoryCharacter
+              ? "Enter World"
+              : (selected ? worldLabelForId(selected.worldId) : "Yokosuka")}
           </strong>
+          {isStoryCharacter && !isNewStoryCharacter && selected?.worldId && (
+            <span className="ny-character-journey-subtitle">
+              {worldLabelForId(selected.worldId)}
+            </span>
+          )}
         </button>
       </aside>
 

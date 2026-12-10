@@ -452,3 +452,95 @@ test("Nozomi fights on Ryo's side and her knockout leaves the two-opponent fight
   assert.equal(h.runtime.active.outcome, "success");
   h.runtime.finish(h.transaction);
 });
+
+test("Story combat retains scene for VFX, updates secondary motion, and accepts mobile touch, gamepad, and arrow movement", async () => {
+  const h = harness();
+  const secondaryCalls = [];
+  let externalMove = null;
+  h.runtime.scene = { isDisposed: false };
+  h.runtime.getMovementInput = () => externalMove;
+  h.runtime.updateSecondaryMotion = (renderRoot, dt) => secondaryCalls.push({ renderRoot, dt });
+  for (const record of h.records.values()) {
+    record.model = { renderRoot: { tag: record.root } };
+  }
+  await h.ready();
+  assert.ok(h.runtime.active.effects, "StoryCombatRuntime constructs particle effects when scene is provided");
+  const e = h.runtime.encounter;
+  for (const entry of e.enemies) entry.ai = null;
+  e.player.targetId = "HARY";
+
+  // ArrowUp moves toward opponent
+  const startArrow = e.playerActor.position().clone();
+  const target = e.enemyActor.position().clone();
+  h.runtime.active.input.held.add("ArrowUp");
+  h.step(0.1);
+  h.runtime.active.input.held.delete("ArrowUp");
+  assert.ok(Vector3.Distance(e.playerActor.position(), target) < Vector3.Distance(startArrow, target));
+
+  // Mobile virtual joystick moves toward opponent
+  const startTouch = e.playerActor.position().clone();
+  h.controller.touchInput = { x: 0, y: 1 };
+  h.step(0.1);
+  h.controller.touchInput = { x: 0, y: 0 };
+  assert.ok(Vector3.Distance(e.playerActor.position(), target) < Vector3.Distance(startTouch, target));
+
+  // Gamepad analog stick moves away from opponent
+  const startPad = e.playerActor.position().clone();
+  externalMove = { x: 0, y: -1, run: true };
+  h.step(0.1);
+  externalMove = null;
+  assert.ok(Vector3.Distance(e.playerActor.position(), target) > Vector3.Distance(startPad, target));
+
+  // Secondary motion updated for combat actors every frame
+  assert.ok(secondaryCalls.length >= h.records.size);
+  h.runtime.finish(h.transaction);
+});
+
+test("Story combat forwards arena bounds, assigns distinct archetypes, routes movement through moveBy, and persists proficiency", async () => {
+  const h = harness("s1.mfbt.seventy-man");
+  let receivedOptions = null;
+  const origCreate = h.runtime.createCombatActors;
+  h.runtime.createCombatActors = async (records, signal, options) => {
+    receivedOptions = options;
+    return origCreate(records, signal, options);
+  };
+  let savedProficiency = null;
+  h.runtime.getMoveProficiency = () => ({ tigerKnuckle: 15 });
+  h.runtime.saveMoveProficiency = (map) => { savedProficiency = map; };
+  let moveByCalls = 0;
+  const playerActor = h.records.get("AKIR").actor;
+  const origMoveBy = playerActor.moveBy;
+  playerActor.moveBy = (dx, dz) => {
+    moveByCalls += 1;
+    return origMoveBy(dx, dz);
+  };
+
+  await h.ready();
+  assert.deepEqual(receivedOptions, { bounds: h.definition.bounds });
+  const e = h.runtime.encounter;
+  const guizhang = e.enemies.find((entry) => entry.id === "KISY");
+  assert.equal(guizhang.archetype, "guizhang");
+  assert.equal(e.player.moveProficiency.tigerKnuckle, 15);
+  assert.equal(e.player.trackProficiency, true);
+
+  // Player movement uses moveBy (collision-aware) rather than bypassing geometry.
+  h.runtime.active.intro = 0;
+  h.runtime.active.input.held.add("ArrowUp");
+  h.step(0.1);
+  h.runtime.active.input.held.delete("ArrowUp");
+  assert.ok(moveByCalls >= 1);
+
+  // Proficiency changes propagate to saveMoveProficiency.
+  for (const entry of e.enemies) entry.ai = null;
+  const target = e.opponents[0];
+  target.actor.setCombatPosition(
+    e.playerActor.position().x + Math.sin(e.playerActor.yaw()),
+    e.playerActor.position().z + Math.cos(e.playerActor.yaw()),
+    e.playerActor.yaw() + Math.PI,
+  );
+  e.player.targetId = target.id;
+  e.performPlayerMove("tigerKnuckle");
+  for (let i = 0; i < 15; i += 1) h.step(0.05);
+  assert.ok(savedProficiency && savedProficiency.tigerKnuckle > 15);
+  h.runtime.finish(h.transaction);
+});

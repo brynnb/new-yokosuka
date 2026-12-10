@@ -585,7 +585,9 @@ body.cutscene-active .cutscene-control-label::after {
 }
 
 .gamepad-control-hints,
-.gamepad-forklift-control-row {
+.gamepad-forklift-control-row,
+.gamepad-combat-control-row,
+.gamepad-combat-mode-control-row {
   display: none;
 }
 
@@ -661,12 +663,16 @@ body.arcade-active .arcade-overlay {
   display: none;
 }
 
-.app.combat-controls-active .exploration-control-row {
+.app.combat-controls-active .exploration-control-row,
+.app.combat-controls-active .gamepad-exploration-control-row,
+.app.combat-controls-active #world-controls-hud[data-input-device="gamepad"] .gamepad-reticle {
   display: none;
 }
 
 .app.combat-controls-active .combat-control-row,
-.app.combat-mode .combat-mode-control-row {
+.app.combat-controls-active .gamepad-combat-control-row,
+.app.combat-mode .combat-mode-control-row,
+.app.combat-mode .gamepad-combat-mode-control-row {
   display: flex;
 }
 
@@ -845,7 +851,7 @@ body.arcade-active .arcade-overlay {
 }
 
 .combat-move-scroll[open] {
-  width: min(290px, 70vw);
+  width: min(274px, 70vw);
 }
 
 #combat-move-list {
@@ -876,8 +882,67 @@ body.arcade-active .arcade-overlay {
 .combat-move-scroll li {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   font-weight: 600;
+}
+
+.combat-move-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.combat-move-mastery {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.combat-move-tier {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b7ad9a;
+  min-width: 38px;
+}
+
+.combat-move-tier[data-tier="intermediate"] {
+  color: #efbd56;
+}
+
+.combat-move-tier[data-tier="expert"] {
+  color: #89e19f;
+}
+
+.combat-move-bar {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  max-width: 72px;
+  height: 4px;
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.combat-move-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: #c7a66a;
+  border-radius: 999px;
+  transition: width 160ms ease;
+}
+
+.combat-move-bar-fill[data-tier="intermediate"] {
+  background: #efbd56;
+}
+
+.combat-move-bar-fill[data-tier="expert"] {
+  background: #89e19f;
 }
 
 .combat-move-scroll button {
@@ -1119,6 +1184,89 @@ body.arcade-active .arcade-overlay {
   text-transform: uppercase;
   transform: translateX(-50%);
   white-space: nowrap;
+}
+
+.combat-guard-meter {
+  position: absolute;
+  top: 105px;
+  left: 50%;
+  width: 72px;
+  height: 5px;
+  transform: translateX(-50%);
+  background: rgb(18 12 11 / 0.84);
+  border: 1px solid rgb(239 189 86 / 0.65);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.combat-guard-meter-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #efbd56, #89e19f);
+  transition: width 90ms linear;
+}
+
+.combat-health-gauge.guard-strained .combat-guard-meter-fill {
+  background: linear-gradient(90deg, #f07d3d, #efbd56);
+}
+
+.combat-health-gauge.guard-broken .combat-guard-meter {
+  border-color: rgb(255 113 113 / 0.95);
+  box-shadow: 0 0 8px rgb(255 82 82 / 0.6);
+}
+
+.combat-health-gauge.guard-broken .combat-guard-meter-fill {
+  background: #ff6b6b;
+}
+
+.combat-enemy-style {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #e7c797;
+  font: 700 9px/1 sans-serif;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.combat-enemy-style[hidden] {
+  display: none;
+}
+
+.combat-status-cue {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font: 800 12px/1.2 sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.45);
+}
+
+.combat-status-cue[hidden] {
+  display: none;
+}
+
+.combat-status-cue.throw-escape {
+  color: #20160c;
+  background: #efbd56;
+  border: 1px solid #fff0bd;
+}
+
+.combat-status-cue.guard-broken {
+  color: #ffe3e3;
+  background: rgb(120 26 30 / 0.95);
+  border: 1px solid rgb(255 124 124 / 0.92);
 }
 
 .mobile-chat-toggle {

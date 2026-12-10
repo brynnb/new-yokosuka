@@ -530,6 +530,48 @@ export class ArcadeGames {
     }
   }
 
+  handleGamepadInput(action) {
+    if (!this.active || this.game?.id !== "qte" || !this.state) return false;
+    if (action === "exit") {
+      this.dismiss();
+      return true;
+    }
+    if (this.state.over) {
+      if (action === "A" || action === "Start") {
+        this.dismiss();
+        return true;
+      }
+      return false;
+    }
+    if (action === "Start") {
+      this.press("Enter");
+      return true;
+    }
+    if (action === "A") {
+      if (this.state.phase === "title" || this.state.phase === "difficulty") {
+        this.press("Enter");
+      } else {
+        this.press("KeyA");
+      }
+      return true;
+    }
+    if (action === "B") {
+      this.press("KeyB");
+      return true;
+    }
+    const directionCode = {
+      Up: "ArrowUp",
+      Down: "ArrowDown",
+      Left: "ArrowLeft",
+      Right: "ArrowRight",
+    }[action];
+    if (directionCode) {
+      this.press(directionCode);
+      return true;
+    }
+    return false;
+  }
+
   beginQte() {
     const difficulty = qteDifficulty(this.state.difficultyIndex);
     this.state.difficultyId = difficulty.id;

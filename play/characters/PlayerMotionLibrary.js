@@ -7,6 +7,7 @@ import nativeEventMotionManifest from "../data/events/nativeEventMotions.generat
 
 const MOTION_PATH = "/motion/MOTION.BIN";
 const FIGHT_MOTION_PATH = "/motion/M_FGT1.BIN";
+const CHAI_MOTION_PATH = "/motion/M_FGT4.BIN";
 const SUPPLEMENTAL_PATHS = new Map([
   ["M_D000.MOTN", runtimeAssetUrl("play/assets/dobuita/M_D000.MOTN")],
   ["M_JOMO.MOTN", runtimeAssetUrl("play/assets/hazuki/M_JOMO.MOTN")],
@@ -17,18 +18,48 @@ const SUPPLEMENTAL_PATHS = new Map([
 
 export const PLAYER_COMBAT_CONFIG = Object.freeze({
   stance: "YKI_AKI_KAMAE1_LP",
-  guard: "DMY_YKI_AKI_KAMAE1_GU_LP",
+  guard: "DMY_AKI_AKI_SEKKIN_GU_LP",
+  guardBank: "global",
   locomotion: Object.freeze({
     combatAdvance: "YKI_AKI_KAMAE1_WALK_F",
     combatStrafeLeft: "YKI_AKI_KAMAE1_WALK_L",
     combatStrafeRight: "YKI_AKI_KAMAE1_WALK_R",
   }),
   reactions: Object.freeze({
-    hit: "AKI_AKI_NGR_UDEKIME",
-    guard: "AKI_AKI_NGR_UDEKIME",
-    knockdown: "AKI_AKI_DNGR_UMA_YARARE",
-    defeated: "AKI_AKI_DNGR_UMA_YARARE",
+    hit: "AKI_SMALL_DAMAGE_MID",
+    hitTop: "AKI_SMALL_DAMAGE_TOP",
+    hitHeavy: "YOROKE_MID40",
+    hitBack: "AKI_SMALL_DAMAGE_BACK_MID",
+    hitLeft: "AKI_SMALL_DAMAGE_SIDE_L_M",
+    hitRight: "AKI_SMALL_DAMAGE_SIDE_R_M",
+    guard: "AKI_AKI_GUARD_MID",
+    guardHeavy: "AKI_AKI_GUARD_TOP",
+    guardBreak: "AK_GU_HAZUSHI",
+    missedThrow: "PG_NG_MIS_00",
+    throwEscape: "AKI_AKI_NGS_HED_1_NK",
+    throwEscapeAttacker: "YKI_AKI_NGR_HED_1_NK",
+    knockdown: "YKI_AKI_DOWN_SID_L",
+    getUp: "R_RISE_R_00",
+    defeated: "YKI_AKI_DOWN_SID_L",
     defeatedIdle: "YKI_AKI_DOWN_SID_L_LP",
+  }),
+  reactionBanks: Object.freeze({
+    hit: "global",
+    hitTop: "global",
+    hitHeavy: "global",
+    hitBack: "global",
+    hitLeft: "global",
+    hitRight: "global",
+    guard: "global",
+    guardHeavy: "global",
+    guardBreak: "global",
+    missedThrow: "global",
+    throwEscape: "global",
+    throwEscapeAttacker: "global",
+    knockdown: "global",
+    getUp: "global",
+    defeated: "global",
+    defeatedIdle: "global",
   }),
 });
 
@@ -90,12 +121,34 @@ export async function loadPlayerMotionLibrary({
 }) {
   const motion = new PlayerMotionBank(MOTION_PATH);
   const fightMotion = new PlayerMotionBank(FIGHT_MOTION_PATH);
+  const chaiMotion = new PlayerMotionBank(CHAI_MOTION_PATH);
+  const ensureOptionalChaiMotion = async (signal) => {
+    try {
+      await chaiMotion.ensureLoaded(signal);
+      // Reject non-MOTN responses (such as SPA HTML fallbacks returning HTTP 200)
+      // so Chai cleanly falls back to M_FGT1.BIN if M_FGT4.BIN is not deployed.
+      if (!chaiMotion.buffer || !chaiMotion.getSequence("CHAI_KAMAE_LP")?.valid) {
+        chaiMotion.buffer = null;
+        chaiMotion.sequences.clear();
+      }
+    } catch {
+      chaiMotion.buffer = null;
+      chaiMotion.sequences.clear();
+      // M_FGT4.BIN is optional in environments without Disc 2/3 boss banks;
+      // Chai gracefully falls back to M_FGT1.BIN sequences.
+    }
+  };
   const supplementalMotions = new Map([...SUPPLEMENTAL_PATHS].map(
     ([name, url]) => [name, new PlayerMotionBank(url)],
   ));
   const ensureWorld = async (target, signal) => {
     await Promise.all([
-      ...(target?.id === "mfbt" ? [fightMotion.ensureLoaded(signal)] : []),
+      ...(target?.id === "mfbt"
+        ? [fightMotion.ensureLoaded(signal), ensureOptionalChaiMotion(signal)]
+        : []),
+      ...((target?.id === "arcade" || target?.id === "mend")
+        ? [ensureOptionalChaiMotion(signal)]
+        : []),
       ...(target?.vehicle === "forklift"
         ? [supplementalMotions.get("M_FREE.BIN").ensureLoaded(signal)] : []),
     ]);
@@ -116,6 +169,6 @@ export async function loadPlayerMotionLibrary({
     }
     definitions.set(definition.request, next);
   }
-  return {motion, fightMotion, supplementalMotions,
+  return {motion, fightMotion, chaiMotion, supplementalMotions,
     scriptedMotions: Object.fromEntries(definitions), ensureWorld};
 }

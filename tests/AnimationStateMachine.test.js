@@ -660,3 +660,22 @@ test("native dialogue clips do not acquire generic emote blend phases", () => {
   assert.equal(animation.clips["nativeDialogue:blendIn"], undefined);
   assert.equal(animation.clips["nativeDialogue:blendOut"], undefined);
 });
+
+test("combatStance and combatGuard transitions blend smoothly instead of snapping", () => {
+  const animation = machine();
+  const pose = (x) => [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, 0, 1]];
+  animation.clips = {
+    idle: { frames: [{ poseMatrices: pose(0), controllerMatrices: pose(0) }] },
+    combatStance: { frames: [{ poseMatrices: pose(1), controllerMatrices: pose(1) }] },
+    combatGuard: { frames: [{ poseMatrices: pose(2), controllerMatrices: pose(2) }] },
+    combatAdvance: { frames: [{ poseMatrices: pose(3), controllerMatrices: pose(3) }] },
+  };
+  animation.setState("combatAdvance");
+  animation.update(1 / 30, "combatStance");
+  assert.ok(animation.transition, "returning to combatStance blends from footwork pose");
+  assert.equal(animation.state, "combatStance");
+
+  animation.update(1 / 30, "combatGuard");
+  assert.ok(animation.transition, "raising combatGuard blends smoothly");
+  assert.equal(animation.state, "combatGuard");
+});

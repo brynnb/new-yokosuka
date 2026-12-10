@@ -2,7 +2,7 @@ export const GAMEPAD_PREFERENCES_STORAGE_KEY =
   "new-yokosuka.gamepad-preferences.v1";
 
 export const DEFAULT_GAMEPAD_PREFERENCES = Object.freeze({
-  enabled: false,
+  enabled: true,
   selectedGamepadId: null,
   movementDeadzone: 0.22,
   lookDeadzone: 0.16,

@@ -109,3 +109,36 @@ test("a paired victim using attacker yaw crosses over the thrower's shoulder", (
     "victim preserves Overthrow's extracted 2.43-unit trajectory",
   );
 });
+
+test("collision-aware combat root motion and actor moveBy/strafe clamp against walls", () => {
+  const root = { position: { x: 0, z: 0 }, rotation: { y: 0 } };
+  const resolveWall = (pos, dx, dz) => {
+    const nextZ = pos.z + dz;
+    if (nextZ > 1.25) {
+      return { x: pos.x + dx, z: 1.25, hitWall: true, wallNormalX: 0, wallNormalZ: -1 };
+    }
+    return { x: pos.x + dx, z: nextZ, hitWall: false, wallNormalX: 0, wallNormalZ: 0 };
+  };
+  const apply = createCombatRootMotionApplier(root, () => {}, () => 0, resolveWall);
+  apply({ playbackRevision: 1, generation: 0, translation: [0, 0, 0] });
+  apply({ playbackRevision: 1, generation: 0, translation: [0, 0, -2.5] });
+  assert.equal(root.position.z, 1.25, "root motion cannot push actor through wall");
+
+  const adapterRoot = {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { y: 0 },
+    getAbsolutePosition() { return this.position; },
+  };
+  const actor = createCombatActorAdapter({
+    root: adapterRoot,
+    animation: {},
+    getController: () => null,
+    resolveMove: resolveWall,
+  });
+  const hit = actor.moveBy(0, 2.0);
+  assert.equal(hit.hitWall, true);
+  assert.equal(hit.wallNormalZ, -1);
+  assert.equal(adapterRoot.position.z, 1.25);
+  actor.strafe(0.5);
+  assert.ok(Math.abs(adapterRoot.position.x - 0.5) < 1e-10);
+});

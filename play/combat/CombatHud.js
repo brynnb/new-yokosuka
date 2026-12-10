@@ -1,8 +1,10 @@
 import { runtimeAssetUrl } from "../../src/RuntimeAssets.js";
 import {
+  DEFAULT_GUARD_STABILITY,
   MARTIAL_ARTS_FOLLOWUP_STAGES,
   MARTIAL_ARTS_MOVES,
   MARTIAL_ARTS_STRINGS,
+  combatMoveTier,
   formatCombatCommand,
 } from "../../src/MartialArtsCombat.js";
 import {
@@ -31,6 +33,8 @@ export class CombatHud {
     this.dom = dom;
     this.getController = getController;
     this.getEncounter = getEncounter;
+    this.proficiencyElements = new Map();
+    this.lastProficiency = new Map();
   }
 
   initialize() {
@@ -102,7 +106,8 @@ export class CombatHud {
     gauge.setAttribute("aria-valuemin", "0");
     gauge.setAttribute("aria-valuemax", String(maximumHealth));
     gauge.setAttribute("aria-valuenow", String(health));
-    gauge.title = `${gauge.textContent.trim()} ${health} / ${maximumHealth}`;
+    const label = gauge.querySelector("strong")?.textContent?.trim() || gauge.textContent.trim();
+    gauge.title = `${label} ${health} / ${maximumHealth}`;
   }
 
   update(snapshot) {
@@ -117,6 +122,11 @@ export class CombatHud {
     dom.combatEnemyGauge.hidden = !controlsActive;
     const targetLabel = dom.combatEnemyGauge.querySelector("strong");
     if (targetLabel) targetLabel.textContent = snapshot.targetName;
+    if (dom.combatEnemyStyle) {
+      const styleLabel = snapshot.enemyArchetypeLabel || "";
+      dom.combatEnemyStyle.textContent = styleLabel;
+      dom.combatEnemyStyle.hidden = !controlsActive || !styleLabel;
+    }
     dom.combatEnemyGauge.setAttribute("aria-label", `${snapshot.targetName} health`);
     dom.combatEnemyGauge.dataset.targetId = snapshot.targetId || "";
     if (dom.combatModeControlLabel) {
@@ -156,6 +166,9 @@ export class CombatHud {
       snapshot.enemyMaxHealth,
       combatRedBeadUrl,
     );
+    this.updateGuardMeter(snapshot, controlsActive);
+    this.updateStatusCue(snapshot, controlsActive);
+    this.updateMoveProficiency(snapshot.playerMoveProficiency);
     if (!dom.combatCommandFeedback) return;
     const inputTokens = trimCombatCommandGroups(
       snapshot.playerInputTokens || [],
@@ -188,10 +201,87 @@ export class CombatHud {
     );
   }
 
+  updateGuardMeter(snapshot, controlsActive) {
+    const { dom } = this;
+    const maxStability = Number.isFinite(snapshot.playerMaxGuardStability) && snapshot.playerMaxGuardStability > 0
+      ? snapshot.playerMaxGuardStability
+      : DEFAULT_GUARD_STABILITY;
+    const stability = Number.isFinite(snapshot.playerGuardStability)
+      ? Math.max(0, Math.min(maxStability, snapshot.playerGuardStability))
+      : maxStability;
+    const ratio = stability / maxStability;
+    const broken = Boolean(snapshot.playerGuardBroken);
+    if (dom.combatPlayerGauge) {
+      dom.combatPlayerGauge.classList.toggle("guard-broken", broken);
+      dom.combatPlayerGauge.classList.toggle("guard-strained", !broken && ratio < 0.45);
+    }
+    if (dom.combatGuardMeterFill) {
+      dom.combatGuardMeterFill.style.width = `${Math.round(ratio * 100)}%`;
+    }
+    if (dom.combatGuardMeter) {
+      dom.combatGuardMeter.hidden = !controlsActive;
+    }
+  }
+
+  updateStatusCue(snapshot, controlsActive) {
+    const { dom } = this;
+    if (!dom.combatStatusCue) return;
+    if (!controlsActive) {
+      dom.combatStatusCue.hidden = true;
+      dom.combatStatusCue.textContent = "";
+      dom.combatStatusCue.classList.remove("throw-escape", "guard-broken");
+      return;
+    }
+    if (snapshot.playerThrowEscapeActive) {
+      const usingGamepad = dom.worldControlsHud?.dataset?.inputDevice === "gamepad";
+      dom.combatStatusCue.textContent = usingGamepad
+        ? "THROW ESCAPE! Press B"
+        : "THROW ESCAPE! Press L";
+      dom.combatStatusCue.classList.add("throw-escape");
+      dom.combatStatusCue.classList.remove("guard-broken");
+      dom.combatStatusCue.hidden = false;
+      return;
+    }
+    if (snapshot.playerGuardBroken) {
+      dom.combatStatusCue.textContent = "GUARD BROKEN!";
+      dom.combatStatusCue.classList.add("guard-broken");
+      dom.combatStatusCue.classList.remove("throw-escape");
+      dom.combatStatusCue.hidden = false;
+      return;
+    }
+    dom.combatStatusCue.hidden = true;
+    dom.combatStatusCue.textContent = "";
+    dom.combatStatusCue.classList.remove("throw-escape", "guard-broken");
+  }
+
+  updateMoveProficiency(proficiencyMap) {
+    if (!proficiencyMap || this.proficiencyElements.size === 0) return;
+    const tierLabels = {
+      novice: "Novice",
+      intermediate: "Inter.",
+      expert: "Expert",
+    };
+    for (const [moveId, elements] of this.proficiencyElements) {
+      const raw = Number(proficiencyMap[moveId]);
+      const value = Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 0;
+      if (this.lastProficiency.get(moveId) === value) continue;
+      this.lastProficiency.set(moveId, value);
+      const tier = combatMoveTier(value);
+      elements.tierEl.textContent = tierLabels[tier] || "Novice";
+      elements.tierEl.dataset.tier = tier;
+      elements.fillEl.style.width = `${value}%`;
+      elements.fillEl.dataset.tier = tier;
+      elements.rowEl.dataset.proficiency = String(value);
+      elements.rowEl.dataset.tier = tier;
+    }
+  }
+
   populateMoveList(moves = this.getEncounter()?.playerMoves || MARTIAL_ARTS_MOVES) {
     const { dom } = this;
     if (!dom.combatMoveList) return;
     this.moveListMoves = moves;
+    this.proficiencyElements.clear();
+    this.lastProficiency.clear();
     dom.combatMoveList.replaceChildren();
     if (dom.combatMoveCount) dom.combatMoveCount.textContent = "Moves List";
     const commandWithFollowups = (move) => {
@@ -217,18 +307,37 @@ export class CombatHud {
       for (const move of Object.values(moves)) {
         if (move.category !== category) continue;
         const item = document.createElement("li");
+        const info = document.createElement("div");
+        info.className = "combat-move-info";
         const label = document.createElement("button");
+        const mastery = document.createElement("div");
+        mastery.className = "combat-move-mastery";
+        const tierEl = document.createElement("span");
+        tierEl.className = "combat-move-tier";
+        tierEl.dataset.tier = "novice";
+        tierEl.textContent = "Novice";
+        const bar = document.createElement("span");
+        bar.className = "combat-move-bar";
+        const fillEl = document.createElement("span");
+        fillEl.className = "combat-move-bar-fill";
+        fillEl.dataset.tier = "novice";
+        fillEl.style.width = "0%";
+        bar.append(fillEl);
+        mastery.append(tierEl, bar);
         const command = document.createElement("code");
         label.type = "button";
         label.textContent = move.label;
+        label.dataset.moveId = move.id;
         label.title = `Perform ${move.label}`;
         if (move.positionCondition) {
           label.dataset.positionCondition = move.positionCondition;
         }
         label.onclick = () => this.getEncounter()?.performPlayerMove(move.id);
         this.renderCommands(command, commandWithFollowups(move));
-        item.append(label, command);
+        info.append(label, mastery);
+        item.append(info, command);
         list.append(item);
+        this.proficiencyElements.set(move.id, { tierEl, fillEl, rowEl: item });
       }
       section.append(heading, list);
       dom.combatMoveList.append(section);

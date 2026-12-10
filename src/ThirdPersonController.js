@@ -144,6 +144,7 @@ export class ThirdPersonController {
             0,
         );
         this.collider.position.copyFrom(actorRoot.position);
+        this.combatProbeCollider = null;
 
         this.camera.inputs.clear();
         this.camera.detachControl();
@@ -546,6 +547,133 @@ export class ThirdPersonController {
         ) ? "alternate" : "base";
         return candidates.filter(mesh => !mesh.metadata?.nativeCollisionFieldRole
             || mesh.metadata.nativeCollisionFieldRole === field);
+    }
+
+    ensureCombatProbeCollider() {
+        if (this.combatProbeCollider) return this.combatProbeCollider;
+        const probe = BABYLON.MeshBuilder.CreateCylinder(
+            `${this.actorRoot?.name || "actor"}_combat_probe_collider`,
+            {
+                diameter: this.options.playerRadius * 2,
+                height: this.options.playerHeight,
+                tessellation: 12,
+            },
+            this.scene,
+        );
+        probe.isVisible = false;
+        probe.isPickable = false;
+        probe.checkCollisions = false;
+        probe.metadata = {
+            controllerCollider: true,
+            controllerColliderShape: "cylinder",
+            combatProbe: true,
+        };
+        probe.ellipsoid.set(
+            this.options.playerRadius,
+            this.options.playerHeight / 2,
+            this.options.playerRadius,
+        );
+        probe.ellipsoidOffset.set(0, this.options.playerHeight / 2, 0);
+        this.combatProbeCollider = probe;
+        return probe;
+    }
+
+    /**
+     * Collision-safe horizontal displacement for any fighter (player or NPC)
+     * during combat locomotion, root motion, or knockback without mutating
+     * the player's singleton collider or airborne state.
+     */
+    resolveHorizontalMove(position, deltaX, deltaZ, { bounds = null } = {}) {
+        const startX = Number(position?.x) || 0;
+        const startY = Number(position?.y) || 0;
+        const startZ = Number(position?.z) || 0;
+        const reqX = Number(deltaX) || 0;
+        const reqZ = Number(deltaZ) || 0;
+        const reqLen = Math.hypot(reqX, reqZ);
+        let nextX = startX + reqX;
+        let nextZ = startZ + reqZ;
+        let hitWall = false;
+        let wallNormalX = 0;
+        let wallNormalZ = 0;
+
+        if (reqLen > 1e-6 && this.scene && !this.disposed) {
+            const probe = this.ensureCombatProbeCollider();
+            probe.position.set(startX, startY, startZ);
+            probe.computeWorldMatrix(true);
+            const displacement = new BABYLON.Vector3(reqX, 0, reqZ);
+            const radius = probe.ellipsoid;
+            const reach = (displacement.divide(radius).length()
+                + BABYLON.AbstractEngine.CollisionsEpsilon * 10)
+                * Math.max(radius.x, radius.y, radius.z)
+                + Math.max(radius.x, radius.z);
+            const center = new BABYLON.Vector3(
+                startX,
+                startY + probe.ellipsoidOffset.y,
+                startZ,
+            );
+            const candidates = this.collisionCandidates(center, center, reach, startY)
+                .filter((mesh) => !mesh?.metadata?.controllerCollider);
+            const previousSurrounding = probe.surroundingMeshes;
+            probe.surroundingMeshes = candidates;
+            try {
+                probe.moveWithCollisions(displacement);
+            } finally {
+                probe.surroundingMeshes = previousSurrounding;
+            }
+            const actualX = probe.position.x - startX;
+            const actualZ = probe.position.z - startZ;
+            const startVec = new BABYLON.Vector3(startX, startY, startZ);
+            const allowed = nativeCollisionDisplacementAllowed(
+                candidates,
+                startVec,
+                new BABYLON.Vector3(actualX, 0, actualZ),
+                this.options.playerRadius,
+                this.options.playerHeight,
+            );
+            if (allowed) {
+                nextX = startX + actualX;
+                nextZ = startZ + actualZ;
+            } else {
+                nextX = startX;
+                nextZ = startZ;
+            }
+            const actualLen = Math.hypot(nextX - startX, nextZ - startZ);
+            const lostX = (startX + reqX) - nextX;
+            const lostZ = (startZ + reqZ) - nextZ;
+            const lostLen = Math.hypot(lostX, lostZ);
+            if (lostLen > Math.max(0.015, reqLen * 0.35) && actualLen < reqLen * 0.8) {
+                hitWall = true;
+                wallNormalX = -lostX / lostLen;
+                wallNormalZ = -lostZ / lostLen;
+            }
+        }
+
+        if (bounds) {
+            if (Number.isFinite(bounds.minX) && nextX < bounds.minX) {
+                nextX = bounds.minX;
+                hitWall = true;
+                wallNormalX = 1;
+                wallNormalZ = 0;
+            } else if (Number.isFinite(bounds.maxX) && nextX > bounds.maxX) {
+                nextX = bounds.maxX;
+                hitWall = true;
+                wallNormalX = -1;
+                wallNormalZ = 0;
+            }
+            if (Number.isFinite(bounds.minZ) && nextZ < bounds.minZ) {
+                nextZ = bounds.minZ;
+                hitWall = true;
+                wallNormalX = 0;
+                wallNormalZ = 1;
+            } else if (Number.isFinite(bounds.maxZ) && nextZ > bounds.maxZ) {
+                nextZ = bounds.maxZ;
+                hitWall = true;
+                wallNormalX = 0;
+                wallNormalZ = -1;
+            }
+        }
+
+        return { x: nextX, z: nextZ, hitWall, wallNormalX, wallNormalZ };
     }
 
     moveColliderWithCollisions(displacement) {
@@ -1250,9 +1378,9 @@ export class ThirdPersonController {
         return resolved.position;
     }
 
-    updateCamera(deltaSeconds) {
+    updateCamera(deltaSeconds, combatFraming = null) {
         this.updateVignetteCameraDetour(deltaSeconds);
-        updateControllerCamera(this, deltaSeconds);
+        updateControllerCamera(this, deltaSeconds, combatFraming);
     }
 
     update(deltaSeconds, {
@@ -1491,6 +1619,7 @@ export class ThirdPersonController {
         this.actorRoot.position.copyFrom(this.collider.position);
         this.recordSafePosition(dt);
         const cameraFollowing = moving
+            && !targetRelative
             && !this.firstPerson
             && !this.rightMouseDown
             && !this.gamepadLookActive
@@ -2000,6 +2129,8 @@ export class ThirdPersonController {
         this.touchPinchDistance = null;
         this.touchPinchAccumulator = 0;
         this.collider.dispose();
+        this.combatProbeCollider?.dispose?.();
+        this.combatProbeCollider = null;
         if (document.pointerLockElement) document.exitPointerLock?.();
     }
 }

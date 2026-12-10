@@ -677,6 +677,12 @@
           <strong id="combat-command-move"></strong>
           <strong id="combat-command-result"></strong>
         </output>
+        <output
+          class="combat-status-cue"
+          id="combat-status-cue"
+          aria-live="assertive"
+          hidden
+        ></output>
         <div
           class="combat-health-gauge combat-health-gauge-player"
           id="combat-player-gauge"
@@ -687,6 +693,9 @@
           <img class="combat-health-sigil" alt="" draggable="false" />
           <span class="combat-health-beads" aria-hidden="true"></span>
           <strong>Ryo</strong>
+          <div class="combat-guard-meter" id="combat-guard-meter" aria-hidden="true">
+            <span class="combat-guard-meter-fill" id="combat-guard-meter-fill"></span>
+          </div>
         </div>
         <div
           class="combat-health-gauge combat-health-gauge-enemy"
@@ -698,6 +707,7 @@
           <img class="combat-health-sigil" alt="" draggable="false" />
           <span class="combat-health-beads" aria-hidden="true"></span>
           <strong>Chai</strong>
+          <span class="combat-enemy-style" id="combat-enemy-style" hidden></span>
         </div>
         <div id="chat-ui-root"></div>
         <div
@@ -911,6 +921,10 @@
               <span class="hud-label">Guard</span>
             </div>
             <div class="hud-row combat-control-row">
+              <kbd>Space</kbd>
+              <span class="hud-label">Evade / Sidestep</span>
+            </div>
+            <div class="hud-row combat-control-row">
               <kbd data-control-binding="run">Shift</kbd>
               <span class="hud-label">Dash</span>
             </div>
@@ -958,6 +972,42 @@
               </div>
               <div class="hud-row gamepad-forklift-control-row">
                 <kbd>Y</kbd><span class="hud-label">Exit Forklift</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>LS</kbd><span class="hud-label">Move / Strafe</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>RS</kbd><span class="hud-label">Orbit Camera</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>D-pad</kbd><span class="hud-label">Move Directions</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>X</kbd><span class="hud-label">Hand</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>A</kbd><span class="hud-label">Leg</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>B</kbd><span class="hud-label">Throw</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>Y</kbd><span class="hud-label">Guard</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>RT</kbd><span class="hud-label">Evade / Sidestep</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>LT</kbd><span class="hud-label">Dash</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>LB / RB</kbd><span class="hud-label">Switch Target</span>
+              </div>
+              <div class="hud-row gamepad-combat-mode-control-row">
+                <kbd>View</kbd><span class="hud-label">Toggle Combat</span>
+              </div>
+              <div class="hud-row gamepad-combat-control-row">
+                <kbd>Menu</kbd><span class="hud-label">Settings</span>
               </div>
             </div>
           </div>

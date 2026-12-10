@@ -2,6 +2,16 @@ export const COMBAT_TICKS_PER_SECOND = 30;
 export const COMMAND_COMMIT_TICKS = 3;
 export const COMMAND_MODIFIER_CONTINUATION_TICKS = 4;
 export const COMMAND_BUFFER_TICKS = 12;
+export const KNOCKDOWN_GETUP_TICKS = 21;
+export const WAKEUP_INVULNERABILITY_TICKS = 6;
+export const GUARD_BLOCK_ARC_RADIANS = (110 * Math.PI) / 180;
+export const DEFAULT_GUARD_STABILITY = 100;
+export const GUARD_BREAK_STUN_TICKS = 24;
+export const GUARD_BREAK_COOLDOWN_TICKS = 36;
+export const THROW_ESCAPE_WINDOW_TICKS = 10;
+export const ENEMY_GRAB_STARTUP_TICKS = 14;
+export const PROFICIENCY_INTERMEDIATE_THRESHOLD = 28;
+export const PROFICIENCY_EXPERT_THRESHOLD = 56;
 
 // Exact native move definitions. Each row is:
 // [index, id, source label, category, compact command tokens,
@@ -162,6 +172,82 @@ const NATIVE_EMBEDDED_ATTACK_PARAMETERS = Object.freeze({
   darkMoon: Object.freeze([15, 3, 25]),
 });
 
+// Extracted expert-tier (proficiency >= 56) MOTION.BIN opcode 0x02 phase frames
+// and opcode 0x04 base damages from tools/evidence/combat-motion-manifest.json.
+const NATIVE_EXPERT_PHASE_FRAMES = Object.freeze({
+  bigWheel: Object.freeze([10, 13, 28]),
+  avalancheLance: Object.freeze([12, 14, 34]),
+  risingFlash: Object.freeze([10, 13, 28]),
+  stabArmor: Object.freeze([11, 13, 33]),
+  againstCascade: Object.freeze([10, 13, 27]),
+  brutalTiger: Object.freeze([11, 14, 25]),
+  darkMoon: Object.freeze([14, 16, 32]),
+  cycloneKick: Object.freeze([13, 17, 30]),
+  swallowDive: Object.freeze([18, 20, 32]),
+  crawlCyclone: Object.freeze([7, 14, 31]),
+  mudSpider: Object.freeze([11, 14, 35]),
+  shadowReaper: Object.freeze([15, 21, 38]),
+});
+
+const NATIVE_EXPERT_DAMAGE = Object.freeze({
+  bigWheel: 16,
+  avalancheLance: 20,
+  risingFlash: 22,
+  stabArmor: 19,
+  brutalTiger: 18,
+  darkMoon: 25,
+  cycloneKick: 22,
+  swallowDive: 25,
+  crawlCyclone: 20,
+  mudSpider: 22,
+  shadowReaper: 20,
+});
+
+// Extracted throw MOTION.BIN opcode 0x02 phase frames ([grabStart, slamFrame, nextPhase]).
+// Non-counter throws connect damage at slamFrame so impact audio/sparks/shake land on the slam.
+const NATIVE_THROW_PHASE_FRAMES = Object.freeze({
+  overthrow: Object.freeze([1, 40, 48]),
+  sweepThrow: Object.freeze([1, 24, 53]),
+  vortexThrow: Object.freeze([9, 27, 55]),
+  mistReaper: Object.freeze([10, 29, 48]),
+  demonDrop: Object.freeze([1, 53, 60]),
+  shoulderBuster: Object.freeze([1, 59, 75]),
+  tenguDrop: Object.freeze([1, 30, 37]),
+  darksideHazuki: Object.freeze([8, 41, 54]),
+  backTwistDrop: Object.freeze([10, 36, 66]),
+  armBreakFire: Object.freeze([1, 25, 39]),
+});
+
+// Wide horizontal, sweeping, and 360-degree crowd-clearing moves that can cleave
+// multiple nearby opponents within their attack cone on the same swing.
+const CROWD_CLEAVE_TUNING = Object.freeze({
+  crawlCyclone: Object.freeze({ arcDegrees: 360, range: 1.65, cleave: true }),
+  cycloneKick: Object.freeze({ arcDegrees: 300, range: 1.7, cleave: true }),
+  tornadoKick: Object.freeze({ arcDegrees: 260, range: 1.65, cleave: true }),
+  brutalTiger: Object.freeze({ arcDegrees: 240, range: 1.65, cleave: true }),
+  windmill: Object.freeze({ arcDegrees: 240, range: 1.65, cleave: true }),
+  shadowReaper: Object.freeze({ arcDegrees: 220, range: 1.7, cleave: true }),
+  backfistWillow: Object.freeze({ arcDegrees: 220, range: 1.4, cleave: true }),
+  avalancheLance: Object.freeze({ arcDegrees: 200, range: 1.4, cleave: true }),
+  surpliceSlash: Object.freeze({ arcDegrees: 165, range: 1.65, cleave: true }),
+  bigWheel: Object.freeze({ arcDegrees: 165, range: 1.45, cleave: true }),
+  sideReaperKick: Object.freeze({ arcDegrees: 160, range: 1.6, cleave: true }),
+  crescentKick: Object.freeze({ arcDegrees: 150, range: 1.6, cleave: true }),
+  katanaMistSlash: Object.freeze({ arcDegrees: 150, range: 1.4, cleave: true }),
+  mistralFlash: Object.freeze({ arcDegrees: 150, range: 1.45, cleave: true }),
+  thunderKick: Object.freeze({ arcDegrees: 145, range: 1.65, cleave: true }),
+  twistKnuckle: Object.freeze({ arcDegrees: 140, range: 1.35, cleave: true }),
+  twinHandWaves: Object.freeze({ arcDegrees: 135, range: 1.4, cleave: true }),
+});
+
+const STRING_STAGE_CLEAVE_TUNING = Object.freeze({
+  comboMawashi2: Object.freeze({ arcDegrees: 150, range: 1.55, cleave: true }),
+  comboMawashi3: Object.freeze({ arcDegrees: 165, range: 1.6, cleave: true }),
+  comboBackroll: Object.freeze({ arcDegrees: 240, range: 1.65, cleave: true }),
+  comboHandUra: Object.freeze({ arcDegrees: 160, range: 1.4, cleave: true }),
+  comboLegUra: Object.freeze({ arcDegrees: 160, range: 1.45, cleave: true }),
+});
+
 // Current HP is the low halfword at defender +0x35c. The Tiger Knuckle trace
 // changes it from 120 to 115 on the first contact update. Other direct
 // strikes use their authored base damage until their proficiency multipliers
@@ -304,6 +390,24 @@ function tuneNativeMove(row) {
     || nativeAuthoredPhaseFrames
   );
   const nativeHitWindow = nativePhaseFrames?.slice(0, 2) || null;
+  const nativeThrowPhaseFrames = kind === "throw" ? (NATIVE_THROW_PHASE_FRAMES[id] || null) : null;
+  const nativeThrowImpactFrame = nativeThrowPhaseFrames
+    ? Math.min(runtimeDuration - 2, nativeThrowPhaseFrames[1])
+    : null;
+  const expertPhaseFrames = NATIVE_EXPERT_PHASE_FRAMES[id] || null;
+  const expertHitWindow = expertPhaseFrames?.slice(0, 2) || null;
+  const expertDamage = NATIVE_EXPERT_DAMAGE[id] ?? null;
+  const cleaveTuning = CROWD_CLEAVE_TUNING[id] || null;
+  const resolvedStartup = nativeHitWindow
+    ? nativeHitWindow[0]
+    : kind === "counter"
+      ? 0
+      : nativeThrowImpactFrame ?? startup;
+  const resolvedActive = nativeHitWindow
+    ? nativeHitWindow[1] - nativeHitWindow[0] + 1
+    : kind === "counter"
+      ? 2
+      : active;
   const nativeAttackParameterValues =
     NATIVE_DIRECT_ATTACK_PARAMETERS[id]
     || NATIVE_EMBEDDED_ATTACK_PARAMETERS[id]
@@ -315,6 +419,34 @@ function tuneNativeMove(row) {
       baseDamage: nativeAttackParameterValues[2],
     })
     : null;
+  const resolvedDamage = NATIVE_OBSERVED_DAMAGE[id] ?? nativeAttackParameters?.baseDamage ?? (
+    id === "shadowStep" || id === "swallowFlip"
+      ? 0
+      : kind === "throw"
+        ? 5 + Math.floor(commandComplexity / 2)
+        : 2 + Math.floor((commandComplexity - 1) / 2)
+  );
+  const resolvedKnockdown = (kind === "throw" && id !== "shadowStep") || [
+    "sideReaperKick",
+    "crawlCyclone",
+    "shadowReaper",
+  ].includes(id);
+  const guardStabilityDamage = kind === "throw" || kind === "counter"
+    ? 0
+    : resolvedKnockdown || resolvedDamage >= 16
+      ? 38
+      : resolvedDamage >= 10
+        ? 24
+        : 14;
+  const knockback = id === "shadowStep" || id === "swallowFlip"
+    ? 0
+    : resolvedKnockdown
+      ? 5.0
+      : resolvedDamage >= 16
+        ? 3.5
+        : resolvedDamage >= 10
+          ? 2.4
+          : 1.5;
   const displayedPosition = displayInput.find(
     (token) => token.startsWith("position:"),
   );
@@ -364,7 +496,12 @@ function tuneNativeMove(row) {
     nativePrimaryDuration,
     highProficiencyAnimation,
     highProficiencyDuration,
-    highProficiencyThreshold: highProficiencyAnimation ? 56 : null,
+    highProficiencyThreshold: highProficiencyAnimation ? PROFICIENCY_EXPERT_THRESHOLD : null,
+    highProficiencyPhaseFrames: expertPhaseFrames,
+    highProficiencyStartup: expertHitWindow ? expertHitWindow[0] : null,
+    highProficiencyActive: expertHitWindow ? expertHitWindow[1] - expertHitWindow[0] + 1 : null,
+    highProficiencyDamage: expertDamage,
+    nativeThrowPhaseFrames,
     enemyAnimation: ENEMY_ANIMATION_OVERRIDES[id] || null,
     enemyDuration: ENEMY_ANIMATION_DURATION_OVERRIDES[id] || null,
     enemyVictimAnimation: ENEMY_VICTIM_ANIMATION_OVERRIDES[id] || null,
@@ -384,49 +521,34 @@ function tuneNativeMove(row) {
       : null,
     nativeAttackParameters,
     nativeAuthoredBaseDamage: nativeAttackParameters?.baseDamage ?? null,
-    startup: nativeHitWindow
-      ? nativeHitWindow[0]
-      : kind === "counter" ? 0 : startup,
-    active: nativeHitWindow
-      ? nativeHitWindow[1] - nativeHitWindow[0] + 1
-      : kind === "counter" ? 2 : active,
+    startup: resolvedStartup,
+    active: resolvedActive,
     recovery: kind === "counter"
       ? runtimeDuration - 2
       : Math.max(
         1,
-        runtimeDuration
-          - (nativeHitWindow ? nativeHitWindow[0] : startup)
-          - (
-            nativeHitWindow
-              ? nativeHitWindow[1] - nativeHitWindow[0] + 1
-              : active
-          ),
+        runtimeDuration - resolvedStartup - resolvedActive,
       ),
-    damage: NATIVE_OBSERVED_DAMAGE[id] ?? nativeAttackParameters?.baseDamage ?? (
-      id === "shadowStep" || id === "swallowFlip"
-      ? 0
-      : kind === "throw"
-      ? 5 + Math.floor(commandComplexity / 2)
-      : 2 + Math.floor((commandComplexity - 1) / 2)
-    ),
+    damage: resolvedDamage,
     guardDamage: 0,
-    range: kind === "throw" || kind === "counter"
-      ? 0.9
-      : category === "leg"
-        ? 1.55
-        : 1.25,
-    arcDegrees: kind === "throw" || kind === "counter" ? 55 : 70,
+    guardStabilityDamage,
+    knockback,
+    cleave: Boolean(cleaveTuning?.cleave),
+    range: cleaveTuning?.range ?? (
+      kind === "throw" || kind === "counter"
+        ? 0.9
+        : category === "leg"
+          ? 1.55
+          : 1.25
+    ),
+    arcDegrees: cleaveTuning?.arcDegrees ?? (kind === "throw" || kind === "counter" ? 55 : 70),
     hitStun: id === "shadowStep"
       ? 0
       : kind === "throw"
         ? 30
         : 10 + commandComplexity,
     guardStun: 5,
-    knockdown: (kind === "throw" && id !== "shadowStep") || [
-      "sideReaperKick",
-      "crawlCyclone",
-      "shadowReaper",
-    ].includes(id),
+    knockdown: resolvedKnockdown,
   });
 }
 
@@ -472,27 +594,362 @@ export const MARTIAL_ARTS_STRING_STAGES = Object.freeze(Object.fromEntries(
     active,
     damage,
     knockdown,
-  ]) => [id, Object.freeze({
-    id,
-    label,
-    animation,
-    duration,
-    startup,
-    active,
-    recovery: duration - startup - active,
-    damage,
-    guardDamage: 0,
-    range: 1.35,
-    arcDegrees: 70,
-    height: "mid",
-    kind: "strike",
-    category: "string",
-    hitStun: 11,
-    guardStun: 5,
-    knockdown,
-    stringStage: true,
-  })]),
+  ]) => {
+    const cleaveTuning = STRING_STAGE_CLEAVE_TUNING[id] || null;
+    return [id, Object.freeze({
+      id,
+      label,
+      animation,
+      duration,
+      startup,
+      active,
+      recovery: duration - startup - active,
+      damage,
+      guardDamage: 0,
+      guardStabilityDamage: knockdown ? 32 : 16,
+      knockback: knockdown ? 4.8 : 1.8,
+      cleave: Boolean(cleaveTuning?.cleave),
+      range: cleaveTuning?.range ?? 1.35,
+      arcDegrees: cleaveTuning?.arcDegrees ?? 70,
+      height: "mid",
+      kind: "strike",
+      category: "string",
+      hitStun: 11,
+      guardStun: 5,
+      knockdown,
+      stringStage: true,
+    })];
+  }),
 ));
+
+// Extracted Dreamcast evade, sidestep, combat dash, and crouch-evade actions
+// (verified complete=true in MOTION.BIN, M_FGT1.BIN, and optional M_FGT4.BIN).
+export const COMBAT_EVASIVE_ACTIONS = Object.freeze({
+  evadeLeft: Object.freeze({
+    id: "evadeLeft",
+    label: "Sidestep Left",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_IDO_ROLL2_L",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 8,
+    burstRight: -1.15,
+    burstForward: 0.1,
+    evasive: true,
+  }),
+  evadeRight: Object.freeze({
+    id: "evadeRight",
+    label: "Sidestep Right",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_SIDESTEP_R",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 8,
+    burstRight: 1.15,
+    burstForward: 0.1,
+    evasive: true,
+  }),
+  evadeBack: Object.freeze({
+    id: "evadeBack",
+    label: "Backstep",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_DASH_B",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 7,
+    burstRight: 0,
+    burstForward: -1.15,
+    evasive: true,
+  }),
+  evadeDuck: Object.freeze({
+    id: "evadeDuck",
+    label: "Duck Evade",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_DUCKING",
+    bank: "global",
+    duration: 17,
+    startup: 0,
+    active: 0,
+    recovery: 17,
+    invulnerabilityTicks: 9,
+    burstRight: 0,
+    burstForward: 0.15,
+    opensCrouchWindow: true,
+    evasive: true,
+  }),
+  dashForward: Object.freeze({
+    id: "dashForward",
+    label: "Combat Dash",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_DASH_F",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 4,
+    burstRight: 0,
+    burstForward: 1.35,
+    evasive: true,
+  }),
+  dashLeft: Object.freeze({
+    id: "dashLeft",
+    label: "Dash Left",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_DASH_L",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 6,
+    burstRight: -1.2,
+    burstForward: 0,
+    evasive: true,
+  }),
+  dashRight: Object.freeze({
+    id: "dashRight",
+    label: "Dash Right",
+    kind: "evade",
+    category: "evade",
+    animation: "AKI_AKI_DASH_R",
+    bank: "global",
+    duration: 14,
+    startup: 0,
+    active: 0,
+    recovery: 14,
+    invulnerabilityTicks: 6,
+    burstRight: 1.2,
+    burstForward: 0,
+    evasive: true,
+  }),
+  guiZhangBackflip: Object.freeze({
+    id: "guiZhangBackflip",
+    label: "Backflip Evade",
+    kind: "evade",
+    category: "evade",
+    animation: "OTH_KIS_IDO_B_BAKTYU",
+    enemyAnimation: "OTH_KIS_IDO_B_BAKTYU",
+    bank: "battle",
+    duration: 31,
+    startup: 0,
+    active: 0,
+    recovery: 31,
+    invulnerabilityTicks: 12,
+    burstRight: 0,
+    burstForward: -1.45,
+    evasive: true,
+  }),
+  guiZhangEscapeLeft: Object.freeze({
+    id: "guiZhangEscapeLeft",
+    label: "Agile Evade Left",
+    kind: "evade",
+    category: "evade",
+    animation: "OTH_KIS_ESCAPE_L",
+    enemyAnimation: "OTH_KIS_ESCAPE_L",
+    bank: "battle",
+    duration: 18,
+    startup: 0,
+    active: 0,
+    recovery: 18,
+    invulnerabilityTicks: 9,
+    burstRight: -1.25,
+    burstForward: 0.1,
+    evasive: true,
+  }),
+  guiZhangEscapeRight: Object.freeze({
+    id: "guiZhangEscapeRight",
+    label: "Agile Evade Right",
+    kind: "evade",
+    category: "evade",
+    animation: "OTH_KIS_ESCAPE_R",
+    enemyAnimation: "OTH_KIS_ESCAPE_R",
+    bank: "battle",
+    duration: 18,
+    startup: 0,
+    active: 0,
+    recovery: 18,
+    invulnerabilityTicks: 9,
+    burstRight: 1.25,
+    burstForward: 0.1,
+    evasive: true,
+  }),
+  chaiBackflip: Object.freeze({
+    id: "chaiBackflip",
+    label: "Chai Backflip",
+    kind: "evade",
+    category: "evade",
+    animation: "CHA_CHA_BAKUTYU_B",
+    enemyAnimation: "CHA_CHA_BAKUTYU_B",
+    fallbackAnimation: "AKI_AKI_DASH_B",
+    bank: "chai",
+    fallbackBank: "global",
+    duration: 28,
+    startup: 0,
+    active: 0,
+    recovery: 28,
+    invulnerabilityTicks: 12,
+    burstRight: 0,
+    burstForward: -1.5,
+    evasive: true,
+  }),
+  chaiCartwheelLeft: Object.freeze({
+    id: "chaiCartwheelLeft",
+    label: "Chai Cartwheel Left",
+    kind: "evade",
+    category: "evade",
+    animation: "CHA_CHA_SOKUTYU_L",
+    enemyAnimation: "CHA_CHA_SOKUTYU_L",
+    fallbackAnimation: "AKI_AKI_DASH_L",
+    bank: "chai",
+    fallbackBank: "global",
+    duration: 27,
+    startup: 0,
+    active: 0,
+    recovery: 27,
+    invulnerabilityTicks: 10,
+    burstRight: -1.45,
+    burstForward: 0.25,
+    evasive: true,
+  }),
+  chaiCartwheelRight: Object.freeze({
+    id: "chaiCartwheelRight",
+    label: "Chai Cartwheel Right",
+    kind: "evade",
+    category: "evade",
+    animation: "CHA_CHA_SOKUTYU_R",
+    enemyAnimation: "CHA_CHA_SOKUTYU_R",
+    fallbackAnimation: "AKI_AKI_DASH_R",
+    bank: "chai",
+    fallbackBank: "global",
+    duration: 27,
+    startup: 0,
+    active: 0,
+    recovery: 27,
+    invulnerabilityTicks: 10,
+    burstRight: 1.45,
+    burstForward: 0.25,
+    evasive: true,
+  }),
+});
+
+// Extracted Dreamcast crouching strikes (MOTION.BIN SY_ family, complete=true).
+// Triggerable out of Duck Evade or crouch-cancel windows.
+export const COMBAT_CROUCH_MOVES = Object.freeze({
+  crouchRisingPunch: Object.freeze({
+    id: "crouchRisingPunch",
+    label: "Rising Crouch Upper",
+    kind: "strike",
+    category: "hand",
+    animation: "AKI_AKI_SY_PNC_AP",
+    bank: "global",
+    duration: 25,
+    startup: 7,
+    active: 4,
+    recovery: 14,
+    damage: 14,
+    guardDamage: 0,
+    guardStabilityDamage: 26,
+    knockback: 2.8,
+    cleave: false,
+    range: 1.3,
+    arcDegrees: 90,
+    height: "low",
+    hitStun: 15,
+    guardStun: 6,
+    knockdown: false,
+    crouchMove: true,
+  }),
+  crouchSweep: Object.freeze({
+    id: "crouchSweep",
+    label: "Low Sweep",
+    kind: "strike",
+    category: "leg",
+    animation: "AKI_AKI_SY_HARAI",
+    bank: "global",
+    duration: 32,
+    startup: 9,
+    active: 5,
+    recovery: 18,
+    damage: 15,
+    guardDamage: 0,
+    guardStabilityDamage: 34,
+    knockback: 4.5,
+    cleave: true,
+    range: 1.6,
+    arcDegrees: 190,
+    height: "low",
+    hitStun: 18,
+    guardStun: 6,
+    knockdown: true,
+    crouchMove: true,
+  }),
+  crouchShinKick: Object.freeze({
+    id: "crouchShinKick",
+    label: "Low Shin Kick",
+    kind: "strike",
+    category: "leg",
+    animation: "AKI_AKI_SY_B_KICK_SURI",
+    bank: "global",
+    duration: 27,
+    startup: 7,
+    active: 4,
+    recovery: 16,
+    damage: 12,
+    guardDamage: 0,
+    guardStabilityDamage: 20,
+    knockback: 2.2,
+    cleave: false,
+    range: 1.5,
+    arcDegrees: 120,
+    height: "low",
+    hitStun: 14,
+    guardStun: 5,
+    knockdown: false,
+    crouchMove: true,
+  }),
+});
+
+// Telegraphed enemy grab acquisition stage (fair startup before locking target).
+export const ENEMY_GRAB_ACQUIRE_STAGE = Object.freeze({
+  id: "enemyGrabAcquire",
+  label: "Grab Startup",
+  kind: "throw",
+  category: "followup",
+  animation: "AKI_AKI_TUKAMI_NG",
+  enemyAnimation: "AKI_AKI_TUKAMI_NG",
+  bank: "global",
+  duration: ENEMY_GRAB_STARTUP_TICKS,
+  startup: ENEMY_GRAB_STARTUP_TICKS,
+  active: 0,
+  recovery: 0,
+  damage: 0,
+  guardDamage: 0,
+  guardStabilityDamage: 0,
+  knockback: 0,
+  range: 0,
+  arcDegrees: 360,
+  height: "mid",
+  hitStun: 0,
+  guardStun: 0,
+  knockdown: false,
+  acquisitionStage: true,
+});
 
 // EN_RYOU.BIN requests the three Arm Break Fire actor/victim pairs as
 // SP1_ELB, SP2_WAK, and SP3_GJJ. The move catalogue only exposes SP1 as the
@@ -829,11 +1286,58 @@ export function distanceAndFacing(attacker, defender) {
   };
 }
 
+export function combatantMoveProficiency(combatant, moveId) {
+  if (!combatant) return 0;
+  if (moveId && combatant.moveProficiency && Number.isFinite(combatant.moveProficiency[moveId])) {
+    return clamp(combatant.moveProficiency[moveId], 0, 100);
+  }
+  return clamp(Number(combatant.proficiency) || 0, 0, 100);
+}
+
+export function combatMoveTier(proficiency) {
+  const value = Number(proficiency) || 0;
+  if (value >= PROFICIENCY_EXPERT_THRESHOLD) return "expert";
+  if (value >= PROFICIENCY_INTERMEDIATE_THRESHOLD) return "intermediate";
+  return "novice";
+}
+
+export function recordMoveProficiencyGain(combatant, moveId, amount) {
+  if (!combatant || !moveId || !Number.isFinite(amount) || amount <= 0) return null;
+  if (!combatant.moveProficiency) combatant.moveProficiency = {};
+  const previous = combatantMoveProficiency(combatant, moveId);
+  const next = clamp(previous + amount, 0, 100);
+  combatant.moveProficiency[moveId] = next;
+  if (next <= previous) return null;
+  const previousTier = combatMoveTier(previous);
+  const tier = combatMoveTier(next);
+  return {
+    type: "proficiency-gained",
+    combatantId: combatant.id,
+    moveId,
+    previous,
+    proficiency: next,
+    previousTier,
+    tier,
+    tierUp: tier !== previousTier,
+  };
+}
+
 export function createCombatant(options = {}) {
   const maximum = Math.max(
     1,
     Number(options.maxHealth) || DEFAULT_COMBATANT.maxHealth,
   );
+  const maxGuardStability = Math.max(
+    1,
+    Number(options.maxGuardStability) || DEFAULT_GUARD_STABILITY,
+  );
+  const moveProficiency = {};
+  if (options.moveProficiency && typeof options.moveProficiency === "object") {
+    for (const [id, value] of Object.entries(options.moveProficiency)) {
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) moveProficiency[id] = clamp(numeric, 0, 100);
+    }
+  }
   return {
     id: String(options.id || "combatant"),
     team: String(options.team || "neutral"),
@@ -854,10 +1358,28 @@ export function createCombatant(options = {}) {
     reaction: null,
     guardHeld: false,
     guardStun: 0,
+    guardStability: clamp(
+      Number.isFinite(options.guardStability) ? options.guardStability : maxGuardStability,
+      0,
+      maxGuardStability,
+    ),
+    maxGuardStability,
+    guardBreakCooldown: 0,
     hitStun: 0,
     knockdown: 0,
     invulnerability: 0,
+    throwEscapeTicks: 0,
+    crouchWindowTicks: 0,
+    evadeCooldownTicks: 0,
+    knockbackVx: 0,
+    knockbackVz: 0,
+    knockbackTicks: 0,
+    knockbackAttackerId: null,
+    wallSlammed: false,
+    dominoImmunityTicks: 0,
     proficiency: Math.max(0, Number(options.proficiency) || 0),
+    moveProficiency,
+    trackProficiency: Boolean(options.trackProficiency),
     allowedMoveIds: options.allowedMoveIds == null ? null : new Set(options.allowedMoveIds),
     commandQueue: [],
     commandIdleTicks: 0,
@@ -898,8 +1420,14 @@ export function combatActionDuration(action, move) {
 export function actionPhase(action, move) {
   if (!action || !move) return "idle";
   const duration = combatActionDuration(action, move);
-  if (action.tick < move.startup) return "startup";
-  if (action.tick < move.startup + move.active) return "active";
+  const startup = action.highProficiency && Number.isFinite(move.highProficiencyStartup)
+    ? move.highProficiencyStartup
+    : move.startup;
+  const active = action.highProficiency && Number.isFinite(move.highProficiencyActive)
+    ? move.highProficiencyActive
+    : move.active;
+  if (action.tick < startup) return "startup";
+  if (action.tick < startup + active) return "active";
   if (action.tick < duration) return "recovery";
   return "complete";
 }
@@ -928,6 +1456,9 @@ export function synchronizeCombatVictim(attacker, defender, move) {
   defender.guardHeld = false;
   defender.guardStun = 0;
   defender.hitStun = Math.max(defender.hitStun, victimDuration);
+  defender.throwEscapeTicks = move.kind === "throw" && !move.followupStage
+    ? THROW_ESCAPE_WINDOW_TICKS
+    : 0;
   defender.action = null;
   defender.commandQueue.length = 0;
   defender.commandIdleTicks = 0;
@@ -1125,14 +1656,27 @@ export function startCombatMove(combatant, move, {
   enemyVariant = combatant.team === "enemy",
 } = {}) {
   if (!canAct(combatant) || !combatMoveAvailable(combatant, move)) return false;
-  if (move.synchronizedVictim && defender && combatPairBlocksInteraction(defender, combatant)) return false;
+  if (move.synchronizedVictim && defender) {
+    if (
+      defender.defeated
+      || defender.invulnerability > 0
+      || defender.knockdown > 0
+      || defender.action?.counteringTargetId === combatant.id
+      || combatPairBlocksInteraction(defender, combatant)
+    ) {
+      return false;
+    }
+  }
+  const targetId = lockedTargetId || defender?.id || null;
+  const effectiveProficiency = combatantMoveProficiency(combatant, move.id);
   combatant.guardHeld = false;
+  combatant.crouchWindowTicks = 0;
   combatant.action = {
     moveId: move.id,
     tick: 0,
     highProficiency: Boolean(
       move.highProficiencyAnimation
-      && combatant.proficiency >= move.highProficiencyThreshold
+      && effectiveProficiency >= move.highProficiencyThreshold
     ),
     // Animation roles are independent of allegiance: an AI ally uses the
     // opponent motion bank too, including its paired-victim timings.
@@ -1141,9 +1685,9 @@ export function startCombatMove(combatant, move, {
     nextFollowupId: combatant.pendingInitialFollowupId
       || move.initialFollowupId
       || null,
-    lockedTargetId,
-    pairedTargetId: move.synchronizedVictim ? lockedTargetId : null,
-    counteringTargetId: move.counterCondition ? lockedTargetId : null,
+    lockedTargetId: targetId,
+    pairedTargetId: move.synchronizedVictim ? targetId : null,
+    counteringTargetId: move.counterCondition ? targetId : null,
   };
   combatant.pendingInitialFollowupId = null;
   combatant.stringCommands = (
@@ -1155,6 +1699,127 @@ export function startCombatMove(combatant, move, {
   combatant.lastMoveId = move.id;
   synchronizeCombatVictim(combatant, defender, move);
   return true;
+}
+
+export function startCombatEvade(combatant, evadeId = "evadeRight") {
+  const evade = COMBAT_EVASIVE_ACTIONS[evadeId];
+  if (!evade || !canAct(combatant) || (combatant.evadeCooldownTicks || 0) > 0) {
+    return null;
+  }
+  combatant.guardHeld = false;
+  combatant.commandQueue.length = 0;
+  combatant.commandIdleTicks = 0;
+  combatant.stringCommands.length = 0;
+  combatant.activeStringId = null;
+  combatant.activeFollowupId = null;
+  combatant.invulnerability = Math.max(
+    combatant.invulnerability || 0,
+    evade.invulnerabilityTicks || 0,
+  );
+  combatant.crouchWindowTicks = evade.opensCrouchWindow ? evade.duration + 8 : 0;
+  combatant.evadeCooldownTicks = evade.duration + 4;
+  combatant.action = {
+    moveId: evade.id,
+    tick: 0,
+    highProficiency: false,
+    enemyVariant: combatant.team === "enemy",
+    evasive: true,
+    connected: new Set(),
+  };
+  combatant.lastMoveId = evade.id;
+  return {
+    type: "evade-started",
+    combatantId: combatant.id,
+    evadeId: evade.id,
+    animation: evade.animation,
+    bank: evade.bank || "global",
+    burstForward: evade.burstForward || 0,
+    burstRight: evade.burstRight || 0,
+    duration: evade.duration,
+  };
+}
+
+export function startEnemyGrabAcquisition(combatant, move, opponent) {
+  if (!canAct(combatant) || !move || !opponent || opponent.defeated) return null;
+  if (
+    opponent.invulnerability > 0
+    || opponent.knockdown > 0
+    || combatPairBlocksInteraction(opponent, combatant)
+  ) {
+    return null;
+  }
+  combatant.guardHeld = false;
+  combatant.action = {
+    moveId: ENEMY_GRAB_ACQUIRE_STAGE.id,
+    tick: 0,
+    highProficiency: false,
+    enemyVariant: true,
+    connected: new Set(),
+    acquisitionStage: true,
+    enemyGrabAcquisition: true,
+    pendingThrowMoveId: move.id,
+    lockedTargetId: opponent.id,
+  };
+  combatant.pendingInitialFollowupId = null;
+  combatant.stringCommands.length = 0;
+  combatant.activeStringId = null;
+  combatant.activeFollowupId = null;
+  combatant.lastMoveId = ENEMY_GRAB_ACQUIRE_STAGE.id;
+  return {
+    type: "throw-acquisition-started",
+    combatantId: combatant.id,
+    defenderId: opponent.id,
+    moveId: move.id,
+    stageId: ENEMY_GRAB_ACQUIRE_STAGE.id,
+    animation: ENEMY_GRAB_ACQUIRE_STAGE.animation,
+    enemyGrab: true,
+  };
+}
+
+export function attemptThrowEscape(defender, attacker) {
+  if (
+    !defender
+    || !attacker
+    || defender.defeated
+    || defender.reaction?.kind !== "paired"
+    || defender.reaction.pairedAttackerId !== attacker.id
+    || (defender.throwEscapeTicks || 0) <= 0
+    || !attacker.action
+    || attacker.action.pairedTargetId !== defender.id
+    || attacker.action.connected?.has(defender.id)
+  ) {
+    return null;
+  }
+  const moveId = attacker.action.moveId;
+  attacker.action = null;
+  attacker.hitStun = 18;
+  attacker.guardStun = 0;
+  attacker.reaction = {
+    kind: "throwEscapeAttacker",
+    moveId,
+    attackerId: defender.id,
+    tick: 0,
+  };
+  defender.hitStun = 14;
+  defender.guardStun = 0;
+  defender.knockdown = 0;
+  defender.throwEscapeTicks = 0;
+  defender.invulnerability = Math.max(defender.invulnerability || 0, 10);
+  defender.commandQueue.length = 0;
+  defender.reaction = {
+    kind: "throwEscape",
+    moveId,
+    attackerId: attacker.id,
+    tick: 0,
+  };
+  applyKnockbackImpulse(attacker, defender, 2.6, 8);
+  applyKnockbackImpulse(defender, attacker, 1.8, 6);
+  return {
+    type: "throw-escaped",
+    attackerId: attacker.id,
+    defenderId: defender.id,
+    moveId,
+  };
 }
 
 // EN_RYOU action opcode 0x1b at file 0x0e4c compares the current opponent
@@ -1289,7 +1954,9 @@ function consumeCombatFollowupCommand(
     : "nextFollowupId";
   if (combatant.action[queueProperty]) return null;
   if (!followup) return null;
-  if (combatant.proficiency < followup.minimumProficiency) return null;
+  if (combatantMoveProficiency(combatant, followup.parentMoveId) < followup.minimumProficiency) {
+    return null;
+  }
   const comparedLength = Math.min(
     combatant.commandQueue.length,
     followup.input.length,
@@ -1337,6 +2004,7 @@ function startCombatFollowupStage(
 export function isGuarding(combatant) {
   return Boolean(
     combatant.guardHeld
+    && (combatant.guardBreakCooldown || 0) <= 0
     // Block stun prevents a new action, not continued defence. Using canAct
     // here made a second crowd attack bypass a guard the player never released.
     && !combatant.defeated
@@ -1345,6 +2013,149 @@ export function isGuarding(combatant) {
     && combatant.knockdown <= 0
     && (!combatant.reaction || combatant.reaction.kind === "guard")
   );
+}
+
+export function canGuardAttack(attacker, defender) {
+  if (!attacker || !defender || !isGuarding(defender)) return false;
+  const dx = attacker.x - defender.x;
+  const dz = attacker.z - defender.z;
+  if (Math.hypot(dx, dz) < 1e-4) return true;
+  const towardAttacker = Math.atan2(dx, dz);
+  const angle = Math.abs(normalizeAngle(towardAttacker - defender.yaw));
+  return angle <= GUARD_BLOCK_ARC_RADIANS;
+}
+
+export function applyKnockbackImpulse(defender, attacker, speed, ticks = 8) {
+  if (!defender || !Number.isFinite(speed) || speed <= 0 || ticks <= 0) return;
+  let dx = attacker ? defender.x - attacker.x : -Math.sin(defender.yaw || 0);
+  let dz = attacker ? defender.z - attacker.z : -Math.cos(defender.yaw || 0);
+  const len = Math.hypot(dx, dz);
+  if (len > 1e-4) {
+    dx /= len;
+    dz /= len;
+  } else {
+    dx = Math.sin(attacker?.yaw || 0);
+    dz = Math.cos(attacker?.yaw || 0);
+  }
+  defender.knockbackVx = dx * speed;
+  defender.knockbackVz = dz * speed;
+  defender.knockbackTicks = Math.max(defender.knockbackTicks || 0, ticks);
+  defender.knockbackAttackerId = attacker?.id || null;
+  defender.wallSlammed = false;
+}
+
+export function resolveWallSlam(combatant, attacker = null, {
+  speed = 0,
+  wallNormalX = 0,
+  wallNormalZ = 0,
+} = {}) {
+  if (!combatant || combatant.defeated || combatant.wallSlammed || speed < 2.2) {
+    return null;
+  }
+  combatant.wallSlammed = true;
+  const bonusDamage = Math.max(3, Math.round(speed * 1.4));
+  combatant.health = clamp(
+    combatant.health - bonusDamage,
+    combatant.minimumHealth || 0,
+    combatant.maxHealth,
+  );
+  combatant.hitStun = Math.max(combatant.hitStun, 20);
+  if (combatant.knockdown > 0) {
+    combatant.knockdown = Math.max(combatant.knockdown, 30 + KNOCKDOWN_GETUP_TICKS);
+  }
+  // Gentle rebound bounce away from the wall surface
+  const normalLen = Math.hypot(wallNormalX, wallNormalZ);
+  if (normalLen > 1e-4) {
+    combatant.knockbackVx = (wallNormalX / normalLen) * 1.4;
+    combatant.knockbackVz = (wallNormalZ / normalLen) * 1.4;
+  } else {
+    combatant.knockbackVx = -combatant.knockbackVx * 0.35;
+    combatant.knockbackVz = -combatant.knockbackVz * 0.35;
+  }
+  combatant.knockbackTicks = Math.min(combatant.knockbackTicks, 5);
+  if (combatant.health <= 0) {
+    combatant.defeated = true;
+    combatant.knockdown = Number.POSITIVE_INFINITY;
+    combatant.reaction = {
+      kind: "defeated",
+      moveId: "wallSlam",
+      attackerId: attacker?.id || combatant.knockbackAttackerId || null,
+      tick: 0,
+    };
+  }
+  return {
+    type: "wall-slam",
+    combatantId: combatant.id,
+    attackerId: attacker?.id || combatant.knockbackAttackerId || null,
+    damage: bonusDamage,
+    health: combatant.health,
+    defeated: combatant.defeated,
+    x: combatant.x,
+    z: combatant.z,
+  };
+}
+
+export function resolveDominoCollision(flyingCombatant, bystander, attacker = null) {
+  if (
+    !flyingCombatant
+    || !bystander
+    || flyingCombatant === bystander
+    || flyingCombatant.team !== bystander.team
+    || bystander.defeated
+    || bystander.knockdown > 0
+    || (bystander.dominoImmunityTicks || 0) > 0
+    || bystander.reaction?.pairedAttackerId
+  ) {
+    return null;
+  }
+  const speed = Math.hypot(flyingCombatant.knockbackVx || 0, flyingCombatant.knockbackVz || 0);
+  if (speed < 1.9 || (flyingCombatant.knockbackTicks || 0) <= 0) return null;
+  const dist = Math.hypot(bystander.x - flyingCombatant.x, bystander.z - flyingCombatant.z);
+  if (dist > flyingCombatant.radius + bystander.radius + 0.14) return null;
+
+  const damage = 4;
+  bystander.health = clamp(
+    bystander.health - damage,
+    bystander.minimumHealth || 0,
+    bystander.maxHealth,
+  );
+  const knockdown = flyingCombatant.knockdown > 0 || speed >= 3.2;
+  bystander.guardHeld = false;
+  bystander.guardStun = 0;
+  bystander.action = null;
+  bystander.commandQueue.length = 0;
+  bystander.hitStun = Math.max(bystander.hitStun, knockdown ? 24 : 18);
+  bystander.knockdown = knockdown
+    ? Math.max(bystander.knockdown, 30 + KNOCKDOWN_GETUP_TICKS)
+    : bystander.knockdown;
+  bystander.invulnerability = 4;
+  bystander.dominoImmunityTicks = 20;
+  bystander.reaction = {
+    kind: knockdown ? "knockdown" : "hit",
+    moveId: "domino",
+    attackerId: attacker?.id || flyingCombatant.knockbackAttackerId || flyingCombatant.id,
+    tick: 0,
+  };
+  applyKnockbackImpulse(bystander, flyingCombatant, Math.min(3.4, speed * 0.72), 7);
+  flyingCombatant.knockbackVx *= 0.45;
+  flyingCombatant.knockbackVz *= 0.45;
+  if (bystander.health <= 0) {
+    bystander.defeated = true;
+    bystander.knockdown = Number.POSITIVE_INFINITY;
+    bystander.reaction.kind = "defeated";
+  }
+  return {
+    type: "domino-impact",
+    sourceId: flyingCombatant.id,
+    defenderId: bystander.id,
+    attackerId: attacker?.id || flyingCombatant.knockbackAttackerId || flyingCombatant.id,
+    damage,
+    health: bystander.health,
+    knockdown,
+    defeated: bystander.defeated,
+    x: (flyingCombatant.x + bystander.x) * 0.5,
+    z: (flyingCombatant.z + bystander.z) * 0.5,
+  };
 }
 
 function combatPairBlocksInteraction(combatant, opponent) {
@@ -1367,6 +2178,10 @@ export function strikeCanConnect(attacker, defender, move) {
     || attacker.defeated
     || defender.defeated
     || defender.invulnerability > 0
+    // Ordinary standing strikes cannot hit a knocked-down or rising fighter.
+    // Scripted ground follow-ups (e.g., Swallow Flip's punch) connect via
+    // isLockedPairedTarget rather than this standing-strike check.
+    || defender.knockdown > 0
     || defender.action?.counteringTargetId === attacker.id
     // Authored throws/counters own both bodies through recovery. Interrupting
     // just one clip with a third fighter's hit leaves the other holding air.
@@ -1385,23 +2200,51 @@ export function strikeCanConnect(attacker, defender, move) {
 }
 
 export function applyCombatHit(attacker, defender, move) {
-  const guarded = move.kind !== "throw" && isGuarding(defender);
-  const damage = Math.round((guarded ? move.guardDamage : move.damage) * (attacker.damageScale ?? 1));
+  const guarded = move.kind !== "throw" && canGuardAttack(attacker, defender);
+  const highProficiency = attacker.action
+    ? Boolean(attacker.action.highProficiency)
+    : combatantMoveProficiency(attacker, move.id) >= PROFICIENCY_EXPERT_THRESHOLD;
+  const rawStrikeDamage = (
+    highProficiency && Number.isFinite(move.highProficiencyDamage)
+  ) ? move.highProficiencyDamage : move.damage;
+  let guardBroken = false;
+  if (guarded) {
+    const stabilityDrain = Number.isFinite(move.guardStabilityDamage)
+      ? move.guardStabilityDamage
+      : 16;
+    const currentStability = Number.isFinite(defender.guardStability)
+      ? defender.guardStability
+      : DEFAULT_GUARD_STABILITY;
+    defender.guardStability = Math.max(0, currentStability - stabilityDrain);
+    if (defender.guardStability <= 0) {
+      guardBroken = true;
+      defender.guardHeld = false;
+      defender.guardBreakCooldown = GUARD_BREAK_COOLDOWN_TICKS;
+      defender.guardStability = defender.maxGuardStability || DEFAULT_GUARD_STABILITY;
+    }
+  }
+  const damage = Math.round((guarded ? move.guardDamage : rawStrikeDamage) * (attacker.damageScale ?? 1));
   const victimDuration = attacker.action?.enemyVariant
     ? move.enemyVictimDuration || move.victimDuration
     : attacker.action?.highProficiency
       ? move.highProficiencyVictimDuration || move.victimDuration
       : move.victimDuration;
-  const hitStun = guarded
-    ? 0
-    : move.synchronizedVictim && victimDuration
-      ? Math.max(1, victimDuration - (attacker.action?.tick || 0))
-      : victimDuration || move.hitStun;
+  const hitStun = guardBroken
+    ? GUARD_BREAK_STUN_TICKS
+    : guarded
+      ? 0
+      : move.synchronizedVictim && victimDuration
+        ? Math.max(1, victimDuration - (attacker.action?.tick || 0))
+        : victimDuration || move.hitStun;
   defender.health = clamp(defender.health - damage, defender.minimumHealth || 0, defender.maxHealth);
-  defender.guardStun = guarded ? move.guardStun : 0;
+  defender.guardStun = guarded && !guardBroken ? move.guardStun : 0;
   defender.hitStun = hitStun;
+  defender.throwEscapeTicks = 0;
+  const nonPairedKnockdownTicks = move.synchronizedVictim
+    ? hitStun + 24
+    : Math.max(hitStun + 24, 30 + KNOCKDOWN_GETUP_TICKS);
   defender.knockdown = !guarded && move.knockdown
-    ? Math.max(defender.knockdown, hitStun + 24)
+    ? Math.max(defender.knockdown, nonPairedKnockdownTicks)
     : defender.knockdown;
   defender.invulnerability = guarded ? 2 : 4;
   defender.action = null;
@@ -1410,23 +2253,35 @@ export function applyCombatHit(attacker, defender, move) {
   defender.activeStringId = null;
   defender.activeFollowupId = null;
   defender.reaction = {
-    kind: guarded ? "guard" : move.knockdown ? "knockdown" : "hit",
+    kind: guardBroken ? "guardBreak" : guarded ? "guard" : move.knockdown ? "knockdown" : "hit",
     ...(move.synchronizedVictim ? { pairedAttackerId: attacker.id } : {}),
     moveId: move.id,
     attackerId: attacker.id,
     tick: 0,
   };
+  if (!move.synchronizedVictim) {
+    const knockbackSpeed = guardBroken
+      ? 3.2
+      : guarded
+        ? 1.1
+        : (Number.isFinite(move.knockback) ? move.knockback : (move.knockdown ? 5.0 : 1.8));
+    const knockbackTicks = guardBroken ? 8 : guarded ? 4 : move.knockdown ? 12 : (knockbackSpeed >= 3 ? 8 : 5);
+    if (knockbackSpeed > 0) {
+      applyKnockbackImpulse(defender, attacker, knockbackSpeed, knockbackTicks);
+    }
+  }
   if (defender.health <= 0) {
     defender.defeated = true;
     defender.knockdown = Number.POSITIVE_INFINITY;
     defender.reaction.kind = "defeated";
   }
   return {
-    type: guarded ? "guarded" : "hit",
+    type: guardBroken ? "guard-broken" : guarded ? "guarded" : "hit",
     attackerId: attacker.id,
     defenderId: defender.id,
     moveId: move.id,
     highProficiency: Boolean(attacker.action?.highProficiency),
+    guardBroken,
     damage,
     health: defender.health,
     knockdown: defender.knockdown > 0,
@@ -1463,11 +2318,13 @@ export class MartialArtsCombat {
     moves = MARTIAL_ARTS_MOVES,
     stringStages = MARTIAL_ARTS_STRING_STAGES,
     followupStages = MARTIAL_ARTS_FOLLOWUP_STAGES,
+    extraMoves = {},
     ticksPerSecond = COMBAT_TICKS_PER_SECOND,
   } = {}) {
     this.moves = moves;
     this.stringStages = stringStages;
     this.followupStages = followupStages;
+    this.extraMoves = extraMoves;
     this.ticksPerSecond = ticksPerSecond;
     this.combatants = new Map();
     this.accumulator = 0;
@@ -1486,9 +2343,13 @@ export class MartialArtsCombat {
 
   actionDefinition(action) {
     if (!action) return null;
+    if (action.moveId === ENEMY_GRAB_ACQUIRE_STAGE.id) return ENEMY_GRAB_ACQUIRE_STAGE;
     return this.moves[action.moveId]
       || this.stringStages[action.moveId]
       || this.followupStages[action.moveId]
+      || COMBAT_EVASIVE_ACTIONS[action.moveId]
+      || COMBAT_CROUCH_MOVES[action.moveId]
+      || this.extraMoves[action.moveId]
       || null;
   }
 
@@ -1580,23 +2441,75 @@ export class MartialArtsCombat {
 
     for (const combatant of combatants) {
       combatant.guardStun = decrementTimer(combatant.guardStun);
+      combatant.guardBreakCooldown = decrementTimer(combatant.guardBreakCooldown || 0);
       combatant.hitStun = decrementTimer(combatant.hitStun);
       combatant.knockdown = decrementTimer(combatant.knockdown);
       combatant.invulnerability = decrementTimer(combatant.invulnerability);
+      combatant.throwEscapeTicks = decrementTimer(combatant.throwEscapeTicks || 0);
+      combatant.crouchWindowTicks = decrementTimer(combatant.crouchWindowTicks || 0);
+      combatant.evadeCooldownTicks = decrementTimer(combatant.evadeCooldownTicks || 0);
+      combatant.dominoImmunityTicks = decrementTimer(combatant.dominoImmunityTicks || 0);
+      if (
+        !combatant.defeated
+        && combatant.guardStun <= 0
+        && combatant.guardBreakCooldown <= 0
+        && Number.isFinite(combatant.guardStability)
+        && combatant.guardStability < (combatant.maxGuardStability || DEFAULT_GUARD_STABILITY)
+      ) {
+        const regen = combatant.guardHeld ? 0.25 : 0.85;
+        combatant.guardStability = Math.min(
+          combatant.maxGuardStability || DEFAULT_GUARD_STABILITY,
+          combatant.guardStability + regen,
+        );
+      }
+      // Throw escape: pressing Throw during the early grab escape window breaks free cleanly.
+      if (
+        !combatant.defeated
+        && combatant.reaction?.kind === "paired"
+        && combatant.throwEscapeTicks > 0
+        && combatant.commandQueue.includes("throw")
+      ) {
+        const grabber = this.combatants.get(combatant.reaction.pairedAttackerId);
+        const escaped = attemptThrowEscape(combatant, grabber);
+        if (escaped) events.push(escaped);
+      }
       if (combatant.reaction) {
         combatant.reaction.tick += 1;
+        if (
+          !combatant.defeated
+          && combatant.reaction.kind === "knockdown"
+          && !combatant.reaction.pairedAttackerId
+          && !combatant.reaction.gettingUp
+          && combatant.knockdown === KNOCKDOWN_GETUP_TICKS
+        ) {
+          combatant.reaction.gettingUp = true;
+          events.push({
+            type: "get-up-started",
+            combatantId: combatant.id,
+          });
+        }
         if (
           !combatant.defeated
           && combatant.hitStun <= 0
           && combatant.guardStun <= 0
           && combatant.knockdown <= 0
         ) {
+          const recoveredFrom = combatant.reaction.kind;
+          combatant.reaction = null;
+          // Grant brief wake-up invulnerability when standing up unguarded so
+          // a recovering fighter cannot be locked on frame 0. Held guard
+          // remains immediately active without suppressing block feedback.
+          if (recoveredFrom === "knockdown" && !isGuarding(combatant)) {
+            combatant.invulnerability = Math.max(
+              combatant.invulnerability,
+              WAKEUP_INVULNERABILITY_TICKS,
+            );
+          }
           events.push({
             type: "recovered",
             combatantId: combatant.id,
-            reaction: combatant.reaction.kind,
+            reaction: recoveredFrom,
           });
-          combatant.reaction = null;
         }
       }
       if (combatant.commandQueue.length > 0) {
@@ -1608,6 +2521,38 @@ export class MartialArtsCombat {
       }
 
       if (!combatant.action) {
+        // Crouching strike follow-up right after Duck Evade
+        if (combatant.crouchWindowTicks > 0 && canAct(combatant) && combatant.commandQueue.length > 0) {
+          const cmd = combatant.commandQueue[combatant.commandQueue.length - 1];
+          const crouchMove = cmd === "hand"
+            ? COMBAT_CROUCH_MOVES.crouchRisingPunch
+            : cmd === "leg"
+              ? (combatant.commandQueue.includes("down")
+                ? COMBAT_CROUCH_MOVES.crouchShinKick
+                : COMBAT_CROUCH_MOVES.crouchSweep)
+              : null;
+          if (crouchMove) {
+            combatant.commandQueue.length = 0;
+            combatant.commandIdleTicks = 0;
+            combatant.crouchWindowTicks = 0;
+            combatant.guardHeld = false;
+            combatant.action = {
+              moveId: crouchMove.id,
+              tick: 0,
+              highProficiency: false,
+              enemyVariant: combatant.team === "enemy",
+              connected: new Set(),
+            };
+            combatant.lastMoveId = crouchMove.id;
+            events.push({
+              type: "move-started",
+              combatantId: combatant.id,
+              moveId: crouchMove.id,
+              highProficiency: false,
+            });
+            continue;
+          }
+        }
         const started = this.startQueuedMove(combatant);
         if (started) events.push(started);
         continue;
@@ -1669,9 +2614,24 @@ export class MartialArtsCombat {
             );
           }
           events.push(connectionEvent);
-          // Throws and authored strikes target one opponent. This also avoids
-          // an implausible single punch sweeping an entire crowd.
-          break;
+          if (
+            combatant.trackProficiency
+            && !combatant.action.stringStage
+            && this.moves[activeMove.id]
+          ) {
+            const xp = connectionEvent.type === "guarded"
+              ? 1
+              : (activeMove.kind === "throw" || activeMove.kind === "counter" || connectionEvent.knockdown)
+                ? 6
+                : 4;
+            const gained = recordMoveProficiencyGain(combatant, activeMove.id, xp);
+            if (gained) events.push(gained);
+          }
+          // Wide sweeping/spinning moves cleave all nearby opponents in the arc;
+          // single-target strikes and paired throws stop at one target per tick.
+          if (!activeMove.cleave || activeMove.synchronizedVictim || isLockedPairedTarget) {
+            break;
+          }
         }
       }
       combatant.action.tick += 1;
@@ -1688,9 +2648,8 @@ export class MartialArtsCombat {
         };
         events.push(moveEndedEvent);
         if (completedAction.acquisitionStage) {
-          const pendingThrow = this.moves[
-            completedAction.pendingThrowMoveId
-          ];
+          const pendingThrow = this.moves[completedAction.pendingThrowMoveId]
+            || this.extraMoves[completedAction.pendingThrowMoveId];
           const target = this.combatants.get(
             completedAction.lockedTargetId,
           );
@@ -1701,6 +2660,7 @@ export class MartialArtsCombat {
             && startCombatMove(combatant, pendingThrow, {
               lockedTargetId: target.id,
               defender: target,
+              enemyVariant: Boolean(completedAction.enemyGrabAcquisition || combatant.team === "enemy"),
             })
           ) {
             events.push({
@@ -1730,7 +2690,7 @@ export class MartialArtsCombat {
           || null;
         if (
           followup
-          && combatant.proficiency >= followup.minimumProficiency
+          && combatantMoveProficiency(combatant, followup.parentMoveId) >= followup.minimumProficiency
           && (!followup.requiresConnection || lockedTargetId)
         ) {
           moveEndedEvent.continued = true;

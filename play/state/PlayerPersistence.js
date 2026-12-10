@@ -10,12 +10,14 @@ export class PlayerPersistence {
     debugRunSpeedKey = "new-yokosuka.play.debug-run-speed.v1",
     debugNpcWalkSpeedKey = "new-yokosuka.play.debug-npc-walk-speed.v1",
     forkliftTuningKey = "new-yokosuka.play.debug-forklift-physics.v1",
+    combatProficiencyKey = "new-yokosuka.play.combat-proficiency.v1",
   } = {}) {
     this.storage = storage;
     this.runToggleKey = runToggleKey;
     this.debugRunSpeedKey = debugRunSpeedKey;
     this.debugNpcWalkSpeedKey = debugNpcWalkSpeedKey;
     this.forkliftTuningKey = forkliftTuningKey;
+    this.combatProficiencyKey = combatProficiencyKey;
     this.lastRunToggle = null;
     try {
       this.storage.removeItem?.(legacyLocationKey);
@@ -148,6 +150,42 @@ export class PlayerPersistence {
   saveForkliftTuning(values) {
     try {
       this.storage.setItem(this.forkliftTuningKey, JSON.stringify(values));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  readMoveProficiency(scopeKey = "local") {
+    try {
+      const all = JSON.parse(this.storage.getItem(this.combatProficiencyKey) || "{}");
+      const scoped = all?.[String(scopeKey || "local")];
+      if (!scoped || typeof scoped !== "object") return {};
+      const result = {};
+      for (const [moveId, value] of Object.entries(scoped)) {
+        const numeric = Number(value);
+        if (Number.isFinite(numeric) && numeric >= 0) {
+          result[moveId] = Math.min(100, Math.max(0, numeric));
+        }
+      }
+      return result;
+    } catch {
+      return {};
+    }
+  }
+
+  saveMoveProficiency(scopeKey = "local", proficiencies = {}) {
+    try {
+      const existing = JSON.parse(this.storage.getItem(this.combatProficiencyKey) || "{}") || {};
+      const cleaned = {};
+      for (const [moveId, value] of Object.entries(proficiencies || {})) {
+        const numeric = Number(value);
+        if (Number.isFinite(numeric) && numeric > 0) {
+          cleaned[moveId] = Math.min(100, Math.max(0, Math.round(numeric)));
+        }
+      }
+      existing[String(scopeKey || "local")] = cleaned;
+      this.storage.setItem(this.combatProficiencyKey, JSON.stringify(existing));
       return true;
     } catch {
       return false;

@@ -5,10 +5,13 @@ import {
 } from "../../src/ThirdPersonController.js";
 import { graphicsPreferences } from "../../src/rendering/GraphicsPreferences.js";
 import {
+  COMBAT_CROUCH_MOVES,
+  COMBAT_EVASIVE_ACTIONS,
   MARTIAL_ARTS_FOLLOWUP_STAGES,
   MARTIAL_ARTS_MOVES,
   MARTIAL_ARTS_STRING_STAGES,
 } from "../../src/MartialArtsCombat.js";
+import { COMBAT_ARCHETYPE_MOVES } from "../../src/CombatArchetypes.js";
 import {
   CHARACTER_BY_ID,
 } from "../config/characters.js";
@@ -74,6 +77,8 @@ export class PlayerRuntime {
     onLoaded,
     combatSounds,
     onCombatStateChanged,
+    getMoveProficiency = () => ({}),
+    saveMoveProficiency = () => {},
   }) {
     this.scene = scene;
     this.camera = camera;
@@ -105,6 +110,8 @@ export class PlayerRuntime {
     this.onLoaded = onLoaded;
     this.combatSounds = combatSounds;
     this.onCombatStateChanged = onCombatStateChanged;
+    this.getMoveProficiency = getMoveProficiency;
+    this.saveMoveProficiency = saveMoveProficiency;
 
     this.controller = null;
     this.characterLoader = null;
@@ -122,6 +129,16 @@ export class PlayerRuntime {
         if (!this.controller?.collider) return;
         this.controller.collider.position.x = position.x;
         this.controller.collider.position.z = position.z;
+      },
+      () => actorRoot.rotation.y,
+      (position, dx, dz) => {
+        const encounter = this.combat?.encounter;
+        const paired = Boolean(
+          encounter?.player?.action?.pairedTargetId
+          || encounter?.player?.reaction?.pairedAttackerId,
+        );
+        if (paired || !this.controller?.resolveHorizontalMove) return null;
+        return this.controller.resolveHorizontalMove(position, dx, dz);
       },
     );
     this.animation = new AnimationStateMachine({
@@ -227,9 +244,19 @@ export class PlayerRuntime {
     if (world.id === "mfbt") {
       // Prepare combat under the destination loading cover, not as a burst
       // on the first punch. Completed clips remain reusable across visits.
-      for (const animation of [this.animation, ...this.combat.enemies.map(entry => entry.animation)]) {
-        await animation.prepareClips(Object.keys(animation.clips)
-          .filter(state => state.startsWith("combat")), signal);
+      await this.animation.prepareClips(
+        Object.keys(this.animation.clips).filter(state => (
+          state.startsWith("combat")
+          && !state.includes(":opponent-victim")
+          && !state.startsWith("combat-escape:")
+        )),
+        signal,
+      );
+      for (const entry of this.combat.enemies) {
+        await entry.animation.prepareClips(
+          Object.keys(entry.animation.clips).filter(state => state.startsWith("combat")),
+          signal,
+        );
       }
     }
   }
@@ -287,9 +314,15 @@ export class PlayerRuntime {
       referenceModel.root.dispose(false, true);
     }
 
-    const { fightMotion, motion, scriptedMotions, supplementalMotions } =
+    const { fightMotion, chaiMotion, motion, scriptedMotions, supplementalMotions } =
       motionLibrary;
-    const { stance, guard, locomotion, reactions } = PLAYER_COMBAT_CONFIG;
+    const { stance, guard, locomotion, reactions, reactionBanks } = PLAYER_COMBAT_CONFIG;
+    const combatReactionMotionById = Object.fromEntries(
+      Object.keys(reactions).map((id) => [
+        id,
+        reactionBanks?.[id] === "battle" ? fightMotion : motion,
+      ]),
+    );
     this.animation.configure({
       motion,
       supplementalMotions,
@@ -301,14 +334,23 @@ export class PlayerRuntime {
       combatOpponentVictimMotion: fightMotion,
       combatStance: stance,
       combatGuard: guard,
+      combatGuardMotion: PLAYER_COMBAT_CONFIG.guardBank === "global" ? motion : fightMotion,
+      combatBanks: { global: motion, battle: fightMotion, chai: chaiMotion },
       combatLocomotion: locomotion,
       combatMoves: MARTIAL_ARTS_MOVES,
+      combatExtraMoves: {
+        ...COMBAT_CROUCH_MOVES,
+        ...Object.fromEntries(
+          Object.entries(COMBAT_ARCHETYPE_MOVES).filter(([, m]) => m.synchronizedVictim),
+        ),
+      },
+      combatEvades: COMBAT_EVASIVE_ACTIONS,
       combatStrings: MARTIAL_ARTS_STRING_STAGES,
       combatFollowups: MARTIAL_ARTS_FOLLOWUP_STAGES,
       combatReactions: reactions,
       scriptedMotions,
       deferOptional: true,
-      combatReactionMotionById: { defeatedIdle: motion },
+      combatReactionMotionById,
     });
     this.locomotionRuntime.setRunCadenceScale(
       this.animation.clips.run.speed / this.animation.clips.walk.speed,
@@ -318,6 +360,15 @@ export class PlayerRuntime {
       enemyModelOffset: this.combatEnemyModelOffset,
       playerRoot: this.actorRoot,
       playerAnimation: this.animation,
+      getPlayerModel: () => (
+        this.characterLoader && this.modelRoot
+          ? this.characterRuntime.presentationModel(
+            this.characterLoader,
+            this.modelRoot,
+            this.actorRoot,
+          )
+          : null
+      ),
       characterRuntime: this.characterRuntime,
       createCharacterModel: character => this.characterRuntime.createModel(character),
       enemyCharacter: CHARACTER_BY_ID.get("chai"),
@@ -325,6 +376,8 @@ export class PlayerRuntime {
       getBinding: this.getBinding,
       sounds: this.combatSounds,
       onStateChanged: this.onCombatStateChanged,
+      getMoveProficiency: this.getMoveProficiency,
+      saveMoveProficiency: this.saveMoveProficiency,
       combatConfig: PLAYER_COMBAT_CONFIG,
       animationConfig: {
         renderMatrixByKey: this.characterRuntime.renderMatrixByKey,

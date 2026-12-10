@@ -5,7 +5,9 @@ import { createNativeParticleEffectsRuntime } from "../effects/NativeParticleEff
 import { CombatTargetIndicator } from "../combat/CombatTargetIndicator.js";
 import { CombatTrainingCoach, completedTrainingMove, trainingInstructions } from "../combat/CombatTraining.js";
 import { storyCombatMoveIds } from "../combat/StoryMoveProgression.js";
-import { MartialArtsEnemyAI, setCombatCommandOverride } from "../../src/MartialArtsCombat.js";
+import { CombatCamera } from "../../src/CombatCamera.js";
+import { TacticalCombatAI, resolveCombatArchetype } from "../../src/CombatArchetypes.js";
+import { isGuarding, setCombatCommandOverride } from "../../src/MartialArtsCombat.js";
 import { combatPlayerAnimationState } from "../characters/PlayerCombatRuntime.js";
 import { PLAYER_COMBAT_CONFIG } from "../characters/PlayerMotionLibrary.js";
 import { targetRelativeMovement, targetRelativeMovementDirection } from "../../src/ThirdPersonControllerRules.js";
@@ -85,16 +87,25 @@ function avoidObstructedOpeningCamera(controller, actorRoots, targetPosition, pr
 export class StoryCombatRuntime {
   constructor({ actors, createCombatActors, scene, getController, getBinding,
     getCharacter = () => null,
+    getMovementInput = () => null,
+    getMoveProficiency = () => ({}),
+    saveMoveProficiency = () => {},
+    updateSecondaryMotion = null,
     capturePlayerState, restorePlayerState, onIntent, createSceneObjects = null, musicControls = null, sounds = null,
     onStateChanged = () => {}, onViewChanged = () => {}, target = window, now = () => performance.now(),
     createIndicator = getEncounter => new CombatTargetIndicator(scene, getEncounter),
   }) {
-    Object.assign(this, { actors, createCombatActors, getController, getBinding, capturePlayerState,
-      restorePlayerState, onIntent, createSceneObjects, musicControls, sounds, onStateChanged, onViewChanged, target, now, createIndicator, getCharacter });
+    Object.assign(this, { actors, createCombatActors, scene, getController, getBinding, capturePlayerState,
+      restorePlayerState, onIntent, createSceneObjects, musicControls, sounds, onStateChanged, onViewChanged, target, now, createIndicator, getCharacter, getMovementInput, getMoveProficiency, saveMoveProficiency, updateSecondaryMotion });
     this.active = null;
+    this.combatCamera = new CombatCamera({ mode: "story" });
   }
 
   get encounter() { return this.active?.encounter || null; }
+  get controlsActive() {
+    return Boolean(this.active?.prepared && this.active.serverView.ready && !this.active.outcome);
+  }
+  get combatInput() { return this.active?.input || null; }
 
   async show(view, transaction) {
     if (this.active) {
@@ -136,7 +147,11 @@ export class StoryCombatRuntime {
       owner.actorsBegun = true;
       owner.orientations = tags.map(tag => this.actors.activeActor(tag).root)
         .map(root => [root, root.rotationQuaternion]);
-      owner.records = await this.createCombatActors(tags.map(tag => ({ tag, ...this.actors.activeActor(tag) })), signal);
+      owner.records = await this.createCombatActors(
+        tags.map(tag => ({ tag, ...this.actors.activeActor(tag) })),
+        signal,
+        { bounds: definition.bounds },
+      );
       signal.throwIfAborted();
       owner.input = new CombatInput({ target: this.target, enableToggle: false,
         targetingEnabled: () => Boolean(owner.prepared && owner.serverView.ready && !owner.outcome),
@@ -182,17 +197,45 @@ export class StoryCombatRuntime {
       }
     }
     const player = owner.records.get("AKIR");
-    const enemies = spawns.filter(s => s.tag !== "AKIR").map(spawn => ({
-      id: spawn.tag, name: def.actorDefinitions.find(a => a.actorCode === spawn.tag).label,
-      actor: owner.records.get(spawn.tag).actor, team: spawn.team === "ally" ? "player" : "enemy",
-      combatOptions: { maxHealth: spawn.health, minimumHealth: def.training || def.practiceDurationMs ? 1 : (spawn.minimumHealth ?? 0), damageScale: spawn.damageScale ?? 1 },
-      ai: def.training ? new CombatTrainingCoach(def.training) : new MartialArtsEnemyAI(), speedScale: def.enemySpeed / 3,
-    }));
+    const enemies = spawns.filter(s => s.tag !== "AKIR").map((spawn, index) => {
+      const record = owner.records.get(spawn.tag);
+      const archetype = record.archetype || resolveCombatArchetype({ tag: spawn.tag, index });
+      return {
+        id: spawn.tag,
+        name: def.actorDefinitions.find(a => a.actorCode === spawn.tag).label,
+        actor: record.actor,
+        team: spawn.team === "ally" ? "player" : "enemy",
+        archetype: archetype.id,
+        archetypeLabel: archetype.label,
+        combatOptions: {
+          maxHealth: spawn.health,
+          minimumHealth: def.training || def.practiceDurationMs ? 1 : (spawn.minimumHealth ?? 0),
+          damageScale: spawn.damageScale ?? 1,
+          archetype: archetype.id,
+        },
+        ai: def.training
+          ? new CombatTrainingCoach(def.training)
+          : new TacticalCombatAI({ archetype }),
+        speedScale: def.enemySpeed / 3,
+      };
+    });
     owner.encounter = new CombatEncounterRuntime({ input: owner.input, playerActor: player.actor, enemies,
-      playerOptions: { id: "AKIR", maxHealth: def.actors[0].health, minimumHealth: def.training || def.practiceDurationMs ? 1 : 0,
-        allowedMoveIds: owner.playerMoveIds },
+      playerOptions: {
+        id: "AKIR",
+        maxHealth: def.actors[0].health,
+        minimumHealth: def.training || def.practiceDurationMs ? 1 : 0,
+        allowedMoveIds: owner.playerMoveIds,
+        proficiency: 0,
+        moveProficiency: this.getMoveProficiency(),
+        trackProficiency: true,
+      },
       preservePlacement: true, autoRematch: false, allowControlExit: false, waitForFirstAttack: false,
-      maxAttackers: def.maxAttackers, sounds: this.sounds, effects: owner.effects, reactionSequences: PLAYER_COMBAT_CONFIG.reactions,
+      maxAttackers: def.maxAttackers, sounds: this.sounds, effects: owner.effects,
+      reactionSequences: PLAYER_COMBAT_CONFIG.reactions,
+      reactionBanks: PLAYER_COMBAT_CONFIG.reactionBanks,
+      hitstopEnabled: true,
+      onImpact: detail => this.combatCamera.recordImpact(detail),
+      onProficiencyChanged: map => this.saveMoveProficiency(map),
       projectTargets: entries => owner.indicator.projectTargets(entries),
       onStateChanged: snapshot => this.onStateChanged(snapshot),
     });
@@ -217,6 +260,7 @@ export class StoryCombatRuntime {
     controller.cameraYaw = Math.atan2(p.x - e.x, p.z - e.z) + openingCameraOffset(controller);
     avoidObstructedOpeningCamera(controller,[...owner.records.values()].map(record=>record.root),e,
       ()=>owner.indicator.projectTargets([encounter.selectedEnemy])[0]);
+    this.combatCamera.syncFromOpeningPose(controller, encounter);
   }
 
   action(command) {
@@ -272,21 +316,54 @@ export class StoryCombatRuntime {
     if (!owner.prepared || !owner.serverView.ready) return true;
     const dt = Math.min(.1, Math.max(0, deltaSeconds));
     const { encounter: e, definition: def } = owner;
+    const controller = this.getController();
     if (!owner.outcome) {
       owner.elapsed += dt;
       owner.intro = Math.max(0, owner.intro - dt);
       const keys = new Set(), bindings = owner.input.getBindings();
-      for (const [binding, key] of [["up", "KeyW"], ["down", "KeyS"], ["left", "KeyA"], ["right", "KeyD"]]) {
-        if (owner.input.held.has(bindings[binding])) keys.add(key);
+      for (const [binding, key, arrow] of [
+        ["up", "KeyW", "ArrowUp"],
+        ["down", "KeyS", "ArrowDown"],
+        ["left", "KeyA", "ArrowLeft"],
+        ["right", "KeyD", "ArrowRight"],
+      ]) {
+        if (owner.input.held.has(bindings[binding]) || owner.input.held.has(arrow)) {
+          keys.add(key);
+        }
       }
+      const externalMove = this.getMovementInput?.() || null;
+      const touch = controller?.touchInput;
+      const touchActive = Boolean(
+        touch && ((touch.x || 0) ** 2 + (touch.y || 0) ** 2) > 1e-4,
+      );
+      const analogInput = touchActive
+        ? { x: touch.x || 0, y: touch.y || 0 }
+        : (externalMove && ((externalMove.x || 0) ** 2 + (externalMove.y || 0) ** 2) > 1e-4
+          ? { x: externalMove.x || 0, y: externalMove.y || 0 }
+          : null);
+      const runHeld = Boolean(
+        owner.input.running
+        || owner.input.held.has(bindings.run)
+        || (bindings.run === "ShiftLeft" && owner.input.held.has("ShiftRight"))
+        || controller?.touchRunning
+        || externalMove?.run,
+      );
       let moving = false;
       if (owner.intro === 0 && owner.waveDelay === null) {
-        if (!e.playerMovementLocked && !e.player.defeated) {
-          const movement = targetRelativeMovement(keys, e.playerTargetYaw() ?? e.player.yaw);
-          const p = e.playerActor.position();
-          const speed = def.playerSpeed * (owner.input.held.has(bindings.run) ? 1.5 : 1);
-          e.playerActor.setCombatPosition(p.x + movement.x * speed * dt, p.z + movement.z * speed * dt, e.playerActor.yaw());
+        if (!e.playerMovementLocked && !e.player.defeated && !e.hitstopActive) {
+          const movement = targetRelativeMovement(keys, e.playerTargetYaw() ?? e.player.yaw, analogInput);
+          const speed = def.playerSpeed * (runHeld ? 1.5 : 1);
           moving = movement.lengthSquared() > 0;
+          if (moving) {
+            const dx = movement.x * speed * dt;
+            const dz = movement.z * speed * dt;
+            if (typeof e.playerActor.moveBy === "function") {
+              e.playerActor.moveBy(dx, dz);
+            } else {
+              const p = e.playerActor.position();
+              e.playerActor.setCombatPosition(p.x + dx, p.z + dz, e.playerActor.yaw());
+            }
+          }
         }
         const buttonGuard = owner.guard && !owner.input.held.has(bindings.guard);
         if (buttonGuard) owner.input.held.add(bindings.guard);
@@ -301,6 +378,7 @@ export class StoryCombatRuntime {
         }
         if (buttonGuard) owner.input.held.delete(bindings.guard);
       } else owner.input.discardCommands();
+      const animationDt = e.hitstopActive ? 0 : dt;
       for (const [tag, record] of owner.records) {
         const c = e.combat.combatants.get(tag);
         if (!c) continue;
@@ -310,9 +388,15 @@ export class StoryCombatRuntime {
           const p = record.actor.position(), b = def.bounds;
           record.actor.setCombatPosition(Math.max(b.minX, Math.min(b.maxX, p.x)), Math.max(b.minZ, Math.min(b.maxZ, p.z)), record.actor.yaw());
         }
-        const state = tag === "AKIR" ? combatPlayerAnimationState(e, { moving, combatDirection: targetRelativeMovementDirection(keys) })
-          : c.guardHeld ? "combatGuard" : e.enemies.find(entry => entry.id === tag).movementState || "combatStance";
-        record.animation.update(dt, state);
+        const state = tag === "AKIR"
+          ? combatPlayerAnimationState(e, { moving, combatDirection: targetRelativeMovementDirection(keys, analogInput) })
+          : isGuarding(c)
+            ? "combatGuard"
+            : e.enemies.find(entry => entry.id === tag).movementState || "combatStance";
+        record.animation.update(animationDt, state);
+        if (record.model?.renderRoot) {
+          this.updateSecondaryMotion?.(record.model.renderRoot, dt);
+        }
       }
       if (e.player.defeated) owner.outcome = "defeated";
       else if (def.practiceDurationMs && owner.elapsed * 1000 >= def.practiceDurationMs) owner.outcome = "practiced";
@@ -332,7 +416,8 @@ export class StoryCombatRuntime {
       owner.feedback += dt;
       if (owner.feedback >= .1) { owner.feedback = 0; this.publish(); this.onStateChanged(e.snapshot()); }
     }
-    this.getController().updateCamera(Math.max(.01, dt));
+    const combatFraming = this.combatCamera.update(controller, e, dt);
+    controller.updateCamera(Math.max(.01, dt), combatFraming);
     if (owner.outcome && !owner.sentResult) {
       owner.input.discardCommands();
       this.publish();
@@ -345,6 +430,7 @@ export class StoryCombatRuntime {
     const owner = this.active;
     if (!owner || owner.transaction !== transaction) return false;
     this.active = null;
+    this.combatCamera.reset();
     owner.clearLateObjects = owner.loadingObjects === true;
     owner.controller.abort(new DOMException("Combat presentation released", "AbortError"));
     owner.input?.dispose();

@@ -4,8 +4,11 @@ import test from "node:test";
 import {
   GamepadInput,
   applyGamepadDeadzone,
+  detectXboxRawLayout,
   gamepadHasActiveInput,
   gamepadSuitabilityScore,
+  isXboxControllerId,
+  normalizeGamepad,
   selectPreferredGamepad,
 } from "../play/input/GamepadInput.js";
 import {
@@ -471,5 +474,248 @@ test("a connecting gamepad cannot emit phantom menu actions", () => {
   currentPad = pad({ pressed: [9] });
   input.update(80);
   assert.deepEqual(actions, ["settings"]);
+  input.dispose();
+});
+
+test("combat gamepad mode routes Dreamcast buttons to combat and blocks exploration menus", () => {
+  let currentPad = pad();
+  let inCombat = true;
+  const explorationActions = [];
+  const combatEvents = [];
+  const combatInput = {
+    virtualGuard: false,
+    virtualRun: false,
+    setVirtualGuard(v) { this.virtualGuard = v; },
+    setVirtualRun(v) { this.virtualRun = v; },
+    clearVirtualState() { this.virtualGuard = false; this.virtualRun = false; },
+    pressDirection(d) { combatEvents.push(`dir:${d}`); },
+    pressTargetChange(d) { combatEvents.push(`target:${d}`); },
+    pressAttack(a) { combatEvents.push(`atk:${a}`); },
+  };
+  const actionSystem = new InputActionSystem();
+  const input = new GamepadInput({
+    preferences: preferences(),
+    getGamepads: () => [currentPad],
+    actions: actionSystem,
+    getController: () => controller(),
+    isCombatActive: () => inCombat,
+    getCombatInput: () => combatInput,
+    onInteract: () => explorationActions.push("interact"),
+    onDialogueAdvance: () => explorationActions.push("dialogue"),
+    onOpenNotebook: () => explorationActions.push("notebook"),
+    onOpenInventory: () => explorationActions.push("inventory"),
+    onOpenMenu: () => explorationActions.push("menu"),
+  });
+
+  // Neutral readiness frames
+  input.update(0);
+  input.update(16);
+
+  // X (hand), A (leg), B (throw), Y (guard), LT (run), LB/RB (target), D-pad up
+  currentPad = pad({ axes: [0.5, -0.85, 0, 0], pressed: [2, 3, 4, 12], values: { 6: 0.9 } });
+  input.update(32);
+  assert.equal(combatInput.virtualGuard, true);
+  assert.equal(combatInput.virtualRun, true);
+  assert.ok(combatEvents.includes("atk:hand"));
+  assert.ok(combatEvents.includes("target:left"));
+  assert.ok(combatEvents.includes("dir:up"));
+  assert.deepEqual(explorationActions, []);
+  assert.ok(actionSystem.value("gamepad", "moveX") > 0);
+  assert.ok(actionSystem.value("gamepad", "moveY") > 0);
+
+  currentPad = pad({ pressed: [0, 1, 5, 13] });
+  input.update(48);
+  assert.ok(combatEvents.includes("atk:leg"));
+  assert.ok(combatEvents.includes("atk:throw"));
+  assert.ok(combatEvents.includes("target:right"));
+  assert.ok(combatEvents.includes("dir:down"));
+  assert.deepEqual(explorationActions, []);
+
+  // Leaving combat releases held virtual guard/run cleanly.
+  currentPad = pad({ pressed: [3], values: { 6: 0.9 } });
+  input.update(64);
+  assert.equal(combatInput.virtualGuard, true);
+  inCombat = false;
+  input.update(80);
+  assert.equal(combatInput.virtualGuard, false);
+  assert.equal(combatInput.virtualRun, false);
+  input.dispose();
+});
+
+test("virtual pointers like keyd are ignored and never trap selection over an Xbox controller", () => {
+  const keyd = {
+    id: "keyd virtual pointer",
+    index: 0,
+    connected: true,
+    mapping: "",
+    axes: [0, 0],
+    buttons: Array.from({ length: 8 }, () => ({ pressed: false, value: 0 })),
+  };
+  const xpad = {
+    id: "Microsoft X-Box 360 pad",
+    index: 1,
+    connected: true,
+    mapping: "",
+    axes: [0, 0, -1, 0, 0, -1, 0, 0],
+    buttons: Array.from({ length: 11 }, () => ({ pressed: false, value: 0 })),
+  };
+  assert.equal(isXboxControllerId(xpad.id), true);
+  assert.ok(gamepadSuitabilityScore(keyd) < 0);
+  assert.ok(gamepadSuitabilityScore(xpad) > 0);
+  assert.equal(selectPreferredGamepad([keyd]), null);
+  assert.equal(selectPreferredGamepad([keyd, xpad], keyd.id), xpad);
+});
+
+test("raw Linux xpad Xbox controllers normalize resting triggers, right stick, D-pad, View, and Menu", () => {
+  const rawXpad = ({ axes = [0, 0, -1, 0, 0, -1, 0, 0], pressed = [] } = {}) => ({
+    id: "Microsoft X-Box 360 pad",
+    index: 0,
+    connected: true,
+    mapping: "",
+    axes,
+    buttons: Array.from({ length: 11 }, (_, index) => ({
+      pressed: pressed.includes(index),
+      value: pressed.includes(index) ? 1 : 0,
+    })),
+  });
+  assert.equal(detectXboxRawLayout(rawXpad()), "xbox-linux-xpad");
+  // Resting -1.0 triggers must NOT look like active stick input.
+  assert.equal(gamepadHasActiveInput(rawXpad(), preferences().getState()), false);
+
+  let current = rawXpad();
+  const player = controller();
+  const actionSystem = new InputActionSystem();
+  const events = [];
+  const input = new GamepadInput({
+    preferences: preferences(),
+    getGamepads: () => [current],
+    actions: actionSystem,
+    getController: () => player,
+    onOpenMenu: () => events.push("menu"),
+    onToggleCombat: () => events.push("toggleCombat"),
+  });
+
+  // Neutral readiness must pass immediately even with -1.0 resting trigger axes.
+  input.update(0);
+  input.update(16);
+  assert.equal(input.inputReady, true);
+
+  // Pull LT (axes[2]=+1), move Right Stick right (axes[3]=0.8), press View (raw 6) & Menu (raw 7)
+  current = rawXpad({ axes: [0.5, -0.6, 1, 0.8, 0, -1, -1, 0], pressed: [6, 7] });
+  input.update(32);
+  const snapshot = actionSystem.snapshot(INPUT_CONTEXTS.EXPLORATION);
+  assert.ok(snapshot.value("moveX") > 0);
+  assert.ok(snapshot.value("moveY") > 0);
+  assert.equal(snapshot.held("run"), true);
+  assert.ok(player.orbits.at(-1)[0] > 0);
+  assert.deepEqual(events, ["toggleCombat", "menu"]);
+
+  // D-pad hat on axes[6]/axes[7] normalizes into standard buttons 12..15.
+  const norm = normalizeGamepad(rawXpad({ axes: [0, 0, -1, 0, 0, -1, -1, 1] }));
+  assert.equal(norm.buttons[14].pressed, true); // Left
+  assert.equal(norm.buttons[13].pressed, true); // Down
+  assert.equal(norm.buttons[12].pressed, false);
+  input.dispose();
+});
+
+test("raw Linux Bluetooth hid-generic Xbox Wireless controllers map face buttons, triggers, and Menu", () => {
+  const rawBt = {
+    id: "045e-0b13-Xbox Wireless Controller",
+    index: 0,
+    connected: true,
+    mapping: "",
+    axes: [0, 0, 0.6, -0.5, 1, -1, 0, -1],
+    buttons: Array.from({ length: 16 }, (_, index) => ({
+      pressed: [3, 4, 6, 11].includes(index), // X, Y, LB, Menu
+      value: [3, 4, 6, 11].includes(index) ? 1 : 0,
+    })),
+  };
+  assert.equal(detectXboxRawLayout(rawBt), "xbox-linux-bt-hid");
+  const norm = normalizeGamepad(rawBt);
+  assert.equal(norm.buttons[2].pressed, true);  // X
+  assert.equal(norm.buttons[3].pressed, true);  // Y
+  assert.equal(norm.buttons[4].pressed, true);  // LB
+  assert.equal(norm.buttons[6].pressed, false); // LT resting at -1
+  assert.equal(norm.buttons[7].pressed, true);  // RT pulled to +1
+  assert.equal(norm.buttons[9].pressed, true);  // Menu
+  assert.equal(norm.buttons[12].pressed, true); // D-pad Up
+  assert.equal(norm.axes[2], 0.6);
+  assert.equal(norm.axes[3], -0.5);
+});
+
+test("Xbox A or Menu continues past the Press Any Key intro prompt", () => {
+  let current = pad();
+  let introVisible = true;
+  let continued = 0;
+  const input = new GamepadInput({
+    preferences: preferences(),
+    getGamepads: () => [current],
+    isIntroPromptActive: () => introVisible,
+    onIntroContinue: () => {
+      continued += 1;
+      introVisible = false;
+    },
+  });
+  input.update(0);
+  input.update(16);
+  current = pad({ pressed: [0] });
+  input.update(32);
+  assert.equal(continued, 1);
+  input.dispose();
+});
+
+test("Excite QTE arcade cabinet maps Xbox A/B/D-pad/Start/View cleanly without leaking entry press", () => {
+  let current = pad();
+  let arcadeQteOpen = false;
+  const actions = [];
+  const exploration = [];
+  const input = new GamepadInput({
+    preferences: preferences(),
+    getGamepads: () => [current],
+    getController: () => controller(),
+    isPaused: () => arcadeQteOpen,
+    isArcadeQteActive: () => arcadeQteOpen,
+    onArcadeQteInput: (code) => actions.push(code),
+    onInteract: () => exploration.push("interact"),
+  });
+
+  // Neutral readiness frames
+  input.update(0);
+  input.update(16);
+
+  // Hold A to interact with the Excite QTE cabinet, then open Excite QTE while A is still held.
+  current = pad({ pressed: [0] });
+  input.update(32);
+  assert.deepEqual(exploration, ["interact"]);
+  arcadeQteOpen = true;
+  input.update(48); // Held A on entry must be suppressed
+  assert.deepEqual(actions, []);
+
+  // Release A, then press Start -> Down -> A -> B -> Left -> View (exit)
+  current = pad();
+  input.update(64);
+  for (const [t, state] of [
+    [80, { pressed: [9] }],
+    [96, {}],
+    [112, { pressed: [13] }],
+    [128, {}],
+    [144, { pressed: [0] }],
+    [160, {}],
+    [176, { pressed: [1] }],
+    [192, {}],
+    [208, { axes: [-0.9, 0, 0, 0] }],
+    [224, {}],
+    [240, { pressed: [8] }],
+  ]) {
+    current = pad(state);
+    input.update(t);
+  }
+  assert.deepEqual(actions, ["Start", "Down", "A", "B", "Left", "exit"]);
+
+  // Exiting Excite QTE while button 8/0 is held must not trigger exploration interact.
+  arcadeQteOpen = false;
+  current = pad({ pressed: [0] });
+  input.update(256);
+  assert.deepEqual(exploration, ["interact"]);
   input.dispose();
 });

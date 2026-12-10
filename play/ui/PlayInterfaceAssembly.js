@@ -51,12 +51,16 @@ export class PlayInterfaceAssembly {
     getArcadeGames,
     getForkliftMode,
     getPoolRuntime,
+    isCombatActive = () => false,
+    getCombatInput = () => null,
+    onToggleCombat = () => {},
     getStoryQtePresenter = () => null,
     onUnstuck = null,
     resetAudio,
     mobileUiQuery = window.matchMedia("(max-width: 850px)"),
   }) {
     this.getArcadeGames = getArcadeGames;
+    this.getStoryQtePresenter = getStoryQtePresenter;
     this.onUnstuck = onUnstuck;
     this.mobileUiQuery = mobileUiQuery;
     this.dom = queryPlayDom();
@@ -89,14 +93,24 @@ export class PlayInterfaceAssembly {
     this.gamepadInput = this.playInput.attachDevice(new GamepadInput({
       preferences: gamepadPreferences,
       actions: this.playInput.actions,
-      onActiveInput: device => this.playUi.setActiveControlHintDevice(device),
+      onActiveInput: device => this.setActiveInputDevice(device),
       getController,
       isForkliftMounted: () => getForkliftMode()?.driving === true,
       isPoolActive: () => getPoolRuntime()?.active === true,
+      isCombatActive,
+      getCombatInput,
+      isIntroPromptActive: () => Boolean(document.querySelector(".account-intro-prompt")),
+      onIntroContinue: () => window.dispatchEvent(new Event("new-yokosuka:gamepad-continue")),
+      onToggleCombat,
       isPaused: () => !getWorldReady() || Boolean(getArcadeGames()?.active),
       isMenuActive: () => this.playUi.menuIsActive(),
       isStoryQteActive: () => getStoryQtePresenter()?.storyQteActive === true,
       onStoryQteButton: (code, pressed) => getStoryQtePresenter()?.setStoryQteButton(code, pressed),
+      isArcadeQteActive: () => {
+        const arcade = getArcadeGames();
+        return Boolean(arcade?.active && arcade.game?.id === "qte");
+      },
+      onArcadeQteInput: action => getArcadeGames()?.handleGamepadInput?.(action),
       onMenuDirection: direction => this.playUi.moveMenuFocus(direction),
       onMenuAccept: () => document.activeElement?.click?.(),
       onMenuBack: () => this.closeTopMenu(),
@@ -127,12 +141,17 @@ export class PlayInterfaceAssembly {
     this.gamepadInput.start();
   }
 
+  setActiveInputDevice(device) {
+    this.playUi.setActiveControlHintDevice(device);
+    this.getStoryQtePresenter?.()?.setInputDevice?.(device);
+  }
+
   attachEngine(engine) {
     if (this.keyboardInput) return;
     this.keyboardInput = this.playInput.attachDevice(new BabylonInputDevice({
       engine,
       actions: this.playInput.actions,
-      onActiveInput: device => this.playUi.setActiveControlHintDevice(device),
+      onActiveInput: device => this.setActiveInputDevice(device),
     }));
   }
 

@@ -63,6 +63,9 @@ export function createScriptEventAssembly({
   animation,
   playerRuntime,
   getCharacter,
+  getMoveProficiency = () => ({}),
+  saveMoveProficiency = () => {},
+  getInputDevice = () => "keyboard",
   onCombatStateChanged,
   retargetCharacterMatrices,
   worldSounds,
@@ -84,6 +87,8 @@ export function createScriptEventAssembly({
   getController,
   getForklifts,
   getBinding,
+  playInput = null,
+  updateSecondaryMotion = null,
   cameraPresentation,
   acquireMovementLock,
   dom,
@@ -161,8 +166,21 @@ export function createScriptEventAssembly({
     instantiateAsset:createNativeCutsceneSceneObjectLoader({scene,loadAsset:path=>fetchAssetBuffer(runtimeAssetUrl(path),{signal})})});
   const combatRuntime=new StoryCombatRuntime({
     getCharacter,
+    getMoveProficiency,
+    saveMoveProficiency,
     scene, sounds: playerRuntime.combatSounds,
-    createCombatActors: (records, signal) => playerRuntime.combat.prepareStoryActors(records, playerRuntime.motionLibrary, signal),
+    updateSecondaryMotion: updateSecondaryMotion
+      || ((renderRoot, dt) => playerRuntime.characterRuntime?.updateSecondaryMotion?.(renderRoot, dt)),
+    getMovementInput: () => {
+      const actions = playInput?.actions;
+      if (!actions) return null;
+      return {
+        x: actions.value("gamepad", "moveX"),
+        y: actions.value("gamepad", "moveY"),
+        run: actions.value("gamepad", "run") > 0.5,
+      };
+    },
+    createCombatActors: (records, signal, options) => playerRuntime.combat.prepareStoryActors(records, playerRuntime.motionLibrary, signal, options),
     onStateChanged: onCombatStateChanged,
     onViewChanged: view => dialoguePresenter.showCombat(view),
     actors:createNativeAseqBabylonActors({getPlayerModel,syncPlayerTransform,scheduledActors,motionRuntime,
@@ -288,6 +306,7 @@ export function createScriptEventAssembly({
       const qteSounds = new QteSounds();
       return (cue) => qteSounds.play(cue);
     })(),
+    getInputDevice,
     onCombatAction:action=>combatRuntime.action(action),
     onCombatGuard:guard=>combatRuntime.setGuard(guard),
     onNavigationUse:()=>navigationRuntime.use(),

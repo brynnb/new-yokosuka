@@ -1,8 +1,29 @@
+const CONTACT_RENDER_KEYS = Object.freeze({
+  hand: Object.freeze([-66, -65, 11, 6]),
+  leg: Object.freeze([23, 18, 24, 19]),
+  guard: Object.freeze([-66, -65, 10, 5]),
+  body: Object.freeze([1, -67]),
+});
+
+function transformLocalPointByMatrix(point, matrix) {
+  const m = matrix?.m;
+  if (!m || m.length < 16) return null;
+  const x = point[0] * m[0] + point[1] * m[4] + point[2] * m[8] + m[12];
+  const y = point[0] * m[1] + point[1] * m[5] + point[2] * m[9] + m[13];
+  const z = point[0] * m[2] + point[1] * m[6] + point[2] * m[10] + m[14];
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+    return null;
+  }
+  return { x, y, z };
+}
+
 export function createCombatActorAdapter({
   root,
   animation,
   playerRoot,
   getController,
+  getModel = null,
+  resolveMove = null,
   setEnabled = () => {},
   targetHeight = 0,
   yawOffset = 0,
@@ -22,16 +43,81 @@ export function createCombatActorAdapter({
     controller.collider.position.x = root.position.x;
     controller.collider.position.z = root.position.z;
   };
+  const moveBy = (dx, dz) => {
+    const start = root.position;
+    const controller = getController?.();
+    const resolved = resolveMove
+      ? resolveMove(start, dx, dz)
+      : (controller?.resolveHorizontalMove
+        ? controller.resolveHorizontalMove(start, dx, dz)
+        : null);
+    if (resolved) {
+      root.position.x = resolved.x;
+      root.position.z = resolved.z;
+      syncCollider();
+      return resolved;
+    }
+    root.position.x += dx;
+    root.position.z += dz;
+    syncCollider();
+    return {
+      x: root.position.x,
+      z: root.position.z,
+      hitWall: false,
+      wallNormalX: 0,
+      wallNormalZ: 0,
+    };
+  };
   const releaseOneShot = (blendSeconds = 0.15) => animation.releaseOneShot(
     "combatStance",
     { blendSeconds },
   );
+  const contactPointFor = ({ role = "body", moveCategory = "hand", towardPosition = null } = {}) => {
+    const model = getModel?.();
+    const routes = model?.latestRetargetedRoutes;
+    if (!routes?.get) return null;
+    const contentRoot = (
+      model.loader?.characterContentRoot?.(model.renderRoot)
+      || model.renderRoot
+      || root
+    );
+    const worldMatrix = contentRoot?.computeWorldMatrix?.(true);
+    if (!worldMatrix) return null;
+    const keys = role === "attack"
+      ? (moveCategory === "leg" ? CONTACT_RENDER_KEYS.leg : CONTACT_RENDER_KEYS.hand)
+      : role === "guard"
+        ? CONTACT_RENDER_KEYS.guard
+        : CONTACT_RENDER_KEYS.body;
+    let best = null;
+    let bestDistanceSq = Number.POSITIVE_INFINITY;
+    for (const key of keys) {
+      const routed = routes.get(key);
+      if (!routed || routed.length < 16) continue;
+      const worldPoint = transformLocalPointByMatrix(
+        [routed[12], routed[13], routed[14]],
+        worldMatrix,
+      );
+      if (!worldPoint) continue;
+      if (!towardPosition || !Number.isFinite(towardPosition.x)) return worldPoint;
+      const dx = worldPoint.x - towardPosition.x;
+      const dy = Number.isFinite(towardPosition.y) ? worldPoint.y - towardPosition.y : 0;
+      const dz = worldPoint.z - towardPosition.z;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (distSq < bestDistanceSq) {
+        bestDistanceSq = distSq;
+        best = worldPoint;
+      }
+    }
+    return best;
+  };
   return {
     position,
+    targetHeight,
     targetPosition() {
       const p = position();
       return { x: p.x, y: p.y + targetHeight, z: p.z };
     },
+    contactPointFor,
     yaw,
     setYaw: (value) => { root.rotation.y = value + yawOffset; },
     keepDistanceFrom(other, minimumDistance) {
@@ -48,9 +134,8 @@ export function createCombatActorAdapter({
         deltaX /= distance;
         deltaZ /= distance;
       }
-      root.position.x = target.x + deltaX * minimumDistance;
-      root.position.z = target.z + deltaZ * minimumDistance;
-      syncCollider();
+      const push = minimumDistance - distance;
+      moveBy(deltaX * push, deltaZ * push);
       return true;
     },
     alignPairedTo(other, { distance } = {}) {
@@ -138,11 +223,19 @@ export function createCombatActorAdapter({
       );
       root.rotation.y = yaw - Math.PI / 2 + yawOffset;
     },
+    moveBy,
     moveFacing(distance) {
-      root.position.x += Math.sin(yaw()) * distance;
-      root.position.z += Math.cos(yaw()) * distance;
+      return moveBy(Math.sin(yaw()) * distance, Math.cos(yaw()) * distance);
+    },
+    strafe(distance) {
+      const angle = yaw();
+      return moveBy(Math.cos(angle) * distance, -Math.sin(angle) * distance);
     },
     playMove: (moveId, options) => animation.playCombatMove(moveId, options),
+    playEvade: (evadeId, options) => animation.playCombatEvade?.(evadeId, options)
+      ?? animation.playCombatMove(evadeId, options),
+    playThrowEscape: (moveId, role, options) => animation.playCombatThrowEscape?.(moveId, role, options)
+      ?? animation.playCombatReaction(role === "attacker" ? "throwEscapeAttacker" : "throwEscape", options),
     playStringStage: (stageId, options) => (
       animation.playCombatStringStage(stageId, options)
     ),

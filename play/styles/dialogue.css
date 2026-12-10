@@ -350,6 +350,12 @@
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.65);
 }
 
+.dialogue-overlay[data-presentation="qte"][data-qte-input-device="gamepad"] .qte-key-cue[data-qte-kind="action"] {
+  padding: 0;
+  font-size: 46px;
+  letter-spacing: 0;
+}
+
 /* Bold pulsing directional arrows (Dreamcast D-pad directional cues) */
 .dialogue-overlay[data-presentation="qte"] .qte-key-cue[data-qte-kind="direction"] {
   min-width: 112px;
@@ -467,8 +473,26 @@
 .dialogue-option[hidden] { display: none !important; }
 
 /* Keep the shared dialogue panel compact while it acts as combat controls. */
+.dialogue-overlay[data-presentation="combat"] {
+  pointer-events: none;
+  cursor: default;
+}
+
 .dialogue-overlay[data-presentation="combat"] .dialogue-panel {
+  pointer-events: auto;
   padding: 10px 14px;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .dialogue-overlay[data-presentation="combat"] {
+    padding-left: 144px;
+    justify-items: end;
+    box-sizing: border-box;
+  }
+
+  .dialogue-overlay[data-presentation="combat"] .dialogue-panel {
+    max-width: 100%;
+  }
 }
 
 .dialogue-overlay[data-presentation="combat"] .dialogue-options:not([hidden]) {

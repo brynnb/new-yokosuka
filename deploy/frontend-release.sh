@@ -79,6 +79,9 @@ stage_release() {
     "$app_dir/assets/MOTION.BIN" \
     "$app_dir/assets/M_FGT1.BIN" \
     "$staging_dir/motion/"
+  if [[ -f "$app_dir/assets/M_FGT4.BIN" ]]; then
+    cp "$app_dir/assets/M_FGT4.BIN" "$staging_dir/motion/"
+  fi
   mv "$staging_dir" "$release_dir"
   trap - EXIT
 }

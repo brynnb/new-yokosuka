@@ -27,6 +27,8 @@ import {
 import { connectedGamepads } from "../../input/GamepadDiscovery.js";
 import {
   STANDARD_GAMEPAD_CONTROLS,
+  detectXboxRawLayout,
+  gamepadSuitabilityScore,
   selectPreferredGamepad,
 } from "../../input/GamepadInput.js";
 import {
@@ -205,10 +207,10 @@ export function GamepadSettings() {
     };
   }, []);
   useEffect(() => {
-    if (!state.selectedGamepadId && gamepad?.id) {
+    if (!state.selectedGamepadId && gamepad?.id && gamepadSuitabilityScore(gamepad) >= 0) {
       gamepadPreferences.setSelectedGamepadId(gamepad.id);
     }
-  }, [gamepad?.id, state.selectedGamepadId]);
+  }, [gamepad, gamepad?.id, state.selectedGamepadId]);
 
   return (
     <Grid gap="5">
@@ -235,11 +237,15 @@ export function GamepadSettings() {
               style={{ minWidth: "16rem", maxWidth: "24rem" }}
             />
             <Select.Content className="settings-menu-select-content" position="popper">
-              {gamepads.map((option) => (
-                <Select.Item value={option.id} key={option.id}>
-                  {option.id} ({option.mapping || "raw"})
-                </Select.Item>
-              ))}
+              {gamepads.map((option) => {
+                const mappingLabel = option.mapping
+                  || (detectXboxRawLayout(option) ? "Xbox layout" : "raw");
+                return (
+                  <Select.Item value={option.id} key={option.id}>
+                    {option.id} ({mappingLabel})
+                  </Select.Item>
+                );
+              })}
             </Select.Content>
           </Select.Root>
           </SettingsRow>
@@ -286,12 +292,12 @@ export function GamepadSettings() {
       {Object.entries(STANDARD_GAMEPAD_CONTROLS).map(([mode, controls]) => (
         <Grid gap="2" key={mode}>
           <Heading as="h3" size="2">
-            {{ onFoot: "On Foot", forklift: "Forklift", pool: "Pool" }[mode]}
+            {{ onFoot: "On Foot", forklift: "Forklift", pool: "Pool", combat: "Combat" }[mode]}
           </Heading>
           <Grid columns={{ initial: "1", sm: "2" }} gap="2">
             {controls.map(([control, action]) => (
               <SettingsRow key={control} label={control}
-                description={`${action} using ${control} in ${{ onFoot: 'on-foot', forklift: 'forklift', pool: 'pool' }[mode]} mode. These are the standard controller bindings.`}>
+                description={`${action} using ${control} in ${{ onFoot: 'on-foot', forklift: 'forklift', pool: 'pool', combat: 'combat' }[mode]} mode. These are the standard controller bindings.`}>
                 <Flex justify="between" gap="3">
                   <Text size="1" weight="bold">{control}</Text>
                   <Text size="1" color="gray" align="right">{action}</Text>

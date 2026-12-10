@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { AnimationStateMachine } from "../play/characters/AnimationStateMachine.js";
+import { PLAYER_COMBAT_CONFIG } from "../play/characters/PlayerMotionLibrary.js";
 import { MotnLoader } from "../src/MotnLoader.js";
 import { evaluateRyoMotnFrame } from "../src/RyoMotnRuntime.js";
 import {
@@ -133,7 +134,8 @@ test("all Ryo, expert, and throw-victim clips decode into finite poses", () => {
         stage.animation,
         stage.victimAnimation,
       ]),
-      "YKI_AKI_DOWN_SID_L_LP",
+      PLAYER_COMBAT_CONFIG.guard,
+      ...Object.values(PLAYER_COMBAT_CONFIG.reactions),
     ].filter(Boolean),
   );
   const motion = MotnLoader.parse(arrayBufferForFile(motionPath), {

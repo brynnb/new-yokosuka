@@ -466,7 +466,7 @@
 }
 
 .ny-character-journey-kicker::after {
-  content: "Continue";
+  content: attr(data-badge);
   padding: 2px 8px;
   background: #622f27;
   color: var(--ny-char-ivory);
@@ -482,6 +482,13 @@
   line-height: 1.15;
   letter-spacing: 0.03em;
   color: var(--ny-char-ink);
+}
+
+.ny-character-journey-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #622f27;
 }
 
 .ny-character-launch {

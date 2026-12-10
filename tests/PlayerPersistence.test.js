@@ -148,3 +148,30 @@ test("all forklift tuning controls survive a local-storage round trip", () => {
   assert.equal(persistence.saveForkliftTuning(values), true);
   assert.deepEqual(persistence.readForkliftTuning({}), values);
 });
+
+test("combat move proficiency persists per character scope and clamps out-of-range values", () => {
+  const storage = memoryStorage();
+  const persistence = new PlayerPersistence({ storage });
+  assert.deepEqual(persistence.readMoveProficiency("char:1"), {});
+  assert.equal(
+    persistence.saveMoveProficiency("char:1", {
+      tigerKnuckle: 42,
+      crescentKick: 150,
+      badMove: -5,
+      nanMove: Number.NaN,
+    }),
+    true,
+  );
+  assert.equal(
+    persistence.saveMoveProficiency("char:2", { tigerKnuckle: 12 }),
+    true,
+  );
+  const reloaded = new PlayerPersistence({ storage });
+  assert.deepEqual(reloaded.readMoveProficiency("char:1"), {
+    tigerKnuckle: 42,
+    crescentKick: 100,
+  });
+  assert.deepEqual(reloaded.readMoveProficiency("char:2"), {
+    tigerKnuckle: 12,
+  });
+});
