@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  chmodSync,
   mkdirSync,
   existsSync,
   mkdtempSync,
@@ -117,11 +118,27 @@ test("frontend releases stage, switch, roll back, and retain three builds", () =
     assert.equal(existsSync(join(appDirectory, "dist/motion/M_FGT4.BIN")), false);
 
     writeFileSync(join(assetsDirectory, "M_FGT4.BIN"), "chai motion");
-    run("stage", "five");
+    const restrictedFile = join(testRoot, "restricted.png");
+    writeFileSync(restrictedFile, "png");
+    chmodSync(restrictedFile, 0o600);
+    const restrictedArchive = execFileSync("tar", ["czf", "-", "restricted.png"], {
+      cwd: testRoot,
+    });
+    const stageFive = spawnSync(
+      releaseScript,
+      ["stage", appDirectory, "five"],
+      { input: restrictedArchive, encoding: "utf8" },
+    );
+    assert.equal(stageFive.status, 0, stageFive.stderr);
     run("activate", "five");
     assert.equal(
       readFileSync(join(appDirectory, "dist/motion/M_FGT4.BIN"), "utf8"),
       "chai motion",
+    );
+    assert.equal(
+      statSync(join(appDirectory, "dist/restricted.png")).mode & 0o004,
+      0o004,
+      "staged files must be world-readable for the web server",
     );
   } finally {
     rmSync(testRoot, { recursive: true, force: true });

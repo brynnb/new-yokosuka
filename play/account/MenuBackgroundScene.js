@@ -640,7 +640,7 @@ export class MenuBackgroundScene {
     this.scene.activeCamera = this.camera;
 
     this.starTexture = new BABYLON.Texture(
-      UE_SKY_TEXTURES.stars,
+      `${UE_SKY_TEXTURES.stars}?v=2`,
       this.scene,
       false,
       false,

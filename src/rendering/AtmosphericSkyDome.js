@@ -1171,7 +1171,7 @@ function getSceneSkyTextures(scene) {
     cloudErosion3D.metadata = { preserveSampling: true, volumeLoaded: true };
   }
 
-  const stars = new BABYLON.Texture(UE_SKY_TEXTURES.stars, scene, false, true);
+  const stars = new BABYLON.Texture(`${UE_SKY_TEXTURES.stars}?v=2`, scene, false, true);
   stars.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
   stars.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
 

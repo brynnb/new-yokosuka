@@ -82,6 +82,9 @@ stage_release() {
   if [[ -f "$app_dir/assets/M_FGT4.BIN" ]]; then
     cp "$app_dir/assets/M_FGT4.BIN" "$staging_dir/motion/"
   fi
+  # Normalize read/traverse permissions so unprivileged web servers (e.g. caddy)
+  # can serve every staged file even when built from a restrictive local umask.
+  chmod -R a+rX "$staging_dir"
   mv "$staging_dir" "$release_dir"
   trap - EXIT
 }
