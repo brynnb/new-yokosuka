@@ -34,6 +34,7 @@ export class PlayDebugAssembly {
     applyScriptScenario,
     resetScriptScenario,
     getCutsceneDirector,
+    viteReloadGuard = null,
   }) {
     this.dom = dom;
     this.light = new LightDebugger({
@@ -141,6 +142,7 @@ export class PlayDebugAssembly {
       onResetScriptScenario: resetScriptScenario,
       onCutscenePauseToggle: () => getCutsceneDirector()?.togglePaused() || false,
       onCutsceneSkip: seconds => getCutsceneDirector()?.seekBySeconds(seconds) || false,
+      viteReloadGuard,
     });
   }
 

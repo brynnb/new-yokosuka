@@ -27,6 +27,7 @@ export class ForkliftNetworkRuntime {
     quaternionFromNetworkState,
     exitLocalForklift,
     onLocalOwnershipLost = () => {},
+    isLightyearPhysicsActive = () => false,
   }) {
     this.fleetRuntime = fleetRuntime;
     this.fleet = fleetRuntime.entries;
@@ -42,6 +43,7 @@ export class ForkliftNetworkRuntime {
     this.quaternionFromNetworkState = quaternionFromNetworkState;
     this.exitLocalForklift = exitLocalForklift;
     this.onLocalOwnershipLost = onLocalOwnershipLost;
+    this.isLightyearPhysicsActive = isLightyearPhysicsActive;
   }
 
   occupiedIds() {
@@ -204,15 +206,33 @@ export class ForkliftNetworkRuntime {
       BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, Math.PI),
     );
     entry.yaw = target.yaw;
-    const euler = target.orientation.toEulerAngles();
-    const tippedForward = Math.abs(euler.x) > 1;
-    const tippedSideways = Math.abs(euler.z) > 1.2;
+    const matrix = BABYLON.Matrix.FromQuaternionToRef(
+      target.orientation,
+      BABYLON.Matrix.Identity(),
+    );
+    const forward = BABYLON.Vector3.TransformNormal(
+      BABYLON.Axis.Z,
+      matrix,
+    ).normalize();
+    const right = BABYLON.Vector3.TransformNormal(
+      BABYLON.Axis.X,
+      matrix,
+    ).normalize();
+    const up = BABYLON.Vector3.TransformNormal(
+      BABYLON.Axis.Y,
+      matrix,
+    ).normalize();
+    const pitch = Math.atan2(-forward.y, Math.hypot(forward.x, forward.z));
+    const roll = Math.atan2(right.y, up.y);
+    const tipped = up.y < 0.58;
     entry.chassisState = createForkliftChassisState({
-      pitch: euler.x,
-      roll: euler.z,
-      tipped: tippedForward || tippedSideways,
-      tippingDirection: tippedSideways ? Math.sign(euler.z) : 0,
-      pitchTippingDirection: tippedForward ? Math.sign(euler.x) : 0,
+      pitch,
+      roll,
+      tipped,
+      tippingDirection: tipped ? Math.sign(roll || 1) : 0,
+      pitchTippingDirection: tipped && Math.abs(pitch) > Math.abs(roll)
+        ? Math.sign(pitch || 1)
+        : 0,
     });
     entry.state = createForkliftState(target.state);
     entry.physicsLinearVelocity.copyFrom(target.linearVelocity);
@@ -258,7 +278,7 @@ export class ForkliftNetworkRuntime {
       entry.root.setEnabled(state.ownerId === selfId);
       return;
     }
-    if (firstNetworkPose || ownershipChanged || !entry.root.isEnabled()) {
+    if (!entry.righting && (firstNetworkPose || ownershipChanged || !entry.root.isEnabled())) {
       this.snapToTarget(entry, target);
     }
     entry.root.setEnabled(true);
@@ -290,6 +310,7 @@ export class ForkliftNetworkRuntime {
   }
 
   simulate(deltaSeconds) {
+    if (this.isLightyearPhysicsActive()) return;
     for (const entry of this.fleet.values()) {
       if (entry.fadeRemaining > 0 || entry.righting) continue;
       this.#updateCoasting(entry, deltaSeconds);
@@ -297,9 +318,11 @@ export class ForkliftNetworkRuntime {
   }
 
   updatePresentation(deltaSeconds) {
+    const lightyearActive = this.isLightyearPhysicsActive();
     for (const entry of this.fleet.values()) {
       if (this.#updateFade(entry, deltaSeconds)) continue;
       if (this.#updateRighting(entry, deltaSeconds)) continue;
+      if (lightyearActive) continue;
       this.#interpolateNetworkTarget(entry, deltaSeconds);
     }
   }

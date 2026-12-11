@@ -3,6 +3,15 @@ import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";
 import { ForkliftCargoPhysics } from "../../src/ForkliftCargoPhysics.js";
 import { Mt5Loader } from "../../src/Mt5Loader.js";
 import {
+  decodeBinaryTerrainTrimesh,
+} from "../../src/physics/BinaryTerrainTrimesh.js";
+import {
+  buildNativeCollisionWallTrimesh,
+} from "../../src/physics/NativeWorldCollisionGeometry.js";
+import {
+  parseNativeCollisionResponse,
+} from "../world/NativeWorldCollision.js";
+import {
   FORKLIFT_CRATE_MODEL,
   FORKLIFT_CRATE_SCALE,
   FORKLIFT_PLAYGROUND_CARGO_SPAWN,
@@ -10,6 +19,41 @@ import {
 import {
   configureMt5TexturePack,
 } from "../assets/configureMt5TexturePack.js";
+
+const LIGHTYEAR_PHYSICS_WORLDS = new Set(["ma00", "mfsy", "ma00race"]);
+
+async function loadWallTrimeshForWorld(world) {
+  const area = String(world?.collisionArea || world?.nativeArea || "").toUpperCase();
+  if (!area || typeof fetch !== "function") return null;
+  try {
+    const response = await fetch(`/data/native-collisions/${area}.json`);
+    const definition = await parseNativeCollisionResponse(response, area);
+    if (!definition) return null;
+    return buildNativeCollisionWallTrimesh(definition, {
+      fieldId: world?.nativeCollisionField || definition.defaultField || "0000",
+      disc: world?.collisionDisc ?? null,
+    });
+  } catch (error) {
+    console.warn(`[Lightyear] Could not load collision walls for ${area}:`, error);
+    return null;
+  }
+}
+
+async function loadTerrainTrimeshForWorld(world) {
+  const area = String(world?.collisionArea || world?.nativeArea || "").toUpperCase();
+  if (!area || typeof fetch !== "function") return null;
+  try {
+    const response = await fetch(`/data/forklift-terrain/${area}.bin`);
+    if (!response.ok) return null;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("text/html")) return null;
+    const buffer = await response.arrayBuffer();
+    return decodeBinaryTerrainTrimesh(buffer);
+  } catch (error) {
+    console.warn(`[Lightyear] Could not load terrain trimesh for ${area}:`, error);
+    return null;
+  }
+}
 
 export class ForkliftCargoRuntime {
   constructor({
@@ -179,6 +223,29 @@ export class ForkliftCargoRuntime {
       (mesh) => mesh.isEnabled() && mesh.metadata?.terrain === true,
     );
     const groundY = terrainHit?.pickedPoint?.y ?? cargoSpawn.y;
+    if (LIGHTYEAR_PHYSICS_WORLDS.has(world.id)) {
+      const [{ LightyearForkliftPhysics }, terrainTrimesh, wallTrimesh] = await Promise.all([
+        import("../../src/LightyearForkliftPhysics.js"),
+        loadTerrainTrimeshForWorld(world),
+        loadWallTrimeshForWorld(world),
+      ]);
+      this.physics = await LightyearForkliftPhysics.create(this.scene, {
+        worldId: world.id,
+        // Match the server Rapier worker's exact harbor concrete groundY = 0
+        // and real 3D terrain trimesh so client prediction and server authority
+        // share identical dock edges, railings, boats, and water drops.
+        groundY: 0,
+        terrainTrimesh,
+        wallTrimesh,
+        getMultiplayerClient: this.getMultiplayerClient,
+        localPlayerId: () => (
+          this.getMultiplayerClient()?.identity?.id || null
+        ),
+        pickWithRay: this.pickWithRay,
+      });
+      if (world.cargoEnabled === false) return;
+      return;
+    }
     this.physics = await ForkliftCargoPhysics.create(this.scene, {
       groundY,
       pickWithRay: this.pickWithRay,

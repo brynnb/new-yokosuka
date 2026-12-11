@@ -147,6 +147,19 @@ function contentTypeFor(pathname) {
   return "application/octet-stream";
 }
 
+function pipeFileToResponse(response, sourcePath, options = undefined) {
+  const stream = createReadStream(sourcePath, options);
+  const cleanup = () => {
+    if (!stream.destroyed) stream.destroy();
+  };
+  response.once("close", cleanup);
+  stream.once("error", () => {
+    cleanup();
+    if (!response.writableEnded) response.end();
+  });
+  stream.pipe(response);
+}
+
 function serveFile(request, response, sourcePath) {
   const size = statSync(sourcePath).size;
   response.setHeader("Content-Type", contentTypeFor(sourcePath));
@@ -178,7 +191,7 @@ function serveFile(request, response, sourcePath) {
         response.end();
         return;
       }
-      createReadStream(sourcePath, { start, end }).pipe(response);
+      pipeFileToResponse(response, sourcePath, { start, end });
       return;
     }
   }
@@ -188,7 +201,7 @@ function serveFile(request, response, sourcePath) {
     response.end();
     return;
   }
-  createReadStream(sourcePath).pipe(response);
+  pipeFileToResponse(response, sourcePath);
 }
 
 const canonicalDirectoryPages = new Set([
@@ -273,7 +286,7 @@ function serveMotionAssets(server) {
       response.end();
       return;
     }
-    createReadStream(sourcePath).pipe(response);
+    pipeFileToResponse(response, sourcePath);
   });
 }
 

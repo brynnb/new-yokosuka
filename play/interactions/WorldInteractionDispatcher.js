@@ -282,8 +282,14 @@ export class WorldInteractionDispatcher {
     }
     if (targets.parkedForklift) {
       const position = targets.parkedForklift.root.getAbsolutePosition();
-      if (horizontalDistance(actorPosition, position)
-        <= FORKLIFT_INTERACTION_DISTANCE
+      const distance = horizontalDistance(actorPosition, position);
+      const needsRighting = Boolean(
+        this.forklift.mode.needsRighting?.(targets.parkedForklift),
+      );
+      const maxDistance = needsRighting
+        ? Math.max(FORKLIFT_INTERACTION_DISTANCE, 5)
+        : FORKLIFT_INTERACTION_DISTANCE;
+      if (distance <= maxDistance
         && this.forklift.network.availableForLocalEntry(targets.parkedForklift)
         && !this.forklift.mode.rightParked(targets.parkedForklift)) {
         this.forklift.mode.enter(targets.parkedForklift);

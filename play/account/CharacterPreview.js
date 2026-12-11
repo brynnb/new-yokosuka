@@ -1,5 +1,6 @@
 import { runtimeAssetUrl } from "../../src/RuntimeAssets.js";
 import * as BABYLON from "../../src/rendering/babylonCore.js";
+import { releaseBabylonEngine } from "../../src/rendering/WebGLTeardown.js";
 import { MotnLoader } from "../../src/MotnLoader.js";
 import {
   RYO_YK_RENDER_MATRIX_ROUTES,
@@ -249,8 +250,7 @@ export class CharacterPreview {
     this.resizeObserver.disconnect();
     this.previewModel = null;
     this.root?.dispose(false, true);
-    this.scene.dispose();
-    this.engine.dispose();
+    releaseBabylonEngine(this.engine, this.scene);
     this.host = null;
   }
 

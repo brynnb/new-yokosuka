@@ -194,6 +194,40 @@ export class RemotePlayerManager {
     }
   }
 
+  applyVehiclePoseOverride(vehicleId, pose) {
+    if (!vehicleId || !pose?.position || !pose?.orientation) return false;
+    for (const player of this.players.values()) {
+      if (player.state?.vehicleId !== vehicleId || !player.avatar) continue;
+      player.avatar.root.position.copyFrom(pose.position);
+      if (Number.isFinite(pose.yaw)) {
+        player.avatar.root.rotation.y = pose.yaw;
+      }
+      player.avatar.syncState({
+        ...player.state,
+        yaw: Number.isFinite(pose.yaw) ? pose.yaw : player.state.yaw,
+        vehicleLift: Number.isFinite(pose.forkLift)
+          ? pose.forkLift
+          : player.state.vehicleLift,
+        vehicleSteering: Number.isFinite(pose.steeringAngle)
+          ? pose.steeringAngle
+          : player.state.vehicleSteering,
+        vehicleWheelRoll: Number.isFinite(pose.wheelRoll)
+          ? pose.wheelRoll
+          : player.state.vehicleWheelRoll,
+        vehicleQx: pose.orientation.x,
+        vehicleQy: pose.orientation.y,
+        vehicleQz: pose.orientation.z,
+        vehicleQw: pose.orientation.w,
+      });
+      player.nameTag?.setPosition(
+        player.avatar.root.position,
+        player.nameTagHeight,
+      );
+      return true;
+    }
+    return false;
+  }
+
   occupiedVehiclePoses() {
     const poses = [];
     for (const player of this.players.values()) {

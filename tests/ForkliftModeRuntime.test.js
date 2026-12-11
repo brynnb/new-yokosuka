@@ -49,6 +49,7 @@ function createHarness() {
   const spawned = [];
   const sentUpdates = [];
   const applied = [];
+  const teleported = [];
   const race = {
     session: { status: "inactive" },
     starts: 0,
@@ -106,6 +107,7 @@ function createHarness() {
         dynamicForkliftPose: () => physicsPose,
         hasDynamicForklift: () => false,
         deactivateDynamicForklift: () => physicsPose,
+        teleportForklift: (id, target) => teleported.push({ id, target }),
       },
     }),
     getActiveId: () => "local-forklift",
@@ -149,6 +151,7 @@ function createHarness() {
     setPhysicsPose: value => { physicsPose = value; },
     sentUpdates,
     spawned,
+    teleported,
     startSpawn,
   };
 }
@@ -191,6 +194,93 @@ test("parked forklift righting is owned by forklift mode", () => {
   assert.equal(entry.righting.targetState.lift, 0);
   assert.equal(entry.righting.targetPosition.y, 0.525);
   assert.equal(harness.sentUpdates.at(-1).righting, true);
+  assert.equal(harness.teleported.length, 1);
+  assert.equal(harness.teleported[0].id, "rolled");
+  assert.equal(harness.teleported[0].target.forkLift, 0);
+
+  // Even if chassisState was stale/untipped, a tilted root quaternion still triggers righting.
+  const staleEntry = {
+    id: "rolled-stale",
+    yaw: 0,
+    state: { speed: 0, steeringAngle: 0, lift: 0, wheelRoll: 0 },
+    chassisState: { tipped: false, pitch: 0, roll: 0, tippingDirection: 0 },
+    coasting: false,
+    righting: null,
+    root: {
+      position: new BABYLON.Vector3(2, 0.65, 3),
+      rotationQuaternion: BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Z, Math.PI / 2),
+      getAbsolutePosition() { return this.position.clone(); },
+    },
+    rig: {
+      chassisBounds: { minimum: { y: 0 } },
+      groundLiftForPose: () => 0.65,
+    },
+  };
+  assert.equal(harness.runtime.needsRighting(staleEntry), true);
+  assert.equal(harness.runtime.rightParked(staleEntry), true);
+
+  // Normal slight suspension tilt on an upright parked forklift must not trigger righting.
+  const settledEntry = {
+    id: "settled-upright",
+    yaw: 0,
+    state: { speed: 0, steeringAngle: 0, lift: 0, wheelRoll: 0 },
+    chassisState: {
+      tipped: false,
+      pitch: 0.08,
+      roll: -0.06,
+      tippingDirection: 0,
+      pitchTippingDirection: 0,
+    },
+    coasting: false,
+    righting: null,
+    root: {
+      position: new BABYLON.Vector3(2, 0, 3),
+      rotationQuaternion: BABYLON.Quaternion.RotationYawPitchRoll(0, 0.08, -0.06),
+      getAbsolutePosition() { return this.position.clone(); },
+    },
+    rig: {
+      chassisBounds: { minimum: { y: 0 } },
+      groundLiftForPose: () => 0,
+    },
+  };
+  assert.equal(harness.runtime.needsRighting(settledEntry), false);
+
+  // Under Lightyear physics, a raycast hitting seabed below groundY=0 must clamp
+  // to the static physics floor plane instead of dropping the forklift into freefall.
+  const origPick = harness.runtime.pickWorldWithRay;
+  const origCargo = harness.runtime.getCargo;
+  harness.runtime.pickWorldWithRay = () => ({
+    pickedPoint: new BABYLON.Vector3(-16, -3.43, 32),
+  });
+  harness.runtime.getCargo = () => ({
+    physics: {
+      isLightyearPhysics: true,
+      groundY: 0,
+      teleportForklift: (id, target) => harness.teleported.push({ id, target }),
+    },
+  });
+  const overWaterEntry = {
+    id: "over-water",
+    yaw: 0,
+    state: { speed: 0, steeringAngle: 0, lift: 0, wheelRoll: 0 },
+    chassisState: { tipped: true, pitch: 0, roll: Math.PI / 2 },
+    coasting: false,
+    righting: null,
+    root: {
+      position: new BABYLON.Vector3(-16, 0.63, 32),
+      rotationQuaternion: BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Z, Math.PI / 2),
+      getAbsolutePosition() { return this.position.clone(); },
+    },
+    rig: {
+      chassisBounds: { minimum: { y: 0 } },
+      groundLiftForPose: () => 0.63,
+    },
+  };
+  assert.equal(harness.runtime.rightParked(overWaterEntry), true);
+  assert.equal(overWaterEntry.righting.targetPosition.y, 0.025);
+  assert.equal(harness.teleported.at(-1).target.position.y, 0.025);
+  harness.runtime.pickWorldWithRay = origPick;
+  harness.runtime.getCargo = origCargo;
 });
 
 test("forklift mode owns fixed-step physics snapshots and presentation", () => {

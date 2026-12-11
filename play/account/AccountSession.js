@@ -2,7 +2,11 @@ import { AccountConnectionStatus } from "./AccountConnectionStatus.js";
 import { setAccountMenuVisible } from "./AccountMenuPresentation.js";
 import { updateGameUi } from "../ui/react/gameUiStore.js";
 import { setJournalCharacter } from "../ui/react/journalStore.js";
-import { consumeModeResume } from "./PlayModeSession.js";
+import {
+  consumeModeResume,
+  consumeReturnToCharacterSelect,
+  markReturnToCharacterSelect,
+} from "./PlayModeSession.js";
 
 const GUEST_TOKEN_KEY = "new-yokosuka.guest-token.v1";
 
@@ -74,11 +78,13 @@ export class AccountSession {
     request = api,
     flow = null,
     openSettings = () => {},
+    beforeReload = () => {},
     connectionStatus = new AccountConnectionStatus(),
   } = {}) {
     this.request = request;
     this.flow = flow;
     this.openSettings = openSettings;
+    this.beforeReload = beforeReload;
     this.connectionStatus = connectionStatus;
     this.account = null;
     this.characters = [];
@@ -102,42 +108,54 @@ export class AccountSession {
       console.warn("[Play mode] Could not resume character:", error.message);
     }
     if (!reviewCutscenes) this.connectionStatus.start((status) => flow.setConnectionStatus(status));
+    let preAuthenticatedSession = null;
+    if (!this.character && !reviewCutscenes) {
+      try {
+        preAuthenticatedSession = await consumeReturnToCharacterSelect(this.request);
+      } catch (error) {
+        console.warn("[Account] Could not return directly to character select:", error.message);
+      }
+    }
     let authenticationScreen = reviewCutscenes ? "cutscenes" : "entry";
     while (!this.character) {
-      document.body?.classList?.add("account-pending");
-      const authenticated = await flow.authenticate({
-        screen: authenticationScreen,
-      });
-      authenticationScreen = "entry";
-      if (authenticated?.kind === "cutscene-preview") {
-        if (typeof previewCutscene !== "function") {
-          flow.showCutsceneError("Cutscene previews are unavailable.");
+      document.body?.classList?.add?.("account-pending");
+      let session = preAuthenticatedSession;
+      preAuthenticatedSession = null;
+      if (!session) {
+        const authenticated = await flow.authenticate({
+          screen: authenticationScreen,
+        });
+        authenticationScreen = "entry";
+        if (authenticated?.kind === "cutscene-preview") {
+          if (typeof previewCutscene !== "function") {
+            flow.showCutsceneError("Cutscene previews are unavailable.");
+            authenticationScreen = "cutscenes";
+            continue;
+          }
+          document.body?.classList?.remove?.("account-pending");
+          setAccountMenuVisible(false);
+          let previewError = null;
+          try {
+            await previewCutscene(authenticated.cutsceneId);
+          } catch (error) {
+            previewError = error;
+            console.error("[Cutscene preview]", error);
+          } finally {
+            document.body?.classList?.add?.("account-pending");
+            setAccountMenuVisible(true);
+          }
+          if (previewError) flow.showCutsceneError(previewError?.message);
+          else flow.showCutscenes();
           authenticationScreen = "cutscenes";
           continue;
         }
-        document.body?.classList?.remove("account-pending");
-        setAccountMenuVisible(false);
-        let previewError = null;
-        try {
-          await previewCutscene(authenticated.cutsceneId);
-        } catch (error) {
-          previewError = error;
-          console.error("[Cutscene preview]", error);
-        } finally {
-          document.body?.classList?.add("account-pending");
-          setAccountMenuVisible(true);
-        }
-        if (previewError) flow.showCutsceneError(previewError?.message);
-        else flow.showCutscenes();
-        authenticationScreen = "cutscenes";
-        continue;
+        flow.showConnecting();
+        const characterList = await this.request("/api/characters");
+        session = {
+          account: authenticated.account,
+          characters: characterList?.characters || [],
+        };
       }
-      flow.showConnecting();
-      const characterList = await this.request("/api/characters");
-      const session = {
-        account: authenticated.account,
-        characters: characterList?.characters || [],
-      };
       this.#apply(session);
       this.characterSelectionPending = true;
       try {
@@ -150,7 +168,7 @@ export class AccountSession {
     this.#renderPlayerName();
     this.renderProgression(this.character);
     setJournalCharacter(this.character);
-    document.body?.classList?.remove("account-pending");
+    document.body?.classList?.remove?.("account-pending");
   }
 
   showSessionReplaced(message) {
@@ -162,7 +180,39 @@ export class AccountSession {
     if (this.flow) this.flow.openSettings = openSettings;
   }
 
-  async logout({ reload = () => location.reload() } = {}) {
+  setBeforeReload(beforeReload) {
+    this.beforeReload = typeof beforeReload === "function" ? beforeReload : () => {};
+  }
+
+  async returnToCharacterSelect({
+    saveBeforeExit = null,
+    beforeReload = this.beforeReload,
+    reload = () => location.reload(),
+    storage = globalThis.sessionStorage,
+  } = {}) {
+    if (typeof saveBeforeExit === "function") {
+      try {
+        await saveBeforeExit();
+      } catch (error) {
+        console.warn("[Account] Save before returning to character select failed:", error);
+      }
+    }
+    markReturnToCharacterSelect(storage);
+    this.character = null;
+    this.inventory = [];
+    setJournalCharacter(null);
+    try {
+      beforeReload?.();
+    } catch (error) {
+      console.warn("[Account] Teardown before character select failed:", error);
+    }
+    reload();
+  }
+
+  async logout({
+    beforeReload = this.beforeReload,
+    reload = () => location.reload(),
+  } = {}) {
     await this.request("/api/auth/logout", { method: "POST" });
     this.account = null;
     this.characters = [];
@@ -175,12 +225,22 @@ export class AccountSession {
     ) {
       return;
     }
+    try {
+      beforeReload?.();
+    } catch (error) {
+      console.warn("[Account] Teardown before logout reload failed:", error);
+    }
     reload();
   }
 
   applyWelcome(character, inventory = []) {
     if (!character) return;
-    this.character = { ...this.character, ...character };
+    const next = { ...this.character, ...character };
+    if (character.worldId !== undefined) {
+      delete next.selectedDestinationWorldId;
+      delete next.savedWorldId;
+    }
+    this.character = next;
     this.inventory = inventory;
     this.renderProgression(this.character);
     setJournalCharacter(this.character);

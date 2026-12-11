@@ -23,11 +23,13 @@ import {
 const havokWasmUrl = new URL("../node_modules/@babylonjs/havok/lib/esm/HavokPhysics.wasm", import.meta.url).href;
 
 export async function ensureForkliftPhysics(scene) {
+  if (!scene || scene.isDisposed) return null;
   if (scene.getPhysicsEngine()) return scene.getPhysicsEngine();
   // Resolve the asset URL through the bundler, not a dynamic binary-module
   // import. Loading and initializing the actual physics engine remains lazy.
   const { default: HavokPhysics } = await import("@babylonjs/havok");
   const havok = await HavokPhysics({ locateFile: () => havokWasmUrl });
+  if (scene.isDisposed) return null;
   scene.enablePhysics(
     new BABYLON.Vector3(0, -9.81, 0),
     new BABYLON.HavokPlugin(true, havok),

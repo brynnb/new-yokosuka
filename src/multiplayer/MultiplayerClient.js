@@ -658,6 +658,43 @@ export class MultiplayerClient {
     });
   }
 
+  sendLightyearPing({ pingId, clientSentMs }) {
+    if (
+      !this.canSend()
+      || !Number.isInteger(pingId)
+      || !Number.isFinite(clientSentMs)
+    ) {
+      return false;
+    }
+    return this.send({
+      v: MULTIPLAYER_PROTOCOL_VERSION,
+      type: "ly_ping",
+      pingId,
+      clientSentMs,
+    });
+  }
+
+  sendLightyearInput({ worldId, forkliftId, endTick, items }) {
+    if (
+      !this.canSend()
+      || !worldId
+      || !validForkliftId(forkliftId)
+      || !Number.isInteger(endTick)
+      || !Array.isArray(items)
+      || items.length === 0
+    ) {
+      return false;
+    }
+    return this.send({
+      v: MULTIPLAYER_PROTOCOL_VERSION,
+      type: "ly_input",
+      worldId: String(worldId),
+      forkliftId,
+      endTick,
+      items,
+    });
+  }
+
   close() {
     this.intentionalClose = true;
     if (this.reconnectTimer !== null) {
@@ -912,6 +949,12 @@ export class MultiplayerClient {
         break;
       case "kitten_care_result":
         this.callbacks.onKittenCareResult?.(message);
+        break;
+      case "ly_pong":
+        this.callbacks.onLightyearPong?.(message);
+        break;
+      case "ly_state":
+        this.callbacks.onLightyearState?.(message);
         break;
       default:
         break;

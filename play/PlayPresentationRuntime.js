@@ -106,7 +106,11 @@ export class PlayPresentationRuntime {
       story.runtime.updateFaces(animationDeltaSeconds);
       world.scheduledSceneObjects.update(animationDeltaSeconds);
       if (!story.runtime.ownsPlayerPresentation) {
-        forklifts.cargo.physics?.updatePresentation(deltaSeconds);
+        forklifts.cargo.physics?.updatePresentation(deltaSeconds, {
+          fleet: forklifts.network.fleet,
+          modeRuntime: forklifts.mode,
+          remotePlayers: this.multiplayerRuntime.remotePlayers,
+        });
       }
       forklifts.mode.applyPresentation(fixedStepAlpha);
       // ACAM owns the camera during AUTH presentation. The gameplay camera
@@ -229,13 +233,43 @@ export class PlayPresentationRuntime {
     forklifts.race.updateHud();
 
     const hudCache = this._hudCache || (this._hudCache = {});
-    const showForkliftTipHint = Boolean(
+    const seatedTipped = Boolean(
       vehicleActive && forklifts.mode.chassisState.tipped,
     );
+    let nearbyTippedParked = false;
+    if (!vehicleActive && forklifts.network?.fleet && forklifts.mode?.needsRighting) {
+      const px = player.actorRoot?.position?.x;
+      const pz = player.actorRoot?.position?.z;
+      if (Number.isFinite(px) && Number.isFinite(pz)) {
+        for (const entry of forklifts.network.fleet.values()) {
+          if (
+            !entry?.root?.isEnabled?.()
+            || entry.righting
+            || forklifts.network.availableForLocalEntry?.(entry) === false
+            || !forklifts.mode.needsRighting(entry)
+          ) {
+            continue;
+          }
+          const pos = entry.root.getAbsolutePosition?.() || entry.root.position;
+          if (pos && Math.hypot(px - pos.x, pz - pos.z) <= 5) {
+            nearbyTippedParked = true;
+            break;
+          }
+        }
+      }
+    }
+    const showForkliftTipHint = seatedTipped || nearbyTippedParked;
+    const tipHintText = seatedTipped
+      ? "Forklift tipped over — exit, then click it to upright."
+      : "Forklift tipped over — click it to upright.";
     const tipHidden = !showForkliftTipHint;
     if (hudCache.tipHidden !== tipHidden) {
       hudCache.tipHidden = tipHidden;
       dom.forkliftTipHint.hidden = tipHidden;
+    }
+    if (showForkliftTipHint && hudCache.tipHintText !== tipHintText) {
+      hudCache.tipHintText = tipHintText;
+      dom.forkliftTipHint.textContent = tipHintText;
     }
     const noticeHidden = showForkliftTipHint || !this.transientNotice.active;
     if (hudCache.noticeHidden !== noticeHidden) {

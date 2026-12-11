@@ -267,6 +267,8 @@ export class MultiplayerSession {
       onForkliftRemoved: game.onForkliftRemoved,
       onCargoState: game.onCargoState,
       onCargoRemoved: game.onCargoRemoved,
+      onLightyearPong: game.onLightyearPong,
+      onLightyearState: game.onLightyearState,
       onNPCState: game.onNPCState,
       onNPCRemoved: game.onNPCRemoved,
       onArcadeHighScore: game.onArcadeHighScore,

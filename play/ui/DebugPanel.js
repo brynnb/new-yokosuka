@@ -22,6 +22,7 @@ export class DebugPanel {
     onResetScriptScenario = async () => {},
     onCutscenePauseToggle = () => false,
     onCutsceneSkip = () => false,
+    viteReloadGuard = null,
   }) {
     this.dom = dom;
     this.enabled = enabled;
@@ -45,6 +46,7 @@ export class DebugPanel {
     this.onResetScriptScenario = onResetScriptScenario;
     this.onCutscenePauseToggle = onCutscenePauseToggle;
     this.onCutsceneSkip = onCutsceneSkip;
+    this.viteReloadGuard = viteReloadGuard;
   }
 
   initialize(savedPhysics, savedRunSpeed = 1, savedNpcWalkSpeed = 1) {
@@ -113,6 +115,16 @@ export class DebugPanel {
       "click",
       () => this.collisionPicker.copySelection(),
     );
+    if (this.viteReloadGuard?.state.enabled && this.dom.debugViteReload) {
+      this.dom.debugViteReload.hidden = false;
+      this.syncViteReloadState(this.viteReloadGuard.state);
+      this.dom.pauseViteReload?.addEventListener("change", () => {
+        this.viteReloadGuard.setPaused(Boolean(this.dom.pauseViteReload.checked));
+      });
+      this.dom.viteReloadNow?.addEventListener("click", () => {
+        void this.viteReloadGuard.reloadNow();
+      });
+    }
     this.dom.downloadPoolReflection.addEventListener("click", async () => {
       const button = this.dom.downloadPoolReflection;
       button.disabled = true;
@@ -449,5 +461,20 @@ export class DebugPanel {
         parseFloat(panel.style.top) || 14,
       );
     });
+  }
+
+  syncViteReloadState(state) {
+    if (!state || !this.dom.debugViteReload) return;
+    this.dom.debugViteReload.hidden = !state.enabled;
+    if (this.dom.pauseViteReload) {
+      this.dom.pauseViteReload.checked = Boolean(state.paused);
+    }
+    if (this.dom.viteReloadNow) {
+      const pending = Number(state.pendingReloadCount) || 0;
+      this.dom.viteReloadNow.hidden = pending <= 0;
+      this.dom.viteReloadNow.textContent = pending > 1
+        ? `Reload now (${pending} updates pending)`
+        : "Reload now (update pending)";
+    }
   }
 }

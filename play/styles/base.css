@@ -1471,7 +1471,7 @@ body.arcade-active .arcade-overlay {
 .inspect-hint {
   position: absolute;
   left: 50%;
-  z-index: 4;
+  z-index: 25;
   padding: 9px 14px;
   color: #f5e7ce;
   background: rgb(24 20 15 / 0.92);
@@ -1489,14 +1489,15 @@ body.arcade-active .arcade-overlay {
   white-space: nowrap;
 }
 
+/* Sit cleanly above the bottom .ny-hotbar on desktop instead of behind it. */
 .stuck-hint,
 .transient-notice,
 .forklift-tip-hint {
-  bottom: 14px;
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 68px);
 }
 
 .inspect-hint {
-  bottom: 56px;
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px);
 }
 
 .stuck-hint[hidden],

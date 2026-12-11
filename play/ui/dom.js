@@ -49,6 +49,7 @@ export function queryPlayDom(root = document) {
   loadingError: root.getElementById("loading-error"),
   settingsButton: root.getElementById("settings-button"),
   unstuckButton: root.getElementById("unstuck-button"),
+  characterSelectButton: root.getElementById("character-select-button"),
   logoutButton: root.getElementById("logout-button"),
   journalButton: root.getElementById("journal-button"),
   inventoryButton: root.getElementById("inventory-button"),
@@ -224,6 +225,9 @@ export function queryPlayDom(root = document) {
   ),
   copyLightDebug: root.getElementById("copy-light-debug"),
   tintCollisions: root.getElementById("tint-collisions"),
+  debugViteReload: root.getElementById("debug-vite-reload"),
+  pauseViteReload: root.getElementById("pause-vite-reload"),
+  viteReloadNow: root.getElementById("vite-reload-now"),
   trianglePicker: root.getElementById("triangle-picker"),
   copyTriangleSelection: root.getElementById(
     "copy-triangle-selection",

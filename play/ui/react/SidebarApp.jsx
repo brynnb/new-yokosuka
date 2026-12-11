@@ -771,6 +771,15 @@ export function SidebarApp() {
               Unstuck
             </Button>
             <Button
+              id="character-select-button"
+              type="button"
+              variant="soft"
+              data-tone="olive"
+              className="account-control menu-panel-button ny-esc-action-btn"
+            >
+              Character Select
+            </Button>
+            <Button
               id="logout-button"
               type="button"
               variant="soft"

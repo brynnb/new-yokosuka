@@ -78,6 +78,9 @@ export class PlayForkliftAssembly {
       ),
       exitLocalForklift: () => this.mode.exit(),
       onLocalOwnershipLost: () => this.mode.onLocalOwnershipLost(),
+      isLightyearPhysicsActive: () => Boolean(
+        this.cargo.physics?.isLightyearPhysics,
+      ),
     });
     this.mode = new ForkliftModeRuntime({
       raceWorld,
@@ -90,6 +93,7 @@ export class PlayForkliftAssembly {
       applyServerState: state => this.network.applyServerState(state),
       network: this.network,
       setParked: (entry, parked) => this.setParked(entry, parked),
+      pickWorldWithRay,
       orientationQuaternion: (...args) => this.orientationQuaternion(...args),
       physicsTuning: forkliftPhysicsTuningFromControls(
         DEFAULT_FORKLIFT_TUNING_CONTROLS,

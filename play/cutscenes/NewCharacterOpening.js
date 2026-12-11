@@ -27,8 +27,9 @@ export function needsNewCharacterOpening(character) {
 
 export async function playNewCharacterOpening({ character, playCutscene, signal }) {
   if (!needsNewCharacterOpening(character)) return false;
-  // OP02 contains both Shenhua and the hawk. Other avatars skip the personal
-  // Hazuki prologue and enter Dobuita at the server-authored default position.
+  // OP02 contains both Shenhua and the hawk. Free Roam characters skip the
+  // personal Hazuki prologue and enter the location chosen at character select
+  // (or Dobuita by default).
   const scenes = character.playMode === "story"
     ? NEW_CHARACTER_OPENING : NEW_CHARACTER_OPENING.slice(0, 1);
   for (const cutsceneId of scenes) {

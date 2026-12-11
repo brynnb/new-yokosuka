@@ -69,4 +69,33 @@ test("Free Roam character preserves chosen destination zone when entering world"
   const launched = await selection;
   assert.equal(launched.id, 12);
   assert.equal(launched.worldId, "mfsy");
+  assert.equal(launched.selectedDestinationWorldId, "mfsy");
+  assert.equal(launched.savedWorldId, "dobuita");
+});
+
+test("New Free Roam character retains chosen destination world across opening handoff", async () => {
+  const newFreeChar = {
+    id: 13,
+    name: "HarborStarter",
+    avatarId: "ryo",
+    playMode: "free_roam",
+    openingCompleted: false,
+    worldId: "dobuita",
+    x: 67.79,
+    y: 0,
+    z: -42,
+    yaw: 0,
+  };
+  const flow = createFlow();
+  const selection = flow.chooseCharacter({ characters: [newFreeChar] });
+
+  flow.enterWorldAt("arcade");
+  assert.equal(useAccountStore.getState().selectedDestinationWorldId, "arcade");
+
+  flow.enterWorld({ skipGraphicsPrompt: true });
+  const launched = await selection;
+  assert.equal(launched.id, 13);
+  assert.equal(launched.worldId, "arcade");
+  assert.equal(launched.selectedDestinationWorldId, "arcade");
+  assert.equal(launched.savedWorldId, "dobuita");
 });

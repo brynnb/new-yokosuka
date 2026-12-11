@@ -246,8 +246,12 @@ export class RemoteForkliftSounds {
   #stopChannel(vehicle, name) {
     const channel = vehicle.channels.get(name);
     if (!channel) return;
-    channel.sound.stop?.();
-    channel.sound.dispose?.();
+    try {
+      channel.sound.stop?.();
+      channel.sound.dispose?.();
+    } catch {
+      // Muted/headless contexts may not initialize Babylon's audio engine node.
+    }
     vehicle.channels.delete(name);
   }
 

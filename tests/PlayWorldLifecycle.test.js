@@ -269,3 +269,53 @@ test("void recovery restores world spawn and every dependent owner", () => {
   ]);
   assert.equal(lifecycle.actorRoot.rotation.y, 1.5);
 });
+
+test("Free Roam destination override loads chosen world at its spawn instead of Dobuita coordinates", async () => {
+  const worlds = {
+    dobuita: { id: "dobuita" },
+    mfsy: { id: "mfsy" },
+  };
+  const avatar = { id: "ryo" };
+  const loadedCalls = [];
+  const lifecycle = Object.assign(Object.create(PlayWorldLifecycle.prototype), {
+    accountSession: {
+      character: {
+        avatarId: "ryo",
+        playMode: "free_roam",
+        worldId: "dobuita",
+        savedWorldId: "dobuita",
+        x: 67.79,
+        y: 0,
+        z: -55,
+        yaw: 1.2,
+      },
+    },
+    worlds,
+    characterById: new Map([["ryo", avatar]]),
+    persistentPlayerWorld: world => Boolean(world),
+    vectorFromArray: value => value,
+    getController: () => ({}),
+    playerRuntime: {
+      activeCharacterId: "ryo",
+      setInitialCharacter() {},
+      switchCharacter: async () => {},
+    },
+    loadingScreen: { begin: async () => {} },
+    worldRuntime: {
+      initialize: async (world, options) => {
+        loadedCalls.push({ world, options });
+        return true;
+      },
+    },
+    multiplayerRuntime: {},
+    readSavedRunToggle: () => false,
+    persistRunToggle() {},
+    persistPlayerLocation() {},
+    selectionMenus: { setCharacterDisabled() {} },
+  });
+
+  await lifecycle.initialize({ initialWorldOverride: worlds.mfsy });
+  assert.equal(loadedCalls.length, 1);
+  assert.equal(loadedCalls[0].world, worlds.mfsy);
+  assert.equal(loadedCalls[0].options.savedPosition, null);
+});

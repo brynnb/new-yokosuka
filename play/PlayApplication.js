@@ -49,6 +49,7 @@ import {
 } from "./arcade/ArcadeFixtures.js";
 import { PlayArcadeAssembly } from "./arcade/PlayArcadeAssembly.js";
 import { PlayDebugAssembly } from "./debug/PlayDebugAssembly.js";
+import { ViteReloadGuard } from "./debug/ViteReloadGuard.js";
 import { ForkliftRaceRuntime } from "./forklift/ForkliftRaceRuntime.js";
 import {
   PlayForkliftAssembly,
@@ -250,6 +251,13 @@ function createPlayRuntime() {
     },
     getStoryQtePresenter: () => scriptEventDialoguePresenter,
     onUnstuck: () => multiplayerAdapter?.recoverFromCollision({ enforceCooldown: true }),
+    onReturnToCharacterSelect: () => accountSession.returnToCharacterSelect({
+      saveBeforeExit: async () => {
+        await nativeDialoguePersistence?.save?.();
+        persistPlayerLocation();
+      },
+      beforeReload: () => teardownForReload(),
+    }),
     resetAudio: () => {
       audioRuntime.musicControls.reset();
       audioRuntime.dialogueAudioControls.reset();
@@ -421,6 +429,28 @@ function createPlayRuntime() {
     paddleRuntime: arcadeAssembly.coordinator.paddleRuntime,
     dartsRuntime: arcadeAssembly.coordinator.dartsRuntime,
   };
+  let playLoop = null;
+  let debugPanelRef = null;
+  function teardownForReload() {
+    if (playLoop) playLoop.dispose();
+    else disposeRuntime();
+  }
+  const viteReloadGuard = new ViteReloadGuard({
+    hot: LOCAL_DEBUG ? import.meta.hot : null,
+    beforeReload: () => teardownForReload(),
+    onStateChange: (reloadState) => {
+      debugPanelRef?.syncViteReloadState(reloadState);
+      if (reloadState.paused && reloadState.pendingReloadCount > 0) {
+        transientNotice.show(
+          "Code updated — auto-reload paused in Local Debug.",
+          3500,
+        );
+      }
+    },
+  });
+  const handlePageUnload = () => teardownForReload();
+  accountSession.setBeforeReload(() => teardownForReload());
+
   const debugAssembly = new PlayDebugAssembly({
     scene,
     dom,
@@ -469,6 +499,7 @@ function createPlayRuntime() {
     applyScriptScenario: scenarioId => scriptDebugScenarios.apply(scenarioId),
     resetScriptScenario: () => scriptDebugScenarios.reset(),
     getCutsceneDirector: () => nativeCutsceneDirector,
+    viteReloadGuard,
   });
   const {
     light: lightDebugger,
@@ -477,6 +508,7 @@ function createPlayRuntime() {
     collisionPicker,
     panel: debugPanel,
   } = debugAssembly;
+  debugPanelRef = debugPanel;
   let everydayAuthVignettes = null;
   const interactionAssembly = new PlayInteractionAssembly({
     scene,
@@ -2357,6 +2389,9 @@ function createPlayRuntime() {
   function disposeRuntime() {
     if (disposed) return;
     disposed = true;
+    window.removeEventListener("pagehide", handlePageUnload);
+    window.removeEventListener("beforeunload", handlePageUnload);
+    viteReloadGuard.dispose();
     lifetime.abort();
     cutscenePreviewRuntime?.cancel("disposed");
     accountSession.connectionStatus.stop();
@@ -2376,6 +2411,8 @@ function createPlayRuntime() {
     worldInteractionDispatcher.dispose();
     interfaceRuntime.dispose();
     multiplayerRuntime.dispose();
+    forkliftCargo.clearWorld();
+    forkliftModeRuntime.disposeWorld();
     playerRuntime.dispose();
     poolRuntime.dispose();
     poolSounds.dispose();
@@ -2392,7 +2429,6 @@ function createPlayRuntime() {
     audioRuntime.disposeActivation();
     ambientDirector.dispose();
     audioSettingsControls.dispose();
-    sceneRuntime.dispose();
     unsubscribeDynamicResolutionPreference();
     unsubscribeGeneralPreferences();
     arcadeAudioControls.dispose();
@@ -2414,6 +2450,9 @@ function createPlayRuntime() {
     document.body.classList.remove("dialogue-active");
     document.body.classList.remove("cutscene-active");
     worldEnvironment.dispose();
+    // Dispose menu scene, Havok physics plugin, Babylon scene, engine, and
+    // explicitly release the WebGL2 context LAST so no subsystem touches them.
+    sceneRuntime.dispose();
   }
 
   const presentationRuntime = new PlayPresentationRuntime({
@@ -2482,7 +2521,7 @@ function createPlayRuntime() {
     }
   }
 
-  const playLoop = new PlayLoopRuntime({
+  playLoop = new PlayLoopRuntime({
     engine,
     scene,
     canvas: dom.canvas,
@@ -2512,8 +2551,13 @@ function createPlayRuntime() {
   );
   let playRuntimeStarted = false;
   const forkliftPhysicsReady = ensureForkliftPhysics(scene).then(() => {
-    scene.physicsEnabled = false;
+    if (!scene.isDisposed) scene.physicsEnabled = false;
   });
+  // Register unload cleanup immediately (before the title/character-select
+  // flow completes) so reloading from menus or mid-game always releases WebGL2,
+  // MenuBackgroundScene, Havok WASM, and Rapier WASM cleanly.
+  window.addEventListener("pagehide", handlePageUnload);
+  window.addEventListener("beforeunload", handlePageUnload);
 
   function disposeMenuBackground() {
     sceneRuntime.disposeMenuBackground();
@@ -2568,6 +2612,7 @@ function createPlayRuntime() {
       && !cutscenePreviewRuntime.active && !cutscenePreviewRuntime.starting
       && !cutscenePreviewRuntime.gameplayPreview && dialogueControlModes.size === 0,
     saveDialogue: () => nativeDialoguePersistence.save(),
+    beforeReload: () => teardownForReload(),
     lock: () => playUi.openModal("play-mode"),
     unlock: () => playUi.closeModal("play-mode"),
     onState: update => selectionMenus.setPlayModeState(update),
@@ -2658,6 +2703,12 @@ function createPlayRuntime() {
         modeBusy: false, modeError: null,
       });
       startPlayRuntime();
+      const chosenFreeRoamWorldId = accountSession.character?.playMode !== "story"
+        ? accountSession.character?.selectedDestinationWorldId || null
+        : null;
+      const chosenFreeRoamWorld = chosenFreeRoamWorldId
+        ? WORLDS[chosenFreeRoamWorldId] || null
+        : null;
       openingSequenceActive = needsNewCharacterOpening(accountSession.character);
       if (openingSequenceActive) {
         await playNewCharacterOpening({
@@ -2674,6 +2725,9 @@ function createPlayRuntime() {
         });
         accountSession.applyWelcome(result.character);
         await initialize({
+          initialWorldOverride: accountSession.character.playMode === "story"
+            ? null
+            : chosenFreeRoamWorld,
           initialNativeArrival: accountSession.character.playMode === "story"
             ? NEW_CHARACTER_OPENING_ARRIVAL.nativeArrival : null,
         });
@@ -2684,7 +2738,9 @@ function createPlayRuntime() {
         openingSequenceActive = false;
       } else {
         initializeMultiplayer();
-        await initialize();
+        await initialize({
+          initialWorldOverride: chosenFreeRoamWorld,
+        });
       }
     },
 
@@ -2696,10 +2752,7 @@ function createPlayRuntime() {
     },
 
     dispose() {
-      playLoop.dispose();
-      sceneRuntime.disposeMenuBackground();
-      scene.dispose();
-      engine.dispose();
+      teardownForReload();
     },
   };
 }

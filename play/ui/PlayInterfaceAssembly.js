@@ -56,12 +56,14 @@ export class PlayInterfaceAssembly {
     onToggleCombat = () => {},
     getStoryQtePresenter = () => null,
     onUnstuck = null,
+    onReturnToCharacterSelect = null,
     resetAudio,
     mobileUiQuery = window.matchMedia("(max-width: 850px)"),
   }) {
     this.getArcadeGames = getArcadeGames;
     this.getStoryQtePresenter = getStoryQtePresenter;
     this.onUnstuck = onUnstuck;
+    this.onReturnToCharacterSelect = onReturnToCharacterSelect;
     this.mobileUiQuery = mobileUiQuery;
     this.dom = queryPlayDom();
     this.dom.noClipControlRow.hidden = !localDebug;
@@ -258,16 +260,45 @@ export class PlayInterfaceAssembly {
       });
     }
     accountSession.setSettingsOpener(openSettings);
+    this.onCharacterSelectClick = async event => {
+      event.stopPropagation();
+      const button = this.dom.characterSelectButton;
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      if (this.dom.logoutButton) this.dom.logoutButton.disabled = true;
+      getMenuSounds().move();
+      try {
+        if (typeof this.onReturnToCharacterSelect === "function") {
+          await this.onReturnToCharacterSelect();
+        } else {
+          await accountSession.returnToCharacterSelect();
+        }
+      } catch (error) {
+        console.error("[Account] return to character select failed", error);
+        button.disabled = false;
+        if (this.dom.logoutButton) this.dom.logoutButton.disabled = false;
+      }
+    };
+    this.dom.characterSelectButton?.addEventListener(
+      "click",
+      this.onCharacterSelectClick,
+    );
     this.onLogoutClick = async event => {
       event.stopPropagation();
       if (this.dom.logoutButton.disabled) return;
       this.dom.logoutButton.disabled = true;
+      if (this.dom.characterSelectButton) {
+        this.dom.characterSelectButton.disabled = true;
+      }
       getMenuSounds().move();
       try {
         await accountSession.logout();
       } catch (error) {
         console.error("[Account] logout failed", error);
         this.dom.logoutButton.disabled = false;
+        if (this.dom.characterSelectButton) {
+          this.dom.characterSelectButton.disabled = false;
+        }
       }
     };
     this.dom.logoutButton.addEventListener("click", this.onLogoutClick);
@@ -391,6 +422,10 @@ export class PlayInterfaceAssembly {
   dispose() {
     closeArcadeResults();
     configureArcadeResultsUi({});
+    this.dom.characterSelectButton?.removeEventListener(
+      "click",
+      this.onCharacterSelectClick,
+    );
     this.dom.logoutButton.removeEventListener("click", this.onLogoutClick);
     this.playInput.dispose();
     this.playUi.dispose();

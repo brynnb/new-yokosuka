@@ -491,8 +491,9 @@ export class PlayWorldLifecycle {
     fetchInitialServerWorldState,
   } = {}) {
     const savedCharacter = this.accountSession.character;
-    const serverSavedWorld = savedCharacter
-      ? this.worlds[savedCharacter.worldId]
+    const savedWorldId = savedCharacter?.savedWorldId || savedCharacter?.worldId;
+    const serverSavedWorld = savedWorldId
+      ? this.worlds[savedWorldId]
       : null;
     const savedWorld = this.persistentPlayerWorld(serverSavedWorld)
       ? serverSavedWorld

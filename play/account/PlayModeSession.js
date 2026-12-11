@@ -1,6 +1,36 @@
 export const MODE_RESUME_STORAGE_KEY = "new-yokosuka.mode-resume.v1";
+export const CHARACTER_SELECT_RETURN_STORAGE_KEY = "new-yokosuka.character-select-return.v1";
 const RESUME_KEY = MODE_RESUME_STORAGE_KEY;
 export const PLAY_MODES = Object.freeze(["story", "free_roam"]);
+
+export function markReturnToCharacterSelect(storage = globalThis.sessionStorage) {
+  try {
+    storage?.removeItem?.(RESUME_KEY);
+    storage?.setItem?.(CHARACTER_SELECT_RETURN_STORAGE_KEY, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function consumeReturnToCharacterSelect(
+  request,
+  storage = globalThis.sessionStorage,
+) {
+  if (!storage) return null;
+  let pending = false;
+  try {
+    pending = storage.getItem(CHARACTER_SELECT_RETURN_STORAGE_KEY) === "1";
+    if (pending) storage.removeItem(CHARACTER_SELECT_RETURN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+  if (!pending) return null;
+  const session = await request("/api/session");
+  if (!session?.account) return null;
+  const { characters } = await request("/api/characters");
+  return { ...session, characters: characters || [] };
+}
 
 export function hasPendingModeResume(storage = globalThis.sessionStorage) {
   try {
@@ -31,10 +61,19 @@ export async function consumeModeResume(request, storage = globalThis.sessionSto
 
 export class PlayModeSession {
   constructor({ account, canSwitch, saveDialogue, lock, unlock,
-    onState, signal = null, reload = () => location.reload(), storage = sessionStorage }) {
+    onState, signal = null, beforeReload = () => {}, reload = () => location.reload(), storage = sessionStorage }) {
     Object.assign(this, { account, canSwitch, saveDialogue, lock, unlock,
-      onState, signal, reload, storage });
+      onState, signal, beforeReload, reload, storage });
     this.pending = false;
+  }
+
+  #teardownAndReload() {
+    try {
+      this.beforeReload?.();
+    } catch (error) {
+      console.warn("[Play mode] Teardown before reload failed:", error);
+    }
+    this.reload();
   }
 
   async switchTo(mode) {
@@ -60,7 +99,7 @@ export class PlayModeSession {
       });
       // A reload is intentional: no old scene owner, NPC revision or pending
       // loader may leak into the restored personal mode.
-      if (!this.signal?.aborted) this.reload();
+      if (!this.signal?.aborted) this.#teardownAndReload();
       return true;
     } catch (error) {
       if (this.signal?.aborted) return false;
@@ -70,14 +109,14 @@ export class PlayModeSession {
             `/api/characters/${character.id}/state`, { signal: this.requestSignal() });
           if (this.signal?.aborted) return false;
           if (current.modeRevision !== character.modeRevision) {
-            this.reload();
+            this.#teardownAndReload();
             return true;
           }
         } catch {
           if (this.signal?.aborted) return false;
           // The outcome is unknown. Reload through authentication instead of
           // resuming an old world and potentially saving over a committed swap.
-          this.reload();
+          this.#teardownAndReload();
           return false;
         }
       }

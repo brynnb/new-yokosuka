@@ -144,6 +144,12 @@ export class PlayMultiplayerAdapter {
       ),
       onCargoState: cargo => this.forkliftAssembly.cargo.applyServerState(cargo),
       onCargoRemoved: id => this.forkliftAssembly.cargo.removeServerCargo(id),
+      onLightyearPong: message => (
+        this.forkliftAssembly.cargo.physics?.handleLightyearPong?.(message)
+      ),
+      onLightyearState: message => (
+        this.forkliftAssembly.cargo.physics?.handleLightyearState?.(message)
+      ),
       onNPCState: npc => this.scheduledActorNetworkState.upsert(npc),
       onNPCRemoved: (id, worldId, revision) => {
         this.scheduledActorNetworkState.remove(id, worldId, revision);

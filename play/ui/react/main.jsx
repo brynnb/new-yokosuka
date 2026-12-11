@@ -12,15 +12,24 @@ import {
 import { UiRoot } from "./UiRoot.jsx";
 
 const root = document.getElementById("react-ui-root");
+let mountedReactRoot = null;
 async function initializeUi() {
   if (!root) return;
   const accountRoot = document.getElementById("account-ui-root");
   accountRoot?.replaceChildren();
+  mountedReactRoot = createRoot(root);
   flushSync(() => {
-    createRoot(root).render(<UiRoot />);
+    mountedReactRoot.render(<UiRoot />);
   });
   await initializeSharedMusicControls(queryPlayDom());
   accountRoot?.classList.remove("account-ui-booting");
+}
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    mountedReactRoot?.unmount();
+    mountedReactRoot = null;
+  });
 }
 
 void initializeUi();

@@ -8,6 +8,7 @@ import { GraphicsSettingsRuntime } from "../src/rendering/GraphicsSettingsRuntim
 import { EnhancedTextureRuntime } from "../src/rendering/EnhancedTextureRuntime.js";
 import { EnhancedInGameLightingRuntime } from "../src/rendering/EnhancedInGameLightingRuntime.js";
 import { installStaticRenderDispatch } from "../src/rendering/StaticRenderDispatch.js";
+import { releaseBabylonEngine } from "../src/rendering/WebGLTeardown.js";
 
 export class PlaySceneRuntime {
   constructor({ dom, graphicsPreferences }) {
@@ -134,8 +135,20 @@ export class PlaySceneRuntime {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.disposeMenuBackground();
     this.enhancedLighting?.dispose();
     this.enhancedTextures?.dispose();
     this.graphics.dispose();
+    releaseBabylonEngine(this.engine, this.scene);
+    state.canvas = null;
+    state.engine = null;
+    state.scene = null;
+    state.enhancedTextures = null;
+    state.enhancedLighting = null;
+    state.currentMeshes = [];
+    state.currentSkybox = null;
+    state.texturePacks?.clear?.();
   }
 }

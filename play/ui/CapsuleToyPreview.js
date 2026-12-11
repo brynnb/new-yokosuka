@@ -1,5 +1,6 @@
 import { Color4, DirectionalLight, Engine, FreeCamera, HemisphericLight,
   Quaternion, Scene, TransformNode, Vector3 } from '../../src/rendering/babylonCore.js';
+import { releaseBabylonEngine } from '../../src/rendering/WebGLTeardown.js';
 import { collectionToyModel, loadCapsuleToy, rotateCapsuleToy, untilAborted } from '../interactions/CapsuleToyModel.js';
 import { CapsuleInspectionControls } from '../interactions/CapsuleInspectionControls.js';
 
@@ -120,7 +121,7 @@ export class CapsuleToyPreview {
     this.disposed = true;
     this.clear();
     this.resizeObserver.disconnect();
-    this.engine.dispose();
+    releaseBabylonEngine(this.engine);
   }
 }
 

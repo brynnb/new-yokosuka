@@ -281,7 +281,12 @@ export class ReactAccountFlow {
       ? null
       : state.selectedDestinationWorldId;
     const launchCharacter = destinationWorldId
-      ? { ...selected, worldId: destinationWorldId }
+      ? {
+        ...selected,
+        worldId: destinationWorldId,
+        selectedDestinationWorldId: destinationWorldId,
+        savedWorldId: selected.worldId,
+      }
       : selected;
     const resolve = this.characterResolve;
     this.characterResolve = null;

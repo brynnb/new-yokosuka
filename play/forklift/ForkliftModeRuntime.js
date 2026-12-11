@@ -134,7 +134,58 @@ export class ForkliftModeRuntime {
     };
   }
 
+  applyLightyearVisualPose(pose) {
+    if (!this.driving || !pose?.position || !pose?.orientation) return;
+    const matrix = BABYLON.Matrix.FromQuaternionToRef(
+      pose.orientation,
+      BABYLON.Matrix.Identity(),
+    );
+    const forward = BABYLON.Vector3.TransformNormal(BABYLON.Axis.Z, matrix);
+    if (Math.hypot(forward.x, forward.z) > 1e-5) {
+      this.actorRoot.rotation.y = Math.atan2(forward.x, forward.z);
+    }
+    this.actorRoot.position.copyFrom(pose.position);
+    // Keep the controller collider synchronized with the interpolated visual
+    // pose so the follow camera orbits the exact rendered forklift position
+    // instead of oscillating against raw 60 Hz physics ticks.
+    const controller = this.getController?.();
+    if (controller?.collider?.position) {
+      controller.collider.position.copyFrom(pose.position);
+    }
+    const presentationState = this.chassisStateFromPhysics(
+      pose,
+      this.chassisState,
+    );
+    this.chassisState = presentationState;
+    const activeEntry = this.fleetRuntime.entries.get(this.activeId);
+    if (activeEntry) {
+      activeEntry.chassisState = presentationState;
+    }
+    this.chassisPose.position.y = 0;
+    this.chassisPose.rotationQuaternion.copyFrom(
+      BABYLON.Quaternion.RotationYawPitchRoll(
+        0,
+        presentationState.pitch,
+        presentationState.roll,
+      ),
+    );
+    if (this.rig) {
+      const visualState = createForkliftState({
+        ...this.state,
+        lift: Number.isFinite(pose.forkLift) ? pose.forkLift : this.state.lift,
+        steeringAngle: Number.isFinite(pose.steeringAngle)
+          ? pose.steeringAngle
+          : this.state.steeringAngle,
+        wheelRoll: Number.isFinite(pose.wheelRoll)
+          ? pose.wheelRoll
+          : this.state.wheelRoll,
+      });
+      this.rig.apply(visualState);
+    }
+  }
+
   applyPresentation(fixedStepAlpha) {
+    if (this.getCargo().physics?.isLightyearPhysics) return;
     const activeId = this.activeId;
     if (
       !this.driving
@@ -159,6 +210,11 @@ export class ForkliftModeRuntime {
       pose,
       this.chassisState,
     );
+    this.chassisState = presentationState;
+    const activeEntry = this.fleetRuntime.entries.get(this.activeId);
+    if (activeEntry) {
+      activeEntry.chassisState = presentationState;
+    }
     this.chassisPose.position.y = 0;
     this.chassisPose.rotationQuaternion.copyFrom(
       BABYLON.Quaternion.RotationYawPitchRoll(
@@ -251,9 +307,55 @@ export class ForkliftModeRuntime {
 
   updatePhysicsDriven(deltaSeconds, controls, carriedCargo) {
     if (!this.ensureDynamicPhysics(carriedCargo)) return null;
+    const cargoPhysics = this.getCargo().physics;
     const controller = this.getController();
     const previousPosition = controller.collider.position.clone();
     const canDrive = forkliftChassisCanDrive(this.chassisState);
+
+    if (cargoPhysics?.isLightyearPhysics) {
+      const pose = cargoPhysics.stepDynamicForklift(this.activeId, {
+        throttle: canDrive ? controls.throttle : 0,
+        steering: canDrive ? controls.steering : 0,
+        lift: controls.lift,
+        tuning: this.physicsTuning,
+      });
+      if (!pose) return null;
+      this.physicsOrientation = pose.orientation.clone();
+      const matrix = BABYLON.Matrix.FromQuaternionToRef(
+        pose.orientation,
+        BABYLON.Matrix.Identity(),
+      );
+      const forward = BABYLON.Vector3.TransformNormal(BABYLON.Axis.Z, matrix);
+      if (Math.hypot(forward.x, forward.z) > 1e-5) {
+        this.actorRoot.rotation.y = Math.atan2(forward.x, forward.z);
+      }
+      controller.collider.position.copyFrom(pose.position);
+      this.actorRoot.position.copyFrom(pose.position);
+      const actualDistance = Math.hypot(
+        pose.position.x - previousPosition.x,
+        pose.position.z - previousPosition.z,
+      ) * Math.sign(pose.forwardSpeed || 0);
+      this.state = createForkliftState({
+        speed: pose.forwardSpeed,
+        steeringAngle: Number.isFinite(pose.steeringAngle)
+          ? pose.steeringAngle
+          : this.state.steeringAngle,
+        lift: Number.isFinite(pose.forkLift)
+          ? pose.forkLift
+          : this.state.lift,
+        wheelRoll: Number.isFinite(pose.wheelRoll)
+          ? pose.wheelRoll
+          : this.state.wheelRoll
+            - actualDistance / DEFAULT_FORKLIFT_OPTIONS.wheelRadius,
+      });
+      this.chassisState = this.chassisStateFromPhysics(
+        pose,
+        this.chassisState,
+      );
+      this.applyChassisPose();
+      return { actualDistance, pose };
+    }
+
     const articulated = advanceForkliftState(
       this.state,
       canDrive
@@ -522,6 +624,7 @@ export class ForkliftModeRuntime {
     this.physicsOrientation = null;
     this.applyChassisPose();
     entry.coasting = false;
+    entry.collisionDisabledUntilMs = 0;
     this.driving = true;
     this.activeId = entry.id;
     this.sounds.enter();
@@ -698,12 +801,49 @@ export class ForkliftModeRuntime {
   resetMountedAt(position, yaw) {
     const controller = this.getController();
     if (!this.driving || !this.rig || !controller) return false;
-    this.getCargo().physics?.deactivateDynamicForklift(this.activeId);
+    const physics = this.getCargo().physics;
+    const isLightyear = Boolean(physics?.isLightyearPhysics);
+    if (!isLightyear) {
+      physics?.deactivateDynamicForklift(this.activeId);
+    }
     this.physicsOrientation = null;
     this.clearPhysicsSnapshots();
     this.state = createForkliftState();
     this.chassisState = createForkliftChassisState();
+    const orientation = this.orientationFor(yaw, this.chassisState);
     controller.reset(position, yaw);
+    physics?.teleportForklift?.(this.activeId, {
+      position,
+      orientation,
+      forkLift: 0,
+      steeringAngle: 0,
+      wheelRoll: 0,
+    });
+    if (isLightyear && this.activeId) {
+      // Notify the server worker to reset this forklift out of the harbor void
+      // so the next authoritative Lightyear snapshot does not pull it back down.
+      this.getClient()?.sendForkliftUpdate({
+        id: this.activeId,
+        x: position.x,
+        y: position.y,
+        z: position.z,
+        yaw,
+        qx: orientation.x,
+        qy: orientation.y,
+        qz: orientation.z,
+        qw: orientation.w,
+        lift: 0,
+        steering: 0,
+        wheelRoll: 0,
+        velocityX: 0,
+        velocityY: 0,
+        velocityZ: 0,
+        angularVelocityX: 0,
+        angularVelocityY: 0,
+        angularVelocityZ: 0,
+        righting: true,
+      });
+    }
     this.applyChassisPose();
     this.rig.apply(this.state);
     const activeEntry = this.fleetRuntime.entries.get(this.activeId);
@@ -781,6 +921,11 @@ export class ForkliftModeRuntime {
     };
     entry.rig.apply(parkedState);
     this.setParked(entry, true);
+    this.getCargo().physics?.teleportForklift?.(entry.id, {
+      position,
+      orientation,
+      forkLift: 0,
+    });
     this.getClient()?.sendForkliftUpdate({
       id: entry.id,
       x: position.x,
@@ -879,6 +1024,11 @@ export class ForkliftModeRuntime {
     entry.physicsLinearVelocity.setAll(0);
     entry.physicsAngularVelocity.setAll(0);
     const orientation = this.orientationFor(startSpawn.yaw);
+    this.getCargo().physics?.teleportForklift?.(entry.id, {
+      position: startSpawn.position,
+      orientation,
+      forkLift: 0,
+    });
     entry.networkTarget = {
       position: startSpawn.position.clone(),
       yaw: startSpawn.yaw,
@@ -910,12 +1060,25 @@ export class ForkliftModeRuntime {
   }
 
   needsRighting(entry) {
-    return Boolean(entry && (
+    if (!entry) return false;
+    if (
       entry.chassisState?.tipped
       || (entry.chassisState?.tippingDirection || 0) !== 0
-      || Math.abs(entry.chassisState?.roll || 0) > 0.05
-      || Math.abs(entry.chassisState?.pitch || 0) > 0.05
-    ));
+      || (entry.chassisState?.pitchTippingDirection || 0) !== 0
+      || Math.abs(entry.chassisState?.roll || 0) > 0.25
+      || Math.abs(entry.chassisState?.pitch || 0) > 0.25
+    ) {
+      return true;
+    }
+    const quat = entry.root?.rotationQuaternion;
+    if (quat && typeof quat.lengthSquared === "function" && quat.lengthSquared() >= 0.25) {
+      const up = BABYLON.Vector3.TransformNormal(
+        BABYLON.Axis.Y,
+        BABYLON.Matrix.FromQuaternionToRef(quat, BABYLON.Matrix.Identity()),
+      ).normalize();
+      if (up.y < 0.92) return true;
+    }
+    return false;
   }
 
   groundedRightingPosition(entry) {
@@ -928,7 +1091,7 @@ export class ForkliftModeRuntime {
     // Begin close to the expected contact plane so an indoor ceiling cannot
     // be mistaken for the floor while still recovering buried chassis.
     const rayOriginY = Math.max(position.y, estimatedGroundY) + 1.25;
-    const terrainHit = this.pickWorldWithRay(
+    const terrainHit = this.pickWorldWithRay?.(
       new BABYLON.Ray(
         new BABYLON.Vector3(position.x, rayOriginY, position.z),
         BABYLON.Vector3.Down(),
@@ -942,9 +1105,16 @@ export class ForkliftModeRuntime {
     );
     const groundY = terrainHit?.pickedPoint?.y ?? estimatedGroundY;
     const neutralMinimumY = Number(entry.rig.chassisBounds?.minimum?.y);
-    position.y = groundY
-      - (Number.isFinite(neutralMinimumY) ? neutralMinimumY : 0)
-      + 0.025;
+    const baseY = groundY - (Number.isFinite(neutralMinimumY) ? neutralMinimumY : 0);
+    const physics = this.getCargo?.()?.physics;
+    // Never teleport below the Lightyear/Rapier static floor plane (e.g. when a
+    // raycast over harbor water hits the seabed below groundY = 0), which would
+    // drop the forklift beneath the collider into infinite freefall.
+    if (physics?.isLightyearPhysics && Number.isFinite(physics.groundY)) {
+      position.y = Math.max(physics.groundY, baseY) + 0.025;
+      return position;
+    }
+    position.y = baseY + 0.025;
     return position;
   }
 
@@ -968,6 +1138,8 @@ export class ForkliftModeRuntime {
       parkedChassisState,
     );
     entry.coasting = false;
+    entry.physicsLinearVelocity?.setAll?.(0);
+    entry.physicsAngularVelocity?.setAll?.(0);
     const targetModelOrientation = orientation.multiply(
       BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, Math.PI),
     );
@@ -991,7 +1163,16 @@ export class ForkliftModeRuntime {
       yaw: entry.yaw,
       orientation: orientation.clone(),
       state: createForkliftState(parkedState),
+      linearVelocity: BABYLON.Vector3.Zero(),
+      angularVelocity: BABYLON.Vector3.Zero(),
     };
+    this.getCargo().physics?.teleportForklift?.(entry.id, {
+      position,
+      orientation,
+      forkLift: parkedState.lift,
+      steeringAngle: parkedState.steeringAngle,
+      wheelRoll: parkedState.wheelRoll,
+    });
     this.getClient()?.sendForkliftUpdate({
       id: entry.id,
       x: position.x,
