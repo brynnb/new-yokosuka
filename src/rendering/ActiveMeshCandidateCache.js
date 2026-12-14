@@ -25,8 +25,12 @@ export function setDynamicMeshesExcluded(scene, meshes, excluded) {
   cacheByScene.get(scene)?.setDynamicMeshesExcluded(meshes, excluded);
 }
 
+function isSceneAbstractMesh(mesh) {
+  return Boolean(mesh && mesh._internalAbstractMeshDataInfo && !mesh._isDisposed);
+}
+
 function hasRenderableGeometry(mesh) {
-  if (!mesh) return false;
+  if (!isSceneAbstractMesh(mesh)) return false;
   if (mesh.hasThinInstances) return true;
   if (mesh.instances && mesh.instances.length > 0) return true;
   if (typeof mesh.getTotalVertices === "function" && mesh.getTotalVertices() > 0) {
@@ -36,7 +40,7 @@ function hasRenderableGeometry(mesh) {
 }
 
 function isMeshPermanentlyExcluded(mesh) {
-  if (!mesh || mesh._isDisposed || mesh.isDisposed?.()) return true;
+  if (!isSceneAbstractMesh(mesh) || mesh.isDisposed?.()) return true;
   const md = mesh.metadata;
   if (md?.excludedFromActiveCandidates === true) return true;
   if (md?.nativeCollision === true && !md?.collisionDebug) return true;
@@ -44,7 +48,9 @@ function isMeshPermanentlyExcluded(mesh) {
 }
 
 function isMeshRenderableNow(mesh) {
-  if (!mesh || mesh._isDisposed || mesh._isEnabled === false) return false;
+  if (!mesh || mesh._isDisposed || !mesh._internalAbstractMeshDataInfo || mesh._isEnabled === false) {
+    return false;
+  }
   if (typeof mesh.isEnabled === "function" && !mesh.isEnabled()) return false;
   const hasInst = Boolean(mesh.hasThinInstances || (mesh.instances && mesh.instances.length > 0));
   const hasOcclusion = (mesh.occlusionType || 0) > 0;
@@ -212,7 +218,7 @@ export class ActiveMeshCandidateCache {
   }
 
   #classifyAndAdd(mesh) {
-    if (!mesh) return;
+    if (!isSceneAbstractMesh(mesh)) return;
     if (this.isExcludedMesh(mesh)) {
       this.#addToPool(mesh, POOL_EXCLUDED);
       return;
@@ -225,7 +231,8 @@ export class ActiveMeshCandidateCache {
   }
 
   markDynamic(mesh) {
-    if (!mesh || this.disposed) return;
+    if (this.disposed || !isSceneAbstractMesh(mesh)) return;
+    if (!this.poolMeta.has(mesh) && !this.scene.meshes.includes(mesh)) return;
     if (this.isExcludedMesh(mesh)) {
       this.#addToPool(mesh, POOL_EXCLUDED);
       return;
@@ -234,7 +241,8 @@ export class ActiveMeshCandidateCache {
   }
 
   markStatic(mesh) {
-    if (!mesh || this.disposed) return;
+    if (this.disposed || !isSceneAbstractMesh(mesh)) return;
+    if (!this.poolMeta.has(mesh) && !this.scene.meshes.includes(mesh)) return;
     if (this.isExcludedMesh(mesh)) {
       this.#addToPool(mesh, POOL_EXCLUDED);
       return;
@@ -243,7 +251,8 @@ export class ActiveMeshCandidateCache {
   }
 
   reclassify(mesh) {
-    if (!mesh || this.disposed) return;
+    if (this.disposed || !isSceneAbstractMesh(mesh)) return;
+    if (!this.poolMeta.has(mesh) && !this.scene.meshes.includes(mesh)) return;
     this.#classifyAndAdd(mesh);
   }
 
@@ -257,7 +266,8 @@ export class ActiveMeshCandidateCache {
     const targetPool = excluded ? POOL_EXCLUDED : POOL_DYNAMIC;
     for (let i = 0; i < meshes.length; i += 1) {
       const mesh = meshes[i];
-      if (!mesh || mesh._isDisposed) continue;
+      if (!isSceneAbstractMesh(mesh)) continue;
+      if (!this.poolMeta.has(mesh) && !this.scene.meshes.includes(mesh)) continue;
       if (!excluded && this.isExcludedMesh(mesh)) continue;
       this.#addToPool(mesh, targetPool);
     }

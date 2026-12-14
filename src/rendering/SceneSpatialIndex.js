@@ -148,7 +148,9 @@ export class WorldRaycastIndex {
         else this.cells.delete(key);
       }
     }
-    this.candidateCache?.markDynamic(mesh);
+    if (mesh?._internalAbstractMeshDataInfo) {
+      this.candidateCache?.markDynamic(mesh);
+    }
     this.#addDynamicMesh(mesh);
   }
 

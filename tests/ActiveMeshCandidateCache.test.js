@@ -152,6 +152,35 @@ test("WorldRaycastIndex integrates ActiveMeshCandidateCache and promotes dynamic
   }
 });
 
+test("ActiveMeshCandidateCache never admits TransformNodes passed to markWorldMeshDynamic during scene.render()", () => {
+  const { engine, scene } = createTestScene();
+  try {
+    const floor = makeBox("floor", scene, new BABYLON.Vector3(0, 0, 10));
+    const index = new WorldRaycastIndex(scene, [floor], { accelerateRendering: true });
+    const rootNode = new BABYLON.TransformNode("storyDoorRoot", scene);
+    // Mimic callers that set visibility flags on TransformNode roots and pass
+    // `[root, ...root.getDescendants(false)]` into markWorldMeshDynamic().
+    rootNode.isVisible = true;
+    markWorldMeshDynamic(rootNode);
+    index.candidateCache.markDynamic(rootNode);
+    setDynamicMeshesExcluded(scene, [rootNode], false);
+
+    const candidates = scene.getActiveMeshCandidates();
+    assert.equal(
+      candidates.data.slice(0, candidates.length).includes(rootNode),
+      false,
+      "TransformNode must never enter getActiveMeshCandidates",
+    );
+    // Babylon's real _evaluateActiveMeshes must run cleanly without throwing on _internalAbstractMeshDataInfo.
+    assert.doesNotThrow(() => scene.render());
+
+    index.dispose();
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+
 test("DeferredMaterialFreezer waits until active textures report isReady() before freezing", () => {
   const { engine, scene } = createTestScene();
   try {
