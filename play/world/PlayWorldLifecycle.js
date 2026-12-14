@@ -236,9 +236,9 @@ export class PlayWorldLifecycle {
       world, this.sceneState.currentMeshes, signal, { nativeArrival },
     );
     this.worldRuntime.ensureLoadActive(signal);
-    if (world.assetFormat !== "MT7") {
-      freezeStaticWorldMaterials(this.scene, this.sceneState.currentMeshes);
-    }
+    // Freeze static world materials (deferring any material whose textures are
+    // still decoding via DeferredMaterialFreezer so MT7 rooms never freeze unready).
+    freezeStaticWorldMaterials(this.scene, this.sceneState.currentMeshes);
     this.playerRuntime.syncFootwear();
     applyGlobalWaterTimeOfDay(
       this.worldRuntime.water,

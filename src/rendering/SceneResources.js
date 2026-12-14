@@ -87,7 +87,7 @@ export function freezeMaterialsInScene(scene, materials) {
  * when the mesh is guaranteed not to deform or use thin instances.
  */
 export function freezeStaticMeshBounds(node) {
-  if (!node) return;
+  if (!node || node.metadata?.dynamicWorldGeometry === true) return;
   node.computeWorldMatrix?.(true);
   node.freezeWorldMatrix?.();
   if (
@@ -97,7 +97,6 @@ export function freezeStaticMeshBounds(node) {
     && !node.hasThinInstances
     && !node.skeleton
     && !node.morphTargetManager
-    && node.metadata?.dynamicWorldGeometry !== true
   ) {
     node.doNotSyncBoundingInfo = true;
   }
@@ -109,21 +108,143 @@ export function freezeSceneRoots(roots) {
   // MT7 rooms render only the clear color after an MT5-to-MT7 scene switch.
   // Keep the same policy for both consumers; batching is a separate choice.
   for (const root of roots) {
-    if (root._mt5CharacterRig || root._mt7CharacterGpuRig) continue;
+    if (!root || root._mt5CharacterRig || root._mt7CharacterGpuRig || root.metadata?.dynamicWorldGeometry === true) continue;
     for (const node of [root, ...root.getDescendants(false)]) {
-      freezeStaticMeshBounds(node);
+      let dynamicAncestor = false;
+      for (let cursor = node; cursor && cursor !== root; cursor = cursor.parent) {
+        if (cursor.metadata?.dynamicWorldGeometry === true) {
+          dynamicAncestor = true;
+          break;
+        }
+      }
+      if (!dynamicAncestor) {
+        freezeStaticMeshBounds(node);
+      }
     }
   }
 }
 
+const freezerByScene = new WeakMap();
+
+export function areMaterialTexturesReady(material) {
+  if (!material || material._wasDisposed || material.isDisposed) return false;
+  const textures = material.getActiveTextures?.();
+  if (!textures || textures.length === 0) return true;
+  for (let i = 0; i < textures.length; i += 1) {
+    const tex = textures[i];
+    if (!tex || tex.isRenderTarget) continue;
+    if (typeof tex.isReady === "function" && !tex.isReady()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Freeze static Shenmue I scenery materials after native clustered lights and
- * initial world lighting have settled. Avoids per-frame UBO bufferSubData
+ * Polls pending static materials at a low cadence (~400ms) and batch-freezes
+ * each one as soon as all of its active textures report `isReady()`.
+ */
+export class DeferredMaterialFreezer {
+  constructor(scene, { pollIntervalMs = 400 } = {}) {
+    this.scene = scene;
+    this.pollIntervalMs = pollIntervalMs;
+    this.pending = new Set();
+    this.timerId = null;
+    this.disposed = false;
+    this.disposeObserver = scene?.onDisposeObservable?.addOnce?.(() => {
+      this.dispose();
+    }) || null;
+  }
+
+  enqueue(materials) {
+    if (this.disposed || !materials) return 0;
+    for (const mat of materials) {
+      if (!mat || mat.isFrozen || mat._wasDisposed || mat.isDisposed) continue;
+      this.pending.add(mat);
+    }
+    const frozenNow = this.flush();
+    if (this.pending.size > 0) {
+      this.#ensureTimer();
+    }
+    return frozenNow;
+  }
+
+  flush() {
+    if (this.disposed || this.pending.size === 0) return 0;
+    const ready = new Set();
+    for (const mat of this.pending) {
+      if (!mat || mat.isFrozen || mat._wasDisposed || mat.isDisposed) {
+        this.pending.delete(mat);
+        continue;
+      }
+      if (areMaterialTexturesReady(mat)) {
+        ready.add(mat);
+        this.pending.delete(mat);
+      }
+    }
+    if (this.pending.size === 0) {
+      this.#stopTimer();
+    }
+    if (ready.size === 0) return 0;
+    return freezeMaterialsInScene(this.scene, ready);
+  }
+
+  #ensureTimer() {
+    if (this.disposed || this.timerId !== null || typeof setInterval !== "function") {
+      return;
+    }
+    this.timerId = setInterval(() => {
+      this.flush();
+    }, this.pollIntervalMs);
+  }
+
+  #stopTimer() {
+    if (this.timerId !== null) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+  }
+
+  clear() {
+    this.pending.clear();
+    this.#stopTimer();
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.clear();
+    if (freezerByScene.get(this.scene) === this) {
+      freezerByScene.delete(this.scene);
+    }
+    this.disposeObserver = null;
+  }
+}
+
+export function getSceneMaterialFreezer(scene) {
+  if (!scene) return null;
+  let freezer = freezerByScene.get(scene);
+  if (!freezer || freezer.disposed) {
+    freezer = new DeferredMaterialFreezer(scene);
+    freezerByScene.set(scene, freezer);
+  }
+  return freezer;
+}
+
+/**
+ * Freeze static world scenery materials once their textures are ready and
+ * initial world lighting has settled. Avoids per-frame UBO bufferSubData
  * uploads and repeated light/fog rebinding on consecutive same-material draws.
+ * Materials whose textures are still decoding are queued into the scene's
+ * DeferredMaterialFreezer (~400ms poll) instead of freezing unready textures.
  * Mutators (applyLightingPreset, NativeSceneLighting, EnhancedTextureRuntime,
  * NativeMapRenderPreparationState) unfreeze and re-freeze cleanly when needed.
  */
-export function freezeStaticWorldMaterials(scene, roots) {
+export function freezeStaticWorldMaterials(
+  scene,
+  roots,
+  { allowAllStandardAndPbr = false, deferUnready = true } = {},
+) {
   if (!scene || !roots?.length) return 0;
   const disqualified = new Set();
   const candidates = new Set();
@@ -137,6 +258,8 @@ export function freezeStaticWorldMaterials(scene, roots) {
       || mesh.visibility !== 1
       || mesh.metadata?.runtimeSurface
       || mesh.metadata?.localEffect
+      || mesh.metadata?.dynamicMaterial
+      || mat.getClassName?.() === "ShaderMaterial",
     );
     if (!isCharacterOrDynamic) {
       for (let node = mesh; node; node = node.parent) {
@@ -145,6 +268,7 @@ export function freezeStaticWorldMaterials(scene, roots) {
           || node._mt7CharacterGpuRig
           || node._mt7MapEffectDefinition
           || node.animations?.length
+          || node.metadata?.dynamicMaterial
         ) {
           isCharacterOrDynamic = true;
           break;
@@ -163,21 +287,30 @@ export function freezeStaticWorldMaterials(scene, roots) {
       || root._mt7CharacterGpuRig
       || root._mt7MapEffectDefinition
       || root.animations?.length
+      || root.metadata?.dynamicMaterial
     ) continue;
     for (const node of [root, ...root.getDescendants(false)]) {
       const mat = node?.material;
-      if (
-        mat
-        && mat instanceof SceneStandardMaterial
-        && !mat.isFrozen
-        && !disqualified.has(mat)
-      ) {
+      if (!mat || mat.isFrozen || disqualified.has(mat)) continue;
+      const cls = mat.getClassName?.() || "";
+      const eligible = (
+        mat instanceof SceneStandardMaterial
+        || (
+          allowAllStandardAndPbr
+          && (cls === "StandardMaterial" || cls === "PBRMaterial" || cls === "PBRMetallicRoughnessMaterial")
+        )
+      );
+      if (eligible) {
         candidates.add(mat);
       }
     }
   }
 
-  return freezeMaterialsInScene(scene, candidates);
+  if (!deferUnready) {
+    return freezeMaterialsInScene(scene, candidates);
+  }
+  const freezer = getSceneMaterialFreezer(scene);
+  return freezer ? freezer.enqueue(candidates) : freezeMaterialsInScene(scene, candidates);
 }
 
 const CHARACTER_FACE_RENDER_KEYS = new Set([-0x44, -0x43, -0x42, -0x41]);
@@ -220,6 +353,9 @@ export function freezeCharacterBodyMaterials(root) {
 }
 
 export function clearWorldSceneAssets(state) {
+  if (state?.scene) {
+    freezerByScene.get(state.scene)?.clear();
+  }
   // Unbound cached materials can be selected by later character/FACE frames.
   // They belong to this loader too and must be released when its owner leaves.
   const materials = new Set(state.loader?.materialCache?.values?.() || []);

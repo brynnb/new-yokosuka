@@ -4,6 +4,7 @@ import {
   nativeMapLayerDefinition,
   numberedMapLayer,
 } from "./NativeMapLayerState.js";
+import { invalidateStaticActiveMeshCandidates } from "./ActiveMeshCandidateCache.js";
 
 export function evaluateTimedMapLayerStates(definition, date) {
   const states = new Map();
@@ -108,13 +109,18 @@ export class WorldMapLayerState {
   }
 
   applyStates(states) {
+    let scene = null;
     for (const [layer, value] of states) {
       const active = value !== 0;
       for (const mesh of this.meshesByLayer.get(layer) || []) {
-        if (!mesh.isDisposed?.()) mesh.setEnabled(active);
+        if (!mesh.isDisposed?.()) {
+          mesh.setEnabled(active);
+          if (!scene) scene = mesh.getScene?.() || null;
+        }
       }
     }
     this.states = states;
+    if (scene) invalidateStaticActiveMeshCandidates(scene);
   }
 
   scriptState(layer) {

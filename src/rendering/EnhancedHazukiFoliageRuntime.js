@@ -5,6 +5,7 @@ import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { freezeStaticMeshBounds } from "./SceneResources.js";
+import { invalidateStaticActiveMeshCandidates } from "./ActiveMeshCandidateCache.js";
 import hazukiManifestData from "../../play/data/hazuki-enhanced-foliage.json" with { type: "json" };
 import yamanoseManifestData from "../../play/data/yamanose-enhanced-foliage.json" with { type: "json" };
 import sakuragaokaManifestData from "../../play/data/sakuragaoka-enhanced-foliage.json" with { type: "json" };
@@ -696,6 +697,7 @@ export async function applyEnhancedHazukiFoliage({ scene, state, world, environm
         mesh.setEnabled(isEnhanced ? false : initialLocalEnabled);
       }
     }
+    invalidateStaticActiveMeshCandidates(scene);
   };
 
   syncMode(graphicsPreferences.getState().graphicsMode);

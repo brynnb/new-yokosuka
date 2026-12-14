@@ -16,6 +16,13 @@ import {
   loadSceneryBundle,
 } from "../../src/rendering/PreparedSceneryBundle.js";
 import { sceneryAssetUrl } from "../../src/rendering/SceneryAssetCatalog.js";
+import { ActiveMeshCandidateCache } from "../../src/rendering/ActiveMeshCandidateCache.js";
+import {
+  freezeSceneRoots,
+  freezeStaticWorldMaterials,
+  getSceneMaterialFreezer,
+} from "../../src/rendering/SceneResources.js";
+import { installStaticRenderDispatch } from "../../src/rendering/StaticRenderDispatch.js";
 import publishedSceneryCatalog from "../data/scenery-bundles.generated.json" with { type: "json" };
 import { createMenuOceanWater } from "./OceanWater.js";
 import { createHarborForkliftActivity } from "./HarborForkliftActivity.js";
@@ -64,6 +71,8 @@ class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
     this.baseFlutterScale = flutterScale;
     this.windStrength = windStrength;
     this.flutterScale = flutterScale;
+    // Register for HardBindForSubMesh so wind uniforms still upload while material is frozen.
+    this.registerForExtraEvents = true;
     this._enable(true);
   }
 
@@ -86,10 +95,14 @@ class MenuFoliageWindPlugin extends BABYLON.MaterialPluginBase {
     };
   }
 
-  bindForSubMesh(uniformBuffer) {
+  hardBindForSubMesh(uniformBuffer) {
     uniformBuffer.updateFloat("uMenuWindTime", this.time);
     uniformBuffer.updateFloat("uMenuWindStrength", this.windStrength);
     uniformBuffer.updateFloat("uMenuWindFlutter", this.flutterScale);
+  }
+
+  bindForSubMesh(uniformBuffer) {
+    this.hardBindForSubMesh(uniformBuffer);
   }
 
   getCustomCode(shaderType) {
@@ -128,6 +141,8 @@ class MenuDioramaPlantsWindPlugin extends BABYLON.MaterialPluginBase {
     super(material, "MenuDioramaPlantsWind", 200, { MENU_DIORAMA_PLANTS_WIND: true });
     this.time = 0;
     this.windStrength = windStrength;
+    // Register for HardBindForSubMesh so wind uniforms still upload while material is frozen.
+    this.registerForExtraEvents = true;
     this._enable(true);
   }
 
@@ -148,9 +163,13 @@ class MenuDioramaPlantsWindPlugin extends BABYLON.MaterialPluginBase {
     };
   }
 
-  bindForSubMesh(uniformBuffer) {
+  hardBindForSubMesh(uniformBuffer) {
     uniformBuffer.updateFloat("uPlantsWindTime", this.time);
     uniformBuffer.updateFloat("uPlantsWindStrength", this.windStrength);
+  }
+
+  bindForSubMesh(uniformBuffer) {
+    this.hardBindForSubMesh(uniformBuffer);
   }
 
   getCustomCode(shaderType) {
@@ -877,6 +896,12 @@ export class MenuBackgroundScene {
     this.foregroundShadowGenerator.bias = 0.0008;
     this.foregroundShadowGenerator.normalBias = 0.02;
     this.foregroundShadowGenerator.setDarkness(0.32);
+    const foregroundShadowMap = this.foregroundShadowGenerator.getShadowMap();
+    if (foregroundShadowMap) {
+      // Gentle swaying pine shadows look identical at 30 Hz (or 15 Hz under reduced motion)
+      // while halving foreground shadow-pass CPU/GPU cost on the 3D menu.
+      foregroundShadowMap.refreshRate = this.reducedInterfaceMotion ? 4 : 2;
+    }
 
     // Dedicated golden-hour lighting + static shadow map exclusively for the
     // harbor buildings: a raking warm-orange sunset key against a cool slate-blue
@@ -2008,6 +2033,7 @@ export class MenuBackgroundScene {
     this.shipMeshes = result.meshes;
     for (const mesh of result.meshes) {
       mesh.isPickable = false;
+      mesh.metadata = { ...(mesh.metadata || {}), dynamicWorldGeometry: true };
       if (!mesh.parent) {
         mesh.parent = this.shipRoot;
       }
@@ -2182,6 +2208,12 @@ export class MenuBackgroundScene {
         this.skyDomeScene,
         this.harborRoot,
       );
+      for (const mesh of this.harborForkliftActivity.meshes || []) {
+        mesh.metadata = { ...(mesh.metadata || {}), dynamicWorldGeometry: true };
+        for (let node = mesh.parent; node && node !== this.harborRoot; node = node.parent) {
+          node.metadata = { ...(node.metadata || {}), dynamicWorldGeometry: true };
+        }
+      }
       const allHarborLitMeshes = [
         ...harborLitMeshes,
         ...this.harborForkliftActivity.meshes,
@@ -2242,6 +2274,30 @@ export class MenuBackgroundScene {
       this.skyDome.metadata?.atmosphericSky?.setTime(this.elapsedSeconds * 12.0);
       this.harborWater?.update(this.elapsedSeconds);
       this.skyDomeScene.render();
+
+      // Freeze static menu world transforms (leaving animated dock forklift & ship dynamic),
+      // freeze static/wind-plugin materials once their textures are ready, and install
+      // the active-mesh candidate cache.
+      const staticMenuRoots = [
+        ...(this.harborBundle?.roots || []),
+        this.mountainRoot,
+        this.mountain2Root,
+        this.shrineRoot,
+        this.dioramaRoot,
+      ].filter(Boolean);
+      freezeSceneRoots(staticMenuRoots);
+      freezeStaticWorldMaterials(
+        this.skyDomeScene,
+        [...staticMenuRoots, this.shipRoot].filter(Boolean),
+        { allowAllStandardAndPbr: true, deferUnready: true },
+      );
+      installStaticRenderDispatch(this.skyDomeScene);
+      this.skyCandidateCache?.dispose();
+      this.skyCandidateCache = new ActiveMeshCandidateCache(this.skyDomeScene, {
+        mainCamera: this.skyDomeCamera,
+        frustumPad: 32,
+        nearRadius: 36,
+      });
 
       setMenuHarborLoadState({
         ready: true,
@@ -2890,6 +2946,9 @@ export class MenuBackgroundScene {
     this.harborHemiLight?.dispose();
     this.harborSunLight?.dispose();
     this.harborWater?.dispose();
+    this.skyCandidateCache?.dispose();
+    this.skyCandidateCache = null;
+    getSceneMaterialFreezer(this.skyDomeScene)?.dispose();
     this.skyDomeScene.dispose();
     this.wordmarkScene.dispose();
     this.scene.dispose();

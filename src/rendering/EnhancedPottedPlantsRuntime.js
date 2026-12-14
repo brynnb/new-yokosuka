@@ -5,6 +5,7 @@ import { buildAlphaAwareMipChain, uploadMipChain } from "../PvrDecoder.js";
 import { graphicsPreferences } from "./GraphicsPreferences.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { freezeStaticMeshBounds } from "./SceneResources.js";
+import { invalidateStaticActiveMeshCandidates } from "./ActiveMeshCandidateCache.js";
 import manifestData from "../../play/data/enhanced-potted-plants.json";
 
 const BATCH_CELL_SIZE = 24;
@@ -685,6 +686,7 @@ export async function applyEnhancedPottedPlants({ scene, state, world, signal })
         mesh.setEnabled(isEnhanced ? false : initialLocalEnabled);
       }
     }
+    invalidateStaticActiveMeshCandidates(scene);
   };
 
   syncMode(graphicsPreferences.getState().graphicsMode);

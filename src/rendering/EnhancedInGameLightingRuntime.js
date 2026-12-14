@@ -1,5 +1,6 @@
 import * as BABYLON from "./babylonCore.js";
 import { CascadedShadowGenerator } from "@babylonjs/core/Lights/Shadows/cascadedShadowGenerator.js";
+import { invalidateStaticActiveMeshCandidates } from "./ActiveMeshCandidateCache.js";
 import state from "../state.js";
 import { isMobileTouchDevice } from "./GraphicsPreferences.js";
 import {
@@ -304,6 +305,12 @@ export class EnhancedInGameLightingRuntime {
     this.candidateCasters = new Set();
     this.lastShadowCullPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
     this.lastShadowCullMs = 0;
+    this.lastShadowActorPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamForward = new BABYLON.Vector3(0, 0, 1);
+    this._shadowForwardScratch = new BABYLON.Vector3();
+    this.lastShadowMotionMs = 0;
+    this.csmRefreshRate = 1;
     this.world = null;
     this.isOutdoor = false;
     this.lastTod = { fromIndex: 0, toIndex: 0, progress: 0 };
@@ -554,6 +561,12 @@ export class EnhancedInGameLightingRuntime {
     this.candidateCasters = new Set();
     this.lastShadowCullPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
     this.lastShadowCullMs = 0;
+    this.lastShadowActorPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamForward = new BABYLON.Vector3(0, 0, 1);
+    this._shadowForwardScratch = new BABYLON.Vector3();
+    this.lastShadowMotionMs = 0;
+    this.csmRefreshRate = 1;
   }
 
   #ensureCsm() {
@@ -587,7 +600,85 @@ export class EnhancedInGameLightingRuntime {
     this.candidateCasters = new Set();
     this.lastShadowCullPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
     this.lastShadowCullMs = 0;
+    this.lastShadowActorPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamPos = new BABYLON.Vector3(Infinity, Infinity, Infinity);
+    this.lastShadowCamForward = new BABYLON.Vector3(0, 0, 1);
+    this._shadowForwardScratch = new BABYLON.Vector3();
+    this.lastShadowMotionMs = performance.now();
+    this.csmRefreshRate = 1;
     this.#syncAllSceneMeshesForShadows();
+  }
+
+  #updateAdaptiveShadowCadence(force = false) {
+    if (!this.csm) return;
+    const shadowMap = this.csm.getShadowMap?.();
+    if (!shadowMap) return;
+
+    const now = performance.now();
+    const actorPos = this.getActorPosition?.() || null;
+    const camera = this.scene?.activeCamera || null;
+    const camPos = camera?.globalPosition || camera?.position || null;
+
+    let actorMoved = false;
+    if (actorPos) {
+      const dx = actorPos.x - this.lastShadowActorPos.x;
+      const dy = actorPos.y - this.lastShadowActorPos.y;
+      const dz = actorPos.z - this.lastShadowActorPos.z;
+      if (dx * dx + dy * dy + dz * dz > 0.0025) {
+        actorMoved = true;
+        this.lastShadowActorPos.copyFrom(actorPos);
+      }
+    }
+
+    let camMovedSq = 0;
+    let camFastTurn = false;
+    if (camPos) {
+      const dx = camPos.x - this.lastShadowCamPos.x;
+      const dy = camPos.y - this.lastShadowCamPos.y;
+      const dz = camPos.z - this.lastShadowCamPos.z;
+      camMovedSq = dx * dx + dy * dy + dz * dz;
+      if (camMovedSq > 0.0025) {
+        this.lastShadowCamPos.copyFrom(camPos);
+      }
+    }
+    if (camera && typeof camera.getDirectionToRef === "function") {
+      camera.getDirectionToRef(BABYLON.Vector3.Forward(), this._shadowForwardScratch);
+      const f = this._shadowForwardScratch;
+      const dot = (
+        f.x * this.lastShadowCamForward.x
+        + f.y * this.lastShadowCamForward.y
+        + f.z * this.lastShadowCamForward.z
+      );
+      if (dot < 0.999) {
+        camFastTurn = true;
+        this.lastShadowCamForward.copyFrom(f);
+      }
+    }
+
+    if (force || actorMoved || camMovedSq > 0.0025 || camFastTurn) {
+      this.lastShadowMotionMs = now;
+    }
+
+    let desiredRate;
+    if (force || camFastTurn || camMovedSq > 0.36) {
+      // Full rate on fast camera orbit or teleport so CSM splits stay locked.
+      desiredRate = 1;
+    } else if (now - this.lastShadowMotionMs <= 400) {
+      // Half rate while steadily walking or gently drifting.
+      desiredRate = 2;
+    } else {
+      // Quarter rate after stationary for > 400ms.
+      desiredRate = 4;
+    }
+
+    if (shadowMap.refreshRate !== desiredRate) {
+      const speedingUp = desiredRate < (shadowMap.refreshRate || 1);
+      shadowMap.refreshRate = desiredRate;
+      this.csmRefreshRate = desiredRate;
+      if (speedingUp || force) {
+        shadowMap.resetRefreshCounter?.();
+      }
+    }
   }
 
   #registerMeshForShadows(mesh) {
@@ -620,7 +711,7 @@ export class EnhancedInGameLightingRuntime {
 
     if (!force) {
       const movedSq = BABYLON.Vector3.DistanceSquared(refPos, this.lastShadowCullPos);
-      if (movedSq < 36 && now - this.lastShadowCullMs < 600) {
+      if (movedSq < 36 && now - this.lastShadowCullMs < 1500) {
         return;
       }
     }
@@ -708,8 +799,12 @@ export class EnhancedInGameLightingRuntime {
   #updateNightFixtureVisuals(factor) {
     const f = Math.max(0, Math.min(1, factor || 0));
     const visible = f > 0.02;
+    let toggled = false;
     for (const mesh of this.nightBulbMeshes) {
-      if (mesh && !mesh.isDisposed?.()) mesh.setEnabled(visible);
+      if (mesh && !mesh.isDisposed?.()) {
+        if (mesh.isEnabled() !== visible) toggled = true;
+        mesh.setEnabled(visible);
+      }
     }
     for (const entry of this.nightBulbMaterials) {
       if (!entry.mat || entry.mat.isDisposed) continue;
@@ -721,7 +816,13 @@ export class EnhancedInGameLightingRuntime {
       );
     }
     for (const mesh of this.nightHaloMeshes) {
-      if (mesh && !mesh.isDisposed?.()) mesh.setEnabled(visible);
+      if (mesh && !mesh.isDisposed?.()) {
+        if (mesh.isEnabled() !== visible) toggled = true;
+        mesh.setEnabled(visible);
+      }
+    }
+    if (toggled) {
+      invalidateStaticActiveMeshCandidates(this.scene);
     }
     for (const entry of this.nightHaloMaterials) {
       if (!entry.mat || entry.mat.isDisposed) continue;
@@ -1075,6 +1176,7 @@ export class EnhancedInGameLightingRuntime {
     this.#updateContactShadows();
     if (!this.#isActiveEnhancedOutdoor()) return;
     if (this.csm) {
+      this.#updateAdaptiveShadowCadence(force);
       this.#refreshNearbyShadowCasters(force);
     }
     if (this.nightFactor <= 0.02 || this.practicalAnchors.length === 0) return;

@@ -605,13 +605,23 @@ export function createMenuOceanWater(scene) {
       }
     },
     setCameraMoving(moving) {
-      if (!harborMirrorRegistered) return;
-      const desired = moving
-        ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
-        : 60;
-      if (harborMirrorTex.refreshRate !== desired) {
-        harborMirrorTex.refreshRate = desired;
-        harborMirrorTex.resetRefreshCounter();
+      if (harborMirrorRegistered) {
+        const desired = moving
+          ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+          : 60;
+        if (harborMirrorTex.refreshRate !== desired) {
+          harborMirrorTex.refreshRate = desired;
+          harborMirrorTex.resetRefreshCounter();
+        }
+      }
+      if (mirrorRegistered) {
+        const desiredShip = moving
+          ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+          : 3;
+        if (shipMirrorTex.refreshRate !== desiredShip) {
+          shipMirrorTex.refreshRate = desiredShip;
+          shipMirrorTex.resetRefreshCounter();
+        }
       }
     },
     setReflectionMeshes(meshes) {
@@ -619,8 +629,9 @@ export function createMenuOceanWater(scene) {
       shipMirrorTex.renderList = list;
       const hasAny = list.length > 0;
       material.setFloat("uHasShipRefl", hasAny ? 1 : 0);
+      // Distant wave-distorted ship reflection only needs 20 Hz updates when camera is idle.
       shipMirrorTex.refreshRate = hasAny
-        ? BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+        ? 3
         : BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
       if (hasAny && !mirrorRegistered) {
         scene.customRenderTargets.push(shipMirrorTex);

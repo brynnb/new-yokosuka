@@ -1,4 +1,5 @@
 import * as BABYLON from "./babylonCore.js";
+import { invalidateStaticActiveMeshCandidates } from "./ActiveMeshCandidateCache.js";
 import { ClusteredLightContainer } from "@babylonjs/core/Lights/Clustered/clusteredLightContainer.js";
 import { SceneStandardMaterial } from "./SceneStandardMaterial.js";
 import { SceneryTextureArrayMaterial } from "./SceneryTextureArrayMaterial.js";
@@ -653,6 +654,7 @@ export async function applyHazukiNightLighting({
       mesh.setEnabled(active);
       mesh.visibility = active ? baseAlpha * factor : 0;
     }
+    invalidateStaticActiveMeshCandidates(scene);
 
     // Tone down perimeter treeline emissive floor at night so the distant
     // tree silhouette blends naturally into the dark sky without a pale rim.

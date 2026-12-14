@@ -1,4 +1,5 @@
 import * as BABYLON from "../../src/rendering/babylonCore.js";
+import { setDynamicMeshesExcluded } from "../../src/rendering/ActiveMeshCandidateCache.js";
 import {runtimeAssetUrl} from "../../src/RuntimeAssets.js";
 import { clearWorldSceneAssets } from "../../src/rendering/SceneResources.js";
 import { fetchAsset, getTexturePack } from "../../src/assetLoader.js";
@@ -1104,6 +1105,11 @@ export function setScheduledActorOcclusionCulled(model, culled) {
   // actor becomes visible again.
   model.renderRoot.setEnabled(!next);
   model.occlusionRenderCulled = next;
+  const renderMeshes = model.renderMeshes;
+  if (renderMeshes?.length) {
+    const scene = model.renderRoot.getScene?.();
+    if (scene) setDynamicMeshesExcluded(scene, renderMeshes, next);
+  }
   return true;
 }
 

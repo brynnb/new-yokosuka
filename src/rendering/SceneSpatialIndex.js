@@ -1,5 +1,5 @@
 import * as BABYLON from "./babylonCore.js";
-import "@babylonjs/core/Culling/Octrees/octreeSceneComponent.js";
+import { ActiveMeshCandidateCache } from "./ActiveMeshCandidateCache.js";
 import { pickStaticBatchSources } from "./StaticWorldBatching.js";
 
 export const WORLD_RAYCAST_CELL_SIZE = 16;
@@ -92,12 +92,11 @@ export class WorldRaycastIndex {
       && mesh.getTotalVertices?.() > 0
     )));
     this.dynamicListDirty = true;
-    this.dynamicRenderList = [];
     this.interactiveDynamicMeshes = [];
     this.blockingDynamicMeshes = [];
     this.interactiveDynamicDirty = true;
     this.interactiveDynamicSyncFrames = 2;
-    this.selectionOctree = null;
+    this.candidateCache = null;
     this.renderSelectionObserver = null;
     this.newMeshObserver = scene.onNewMeshAddedObservable.add((mesh) => {
       this.#addDynamicMesh(mesh);
@@ -107,7 +106,7 @@ export class WorldRaycastIndex {
     });
     for (const mesh of this.staticMeshes) this.#insert(mesh);
     if (accelerateRendering) {
-      this.#installRenderSelection(renderOctreeCapacity, renderOctreeDepth);
+      this.#installRenderSelection();
     }
     indexesByScene.set(scene, this);
   }
@@ -141,8 +140,7 @@ export class WorldRaycastIndex {
   makeDynamic(mesh) {
     if (this.staticMeshes.delete(mesh)) {
       // Resident props can become AUTH-owned after the world was indexed.
-      // Unfreezing their matrices alone leaves their old cells in the octree.
-      this.selectionOctree?.removeMesh(mesh);
+      // Remove them from the static raycast cells and static render pool.
       this.globalMeshes = this.globalMeshes.filter(candidate => candidate !== mesh);
       for (const [key, meshes] of this.cells) {
         const retained = meshes.filter(candidate => candidate !== mesh);
@@ -150,6 +148,7 @@ export class WorldRaycastIndex {
         else this.cells.delete(key);
       }
     }
+    this.candidateCache?.markDynamic(mesh);
     this.#addDynamicMesh(mesh);
   }
 
@@ -160,19 +159,13 @@ export class WorldRaycastIndex {
     // The notification is deferred, so a helper may already have been
     // removed by the time this callback runs (for example, clustered
     // lighting's render-target-only ProxyMesh). Never put such stale meshes
-    // back into the selection octree's render candidates.
+    // back into the dynamic raycast lists.
     if (this.staticMeshes.has(mesh) || !this.scene.meshes.includes(mesh)) return;
     this.dynamicMeshes.add(mesh);
     this.dynamicListDirty = true;
     this.interactiveDynamicDirty = true;
     this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
-    if (
-      this.selectionOctree
-      && !this.selectionOctree.dynamicContent.includes(mesh)
-    ) {
-      this.selectionOctree.dynamicContent.push(mesh);
-    }
   }
 
   #removeMesh(mesh) {
@@ -182,93 +175,27 @@ export class WorldRaycastIndex {
     this.interactiveDynamicDirty = true;
     this.interactiveDynamicSyncFrames = 2;
     this.cellCandidateCache.clear();
-    if (this.selectionOctree) {
-      this.selectionOctree.removeMesh(mesh);
-      const dynamicIndex = this.selectionOctree.dynamicContent.indexOf(mesh);
-      if (dynamicIndex >= 0) {
-        this.selectionOctree.dynamicContent.splice(dynamicIndex, 1);
-      }
-    }
   }
 
-  #installRenderSelection(maxCapacity, maxDepth) {
+  #installRenderSelection() {
     if (this.staticMeshes.size === 0) return;
-    const octree = this.scene.createOrUpdateSelectionOctree(
-      maxCapacity,
-      maxDepth,
-    );
-    const minimum = new BABYLON.Vector3(
-      Number.POSITIVE_INFINITY,
-      Number.POSITIVE_INFINITY,
-      Number.POSITIVE_INFINITY,
-    );
-    const maximum = new BABYLON.Vector3(
-      Number.NEGATIVE_INFINITY,
-      Number.NEGATIVE_INFINITY,
-      Number.NEGATIVE_INFINITY,
-    );
-    const renderStaticMeshes = [];
     for (const mesh of this.staticMeshes) {
       mesh.computeWorldMatrix(true);
-      if (mesh.metadata?.nativeCollision === true && !mesh.metadata?.collisionDebug) continue;
-      renderStaticMeshes.push(mesh);
-      const bounds = mesh.getBoundingInfo().boundingBox;
-      minimum.minimizeInPlace(bounds.minimumWorld);
-      maximum.maximizeInPlace(bounds.maximumWorld);
     }
-    if (renderStaticMeshes.length === 0) return;
-    octree.update(minimum, maximum, renderStaticMeshes);
-    octree.dynamicContent = [...this.dynamicMeshes];
-    this.selectionOctree = octree;
+    this.candidateCache = new ActiveMeshCandidateCache(this.scene, {
+      staticMeshes: this.staticMeshes,
+    });
     this.renderSelectionObserver = this.scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
-      // Rebuild cached renderable and interactive dynamic arrays only when
-      // dynamic meshes were added or removed (allowing 2 frames for callers to
-      // finish attaching vertex data/pickable/collision flags after construction).
-      if (this.dynamicListDirty || this.interactiveDynamicSyncFrames > 0) {
-        this.dynamicListDirty = false;
-        if (this.interactiveDynamicSyncFrames > 0) {
-          this.interactiveDynamicSyncFrames -= 1;
-        }
-        const renderList = this.dynamicRenderList;
-        renderList.length = 0;
-        const interactive = this.interactiveDynamicMeshes;
-        interactive.length = 0;
-        const blocking = this.blockingDynamicMeshes;
-        blocking.length = 0;
-        for (const mesh of this.dynamicMeshes) {
-          if (mesh._isDisposed) continue;
-          const hasInstances = mesh.instances !== undefined && mesh.instances.length > 0;
-          const hasVerts = hasInstances || mesh.getTotalVertices() > 0;
-          if (!hasVerts) continue;
-          const md = mesh.metadata;
-          const isNativeColi = md?.nativeCollision === true;
-          const isHiddenNativeColi = isNativeColi && !md?.collisionDebug;
-          const isBlocking = Boolean(
-            mesh.checkCollisions
-            || md?.cameraBlocker === true
-            || md?.terrain === true
-            || isNativeColi,
-          );
-          if (isBlocking) {
-            blocking.push(mesh);
-            interactive.push(mesh);
-          } else if (mesh.isPickable) {
-            interactive.push(mesh);
-          }
-          if (!isHiddenNativeColi) renderList.push(mesh);
-        }
-        this.interactiveDynamicDirty = false;
+      // Rebuild cached interactive/blocking dynamic arrays only when dynamic
+      // meshes were added or removed (zero work on steady frames).
+      if (!this.dynamicListDirty && this.interactiveDynamicSyncFrames <= 0) {
+        return;
       }
-      const dst = octree.dynamicContent;
-      dst.length = 0;
-      const list = this.dynamicRenderList;
-      for (let i = 0; i < list.length; i += 1) {
-        const mesh = list[i];
-        if (mesh._isDisposed) continue;
-        if (!mesh.isVisible && !(mesh.instances && mesh.instances.length > 0)) continue;
-        if (!mesh.isEnabled()) continue;
-        dst.push(mesh);
+      this.dynamicListDirty = false;
+      if (this.interactiveDynamicSyncFrames > 0) {
+        this.interactiveDynamicSyncFrames -= 1;
       }
+      this.#refreshInteractiveDynamicMeshes();
     });
   }
 
@@ -312,8 +239,8 @@ export class WorldRaycastIndex {
     const minZ = cellCoordinate(Math.min(start.z, end.z) - padding, this.cellSize);
     const maxZ = cellCoordinate(Math.max(start.z, end.z) + padding, this.cellSize);
     // In headless/non-rendering contexts where the render observer never fires,
-    // refresh on demand; in live rendering the once-per-frame observer keeps it fresh.
-    if (!this.selectionOctree || this.interactiveDynamicDirty) {
+    // refresh on demand; in live rendering the observer keeps it fresh when dirty.
+    if (!this.candidateCache || this.interactiveDynamicDirty) {
       this.#refreshInteractiveDynamicMeshes();
     }
     const dynamicList = blockingOnly
@@ -397,10 +324,8 @@ export class WorldRaycastIndex {
       this.scene.onBeforeActiveMeshesEvaluationObservable.remove(this.renderSelectionObserver);
       this.renderSelectionObserver = null;
     }
-    if (this.scene._selectionOctree === this.selectionOctree) {
-      this.scene._selectionOctree = null;
-    }
-    this.selectionOctree = null;
+    this.candidateCache?.dispose();
+    this.candidateCache = null;
     this.cells.clear();
     this.globalMeshes.length = 0;
     this.cellCandidateCache.clear();
