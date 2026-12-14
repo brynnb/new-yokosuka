@@ -257,16 +257,28 @@ export class AnimationStateMachine {
   }) {
     this.clips = {};
     const bankReady = (bank) => Boolean(bank && (!("buffer" in bank) || bank.buffer));
+    const bankHasSequence = (bank, sequenceName) => {
+      if (!sequenceName || !bankReady(bank)) return false;
+      if (typeof bank.hasSequence === "function") return bank.hasSequence(sequenceName);
+      if (typeof bank.getSequence === "function") {
+        try {
+          return Boolean(bank.getSequence(sequenceName));
+        } catch {
+          return false;
+        }
+      }
+      return true;
+    };
     const resolveCombatSource = (bankName, sequenceName, fallbackBankName, fallbackSequenceName) => {
       const primaryBank = combatBanks?.[bankName]
         || (bankName === "global" ? motion : bankName === "battle" ? combatMotion : null);
-      if (sequenceName && bankReady(primaryBank)) {
+      if (bankHasSequence(primaryBank, sequenceName)) {
         return { bank: primaryBank, sequenceName };
       }
       const fallbackBank = combatBanks?.[fallbackBankName]
         || (fallbackBankName === "global" ? motion : combatMotion || motion);
       const fallbackName = fallbackSequenceName || sequenceName;
-      if (fallbackName && bankReady(fallbackBank)) {
+      if (bankHasSequence(fallbackBank, fallbackName)) {
         return { bank: fallbackBank, sequenceName: fallbackName };
       }
       return null;

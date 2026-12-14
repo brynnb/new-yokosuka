@@ -73,6 +73,7 @@ export class PlayerMotionBank {
     this.parse = parse;
     this.buffer = null;
     this.sequences = new Map();
+    this.missingSequences = new Set();
   }
 
   async ensureLoaded(signal) {
@@ -83,12 +84,23 @@ export class PlayerMotionBank {
     this.buffer = buffer;
   }
 
+  hasSequence(name) {
+    if (!this.buffer || !name) return false;
+    if (this.sequences.has(name)) return true;
+    if (this.missingSequences.has(name)) return false;
+    const sequence = this.parse(this.buffer, {sequenceNames: [name]}).getSequence(name);
+    if (!sequence) {
+      this.missingSequences.add(name);
+      return false;
+    }
+    this.sequences.set(name, sequence);
+    return true;
+  }
+
   getSequence(name) {
     if (!this.buffer) throw new Error(`Motion bank is not ready: ${this.url}`);
-    if (!this.sequences.has(name)) {
-      const sequence = this.parse(this.buffer, {sequenceNames: [name]}).getSequence(name);
-      if (!sequence) throw new Error(`Motion ${name} is missing from ${this.url}`);
-      this.sequences.set(name, sequence);
+    if (!this.hasSequence(name)) {
+      throw new Error(`Motion ${name} is missing from ${this.url}`);
     }
     return this.sequences.get(name);
   }
