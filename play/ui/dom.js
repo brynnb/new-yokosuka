@@ -118,6 +118,7 @@ export function queryPlayDom(root = document) {
   arcadeClose: root.getElementById("arcade-close"),
   arcadeEmulatorFrame: root.getElementById("arcade-emulator-frame"),
   worldControlsHud: root.getElementById("world-controls-hud"),
+  hideWorldControlsButton: root.getElementById("hide-world-controls-button"),
   arcadeControlsHud: root.getElementById("arcade-controls-hud"),
   poolControlsHud: root.getElementById("pool-controls-hud"),
   dialogueControlsHud: root.getElementById("dialogue-controls-hud"),

@@ -1028,6 +1028,31 @@ body:is(.cutscene-active, .cutscene-starting, .world-loading, .account-menu-visi
   font-weight: 700;
 }
 
+.bottom-right-tools .hud-header {
+  border-bottom-color: rgb(223 197 157 / 0.24);
+}
+
+.bottom-right-tools .hud-title {
+  color: #dbc39a;
+  font-family: "Shippori Mincho", Georgia, serif;
+}
+
+.bottom-right-tools .hud-close-btn {
+  border-radius: 0;
+  border: 1px solid rgb(223 197 157 / 0.48);
+  background: rgb(48 40 30 / 0.95);
+  color: #e7c797;
+  font-family: "Shippori Mincho", Georgia, serif;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.bottom-right-tools .hud-close-btn:hover,
+.bottom-right-tools .hud-close-btn:focus-visible {
+  background: #dbc39a;
+  border-color: #f2d9ae;
+  color: #201b19;
+}
+
 .debug-panel-header:active {
   cursor: grabbing;
 }

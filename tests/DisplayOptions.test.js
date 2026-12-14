@@ -4,14 +4,21 @@ import test from "node:test";
 import {
   DEBUG_VISIBLE_STORAGE_KEY,
   DisplayOptions,
+  WORLD_CONTROLS_VISIBLE_STORAGE_KEY,
 } from "../play/ui/DisplayOptions.js";
 
 function control(checked = false) {
   return {
     checked,
-    listener: null,
+    listeners: new Map(),
+    get listener() {
+      return this.listeners.get("change") || null;
+    },
     addEventListener(type, listener) {
-      if (type === "change") this.listener = listener;
+      this.listeners.set(type, listener);
+    },
+    click() {
+      this.listeners.get("click")?.();
     },
   };
 }
@@ -170,4 +177,50 @@ test("display options save debug visibility changes and resets", () => {
 
   options.reset();
   assert.equal(storage.getItem(DEBUG_VISIBLE_STORAGE_KEY), "1");
+  assert.equal(storage.getItem(WORLD_CONTROLS_VISIBLE_STORAGE_KEY), "1");
+});
+
+test("display options close button hides world controls, persists, and syncs with settings toggle", () => {
+  const app = classTarget();
+  const hideControls = control(false);
+  const hideWorldControlsButton = control();
+  const storage = memoryStorage();
+  const options = new DisplayOptions({
+    app,
+    chatPanel: classTarget(),
+    bigChat: control(),
+    hideControls,
+    hideDiscord: control(),
+    showDebug: control(true),
+    debugVisibilityOption: { hidden: true },
+    hideWorldControlsButton,
+  }, { storage });
+  options.initialize();
+
+  hideWorldControlsButton.click();
+  assert.equal(hideControls.checked, true);
+  assert.equal(app.classes.has("hide-world-controls"), true);
+  assert.equal(storage.getItem(WORLD_CONTROLS_VISIBLE_STORAGE_KEY), "0");
+
+  // Re-opening Settings and unchecking "Hide Controls" brings it back.
+  hideControls.checked = false;
+  hideControls.listener();
+  assert.equal(app.classes.has("hide-world-controls"), false);
+  assert.equal(storage.getItem(WORLD_CONTROLS_VISIBLE_STORAGE_KEY), "1");
+
+  // Fresh reload restores the hidden preference.
+  const reloadedApp = classTarget();
+  const reloadedCheckbox = control(false);
+  const savedHidden = memoryStorage({ [WORLD_CONTROLS_VISIBLE_STORAGE_KEY]: "0" });
+  new DisplayOptions({
+    app: reloadedApp,
+    chatPanel: classTarget(),
+    bigChat: control(),
+    hideControls: reloadedCheckbox,
+    hideDiscord: control(),
+    showDebug: control(true),
+    debugVisibilityOption: { hidden: true },
+  }, { storage: savedHidden }).initialize();
+  assert.equal(reloadedCheckbox.checked, true);
+  assert.equal(reloadedApp.classes.has("hide-world-controls"), true);
 });

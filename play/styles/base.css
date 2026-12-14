@@ -1511,6 +1511,47 @@ body.arcade-active .arcade-overlay {
   display: none;
 }
 
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.hud-title {
+  color: #cfd5db;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.hud-close-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: #e7eaec;
+  background: #343840;
+  border: 1px solid #50555f;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hud-close-btn:hover,
+.hud-close-btn:focus-visible {
+  background: #e7eaec;
+  color: #16181d;
+  outline: none;
+}
+
 .hud-row {
   display: flex;
   align-items: center;
@@ -1523,7 +1564,8 @@ body.arcade-active .arcade-overlay {
 }
 
 .hud-label {
-  min-width: 92px;
+  flex: 0 0 124px;
+  width: 124px;
   margin-left: 4px;
   color: #e7eaec;
   text-align: left;
