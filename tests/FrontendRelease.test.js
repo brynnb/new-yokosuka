@@ -19,13 +19,13 @@ import { fileURLToPath } from "node:url";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const releaseScript = join(repositoryRoot, "deploy/frontend-release.sh");
-const deployWorkflow = readFileSync(join(
+const deployScript = readFileSync(join(
   repositoryRoot,
-  ".github/workflows/deploy.yml",
+  "deploy/deploy-local.sh",
 ), "utf8");
 
 test("deployment verifies Vite's exact content-hashed play entry", () => {
-  const command = deployWorkflow.match(/ASSET_PATH=\$\((.*)\)/)?.[1];
+  const command = deployScript.match(/ASSET_PATH=\$\((.*)\)/)?.[1];
   assert.ok(command);
   const testRoot = mkdtempSync(join(tmpdir(), "new-yokosuka-entry-"));
   try {
@@ -44,15 +44,15 @@ test("deployment verifies Vite's exact content-hashed play entry", () => {
     rmSync(testRoot, { recursive: true, force: true });
   }
   assert.match(
-    deployWorkflow,
+    deployScript,
     /grep -qF "\$ASSET_PATH" \/tmp\/new-yokosuka-play-document/,
   );
-  assert.doesNotMatch(deployWorkflow, /\/assets\/play-/);
+  assert.doesNotMatch(deployScript, /\/assets\/play-/);
 });
 
 test('frontend deployment preserves shared proxy and game connections', () => {
-  assert.match(deployWorkflow, /sudo cmp \/tmp\/new-yokosuka-cache\.caddy \/etc\/caddy\/new-yokosuka-cache\.caddy/);
-  assert.doesNotMatch(deployWorkflow, /systemctl\s+(?:reload|restart|stop)\s/);
+  assert.match(deployScript, /sudo (?:-n )?cmp \/tmp\/new-yokosuka-cache\.caddy \/etc\/caddy\/new-yokosuka-cache\.caddy/);
+  assert.doesNotMatch(deployScript, /systemctl\s+(?:reload|restart|stop)\s/);
 });
 
 test("frontend releases stage, switch, roll back, and retain three builds", () => {

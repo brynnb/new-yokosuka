@@ -5,15 +5,17 @@ database migrations, and service configuration are owned by the separate
 [`new-yokosuka-server`](https://github.com/brynnb/new-yokosuka-server)
 repository and must be released independently.
 
-Pushing this repository's `main` branch runs
-`.github/workflows/deploy.yml`. The workflow installs exact npm dependencies,
-tests the multiplayer client and release script, builds Vite, stages an atomic
-frontend release, confirms that the existing backend is healthy, and then
-activates the client.
+Run [`deploy/deploy-local.sh`](deploy/deploy-local.sh) from a checked-out
+workstation with SSH access to the OVHcloud production host (`ovh`). The script
+builds Vite with hosted R2 assets, delta-syncs `dist/` and stages an atomic
+frontend release, validates the existing Caddy cache policy and backend health,
+activates the release, verifies public endpoints and cache headers (rolling back
+automatically on failure), and prunes older releases.
 
 ## Production contract
 
-- Application directory: the `DEPLOY_APP_DIR` repository variable
+- SSH host alias: `ovh` (override with `DEPLOY_HOST`)
+- Application directory: `/home/ubuntu/app/new-yokosuka` (override with `DEPLOY_APP_DIR`)
 - Frontend releases: `$DEPLOY_APP_DIR/releases`
 - Active frontend symlink: `$DEPLOY_APP_DIR/dist`
 - Internal backend address: `127.0.0.1:8084`
@@ -25,26 +27,20 @@ contract. Caddy only needs to proxy the same-origin `/ws`, `/api/*`, and
 `/healthz` routes to it. See
 [`deploy/Caddyfile.client.example`](deploy/Caddyfile.client.example).
 
-## Repository deployment settings
+## Local deployment settings
 
-GitHub Actions expects `DEPLOY_SSH_KEY` to contain the complete private key for
-the deployment account, including its `BEGIN` and `END` lines. Never commit the
-key. GitHub does not allow reading a stored secret back; use `gh secret list`
-to confirm that the name exists.
+Configure an SSH host entry named `ovh` (or pass `DEPLOY_HOST`) pointing at the
+OVHcloud server with strict host-key verification and non-interactive `sudo`
+access for validating `/etc/caddy/Caddyfile` and `/etc/caddy/new-yokosuka-cache.caddy`.
+Never commit SSH private keys.
 
-Configure these GitHub Actions repository variables:
+Optional environment overrides for `deploy/deploy-local.sh`:
 
-- `DEPLOY_HOST`: DNS name or IP address of the deployment host;
-- `DEPLOY_USER`: SSH deployment account;
-- `DEPLOY_APP_DIR`: absolute application directory on that host; and
-- `DEPLOY_KNOWN_HOSTS`: a verified OpenSSH `known_hosts` line for
-  `DEPLOY_HOST`.
-
-Obtain the host-key fingerprint from the hosting provider or another trusted
-channel before adding the `known_hosts` line. Do not trust a key collected from
-an unauthenticated first connection. The workflow checks that the configured
-entry names `DEPLOY_HOST` and uses strict host-key verification for every SSH
-and SCP operation.
+- `DEPLOY_HOST`: SSH host alias or `user@host` (default: `ovh`);
+- `DEPLOY_APP_DIR`: absolute application directory on that host (default:
+  `/home/ubuntu/app/new-yokosuka`); and
+- `VITE_ASSET_URL`: hosted R2 asset base URL (default:
+  `https://pub-c3aa1dfd53424ee9af1b87ad19954589.r2.dev`).
 
 ## Pre-deployment checks
 
@@ -100,29 +96,30 @@ go test ./...
 
 ## Release behavior
 
-The workflow builds with hosted assets and a 4 GiB Node heap, stages the
-complete `dist` output under the commit SHA, and validates the persistent
-motion banks before activation. It requires the installed Caddy cache policy to
-match this repository and validates the existing proxy configuration, verifies
-the separately deployed backend at `http://127.0.0.1:8084/healthz`, and changes
-the live `dist` symlink atomically.
+`deploy/deploy-local.sh` builds with hosted assets and a 4 GiB Node heap, stages
+the complete `dist` output under a timestamped commit-SHA release ID, and
+validates the persistent motion banks before activation. It requires the
+installed Caddy cache policy to match this repository and validates the existing
+proxy configuration, verifies the separately deployed backend at
+`http://127.0.0.1:8084/healthz`, and changes the live `dist` symlink atomically.
 
 Client deployment never reloads shared Caddy or restarts game services. The
 static-root path stays unchanged, so switching its frontend symlink is enough.
-If the installed cache policy differs, the workflow fails before activation;
+If the installed cache policy differs, deployment fails before activation;
 update shared proxy configuration in separately authorized maintenance instead
 of disconnecting other games' WebSockets during a client release.
 
 HTML revalidates on every visit while content-hashed assets are cached for a
-year. After activation, the workflow verifies those public cache headers. A
-new release also retains the two previous builds' asset, audio, and music files using hard links,
-so already-open clients can finish lazy loads after the switch. Each release
-records its own asset inventory to keep this retention bounded. A failed public
-verification rolls the frontend symlink back to the preceding
-release. The live release and two rollback releases are retained.
+year. After activation, the script verifies those public cache headers and the
+forklift terrain binaries. A new release also retains the two previous builds'
+asset, audio, and music files using hard links, so already-open clients can
+finish lazy loads after the switch. Each release records its own asset inventory
+to keep this retention bounded. A failed public verification rolls the frontend
+symlink back to the preceding release. The live release and two rollback
+releases are retained.
 
-The workflow does not build, install, restart, migrate, or roll back the Go
-server. That separation prevents a client commit from silently deploying
+Frontend deployment does not build, install, restart, migrate, or roll back the
+Go server. That separation prevents a client release from silently deploying
 backend code from a different repository history.
 
 ## Verification
@@ -143,8 +140,8 @@ canonical trailing-slash URL directly.
 
 ## Frontend rollback
 
-Prefer reverting the bad client commit and pushing the revert so the normal
-tested workflow publishes the correction. During infrastructure recovery, the
-repository's `deploy/frontend-release.sh rollback` operation can switch the
-frontend symlink back to the previously recorded release. Backend rollback is
-documented and performed from the server repository.
+Prefer reverting the bad client commit and re-running `deploy/deploy-local.sh`
+so the normal verified release script publishes the correction. During
+infrastructure recovery, `deploy/frontend-release.sh rollback` on `ovh` can
+switch the frontend symlink back to the previously recorded release. Backend
+rollback is documented and performed from the server repository.
