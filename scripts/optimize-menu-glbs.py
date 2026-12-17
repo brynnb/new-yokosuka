@@ -15,7 +15,9 @@ import subprocess
 import tempfile
 from PIL import Image
 
-ASSETS_DIR = "/home/brynn/Code/new-yokosuka/play/assets/account"
+ASSETS_DIR = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "play", "assets", "account")
+)
 
 # Menu camera: pos=(0,0,0), target=(0.525, -0.096, 0.846), fov=0.85 rad
 def norm(v):
